@@ -91,8 +91,9 @@ revised edition; `defended/` is the frozen defended text.
 | 4 Analiza | ◐ | ◐ |
 | 5 Zaključak | ☑ | ☑ |
 
-(◐ Ch4: perf and register numbers follow the pinned engine revision; quality scores, sweeps and
-figures are those of the defended edition until a GPU run. The Serbian text awaits the author's
+(◐ Ch4: perf and register numbers come from the baselines present in the pinned engine
+revision, captured earlier (revisions listed in the chapter); quality scores, sweeps and figures are
+those of the defended edition until a GPU run. The Serbian text awaits the author's
 reading.)
 
 ## Open logistics (from Đukić's email)

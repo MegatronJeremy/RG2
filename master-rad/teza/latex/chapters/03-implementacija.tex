@@ -49,8 +49,7 @@ visible rather than latent.
 Each pass is wrapped in a named GPU timestamp scope (\texttt{BeginGpuScope}), and those names are the
 rows of Table~\ref{tab:pass-cost} in Chapter~\ref{ch:analiza}, so the graph structure and the finest
 available measurement granularity are one and the same. The per-effect costs in Table~\ref{tab:cena}
-are deliberately coarser, whole-frame differences rather than scope readings, since the default shadow
-path has no scope of its own.
+are deliberately coarser, whole-frame differences rather than scope readings, since the inline shadow path has no scope of its own.
 
 Figure~\ref{fig:overview} shows the frame in outline and Table~\ref{tab:framegraph} gives the
 declared per-viewport order.
@@ -749,8 +748,7 @@ content that a diffuse-tuned reprojection does not perfectly handle.
 \caption[The shared SVGF denoiser]{SVGF denoiser: temporal accumulation with variance estimation,
 then a variance-guided \`a-trous spatial filter. One implementation serves GI, AO, reflections and
 the stochastic shadow path. GI and AO run three \`a-trous iterations by default and reflections none,
-for the reason measured in Section~\ref{sec:denoise-eval}. The default inline shadow path does not
-enter this chain at all.}
+for the reason measured in Section~\ref{sec:denoise-eval}. The inline shadow path does not enter this chain at all.}
 \label{fig:svgf}
 \end{figure}
 
@@ -907,7 +905,7 @@ from a report: a number nobody checks drifts.
 \begin{table}[tbp]
 \caption[Measurement tooling]{The tools that produce the numbers in Chapter~\ref{ch:analiza}.
 ``Gate'' means the tool compares against a committed baseline and fails the run on a regression,
-while the ungated tools only report. All except \texttt{rga-occupancy} need a real GPU, so they run
+while the ungated tools only report. LPIPS and HDR-FLIP are reported but not gated. All except \texttt{rga-occupancy} need a real GPU, so they run
 locally, not on CI.}
 \label{tab:tooling}
 \centering
@@ -919,7 +917,7 @@ Tool & What it measures & Gate \\
 \texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS, HDR-FLIP when available) against the path trace, static camera, fixed \texttt{render.resolution} & yes \\
 \texttt{quality-motion} & FLIP, HDR-FLIP, tFLIP, lag and JOD along the route & yes \\
 \texttt{rga-occupancy}  & register pressure and occupancy, offline & yes \\
-\texttt{shader-stats}   & driver-reported registers and spills, both vendors & yes \\
+\texttt{shader-stats}   & driver-reported registers, both vendors; spills on AMD only & yes \\
 \texttt{quality-tune}   & CVar search against the reference & no \\
 \texttt{smoke-test}     & crash, hang, Vulkan validation & pass/fail \\
 \texttt{speed-tune}     & CVar search for the lowest GPU time at the default quality & no \\
@@ -978,7 +976,7 @@ Chapter~\ref{ch:analiza}.
   \item \textbf{Low sample counts with reconstruction.} Effects use one or two rays per pixel and
     depend on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
     image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
-  \item \textbf{Approximate soft shadows.} In the default path ray-traced shadows use one hard or two
+  \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
     soft rays per light, traced inline and applied directly with no denoiser, so the penumbra is a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
     converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility

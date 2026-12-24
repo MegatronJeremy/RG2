@@ -89,8 +89,7 @@ geometry, and this evaluation does not isolate it further.
 
 \paragraph{Scene and controls.} The test scene is Sponza, a standard interior with strong indirect
 bounce, lit by five enabled lights: four point torches and one directional sun. Three spot lights and
-two further point lights are authored but disabled, and the distinction matters because the default
-shadow path costs two rays per light per pixel.
+two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
 omni shadow maps (\texttt{MAX\_SHADOW\_POINTS}, six depth passes each), so two of the four enabled
@@ -112,10 +111,12 @@ stale cache produces nondeterministic results, and persisted console variables a
 benchmark run, so a leftover setting cannot silently change the configuration.
 
 \paragraph{Engine revisions.} GPU timings and shader register figures are generated from the
-baselines committed with engine revision \texttt{7e63037}. The image and motion quality scores, the
+baselines present in engine revision \texttt{7e63037}, all captured earlier: the timings at
+\texttt{b253f916}, the NVIDIA registers at \texttt{202d77d2} and the AMD registers at
+\texttt{463f7028}. The image and motion quality scores, the
 ray-count, half-resolution and denoiser sweeps, and the rendered figures are those of the defended
 edition and describe the engine as it was then. A comparison that sets a timing against a quality
-score therefore spans both revisions.
+score therefore spans different engine revisions.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
@@ -359,7 +360,7 @@ rungs either side of it spread at most \perfSpreadNeighbourMax{}\% on either car
 \section{Two shadow strategies: inline versus stochastic}
 \label{sec:analiza-shadow-strategy}
 
-The two shadow strategies of Section~\ref{sec:senke} have differently shaped cost curves: the default
+The two shadow strategies of Section~\ref{sec:senke} have differently shaped cost curves: the
 inline path traces two rays per light per pixel inside the forward shader, while the stochastic path
 picks one light per pixel by resampled importance sampling and reconstructs the result with the
 shared denoiser. Table~\ref{tab:shadow-strategy} measures both on the same scene.
