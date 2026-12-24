@@ -25,8 +25,9 @@ committovane baseline-e, pa se izvrsavaju svuda.
 
 | Skripta | GPU | Sta proizvodi |
 |---|---|---|
-| `thesis_shots.py` | da | 32 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, i screen-space naspram RT parovi. Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
+| `thesis_shots.py` | da | 33 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, screen-space naspram RT parovi i `Sponza-Motion` scena. Pise i `image_diff_results.json` (dva snimka se ponavljaju radi razlike izmedju pokretanja). Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
+| `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |
@@ -70,6 +71,26 @@ py Scripts/rga-occupancy.py --spv-dir Engine/cache/shaders-cook
 
 Baseline-i su kljucirani po adapteru (`Scripts/perf-baseline/<uredjaj>/`), pa brojevi za 9070 XT i
 5070 dolaze iz iste generacije merenja pri istoj rezoluciji i fiksiranoj pozi kamere.
+
+### Razlike slika u tekstu
+
+"Nivoi od 255" su srednja apsolutna razlika RGB kanala dva 8-bitna snimka. Ova definicija iz
+committovanih slika daje ukucane 6.2, 11.8, 43.7 i 35.4, a iz slika ranijih commit-a 3.3 (`0051466`)
+i 8.8 (`ce7d56c`).
+
+Ove brojeve nijedna skripta ne racuna, jer se njihova definicija ne da rekonstruisati iz teksta,
+istorije i koda:
+
+| Broj | Gde | Sta nedostaje |
+|---|---|---|
+| 2.1 do 2.5 (senke, AO, refleksije pojedinacno) | ch4 `sec:cena` | osnovna konfiguracija od koje se efekat ukljucuje; snimci nisu committovani |
+| 0.16 (i odnos 275 koji iz njega sledi) | ch3, `cone_scale` | sest poza kamere |
+| 9.0% naspram 0.0% skoro belih piksela | ch4 `fig:ssvsrt-refl` | prag za "skoro belo" (srednja vrednost kanala >= 200 daje 9.4%) |
+| 5.9 (visokofrekventna energija uz TAA) | ch4 `sec:raycount` | snimak nije sacuvan |
+| 36 piksela polusenke | ch3 `sec:senke` | postupak merenja sirine |
+| parovi FLIP/PSNR/SSIM u tekstu glave 4 | ch4 | konfiguracije endzina |
+
+Spisak pokriva brojeve razlika slika koji su provereni, ne sve ukucane brojeve u tezi.
 
 ## Poza kamere
 

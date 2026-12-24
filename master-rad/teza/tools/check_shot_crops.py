@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Runs thesis_shots.main() without a GPU: a fake capture writes synthetic frames, and every figure must
-come out non-empty at its expected size. Needs the engine submodule, numpy and Pillow. Writes only to a
+come out non-empty at its expected size, and every image-difference number must be computed. Needs the engine submodule, numpy and Pillow. Writes only to a
 temporary directory."""
 import contextlib
 import io
+import json
 import sys
 import tempfile
 from pathlib import Path
@@ -51,6 +52,10 @@ def main() -> int:
                 ok = size == ((W, H) if name in ts.NATIVE else (qb.CANON_W, qb.CANON_H))
             if not ok:
                 problems.append(f"{name}: unexpected size {size}")
+        results = Path(tmp) / "tools" / "image_diff_results.json"
+        missing = json.loads(results.read_text())["missing"] if results.exists() else ["the whole file"]
+        if missing:
+            problems.append(f"image_diff_results.json: missing {missing}")
     for p in problems:
         print(f"FAIL: {p}")
     print(f"{len(names)} shots, {len(problems)} problem(s)")
