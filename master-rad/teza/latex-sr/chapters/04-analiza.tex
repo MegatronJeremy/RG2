@@ -89,7 +89,7 @@ omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), p
 ta\v{c}kasta svetla renderuju bez senke. Senke sa pra\'cenjem zraka nemaju takvo ograni\v{c}enje i prate svako svetlo, pa
 svaka tehnika u Tabeli~\ref{tab:quality} osim \texttt{all-RT} stoji na slabijoj osnovi senki
 nego renderer bez tog ograni\v{c}enja, \v{s}to ide u korist strane sa pra\'cenjem zraka. Efekat je ograni\v{c}en i
-mali: sama tehnika senki pomera PSNR za 0.65 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
+mali: sama tehnika senki pomera PSNR za 0.66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
 a FLIP za 0.024 od 0.349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
 osvetljenje, a ne ovo ograni\v{c}enje.
 
@@ -549,8 +549,8 @@ denoisera \v{c}ita se iz njegovih sopstvenih timestamp opsega, a ne iz A/B celog
 \texttt{GIDenoise} à-trous iteracije ukupno ko\v{s}taju \perfDenoiseAMD{} ms na 9070 XT i
 \perfDenoiseNV{} ms na 5070 (Tabela~\ref{tab:pass-cost}), naspram bud\v{z}eta celog frejma blizu devet
 milisekundi, a jeftine su delom jer rade u polovini rezolucije. Uklju\v{c}ivanje i isklju\v{c}ivanje denoisera
-i oduzimanje ukupnih vrednosti celog frejma daje oko 0.07 ms, \v{s}to ne treba navoditi: manje je od
-rasipanja izme\dj{}u pokretanja identi\v{c}ne konfiguracije, pa meri \v{s}um, a ne filter.
+u sweep-u broja zraka pomera ukupno vreme celog frejma za 0.16 ms (3.69 na 3.85 ms). To je jedan par
+pokretanja sa ranije revizije engine-a od vremena po opsezima, pa se navode opsezi.
 
 Debug prikazi 6 i 7 izoluju filter od svega ostalog na slici, prikazuju\'ci bafer GI iradijanse u polovini
 rezolucije kakvog ga trace ostavlja i posle temporalne akumulacije plus à-trous, pre nego \v{s}to se
@@ -1005,7 +1005,7 @@ Slika~\ref{fig:occupancy-cliff} crta za\v{s}to dve permutacije zavr\v{s}avaju ta
 43 registra. Zauzetost je stepenasta funkcija upotrebe registara, jer se registri alociraju u fiksnim
 blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen tom zaokru\v{z}enom naviše
 alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
-delu razlikuje u upotrebi registara za faktor 1.5 (59 do 87) bez cene u paralelizmu. Preko 96
+delu razlikuje u upotrebi registara za faktor 1.5 (58 do 87) bez cene u paralelizmu. Preko 96
 broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
 ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda gejt
 na zauzetosti, a ne direktno na broju registara, i delovanje na pove\'canje registara samo kad
