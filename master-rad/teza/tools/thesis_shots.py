@@ -228,6 +228,23 @@ def occlusion_view(img: np.ndarray) -> np.ndarray:
 
 
 # Post-transforms applied to a shot before it is written. A shot absent here is written as captured.
+# Crop windows are given in pixels of a REF_W x REF_H frame and mapped onto whatever frame comes in. The
+# camera fixes the vertical field of view (CameraRuntimeUpdateSystem.cpp, glm::perspectiveRH_ZO), so
+# content scales with height and stays centred horizontally; scaling x with width would shift the framing
+# whenever the aspect ratio differs.
+REF_W, REF_H = 2560, 1369
+
+
+def crop_window(img: np.ndarray, x: int, y: int, w: int, h: int) -> np.ndarray:
+    height, width = img.shape[:2]
+    s = height / REF_H
+    left = round(width / 2 + (x - REF_W / 2) * s)
+    top, cw, ch = round(y * s), round(w * s), round(h * s)
+    if left < 0 or top < 0 or left + cw > width or top + ch > height:
+        raise ValueError(f"crop window ({x}, {y}, {w}, {h}) does not fit a {width}x{height} frame")
+    return img[top:top + ch, left:left + cw, :3]
+
+
 def urn_crop(img: np.ndarray) -> np.ndarray:
     """Crop to the urn and column base, where composited AO actually does something.
 
@@ -238,8 +255,7 @@ def urn_crop(img: np.ndarray) -> np.ndarray:
     difference for the largest mean darkening: it darkens 6.2 of 255, 2.8x the whole frame. The
     caption says it is a crop and says why.
     """
-    x, y, w, h = 1600, 513, 640, 342
-    return img[y:y + h, x:x + w, :3]
+    return crop_window(img, 1600, 513, 640, 342)
 
 
 def drape_crop(img: np.ndarray) -> np.ndarray:
@@ -256,8 +272,7 @@ def drape_crop(img: np.ndarray) -> np.ndarray:
     a reader can see is a metallic thread going from flat to glossy, not a recognisable reflection.
     That is a property of Sponza's materials, not of the technique.
     """
-    x, y, w, h = 1600, 935, 640, 342
-    return img[y:y + h, x:x + w, :3]
+    return crop_window(img, 1600, 935, 640, 342)
 
 
 POST = {
@@ -268,6 +283,11 @@ POST = {
     "refl_off": drape_crop,
     "refl_rt": drape_crop,
 }
+
+# Shots saved from the engine's own render (_qb.CAPTURE_RESOLUTION) instead of the metric-sized image
+# run_capture returns: the crops need the pixels, and the shadow pair is read for contact-edge detail.
+# Every other figure stays at the metric size, which gen_quality_tables' high-frequency energies assume.
+NATIVE = {"shadow_map", "shadow_rt", *(n for n, f in POST.items() if f in (urn_crop, drape_crop))}
 
 
 def save_png(img: np.ndarray, path: Path):
@@ -296,6 +316,8 @@ def main() -> int:
             print(f"  FAIL: {name} capture failed")
             ok = False
             continue
+        if name in NATIVE:
+            img = np.load(tmp / f"{name}_ldr.npy")
         out_png = FIG_DIR / f"{name}.png"
         save_png(POST[name](img) if name in POST else img, out_png)
         print(f"  OK -> {out_png} (device={device})")

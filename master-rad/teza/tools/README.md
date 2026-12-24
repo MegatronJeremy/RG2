@@ -25,7 +25,8 @@ committovane baseline-e, pa se izvrsavaju svuda.
 
 | Skripta | GPU | Sta proizvodi |
 |---|---|---|
-| `thesis_shots.py` | da | 29 snimaka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, i screen-space naspram RT parovi |
+| `thesis_shots.py` | da | 32 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, i screen-space naspram RT parovi. Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
+| `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |
@@ -37,6 +38,7 @@ odnosu na baseline. To je kapija: ako `--check` prijavi STALE, brojevi u tezi vi
 merenjima.
 
 ```
+py check_shot_crops.py
 py thesis_shots.py
 py raycount_denoise_sweep.py
 for g in gen_perf_tables gen_perf_plots gen_quality_tables gen_shader_tables; do py $g.py --check; done
