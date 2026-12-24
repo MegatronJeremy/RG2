@@ -102,6 +102,12 @@ jer pokretna kamera desinhronizuje niz frejmova izme\dj{}u dva pokretanja i izmi
 artefakti vremena. Ke\v{s} \v{s}ejdera se bri\v{s}e pre nego \v{s}to se poveruje bilo kojoj GPU metrici, jer
 zastareo ke\v{s} daje nedeterministi\v{c}ke rezultate, a sa\v{c}uvane konzolne promenljive se tokom benchmark pokretanja ignori\v{s}u, pa preostalo pode\v{s}avanje ne mo\v{z}e neprimetno da promeni konfiguraciju.
 
+\paragraph{Revizije engine-a.} GPU vremena i podaci o registrima \v{s}ejdera generi\v{s}u se iz
+baseline-a koji su komitovani uz reviziju \texttt{7e63037} engine-a. Ocene kvaliteta slike i kretanja,
+sweep-ovi broja zraka, polovine rezolucije i denoisera, kao i renderovane slike, poti\v{c}u iz
+odbranjenog izdanja i opisuju engine kakav je tada bio. Pore\dj{}enje koje vreme stavlja naspram ocene
+kvaliteta zato obuhvata obe revizije.
+
 \paragraph{Merenje performansi.} GPU vreme dolazi iz timestamp opsega po prolazu i
 \texttt{perf-bench} alata iz Odeljka~\ref{sec:alati}, usrednjeno preko fiksnog bud\v{z}eta frejmova kad se
 stabilno stanje detektuje, a ne pretpostavi: vreme frejma se na ovoj sceni sti\v{s}ava tek posle oko pedeset frejmova, pa bi

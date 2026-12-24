@@ -111,6 +111,12 @@ that are timing artifacts. The shader cache is cleared before any GPU metric is 
 stale cache produces nondeterministic results, and persisted console variables are ignored during a
 benchmark run, so a leftover setting cannot silently change the configuration.
 
+\paragraph{Engine revisions.} GPU timings and shader register figures are generated from the
+baselines committed with engine revision \texttt{7e63037}. The image and motion quality scores, the
+ray-count, half-resolution and denoiser sweeps, and the rendered figures are those of the defended
+edition and describe the engine as it was then. A comparison that sets a timing against a quality
+score therefore spans both revisions.
+
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
 steady state has been detected rather than assumed: frame time takes about fifty frames to settle on
