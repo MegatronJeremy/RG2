@@ -299,7 +299,7 @@ a ne gotova slika.}
 
 Globalno osvetljenje je jedini od \v{c}etiri efekta koji znatno menja sliku.
 Pojedina\v{c}no uklju\v{c}ivanje senki, ambijentalne okluzije ili refleksija pomera kona\v{c}nu sliku za prosek od
-2.1 do 2.5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 23.9, faktor
+2.1 do 2.5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 24.4, faktor
 deset. Bafer
 ambijentalne okluzije je skoro beo preko ve\'ceg dela frejma jer je atrijum Sponze otvoren, pa je
 okluzija ograni\v{c}ena na svodove arkada i podno\v{z}ja stubova. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
@@ -698,7 +698,7 @@ metrikama celog frejma screen-space i ray-traced AO i refleksije su skoro izjedn
 i SSR naspram RT refleksija, razlikuju se za manje od 0.01 u FLIP-u), jer su doprinosi okluzije i refleksije
 mali na nivou celog frejma. Snimljen kroz debug prikaz koji izoluje samo
 AO \v{c}lan, gledi\v{s}te atrijuma ima medijanu AO
-od 255 od 255, tj. nikakvu okluziju, a samo 14.1\% (SSAO) i 17.6\% (RT AO) piksela pada
+od 254 (SSAO) i 255 (RT AO) od 255, tj. gotovo nikakvu okluziju, a samo 14.1\% (SSAO) i 17.6\% (RT AO) piksela pada
 ispod 240. Efekat koji ostavlja pet \v{s}estina frejma netaknutim ne mo\v{z}e mnogo da pomeri prosek celog frejma,
 kako god da se ra\v{c}una. Prednost pra\'cenja zraka je ta\v{c}nost van ekrana, koju prosek celog frejma
 ne izoluje. Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} je izoluju

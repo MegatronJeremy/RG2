@@ -314,7 +314,7 @@ not the finished image.}
 
 Global illumination is the only one of the four effects that substantially changes the picture.
 Toggling shadows, ambient occlusion or reflections individually moves the final image by a mean of
-2.1 to 2.5 levels out of 255 at this viewpoint, while global illumination moves it by 23.9, a factor
+2.1 to 2.5 levels out of 255 at this viewpoint, while global illumination moves it by 24.4, a factor
 of ten. The
 ambient-occlusion buffer is close to white over most of the frame because Sponza's atrium is open, so
 occlusion is confined to the arcade vaults and the column bases. The raw GI term is dim in absolute
@@ -717,7 +717,7 @@ whole-frame metrics screen-space and ray-traced AO and reflections are near-pari
 and SSR versus RT reflections, differ by under 0.01 in FLIP), because the occlusion and reflection
 contributions are small at the whole-frame level. Captured through the debug view that isolates the
 AO term alone, the atrium viewpoint has a median AO
-of 255 of 255, that is no occlusion at all, and only 14.1\% (SSAO) and 17.6\% (RT AO) of pixels fall
+of 254 (SSAO) and 255 (RT AO) out of 255, that is next to no occlusion, and only 14.1\% (SSAO) and 17.6\% (RT AO) of pixels fall
 below 240. An effect that leaves five sixths of the frame untouched cannot move a whole-frame average
 much, whichever way it is computed. The ray-traced advantage is off-screen correctness, which a
 whole-frame average does not isolate. Figures~\ref{fig:ssvsrt-ao} and~\ref{fig:ssvsrt-refl} isolate
