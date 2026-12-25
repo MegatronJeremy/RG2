@@ -46,7 +46,7 @@ def main() -> int:
     tmp.write_text(text, encoding="utf-8")
 
     try:
-        for _ in range(2):  # twice, for the TOC and cross-references
+        for _ in range(3):  # three, so the front-matter page numbers in the contents settle
             r = subprocess.run(
                 ["pdflatex", "-interaction=nonstopmode", "-halt-on-error", f"{STEM}.tex"],
                 cwd=LATEX, capture_output=True, text=True, encoding="utf-8", errors="replace")

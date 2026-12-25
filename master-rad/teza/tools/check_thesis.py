@@ -45,13 +45,24 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[i
 
 
 def check_build(edition: str) -> None:
-    """Two pdflatex passes (cross-references need the second), then read the log, not the console."""
+    """Three pdflatex passes, then read the log, not the console.
+
+    The second resolves cross-references and fills the contents list. A contents list longer than
+    one page then shifts the front matter, so only the third prints the right page numbers.
+    """
     root = TOOLS.parent / edition
     env = None
     if edition == "latex-sr":
         # etf.cls, figures/ and data/ are shared with latex/; the trailing separator keeps TeX's path.
         env = {**os.environ, "TEXINPUTS": os.pathsep.join([".", "../latex", ""])}
-    for i in (1, 2):
+    lists = [root / f"main{ext}" for ext in (".toc", ".lof", ".lot")]
+
+    def read_lists() -> list[bytes]:
+        return [f.read_bytes() if f.exists() else b"" for f in lists]
+
+    for i in (1, 2, 3):
+        if i == 3:
+            before_last = read_lists()
         code, out = run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], root, env)
         if code != 0:
             # A PDF viewer holding main.pdf open makes pdflatex fail to write it, which looks
@@ -70,7 +81,10 @@ def check_build(edition: str) -> None:
             else:
                 record(f"pdflatex pass {i} ({edition})", False, f"exit {code}")
             return
-    record(f"pdflatex 2 passes ({edition})", True, "exit 0")
+    record(f"pdflatex 3 passes ({edition})", True, "exit 0")
+    # The PDF prints the lists as the previous pass wrote them: a change here means stale numbers.
+    moved = [f.name for f, old, new in zip(lists, before_last, read_lists()) if old != new]
+    record(f"contents and lists settled ({edition})", not moved, ", ".join(moved) or "clean")
 
     log = io.open(root / "main.log", encoding="utf-8", errors="replace").read()
     errs = re.findall(r"(?m)^! .*", log)
