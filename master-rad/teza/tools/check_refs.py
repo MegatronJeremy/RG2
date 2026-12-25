@@ -6,8 +6,7 @@ without any LaTeX warning. The undefined-reference check catches the opposite di
 
     py check_refs.py [--sr]
 
---sr checks latex-sr/ instead. Chapters not yet translated count from latex/, so a bibitem cited only
-there is not reported as uncited.
+--sr checks latex-sr/ instead. Each edition stands alone against the bibliography in latex/.
 """
 import io
 import re
@@ -43,17 +42,9 @@ def main():
     cc, oc = keys(CITE, cur), keys(CITE, old)
     cl, ol = keys(LABEL, cur), keys(LABEL, old)
     bib = keys(BIBITEM, io.open(EN / "chapters/99-literatura.tex", encoding="utf-8").read())
-    cited_elsewhere = set()
-    if SR_MODE:
-        # the shared bibliography lives in latex/; untranslated chapters still cite from there
-        done = {f.name for f in (LATEX / "chapters").glob("*.tex")}
-        for f in (EN / "chapters").glob("*.tex"):
-            if f.name not in done and f.name != "99-literatura.tex":
-                cited_elsewhere |= keys(CITE, io.open(f, encoding="utf-8").read())
-
     problems = 0
     for name, s in [("cites dropped since HEAD", oc - cc), ("labels dropped since HEAD", ol - cl),
-                    ("UNCITED bibitems", bib - cc - cited_elsewhere), ("cited with no bibitem", cc - bib)]:
+                    ("UNCITED bibitems", bib - cc), ("cited with no bibitem", cc - bib)]:
         if s:
             print(f"{name}: {sorted(s)}")
             problems += len(s)

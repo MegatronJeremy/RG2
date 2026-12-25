@@ -7,8 +7,7 @@ direction. Two of chapter 4's result plots and the frame-overview diagram were u
 
     py check_float_refs.py [--sr]
 
---sr checks latex-sr/ instead; labels of chapters not yet translated are taken from latex/ so refs to
-them are not reported as dangling.
+--sr checks latex-sr/ instead. Each edition stands alone: a label in the other one does not count.
 """
 import io
 import re
@@ -23,29 +22,20 @@ REF = re.compile(r"\\ref\{((?:fig|tab):[A-Za-z0-9:_-]+)\}")
 
 
 def main() -> int:
-    labels, refs, other = {}, set(), {}
+    labels, refs = {}, set()
     for f in sorted(CH.glob("*.tex")):
         t = io.open(f, encoding="utf-8").read()
         for m in LABEL.finditer(t):
             labels[m.group(1)] = f.name
         refs |= set(REF.findall(t))
 
-    if SR_MODE:
-        done = {f.name for f in CH.glob("*.tex")}
-        for f in sorted((TEZA / "latex" / "chapters").glob("*.tex")):
-            if f.name not in done:
-                for m in LABEL.finditer(io.open(f, encoding="utf-8").read()):
-                    other[m.group(1)] = f.name
     orphans = sorted((k, v) for k, v in labels.items() if k not in refs)
-    dangling = sorted(refs - set(labels) - set(other))
+    dangling = sorted(refs - set(labels))
 
     for k, v in orphans:
         print(f"  unreferenced: {k:<30} defined in {v}")
     for k in dangling:
         print(f"  DANGLING ref: {k}")
-    if SR_MODE:
-        pend = sorted(refs & set(other))
-        print(f"  {len(pend)} ref(s) to untranslated chapters (resolve to ?? until translated): {pend}")
     print(f"{len(labels)} float labels, {len(orphans)} unreferenced, {len(dangling)} dangling")
     return 1 if orphans or dangling else 0
 
