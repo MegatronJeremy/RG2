@@ -113,7 +113,7 @@ Mere se dve stvari, cena u vremenu grafičkog procesora i sličnost slike sa ref
 
 FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
 
-Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, a kvalitet je meren samo iz pogleda niz atrijum. Zato za ta vremena rasipanje nije poznato.
+Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum.
 
 \paragraph{Kretanje.} Mirna slika ne pokazuje treperenje ni kašnjenje slike za pokretom. Zato se uz tri prethodne koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
 
@@ -180,7 +180,7 @@ Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavlj
   \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu.
   \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije i senke prvog postupka ne.
   \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
-  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije u merenju nije popravilo nijednu meru kvaliteta, a koštalo je dvostruko više nego kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
+  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije u merenju nije popravilo kvalitet, a koštalo je dvostruko više nego kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
 \end{itemize}
 
 Granice do kojih zaključci važe navedene su u Odeljku~\ref{sec:ogranicenja}.
