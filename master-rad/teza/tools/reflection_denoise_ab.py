@@ -18,6 +18,7 @@ REPO_ROOT = THESIS_DIR.parent / "Snowstorm-Engine"          # the engine submodu
 OUT = THESIS_DIR / "tools" / "reflection_denoise_results.json"
 
 ITERATIONS = (0, 3)
+POSE_TOLERANCE = 1e-4  # per pos/rot component, quality-motion's own same-route check
 
 
 def load_engine_script(name: str):
@@ -29,6 +30,11 @@ def load_engine_script(name: str):
 
 def arm_env(qm, iterations: int) -> dict:
     return {**qm.qb.TECHNIQUES["all-rt"], "SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS": str(iterations)}
+
+
+def same_poses(a: dict, b: dict, frames) -> bool:
+    return all(abs(x - y) <= POSE_TOLERANCE
+               for f in frames for x, y in zip(a[f]["pos"] + a[f]["rot"], b[f]["pos"] + b[f]["rot"]))
 
 
 def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
@@ -43,7 +49,7 @@ def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
             raise RuntimeError(f"route capture failed at iterations {n} ({device or 'no device'})")
         if first_poses is None:
             first_poses = poses
-        elif poses != first_poses:
+        elif not same_poses(poses, first_poses, frames):
             raise RuntimeError("the two arms were captured at different route poses")
         devices.add(device)
         for f in frames:
@@ -54,7 +60,8 @@ def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
                     raise RuntimeError(f"reference capture failed for route frame {f}")
                 refs[f] = img
         r = qm.evaluate(imgs, refs, names)
-        if r["flip"] is None:
+        # evaluate() averages whatever has a value and flip stays None after its first failure
+        if any(p["flip"] is None for p in r["perFrame"]) or any(p["tflip"] is None for p in r["perPair"]):
             raise RuntimeError("FLIP unavailable")
         arms[str(n)] = {k: r[k] for k in ("flip", "psnr", "ssim", "tflip", "perFrame")}
         print(f"  FLIP={r['flip']:.4f} PSNR={r['psnr']:.2f} SSIM={r['ssim']:.4f}")

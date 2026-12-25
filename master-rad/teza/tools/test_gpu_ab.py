@@ -36,27 +36,59 @@ class Floors(unittest.TestCase):
         self.assertEqual((len(scores), device), (15, "gpu"))
 
 
+def fake_motion(pose_offset=0.0, flip_fails_after=None):
+    """quality-motion with synthetic captures. The second arm's poses are moved by pose_offset; FLIP
+    returns None from call number flip_fails_after on, like the engine's after a failed evaluate."""
+    qm = refl.load_engine_script("quality-motion")
+    seen, calls = [], []
+
+    def capture(env, out_base, exe, root, timeout, layer, scene, frames, maxframes):
+        seen.append((env, scene))
+        off = 2.0 if env["SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS"] == "0" else 4.0
+        dx = pose_offset if len(seen) > 1 else 0.0
+        poses = {f: {"pos": [f + dx, 0.0, 0.0], "rot": [0.0, 0.0, 0.0]} for f in frames}
+        return {f: BASE + off for f in frames}, poses, "gpu"
+
+    def flip(a, b):
+        calls.append(1)
+        if flip_fails_after is not None and len(calls) > flip_fails_after:
+            return None
+        return float(np.mean(np.abs(a - b)) / 255)
+
+    qm.run_motion_capture = capture
+    qm.capture_motion_reference = lambda *a, **k: (BASE.copy(), "gpu", False)
+    qm.qb.flip = flip
+    return qm, seen, calls
+
+
+def measure(qm):
+    with tempfile.TemporaryDirectory() as tmp:
+        return refl.measure(qm, Path("x"), Path("y"), Path(tmp))
+
+
 class ReflectionAB(unittest.TestCase):
     def test_arms_differ_only_in_iterations_and_score_against_reference(self):
-        qm = refl.load_engine_script("quality-motion")
-        seen = []
-
-        def capture(env, out_base, exe, root, timeout, layer, scene, frames, maxframes):
-            seen.append((env, scene))
-            off = 2.0 if env["SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS"] == "0" else 4.0
-            return {f: BASE + off for f in frames}, {f: f for f in frames}, "gpu"
-
-        qm.run_motion_capture = capture
-        qm.capture_motion_reference = lambda *a, **k: (BASE.copy(), "gpu", False)
-        qm.qb.flip = lambda a, b: float(np.mean(np.abs(a - b)) / 255)
-        with tempfile.TemporaryDirectory() as tmp:
-            r = refl.measure(qm, Path("x"), Path("y"), Path(tmp))
+        qm, seen, _ = fake_motion()
+        r = measure(qm)
         self.assertAlmostEqual(r["iterations"]["0"]["flip"], 2 / 255)
         self.assertAlmostEqual(r["iterations"]["3"]["flip"], 4 / 255)
         self.assertGreater(r["iterations"]["0"]["psnr"], r["iterations"]["3"]["psnr"])
         (a, scene), (b, _) = seen
         self.assertEqual({k for k in a if a[k] != b[k]}, {"SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS"})
         self.assertTrue(scene.endswith("Sponza-Motion.world"))
+
+    def test_pose_tolerance_is_quality_motions(self):
+        measure(fake_motion(pose_offset=1e-6)[0])
+        with self.assertRaisesRegex(RuntimeError, "different route poses"):
+            measure(fake_motion(pose_offset=1e-3)[0])
+
+    def test_flip_failing_partway_is_refused(self):
+        qm, _, calls = fake_motion()
+        measure(qm)
+        total = len(calls)
+        for good in (total // 2 + 3, total - 1):  # inside the second arm; its very last call
+            with self.assertRaisesRegex(RuntimeError, "FLIP unavailable"):
+                measure(fake_motion(flip_fails_after=good)[0])
 
 
 if __name__ == "__main__":
