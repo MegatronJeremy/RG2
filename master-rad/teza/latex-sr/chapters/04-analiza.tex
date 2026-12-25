@@ -89,7 +89,7 @@ omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), p
 ta\v{c}kasta svetla renderuju bez senke. Senke sa pra\'cenjem zraka nemaju takvo ograni\v{c}enje i prate svako svetlo, pa
 svaka tehnika u Tabeli~\ref{tab:quality} osim \texttt{all-RT} stoji na slabijoj osnovi senki
 nego renderer bez tog ograni\v{c}enja, \v{s}to ide u korist strane sa pra\'cenjem zraka. Efekat je ograni\v{c}en i
-mali: sama tehnika senki pomera PSNR za 0.65 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
+mali: sama tehnika senki pomera PSNR za 0.66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
 a FLIP za 0.024 od 0.349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
 osvetljenje, a ne ovo ograni\v{c}enje.
 
@@ -225,15 +225,15 @@ rastu monotono, iako AMD po\v{c}inje vi\v{s}e i br\v{z}e raste, pa se razlika po
 \begin{tikzpicture}
 \begin{axis}[xbar, bar width=5pt, width=0.62\textwidth, height=9.5cm,
   xlabel={odnos AMD / NVIDIA (GPU ms)},
-  xmin=0, xmax=2.2, y dir=reverse,
-  ytick={0,...,15}, yticklabels from table={data/passcost-vendor.dat}{pass},
+  xmin=0, xmax=2.5, y dir=reverse,
+  ytick=data, yticklabels from table={data/passcost-vendor.dat}{pass},
   yticklabel style={font=\footnotesize}, tick label style={font=\small},
   label style={font=\small}, grid=major, grid style={black!12},
   nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed,
     /pgf/number format/precision=2}]
 \addplot[fill=black!18, draw=black!55] table[col sep=tab, x=ratio, y expr=\coordindex]
   {data/passcost-vendor.dat};
-\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,16);
+\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
 \end{axis}
 \end{tikzpicture}
 \caption[Odnos cene po prolazu izme\dj{}u proizvo\dj a\v{c}a]{Cena svakog prolaza na AMD podeljena cenom istog prolaza
@@ -299,11 +299,12 @@ a ne gotova slika.}
 
 Globalno osvetljenje je jedini od \v{c}etiri efekta koji znatno menja sliku.
 Pojedina\v{c}no uklju\v{c}ivanje senki, ambijentalne okluzije ili refleksija pomera kona\v{c}nu sliku za prosek od
-2.1 do 2.5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 23.9, faktor
+2.1 do 2.5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 24.4, faktor
 deset. Bafer
 ambijentalne okluzije je skoro beo preko ve\'ceg dela frejma jer je atrijum Sponze otvoren, pa je
-okluzija ograni\v{c}ena na svodove arkada i podno\v{z}ja stubova. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
-ali nosi preliv boja (crvene i zelene zavese koje boje kamen pored sebe) koji konstantan ambijent ne mo\v{z}e da reprodukuje.
+okluzija ograni\v{c}ena na useke: li\v{s}\'ce, nabore zavesa i ivice na kojima se povr\v{s}ine spajaju. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
+ali nosi ono \v{s}to konstantan ambijent ne mo\v{z}e da reprodukuje:
+toplu svetlost odbijenu pod lukove i na pod du\v{z} poruba zavesa.
 
 \paragraph{Dva upozorenja ograni\v{c}avaju odnose izme\dj{}u proizvo\dj a\v{c}a.} Prvo je da oni nisu svojstva
 \v{s}ejdera. Tri a-trous reda na Slici~\ref{fig:vendor-ratio} su jedan \v{s}ejder pokrenut tri puta sa
@@ -549,8 +550,8 @@ denoisera \v{c}ita se iz njegovih sopstvenih timestamp opsega, a ne iz A/B celog
 \texttt{GIDenoise} à-trous iteracije ukupno ko\v{s}taju \perfDenoiseAMD{} ms na 9070 XT i
 \perfDenoiseNV{} ms na 5070 (Tabela~\ref{tab:pass-cost}), naspram bud\v{z}eta celog frejma blizu devet
 milisekundi, a jeftine su delom jer rade u polovini rezolucije. Uklju\v{c}ivanje i isklju\v{c}ivanje denoisera
-i oduzimanje ukupnih vrednosti celog frejma daje oko 0.07 ms, \v{s}to ne treba navoditi: manje je od
-rasipanja izme\dj{}u pokretanja identi\v{c}ne konfiguracije, pa meri \v{s}um, a ne filter.
+u sweep-u broja zraka pomera ukupno vreme celog frejma za 0.16 ms (3.69 na 3.85 ms). To je jedan par
+pokretanja sa ranije revizije engine-a od vremena po opsezima, pa se navode opsezi.
 
 Debug prikazi 6 i 7 izoluju filter od svega ostalog na slici, prikazuju\'ci bafer GI iradijanse u polovini
 rezolucije kakvog ga trace ostavlja i posle temporalne akumulacije plus à-trous, pre nego \v{s}to se
@@ -599,7 +600,7 @@ opravdana brojem registara nije automatski dobitak i mora se meriti po proizvo\d
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
 \caption[GI iradijansa pre i posle rekonstrukcije]{GI iradijansa u polovini rezolucije pre (levo) i posle (desno) temporalne akumulacije i
 a-trous filtera, pre upsample-a i kompozicije (\texttt{render.debugview} 6 i 7). Levo je
-zrnasti signal od jednog zraka, desno isti bafer posle rekonstrukcije.}
+zrnasti signal od dva zraka, desno isti bafer posle rekonstrukcije.}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
@@ -628,8 +629,8 @@ stabilnosti.}
 Engine implementira rasterske screen-space osnovne linije za ambijentalnu okluziju i refleksije (SSAO, SSR;
 Odeljak~\ref{sec:efekti}), pa je poređenje sa re\v{s}enjima prikazanim u
 Glavi~\ref{ch:pregled} A/B na istoj sceni sa istom kamerom, koje izla\v{z}e slu\v{c}ajeve s kojima screen-space metoda
-strukturno ne mo\v{z}e da izađe na kraj: okludere i reflektore van ekrana i disokluziju
-(Slika~\ref{fig:rt-vs-ss}). Pozicioniranje naspram produkcijskih sistema (Lumen, RTXGI, ReSTIR) je
+strukturno ne mo\v{z}e da izađe na kraj: okludere i reflektore koji su van ekrana ili
+skriveni iza bli\v{z}e geometrije (Slika~\ref{fig:rt-vs-ss}). Pozicioniranje naspram produkcijskih sistema (Lumen, RTXGI, ReSTIR) je
 kvalitativno: doprinos je integrisana, izmerena, otvoreno licencirana implementacija sa ray query-jem,
 a ne sistem koji nadma produkcijsko re\v{s}enje za globalno osvetljenje.
 
@@ -664,9 +665,9 @@ ve\'cina ovih tehnika, pa dve preklopljene trake nisu dve nerazlu\v{c}ive
 tehnike. Ponovljivost je otprilike 0.0024 FLIP, daleko u\v{z}a od bilo koje ovde nacrtane trake, pa su
 razlike izme\dj{}u grupisanih ta\v{c}aka stvarne \v{c}ak i kad im se opsezi skoro potpuno preklapaju.
 Rasipanje je i samo deo rezultata: raster ide od \qRasterFlipLo{} do \qRasterFlipHi{}
-zavisno od kadriranja, dok RT GI ostaje u \qRtGiFlipLo{}--\qRtGiFlipHi{}. Tehnike koje
-re\v{s}avaju indirektno osvetljenje su ta\v{c}nije u proseku i ujedna\v{c}enije preko scene, \v{s}to
-sam prosek ne pokazuje.}
+zavisno od kadriranja, dok RT GI ostaje u \qRtGiFlipLo{}--\qRtGiFlipHi{}. RT GI i all-RT su
+ta\v{c}niji u proseku i ujedna\v{c}eniji preko gledi\v{s}ta, dok je SSGI ta\v{c}niji od rastera a ipak se
+ra\v{s}iruje vi\v{s}e, \v{s}to sam prosek ne pokazuje.}
 \label{fig:quality-spread}
 \end{figure}
 
@@ -698,7 +699,7 @@ metrikama celog frejma screen-space i ray-traced AO i refleksije su skoro izjedn
 i SSR naspram RT refleksija, razlikuju se za manje od 0.01 u FLIP-u), jer su doprinosi okluzije i refleksije
 mali na nivou celog frejma. Snimljen kroz debug prikaz koji izoluje samo
 AO \v{c}lan, gledi\v{s}te atrijuma ima medijanu AO
-od 255 od 255, tj. nikakvu okluziju, a samo 14.1\% (SSAO) i 17.6\% (RT AO) piksela pada
+od 254 (SSAO) i 255 (RT AO) od 255, tj. gotovo nikakvu okluziju, a samo 14.1\% (SSAO) i 17.6\% (RT AO) piksela pada
 ispod 240. Efekat koji ostavlja pet \v{s}estina frejma netaknutim ne mo\v{z}e mnogo da pomeri prosek celog frejma,
 kako god da se ra\v{c}una. Prednost pra\'cenja zraka je ta\v{c}nost van ekrana, koju prosek celog frejma
 ne izoluje. Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} je izoluju
@@ -826,7 +827,7 @@ na njoj.
 \centering
 \includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
 \caption[Scena kori\v{s}\'cena za merenja kretanja]{\texttt{Sponza-Motion.world}: test scena
-sa \v{c}etiri rotiraju\'ca objekta dodata u visini o\v{c}iju du\v{z} glavnog broda, ovde vidljiva kao bledi kubovi i
+sa \v{c}etiri rotiraju\'ca objekta dodata u visini o\v{c}iju du\v{z} glavnog broda, od kojih se tri ovde vide kao bledi kubovi, uz
 senke koje bacaju na pod. Postoje da bi se kretali objekti, a ne samo kamera:
 filter sa reprojekcijom mo\v{z}e da prati stati\v{c}nu scenu pod kretanjem kamere samo preko dubine, dok
 okluder koji se nezavisno kre\'ce prisiljava filter da odbaci istoriju.}
@@ -834,7 +835,7 @@ okluder koji se nezavisno kre\'ce prisiljava filter da odbaci istoriju.}
 \end{figure}
 
 Prelet fiksne rute, snimanje frejmova du\v{z} nje i ocenjivanje svakog naspram konvergiranog path trace-a
-istog trenutka je protokol koji je BMFR uspostavio za animirane sekvence
+istog trenutka je protokol koji BMFR koristi za animirane sekvence
 \cite{koskela2019bmfr}. On proizvodi upozorenje o metodi pre ikakve \v{c}injenice o rendereru: preko
 jedanaest tehnika, FLIP po frejmu meren na ovaj na\v{c}in korelira sa stati\v{c}kim FLIP-om iz
 Odeljka~\ref{sec:poredjenje} sa $r = +0.99$, skoro isto merenje uzeto dvaput. Konvergirani
@@ -1005,7 +1006,7 @@ Slika~\ref{fig:occupancy-cliff} crta za\v{s}to dve permutacije zavr\v{s}avaju ta
 43 registra. Zauzetost je stepenasta funkcija upotrebe registara, jer se registri alociraju u fiksnim
 blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen tom zaokru\v{z}enom naviše
 alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
-delu razlikuje u upotrebi registara za faktor 1.5 (59 do 87) bez cene u paralelizmu. Preko 96
+delu razlikuje u upotrebi registara za faktor 1.5 (58 do 87) bez cene u paralelizmu. Preko 96
 broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
 ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda gejt
 na zauzetosti, a ne direktno na broju registara, i delovanje na pove\'canje registara samo kad

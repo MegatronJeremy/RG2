@@ -16,7 +16,7 @@ Jedini deo od klju\v{c}nog zna\v{c}aja za RT putanju je bindless model deskripto
 
 Renderer je organizovan kao \texttt{RenderGraph}: prolazi se dodaju redom, svaki deklari\v{s}e teksture koje \v{c}ita i pi\v{s}e, a graf iz tih deklaracija izvodi i Vulkan barijere rasporeda izme\dj{}u njih i DAG zavisnosti (\texttt{BuildDependencies}). Redosled deklaracije je po konstrukciji ispravan topolo\v{s}ki redosled, pa izvedene ivice nikad ne menjaju \v{s}ta je ispravno, ve\'c samo \v{s}ta bi bilo slobodno za preme\v{s}tanje. Svako merenje u ovom radu izvr\v{s}ava se u redosledu deklaracije.
 
-Graf mo\v{z}e i da rasporeduje prema tim ivicama umesto da ih samo sledi: lance sa pra\'cenjem zraka grupi\v{s}e u jedan neprekinut compute niz, da bi se blok mogao premestiti na asinhroni red. Obe polovine su izgra\dj{}ene i obe su izmerene kao neto negativne: samo preure\dj{}ivanje pomera vreme celog frejma za 0.2\%, unutar raspona izme\dj{}u pokretanja, a asinhroni red ko\v{s}ta $+0.675$ ms, $+4.1\%$, jer ra\v{c}vanje, spajanje i prenosi vlasni\v{s}tva nad porodicom redova prema\v{s}uju 1.1\% rasterskog posla koji je na raspolaganju za preklapanje. Grupisanje compute posla je standardan savet za koji ovaj frejm nema \v{c}ime da se isplati, pa obe zastavice ostaju isklju\v{c}ene, a raspored je mogu\'cnost grafa, a ne svojstvo bilo kog broja iz Glave~\ref{ch:analiza}. DAG iza njega nosi jedno upozorenje koje vredi navesti jer bi ograni\v{c}ilo svaku budu\'cu upotrebu: prate se samo teksture, pa prolaz koji dira strukturu ubrzanja, bindless tabelu ili bafer ima stvaran zahtev za redosledom koji nijedna ivica ne bele\v{z}i. CVar \texttt{render.graph.dumpdeps} prijavljuje koji prolazi izgledaju neograni\v{c}eno, \v{c}ime ta praznina ostaje vidljiva umesto latentna.
+Graf mo\v{z}e i da rasporeduje prema tim ivicama umesto da ih samo sledi: lance sa pra\'cenjem zraka grupi\v{s}e u jedan neprekinut compute niz, da bi se blok mogao premestiti na asinhroni red. Obe polovine su izgra\dj{}ene i obe su izmerene kao neto negativne: samo preure\dj{}ivanje pomera vreme celog frejma za 0.2\%, unutar raspona izme\dj{}u pokretanja, a asinhroni red ko\v{s}ta $+0.675$ ms, $+4.1\%$ na RX 9060 XT, jer ra\v{c}vanje, spajanje i prenosi vlasni\v{s}tva nad porodicom redova prema\v{s}uju 1.1\% rasterskog posla koji je na raspolaganju za preklapanje. Grupisanje compute posla je standardan savet za koji ovaj frejm nema \v{c}ime da se isplati, pa obe zastavice ostaju isklju\v{c}ene, a raspored je mogu\'cnost grafa, a ne svojstvo bilo kog broja iz Glave~\ref{ch:analiza}. DAG iza njega nosi jedno upozorenje koje vredi navesti jer bi ograni\v{c}ilo svaku budu\'cu upotrebu: prate se samo teksture, pa prolaz koji dira strukturu ubrzanja, bindless tabelu ili bafer ima stvaran zahtev za redosledom koji nijedna ivica ne bele\v{z}i. CVar \texttt{render.graph.dumpdeps} prijavljuje koji prolazi izgledaju neograni\v{c}eno, \v{c}ime ta praznina ostaje vidljiva umesto latentna.
 
 Svaki prolaz je obavijen imenovanim GPU timestamp opsegom (\texttt{BeginGpuScope}), a ta imena su redovi Tabele~\ref{tab:pass-cost} u Glavi~\ref{ch:analiza}, pa su struktura grafa i najfinija raspolo\v{z}iva granularnost merenja jedno te isto. Cene po efektu u Tabeli~\ref{tab:cena} namerno su grublje, razlike celog frejma umesto o\v{c}itavanja opsega, jer podrazumevana putanja senki nema sopstveni opseg.
 
@@ -222,8 +222,9 @@ Pravci dolaze iz spatiotemporal blue noise-a \cite{wolfe2022stbn}, po dve dekore
   \draw[->, black!65] (0,0) -- (2.72,2.83);
   \draw[->, black!65] (0,0) -- (3.08,2.22);
   \draw[->, black!65] (0,0) -- (2.36,2.06);
-  \draw[<->, black!45] (2.62,2.72) arc (46:38:3.6);
-  \node[font=\scriptsize, black!55] at (3.02,2.52) {$\theta/2$};
+  \draw[black!45, densely dotted] (0,0) -- (48.8:3.57) (0,0) -- (34.5:3.57);  % cone edges
+  \draw[<->, black!45] (48.8:2.4) arc (48.8:41.6:2.4);                        % axis to edge
+  \node[font=\scriptsize, black!55] at (54:2.45) {$\theta/2$};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Uzorkovanje konusa meke senke]{Meke senke: iz ta\v{c}ke $P$ zraci se uzorkuju uniformno po prostornom uglu unutar konusa pod kojim izvor vidi oko pravca $L$, sa poluuglom $\theta/2$ odre\dj{}enim polupre\v{c}nikom izvora $r$ i rastojanjem. Udeo neblokiranih zraka daje penumbru.}
@@ -315,9 +316,9 @@ Sjajne refleksije se aproksimiraju pomeranjem svakog zraka unutar konusa \v{c}ij
   \draw[thick] (-2.7,0) -- (2.7,0);
   \draw[->, thick] (0,0) -- (0,2.2) node[above] {$N$};
   \draw[->, black!55] (-2.05,2.05) -- (0,0); \node[font=\scriptsize] at (-1.55,1.35) {$V$};
-  \foreach \a in {50,62,74} \draw[->, black!65] (0,0) -- (\a:2.15);
-  \draw[dashed] (0,0) -- (62:2.3) node[above right, font=\scriptsize] {$R$};
-  \node[font=\scriptsize, align=center] at (2.0,1.05) {konus\\(hrapavost)};
+  \foreach \a in {33,45,57} \draw[->, black!65] (0,0) -- (\a:2.15);
+  \draw[dashed] (0,0) -- (45:2.3) node[above right, font=\scriptsize] {$R$};
+  \node[font=\scriptsize, align=center] at (2.35,0.75) {konus\\(hrapavost)};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Reflektovani pravac i konus hrapavosti]{Refleksije: reflektovani pravac $R$ vektora pogleda $V$ oko normale $N$. Glatka povr\v{s}ina daje jedan o\v{s}tar zrak, a gruba uzorkuje konus oko $R$.}
@@ -330,7 +331,7 @@ Slika~\ref{fig:refl-onoff} pokazuje doprinos prolaza. Variranje \texttt{render.r
 \centering
 \includegraphics[width=0.48\textwidth]{figures/refl_off.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/refl_rt.png}
-\caption[Refleksije isklju\v{c}ene naspram refleksija pra\'cenjem zraka]{Bez refleksija (levo) naspram sa njima (desno), ise\v{c}eno na zlatni konac na draperiji pod uglom bliskim klize\'cem, gde je Fresnelov doprinos najve\'ci. Ise\v{c}eno iz istog razloga kao Slika~\ref{fig:ao-composited}: preko celog frejma prolaz vredi 3.3 nivoa od 255, a ovde 11.8. Dodaje se konac koji iz ravne boje prelazi u ne\v{s}to sa metalnim sjajem koji se menja dok se povr\v{s}ina okre\'ce. Vredi re\'ci \v{s}ta ova slika ne mo\v{z}e da poka\v{z}e, jer to ograni\v{c}ava efekat u ovoj sceni, a ne u tehnici: Sponza nema ogledalsku povr\v{s}inu, pa bafer refleksija vra\'ca ne\v{s}to spekulara od skoro svakog materijala, a prepoznatljivu reflektovanu sliku ni od jednog.}
+\caption[Refleksije isklju\v{c}ene naspram refleksija pra\'cenjem zraka]{Bez refleksija (levo) naspram sa njima (desno), ise\v{c}eno na zlatni konac na draperiji pod uglom bliskim klize\'cem, gde je Fresnelov doprinos najve\'ci. Ise\v{c}eno iz istog razloga kao Slika~\ref{fig:ao-composited}: preko celog frejma prolaz vredi 3.3 nivoa od 255, a ovde 11.8. Menja se ton konca: pra\'cena refleksija okolne geometrije zamenjuje svetliji spekular iz cube mape okru\v{z}enja, pa ostaje tamnija, toplija zlatna boja. Vredi re\'ci \v{s}ta ova slika ne mo\v{z}e da poka\v{z}e, jer to ograni\v{c}ava efekat u ovoj sceni, a ne u tehnici: Sponza nema ogledalsku povr\v{s}inu, pa prepoznatljiva slika koju \v{c}ist ogledalski zrak upi\v{s}e u bafer refleksija (reljef lava u podu, Slika~\ref{fig:refl-cone}, levo) sti\v{z}e u gotov frejm samo kao slab spekularni \v{c}lan.}
 \label{fig:refl-onoff}
 \end{figure}
 
@@ -371,7 +372,7 @@ Slika~\ref{fig:gi-onoff} prikazuje scenu bez globalnog osvetljenja pra\'cenjem z
 \vspace{6pt}
 
 \includegraphics[width=0.82\textwidth]{figures/gi_on.png}
-\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem: jedan difuzni indirektni odskok daje prelivanje boja i punjenje u senkama.}
+\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem: bez njega senke puni ravan ambijentalni \v{c}lan, a sa jednim pra\'cenim difuznim odskokom zatvoreni delovi ostaju tamniji.}
 \label{fig:gi-onoff}
 \end{figure}
 
