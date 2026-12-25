@@ -87,6 +87,10 @@ try {
         Step 'configure the engine (first time: slow)' { py Scripts/Generate-Solution.py }
     }
     Step 'build the engine' { cmake --build build --config Debug }
+    # Fills the cold shader cache: at the pinned engine a capture does not wait for shader compiles, so the
+    # first one can miss the pass under test (engine #542). Not a Step: its result and exit code are ignored.
+    Write-Host "`n=== warm-up (result ignored) ==="
+    & { $ErrorActionPreference = 'Continue'; py Scripts/quality-bench.py --fresh-ref }
     Step 'quality-bench' { py Scripts/quality-bench.py --update-baseline --fresh-ref }
     Step 'quality-motion' { py Scripts/quality-motion.py --update-baseline --fresh-ref }
 

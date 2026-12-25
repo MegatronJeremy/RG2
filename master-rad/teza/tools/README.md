@@ -22,7 +22,7 @@ Traze pravi GPU (Vulkan), pa se ne mogu pokrenuti na CI-ju.
 
 | Skripta | GPU | Sta radi |
 |---|---|---|
-| `run_gpu.ps1` | da | azurira klon, build-uje endzin (prvi put ga i konfigurise), snima quality baseline-e i pokrece merne skripte i `thesis_shots.py`; staje na prvom neuspelom koraku, a tek kad svi prodju commit-uje i gura rezultate na granu `thesis-gpu-run` u oba repozitorijuma. Sme da se pokrene ponovo. `stride_sweep.py` ne pokrece |
+| `run_gpu.ps1` | da | azurira klon, build-uje endzin (prvi put ga i konfigurise), greje kes sejdera jednim prolazom `quality-bench.py` ciji se ishod zanemaruje, snima quality baseline-e i pokrece merne skripte i `thesis_shots.py`; staje na prvom neuspelom koraku, a tek kad svi prodju commit-uje i gura rezultate na granu `thesis-gpu-run` u oba repozitorijuma. Sme da se pokrene ponovo. `stride_sweep.py` ne pokrece |
 
 ```
 powershell -ExecutionPolicy Bypass -File master-rad/teza/tools/run_gpu.ps1
