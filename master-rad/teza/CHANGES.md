@@ -157,4 +157,9 @@ Ispravljene tvrdnje (engine 638503a3, čitano iz koda, bez pokretanja):
 - Disokluzija: temporalni korak filtera proverava samo dubinu (ne i normalu); TAA ima proveru dubine, ali je podrazumevano isključena (`render.taa.depth_reject` 0) i oslanja se na odsecanje prema susedima.
 - Piksel sa manje od 4 slike istorije uzima veću od temporalne i prostorne varijanse, ne samo prostornu.
 
-Englesko izdanje nije menjano.
+- Listing `lst:atrous`, težina po dubini: član sa `dzdx` ne postoji u engine-u; razlika linearne dubine deli se dubinom piksela i množi konstantom (`GIDenoise.comp.hlsl`). Isti pogrešan red bio je i u `latex/` (stariji od ovog teksta) i ispravljen je u oba izdanja.
+- Nerazmotana petlja u `GIDenoise.comp` je petlja po redovima mreže 5x5, ne po iteracijama (svaka iteracija je zaseban prolaz).
+- Upit zraka vraća i rastojanje do pogotka (tekst i crtež `fig:hitresolve`).
+- Varijansa je drugi momenat umanjen za kvadrat prvog.
+
+Englesko izdanje menjano je samo u redu listinga.

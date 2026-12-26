@@ -105,20 +105,20 @@ Pode\v{s}avanje \texttt{render.omm} je podrazumevano uklju\v{c}eno. Tada ise\v{c
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/omm_classify.png}
-\caption[Mapa neprozirnosti jednog ise\v{c}enog trougla]{Mapa neprozirnosti za jedan trougao ise\v{c}enog materijala iz scene Sponza. \textbf{Levo:} providnost teksture svedena na dve vrednosti, belo gde zrak poga\dj{}a, a crno gde prolazi. \textbf{Desno:} trougao podeljen na \ommTotal{} mikrotrouglova. Samo \ommUnknown{} njih se\v{c}e ivicu rupe i ostaje nepoznato, pa se za \ommHwPct\% trougla odlu\v{c}uje bez alfa testa. Mikrotrougao je neproziran ili proziran samo ako se sla\v{z}u svi uzorci u njemu. Zato mapa menja brzinu obilaska, a ne njegov rezultat. U legendi \emph{hardver} zna\v{c}i da odlu\v{c}uje grafi\v{c}ka kartica, a \emph{any-hit test} je alfa test.}
+\caption[Mapa neprozirnosti jednog ise\v{c}enog trougla]{Mapa neprozirnosti za jedan trougao ise\v{c}enog materijala iz scene Sponza. \textbf{Levo:} providnost teksture svedena na dve vrednosti, belo gde zrak poga\dj{}a, a crno gde prolazi. \textbf{Desno:} trougao podeljen na \ommTotal{} mikrotrouglova; neprozirno je ovde prikazano tamno. Samo \ommUnknown{} njih se\v{c}e ivicu rupe i ostaje nepoznato, pa se za \ommHwPct\% trougla odlu\v{c}uje bez alfa testa. Mikrotrougao je neproziran ili proziran samo ako se sla\v{z}u svi uzorci u njemu. Zato mapa menja brzinu obilaska, a ne njegov rezultat. U legendi \emph{hardver} zna\v{c}i da odlu\v{c}uje grafi\v{c}ka kartica, a \emph{any-hit test} je alfa test.}
 \label{fig:omm}
 \end{figure}
 
 \paragraph{Upit zraka i pronala\v{z}enje pogo\dj{}ene povr\v{s}ine.} Ma\v{s}ina koristi ekstenzije \texttt{VK\_KHR\_acceleration\_structure} i \texttt{VK\_KHR\_ray\_query}, uz \texttt{VK\_KHR\_deferred\_host\_operations}, koju izgradnja zahteva. Zasebnu proto\v{c}nu obradu za pra\'cenje zraka (eng. ray tracing pipeline) ne koristi. Zrak se prati upitom zraka (eng. ray query): to je objekat \texttt{RayQuery} unutar obi\v{c}nog compute ili piksel programa.
 
-Kod proto\v{c}ne obrade za pra\'cenje zraka, svakoj geometriji pripada program koji se poziva na pogodak, a veza se zadaje u tabeli (eng. shader binding table). Upit zraka to nema. Vra\'ca samo redni broj primerka, redni broj trougla i polo\v{z}aj pogotka unutar trougla (baricentri\v{c}ne koordinate). Program sam dolazi do povr\v{s}ine (Slika~\ref{fig:hitresolve}). Po rednom broju primerka \v{c}ita zapis \texttt{GeoRecord} iz tabele. Zapis sadr\v{z}i adrese bafera temena i indeksa, materijal i redne brojeve tekstura. Alfa test koji \v{c}ita ovu tabelu koriste sva \v{c}etiri efekta. Refleksije i GI dodatno ra\v{c}unaju boju pogo\dj{}ene povr\v{s}ine, kroz zajedni\v{c}ke funkcije \texttt{ResolveHit} i \texttt{ShadeSurfaceHit} u fajlu \texttt{RTHitShading.hlsli}. Tako jedan program radi sa svim mre\v{z}ama u sceni.
+Kod proto\v{c}ne obrade za pra\'cenje zraka, svakoj geometriji pripada program koji se poziva na pogodak, a veza se zadaje u tabeli (eng. shader binding table). Upit zraka to nema. Vra\'ca samo redni broj primerka, redni broj trougla, rastojanje do pogotka i polo\v{z}aj pogotka unutar trougla (baricentri\v{c}ne koordinate). Program sam dolazi do povr\v{s}ine (Slika~\ref{fig:hitresolve}). Po rednom broju primerka \v{c}ita zapis \texttt{GeoRecord} iz tabele. Zapis sadr\v{z}i adrese bafera temena i indeksa, materijal i redne brojeve tekstura. Alfa test koji \v{c}ita ovu tabelu koriste sva \v{c}etiri efekta. Refleksije i GI dodatno ra\v{c}unaju boju pogo\dj{}ene povr\v{s}ine, kroz zajedni\v{c}ke funkcije \texttt{ResolveHit} i \texttt{ShadeSurfaceHit} u fajlu \texttt{RTHitShading.hlsli}. Tako jedan program radi sa svim mre\v{z}ama u sceni.
 
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, font=\small, node distance=4mm,
   box/.style={draw, rounded corners, align=left, inner sep=4pt, text width=4.4cm},
   src/.style={box, fill=black!12}]
-  \node[src] (hit) {\textbf{Pogo\dj{}eni trougao}\\\footnotesize primerak, trougao, baricentri\v{c}ne koordinate};
+  \node[src] (hit) {\textbf{Pogo\dj{}eni trougao}\\\footnotesize primerak, trougao, rastojanje, baricentri\v{c}ne koordinate};
   \node[box, below=8mm of hit] (rec) {\textbf{Zapis \texttt{GeoRecord}}\\\footnotesize adrese bafera, materijal, brojevi tekstura};
   \node[box, right=16mm of rec] (idx) {\textbf{Bafer indeksa}\\\footnotesize tri indeksa temena trougla};
   \node[box, below=8mm of rec] (vtx) {\textbf{Bafer temena}\\\footnotesize atributi tri temena, interpolirani};
@@ -175,7 +175,7 @@ Ma\v{s}ina zadr\v{z}ava i senke dobijene mapom senki (eng. shadow map), to jest 
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_map.png}\\{\small shadow mapa (raster)}
+\includegraphics[width=\linewidth]{figures/shadow_map.png}\\{\small mapa senki (raster)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/shadow_rt.png}\\{\small senke pra\'cenjem zraka}
@@ -206,7 +206,7 @@ while (q.Proceed())                       // alpha-test cutout candidates
 bool shadowed = (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT);
 \end{lstlisting}
 
-Senke imaju dva nivoa kvaliteta, koje bira pode\v{s}avanje \texttt{render.shadow.soft}. Tvrda senka baca jedan zrak pravo ka svetlu. Meka baca dva zraka (konstanta \texttt{SHADOW\_RAY\_COUNT}) u razli\v{c}ite ta\v{c}ke izvora, pa usrednji pogotke. Tako nastaje polusenka (eng. penumbra), prelaz izme\dj{}u osvetljenog i zaklonjenog. Zraci se biraju ravnomerno unutar konusa pod kojim izvor vidi osen\v{c}ena ta\v{c}ka (Slika~\ref{fig:shadow}). Poluugao konusa za sunce je polovina njegovog ugaonog pre\v{c}nika (\texttt{render.shadow.sun\_angle\_deg}). Za lokalno svetlo polupre\v{c}nika $r$ (\texttt{render.shadow.source\_radius}) na rastojanju $d$ on iznosi $\arcsin(r/d)$. Zato ve\'ci ili bli\v{z}i izvor daje mek\v{s}u ivicu. Ovakav izbor zraka daje istu polusenku kao referentno pra\'cenje putanja i kod \v{s}irokih konusa.
+Senke imaju dva nivoa kvaliteta, koje bira pode\v{s}avanje \texttt{render.shadow.soft}. Za tvrdu senku prati se jedan zrak pravo ka svetlu, a za meku dva zraka (konstanta \texttt{SHADOW\_RAY\_COUNT}) u razli\v{c}ite ta\v{c}ke izvora, \v{c}iji se pogoci usrednje. Tako nastaje polusenka (eng. penumbra), prelaz izme\dj{}u osvetljenog i zaklonjenog. Zraci se biraju ravnomerno unutar konusa pod kojim izvor vidi osen\v{c}ena ta\v{c}ka (Slika~\ref{fig:shadow}). Poluugao konusa za sunce je polovina njegovog ugaonog pre\v{c}nika (\texttt{render.shadow.sun\_angle\_deg}). Za lokalno svetlo polupre\v{c}nika $r$ (\texttt{render.shadow.source\_radius}) na rastojanju $d$ on iznosi $\arcsin(r/d)$. Zato ve\'ci ili bli\v{z}i izvor daje mek\v{s}u ivicu. Ovakav izbor zraka daje istu polusenku kao referentno pra\'cenje putanja i kod \v{s}irokih konusa.
 
 Pravci zraka dolaze iz unapred pripremljenog \v{s}uma koji je ravnomerno raspore\dj{}en i po slici i kroz vreme (eng. spatiotemporal blue noise) \cite{wolfe2022stbn}. Tako dva zraka po slici vremenom pokriju ceo izvor, pa akumulacija dobije glatku polusenku (Odeljci~\ref{sec:denoising} i~\ref{sec:taa}). Nezavisan slu\v{c}ajan broj u svakoj slici bio bi slabiji, jer daje \v{s}um koji se sporo usrednjuje. Svako svetlo dobija svoje brojeve, pa se njihove gre\v{s}ke ne sabiraju. Cena u prolazu unapred je \(+0{,}088\) ms, \v{s}to je ispod praga materijalnosti iz Odeljka~\ref{sec:cena}.
 
@@ -265,7 +265,7 @@ Merenja ovo ne pokazuju. Na putanji kamere sa dva prolaza stohasti\v{c}ka varija
 
 \subsection{Ambijentalna okluzija (AO)}
 
-Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Ra\v{c}una je compute program \texttt{AO.comp.hlsl} u polovini rezolucije. Svaki piksel iz dubine odredi svoju ta\v{c}ku u prostoru i baci \texttt{render.ao.rays} kratkih zraka (podrazumevano 2, najvi\v{s}e 16). Pravci su raspore\dj{}eni po poluloptoj oko normale, gu\v{s}\'ce prema normali. Zraci dose\v{z}u do \texttt{render.ao.radius} i staju kod prvog pogotka. Pogodak zatamnjuje za \texttt{1 - saturate(t / AORadius)}, gde je $t$ rastojanje, pa bli\v{z}i zaklon zatamnjuje vi\v{s}e. Rezultat se mno\v{z}i sa \texttt{render.ao.intensity} (Listing~\ref{lst:ao}). Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
+Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Ra\v{c}una je compute program \texttt{AO.comp.hlsl} u polovini rezolucije. Svaki piksel iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2, najvi\v{s}e 16). Pravci su raspore\dj{}eni po poluloptoj oko normale, gu\v{s}\'ce prema normali. Zraci dose\v{z}u do \texttt{render.ao.radius} i staju kod prvog pogotka. Pogodak zatamnjuje za \texttt{1 - saturate(t / AORadius)}, gde je $t$ rastojanje, pa bli\v{z}i zaklon zatamnjuje vi\v{s}e. Rezultat se mno\v{z}i sa \texttt{render.ao.intensity} (Listing~\ref{lst:ao}). Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
 
 \begin{figure}[tbp]
 \centering
@@ -302,7 +302,7 @@ Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmera
   \foreach \a in {30,60,90,120,150} \draw[->, black!60] (0,0) -- (\a:1.9);
   \draw[fill=black!12] (0.85,0.55) rectangle (1.3,1.25);
   \draw[thin] (1.3,1.1) -- (2.05,1.6);
-  \node[font=\scriptsize, anchor=west] at (2.05,1.6) {okluder};
+  \node[font=\scriptsize, anchor=west] at (2.05,1.6) {zaklon};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Uzorkovanje poluloptom za AO]{AO: iz ta\v{c}ke $P$ nekoliko kratkih zraka ide u polulopti oko normale $N$. Udeo zraka koji pogode zaklon unutar zadatog polupre\v{c}nika daje zatamnjenje.}
@@ -413,7 +413,7 @@ Filter mo\v{z}e da su\v{z}ava jezgro i prema rastojanju do pogotka, ali je ta te
 \subsection{Temporalna akumulacija}
 \label{sec:temporalna}
 
-Temporalni korak (\texttt{GITemporal.comp.hlsl}) spaja novi rezultat sa rezultatom iz pro\v{s}lih slika. Za svaki piksel pomo\'cu vektora kretanja nalazi gde je ista ta\v{c}ka bila u prethodnoj slici (\texttt{prev\_uv = uv - velocity}). Ako je ta ta\v{c}ka bila van ekrana ili je njena dubina znatno druga\v{c}ija, istorija se odbacuje. Ina\v{c}e se nova vrednost me\v{s}a sa istorijom sa te\v{z}inom \texttt{max(alphaMin, 1 / historyLength)}. Du\v{z}ina istorije raste do 32 slike. Zato tek otkriven piksel uzima gotovo samo novu vrednost, a star piksel prosek mnogo slika. Iz istih podataka prate se prvi i drugi momenat svetline, \v{c}ija razlika daje varijansu, meru \v{s}uma. Dok piksel ima manje od \v{c}etiri slike istorije, uzima se ve\'ca od ove varijanse i varijanse suseda u prozoru $7\times7$.
+Temporalni korak (\texttt{GITemporal.comp.hlsl}) spaja novi rezultat sa rezultatom iz pro\v{s}lih slika. Za svaki piksel pomo\'cu vektora kretanja nalazi gde je ista ta\v{c}ka bila u prethodnoj slici (\texttt{prev\_uv = uv - velocity}). Ako je ta ta\v{c}ka bila van ekrana ili je njena dubina znatno druga\v{c}ija, istorija se odbacuje. Ina\v{c}e se nova vrednost me\v{s}a sa istorijom sa te\v{z}inom \texttt{max(alphaMin, 1 / historyLength)}. Du\v{z}ina istorije raste do 32 slike. Zato tek otkriven piksel uzima gotovo samo novu vrednost, a star piksel prosek mnogo slika. Iz istih podataka prate se prvi i drugi momenat svetline, a varijansa, mera \v{s}uma, jeste drugi momenat umanjen za kvadrat prvog. Dok piksel ima manje od \v{c}etiri slike istorije, uzima se ve\'ca od ove varijanse i varijanse suseda u prozoru $7\times7$.
 
 Uz to se istorija odseca prema rasponu vrednosti $3\times3$ suseda u trenutnoj slici. Raspon je \v{s}irok dok piksel miruje, a uzak kad se kre\'ce. Time se spre\v{c}avaju tragovi iza pokretnih ivica i u refleksijama, gde provera dubine nije dovoljna. Ovo nije deo izvornog SVGF filtera.
 
@@ -444,12 +444,12 @@ Prostorni korak (\texttt{GIDenoise.comp.hlsl}) je \`a-trous filter iz SVGF. Svak
 \label{fig:atrous}
 \end{figure}
 
-Svaki uzorak ima tri te\v{z}ine za ivice (Listing~\ref{lst:atrous}): po normali, po dubini i po svetlini. Te\v{z}ina po svetlini zavisi od varijanse, \v{s}to je glavna ideja SVGF filtera. Gde je signal \v{s}umovit, filter ja\v{c}e zamu\'cuje, a gde se ve\'c smirio \v{c}uva detalje. Isklju\v{c}ivanje ove te\v{z}ine (\texttt{LumaPhi = 0}) daje obi\v{c}an bilateralni filter, koji u Glavi~\ref{ch:analiza} slu\v{z}i za pore\dj{}enje.
+Svaki uzorak ima tri te\v{z}ine za ivice (Listing~\ref{lst:atrous}): po normali, po dubini (razlika u odnosu na udaljenost piksela) i po svetlini. Te\v{z}ina po svetlini zavisi od varijanse, \v{s}to je glavna ideja SVGF filtera. Gde je signal \v{s}umovit, filter ja\v{c}e zamu\'cuje, a gde se ve\'c smirio \v{c}uva detalje. Isklju\v{c}ivanje ove te\v{z}ine (\texttt{LumaPhi = 0}) daje obi\v{c}an bilateralni filter, koji u Glavi~\ref{ch:analiza} slu\v{z}i za pore\dj{}enje.
 
 \needspace{12\baselineskip}
 \begin{lstlisting}[caption={Te\v{z}ine za ivice u \`a-trous filteru (HLSL).}, label={lst:atrous}]
 float w_n = pow(saturate(dot(N, N_tap)), K_NORMAL);              // normal
-float w_z = exp(-abs(z - z_tap) / (K_DEPTH * abs(dzdx) + 1e-4)); // depth
+float w_z = exp(-abs(z - z_tap) / max(z, 1e-4) * K_DEPTH);       // relative linear depth
 float w_l = exp(-abs(lum - lum_tap) /                            // variance-guided luminance
                 (LUMA_PHI * sqrt(varBlur) + 1e-4));
 float w   = w_n * w_z * w_l * kernel[dy + 2] * kernel[dx + 2];   // combined tap weight
@@ -467,7 +467,7 @@ Ova implementacija se od rada razlikuje na \v{c}etiri mesta. Ona su va\v{z}na za
 \item provera ivica po varijansi mo\v{z}e da se isklju\v{c}i.
 \end{itemize}
 
-Na grafi\v{c}koj kartici program radi u grupama niti (eng. wavefront). Broj grupa koje mogu da rade istovremeno zavisi od toga koliko registara (eng. vector general-purpose registers, VGPR) svaka tro\v{s}i. Zato i izbor u izvornom kodu koji ne menja sliku mo\v{z}e da promeni brzinu. U programu \texttt{GIDenoise.comp} spoljna petlja po iteracijama nije razmotana (eng. unrolled). Na kartici RX 9070 XT program tako tro\v{s}i 58 registara, ne prebacuje ih u sporiju memoriju i radi u punih 16 od 16 grupa. Razmotana petlja bi tra\v{z}ila 191 registar i dozvolila samo 8 od 16 grupa (Tabela~\ref{tab:occupancy}).
+Na grafi\v{c}koj kartici program radi u grupama niti (eng. wavefront). Broj grupa koje mogu da rade istovremeno zavisi od toga koliko registara (eng. vector general-purpose registers, VGPR) svaka tro\v{s}i. Zato i izbor u izvornom kodu koji ne menja sliku mo\v{z}e da promeni brzinu. U programu \texttt{GIDenoise.comp} spoljna petlja, koja ide po redovima mre\v{z}e $5\times5$, namerno nije razmotana (eng. unrolled). Zato se u registrima istovremeno dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara, ne prebacuje ih u sporiju memoriju i radi u punih 16 od 16 grupa. Razmotana petlja bi tra\v{z}ila 191 registar i dozvolila samo 8 od 16 grupa (Tabela~\ref{tab:occupancy}).
 
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
 \label{sec:taa}
