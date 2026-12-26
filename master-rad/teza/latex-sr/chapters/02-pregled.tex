@@ -1,36 +1,42 @@
 \chapter{Pregled literature i postoje\'cih re\v{s}enja}
 \label{ch:pregled}
 
-U ovoj glavi su opisane teorijske osnove, Vulkan ekstenzije za pra\'cenje zraka, razlozi za hibridni pristup, postoje\'ca re\v{s}enja u realnom vremenu i postupci za uklanjanje \v{s}uma.
+U ovoj glavi su opisane teorijske osnove praćenja zraka i njegova podrška u interfejsu Vulkan. Zatim su
+opisana postojeća rešenja za senke, ambijentalnu okluziju, refleksije i globalno osvetljenje, kao i
+postupci za uklanjanje šuma. Na kraju su pregledane srodne studije i istaknuta praznina koju ovaj rad
+popunjava.
 
 
-\section{Rasterizacija naspram pra\'cenja zraka}
+\section{Rasterizacija naspram praćenja zraka}
 \label{sec:rastervsrt}
 
-Rasterizacija projektuje svaki trougao na ravan slike i vidljivost razre\v{s}ava baferom dubine. To je
-operacija nad tokom podataka koja se dobro preslikava na GPU hardver, ali obra\dj uje jedan trougao po
-jedan, bez pristupa ostatku scene, pa ne mo\v{z}e prirodno da odgovori na pitanje \quotedblbase{}\v{s}ta je
-jo\v{s} vidljivo iz ove ta\v{c}ke\textquotedblright{}. Pra\'cenje zraka (ray tracing) umesto toga ba\v{c}a zrake u scenu i
-nalazi njihove najbli\v{z}e preseke \cite{moller1997raytri}, a transport svetlosti procenjuje uzorkovanjem
-\cite{pharr2016pbrt}. Time se razre\v{s}ava vidljivost izme\dj u proizvoljnih ta\v{c}aka, \v{s}to zahtevaju
-indirektno osvetljenje, refleksije i okluzija, po ceni obilaska strukture po zraku i \v{s}uma uzorkovanja.
+Rasterizacija prenosi svaki trougao scene na ravan slike. Koji je trougao najbliži kameri određuje bafer
+dubine, odnosno tabela koja za svaki piksel pamti najmanje rastojanje. Grafički procesor ovo radi veoma
+brzo, ali obrađuje jedan po jedan trougao. Zato pri senčenju jednog piksela nema pristup ostatku scene i
+ne može da utvrdi šta se vidi iz neke druge tačke.
 
-Zajedni\v{c}ka referenca za oba pristupa je jedna\v{c}ina renderovanja \cite{kajiya1986rendering}. Zapisana preko
-radijanse, ona deli
-izlaznu radijansu $L_o$ u ta\v{c}ki $\mathbf{x}$ u pravcu $\omega_o$ na emitovanu radijansu i reflektovani
-integral preko hemisfere $\Omega$, pri \v{c}emu je radijansa energija svetlosti po jedinici projektovane
-povr\v{s}ine i jedinici prostornog ugla, fizi\v{c}ka veli\v{c}ina koju piksel na kraju skladi\v{s}ti:
+Praćenje zraka (eng. ray tracing) radi obrnuto. Iz tačke se u scenu šalje zrak, to jest poluprava u
+zadatom pravcu, i traži se njegov najbliži presek sa trouglovima \cite{moller1997raytri}. Količina
+svetlosti koja dolazi iz svih pravaca zatim se procenjuje uzorkovanjem, odnosno slanjem ograničenog broja
+zraka \cite{pharr2016pbrt}. Time se može utvrditi vidljivost između bilo koje dve tačke, što je potrebno za
+senke, ambijentalnu okluziju, refleksije i indirektno osvetljenje. Cena je dvostruka: svaki zrak mora da
+pretraži scenu, a mali broj uzoraka daje šum.
+
+Oba pristupa rešavaju isti problem, koji opisuje jednačina renderovanja \cite{kajiya1986rendering}. Ona
+koristi radijansu, to jest jačinu svetlosti koja iz neke tačke ide u određenom pravcu. Izlazna radijansa
+$L_o$ u tački $\mathbf{x}$ u pravcu $\omega_o$ je zbir emitovane i odbijene svetlosti:
 \begin{equation}
 L_o(\mathbf{x}, \omega_o) = L_e(\mathbf{x}, \omega_o) + \int_{\Omega}
 f_r(\mathbf{x}, \omega_i, \omega_o)\, L_i(\mathbf{x}, \omega_i)\, (\omega_i \cdot \mathbf{n})\,
 \mathrm{d}\omega_i,
 \label{eq:rendering}
 \end{equation}
-gde je $f_r$ BRDF, $L_i$ dolazna radijansa, a $\mathbf{n}$ normala povr\v{s}i.
-Rasterizacija efikasno razre\v{s}ava emitovani i direktni \v{c}lan projekcijom, ali integral zahteva
-dolaznu radijansu iz svih pravaca, dakle vidljivost u celoj sceni, \v{s}to rasterizacija ne mo\v{z}e da
-izrazi, a pra\'cenje zraka procenjuje uzorkovanjem. Hibridni renderer koristi svaki pristup tamo gde je
-jak (Slika~\ref{fig:rastervsrt}) \cite{akenine2018rtr}.
+gde je $L_e$ svetlost koju površina sama emituje, a $L_i$ svetlost koja do nje dolazi iz pravca
+$\omega_i$. Funkcija $f_r$, poznata kao BRDF, opisuje koliki deo dolazne svetlosti materijal odbija u
+pravcu $\omega_o$. Vektor $\mathbf{n}$ je normala površine, a integral ide po hemisferi $\Omega$ iznad nje.
+Rasterizacija lako računa emitovanu i direktnu svetlost. Integral, međutim, zahteva podatak o tome šta se
+vidi iz tačke u svim pravcima. Hibridni pristup zato svaki postupak koristi tamo gde je jak
+(Slika~\ref{fig:rastervsrt}) \cite{akenine2018rtr}.
 
 \begin{figure}[tbp]
 \centering
@@ -62,11 +68,11 @@ piksel u scenu do najbli\v{z}eg preseka).}
 \section{Strukture ubrzanja: BVH, TLAS/BLAS}
 \label{sec:accel-pregled}
 
-Testiranje svakog zraka protiv svakog trougla je $O(\text{zraka} \times \text{trouglova})$ i bezizlazno na
-razmeri scene, pa pra\'cenje zraka zavisi od prostorne strukture ubrzanja. Standardna je hijerarhija
-grani\v{c}nih zapremina (BVH): stablo ugnje\v{z}denih grani\v{c}nih kutija \v{c}iji obilazak silazi samo u kutije u
-koje zrak zaista ulazi, \v{s}to o\v{c}ekivanu cenu po zraku svodi na pribli\v{z}no logaritamsku u broju
-trouglova (Slika~\ref{fig:bvh}).
+Kada bi se svaki zrak proveravao sa svakim trouglom, vreme bi raslo sa proizvodom broja zraka i broja
+trouglova. Za scene sa stotinama hiljada trouglova to nije izvodljivo. Zato se koristi prostorna struktura
+ubrzanja, najčešće hijerarhija graničnih zapremina (eng. bounding volume hierarchy, BVH). To je stablo
+ugnježdenih kutija, u kome svaka kutija obuhvata sve trouglove ispod sebe. Obilazak stabla ulazi samo u
+kutije koje zrak seče (Slika~\ref{fig:bvh}).
 
 \begin{figure}[tbp]
 \centering
@@ -94,7 +100,7 @@ trouglova (Slika~\ref{fig:bvh}).
   \end{scope}
 
   \begin{scope}[xshift=7.2cm, yshift=0.35cm]
-    \node[font=\small] at (1.6,3.65) {stablo koje obilazi};
+    \node[font=\small] at (1.6,3.65) {stablo koje se obilazi};
     \node[hit]  (a)  at (1.6,3.0) {A};
     \node[hit]  (b)  at (0.6,2.0) {B};
     \node[skip] (c)  at (2.6,2.0) {C};
@@ -109,31 +115,30 @@ trouglova (Slika~\ref{fig:bvh}).
       {senka\v{c}eno = kutija u koju se ulazi, testirana\\isprekidano = nikad otvoreno};
   \end{scope}
 \end{tikzpicture}
-\caption[Kako hijerarhija grani\v{c}nih zapremina u\v{s}tedi rad]{Hijerarhija grani\v{c}nih zapremina nad \v{c}etiri trougla.
-Svaka kutija obuhvata sve ispod sebe, pa zrak koji proma\v{s}i kutiju ne mo\v{z}e pogoditi ni\v{s}ta unutar nje i
-celo podstablo se presko\v{c}i bez ijednog testa trougla. Ovde zrak ulazi u A i B, a proma\v{s}i C, pa testira jedan
-trougao umesto \v{c}etiri. Prave hijerarhije su dublje i \v{s}ire, \v{s}to taj odnos pretvara u pribli\v{z}no
-logaritamsku umesto linearne cene, a dva GPU-a se razlikuju po tome ko obilazi stablo, a ne po njegovom
-obliku (Slika~\ref{fig:traversal}).}
+\caption[Kako hijerarhija graničnih zapremina štedi rad]{Hijerarhija graničnih zapremina nad četiri trougla.
+Svaka kutija obuhvata sve ispod sebe. Zrak koji promaši kutiju ne može pogoditi ništa unutar nje, pa se ceo
+taj deo stabla preskače. Ovde zrak ulazi u kutije A i B, a promašuje C, pa se testira jedan trougao umesto
+četiri. Prave hijerarhije su dublje, i tada broj testova raste približno logaritamski sa brojem trouglova.}
 \label{fig:bvh}
 \end{figure}
 
-Koliko dobro dato stablo radi zavisi od toga gde su postavljene podele, koje se biraju
-heuristikom cene (naj\v{c}e\v{s}\'ce heuristikom povr\v{s}ine, koja favorizuje podele nakon kojih je malo verovatno da zrak
-u\dj e u oba deteta). Na ovom hardveru stablo gradi drajver i on bira heuristiku, pa to nije parametar koji ovaj rad
-postavlja.
+Koliko je stablo dobro zavisi od toga kako su trouglovi podeljeni po kutijama. Podele se obično biraju
+heuristikom površine, koja bira podelu kod koje zrak retko ulazi u obe kutije potomka. Na hardveru koji se
+ovde koristi stablo gradi drajver, pa heuristika nije parametar ovog rada.
 
-Na dana\v{s}njim GPU testovi zrak-kutija i zrak-trougao rade u fiksnoj hardverskoj funkciji, \v{s}to
-\v{c}ini zrak po pikselu pristupa\v{c}nim u realnom vremenu. Koliki je deo \emph{obilaska} oko tih testova tako\dj e
-fiksna funkcija, razlikuje se po proizvo\dj a\v{c}u, a dva GPU-a ocenjena u glavi~\ref{ch:analiza} nalaze se na
-suprotnim stranama te granice (Slika~\ref{fig:traversal}): NVIDIA RT jezgra obilaze hijerarhiju u hardveru
-\cite{nvidia_turing}, dok se na AMD RDNA arhitekturama petlja obilaska izvr\v{s}ava \v{s}ejder instrukcijama koje
-izdaju hardverske testove preseka \cite{amd_rdna_isa}, pa obilazak sa sen\v{c}enjem deli iste izvr\v{s}ne resurse.
-To je strukturni razlog da se \emph{o\v{c}ekuje} da isti \v{s}ejder ko\v{s}ta razli\v{c}ito na dva proizvo\dj a\v{c}a, a ne
-pripisivanje uzroka. Odeljak~\ref{sec:cena} meri odnos cene po prolazu AMD/NVIDIA koji u konfiguraciji
-\texttt{+gi} obuhvata raspon od \perfRatioMin{} do \perfRatioMax{}, pa razlika nije jedan globalni faktor
-takta. Ova evaluacija ne izoluje koliki deo te razlike poti\v{c}e od ovog mehanizma, a koliki od takta,
-ke\v{s}a ili drajvera.
+Savremeni grafički procesori testove zraka sa kutijom i sa trouglom izvode u posebnom hardveru. Zbog toga
+je u realnom vremenu moguć bar jedan zrak po pikselu. Proizvođači se razlikuju po tome koliko je posebnim
+hardverom pokriven sam obilazak stabla. Kartice iz Glave~\ref{ch:analiza} nalaze se na suprotnim stranama
+te granice (Slika~\ref{fig:traversal}). NVIDIA RT jezgra obilaze hijerarhiju u hardveru
+\cite{nvidia_turing}. Na AMD RDNA arhitekturama petlju obilaska izvršava program za senčenje (eng.
+shader), to jest mali program koji radi na grafičkom procesoru \cite{amd_rdna_isa}. RDNA4 udvostručuje
+brzinu testova preseka i koristi čvorove sa osam kutija, ali obilaskom i dalje upravlja program
+\cite{clamchowder2025rdna4}.
+
+Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To je očekivanje, a ne objašnjenje
+izmerenih razlika. Odeljak~\ref{sec:cena} pokazuje da je odnos cene prolaza AMD i NVIDIA u konfiguraciji
+\texttt{+gi} između \perfRatioMin{} i \perfRatioMax{}, pa razlika nije jedan stalan faktor. Ovo vrednovanje
+ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
 
 \begin{figure}[tbp]
 \centering
@@ -142,7 +147,7 @@ ke\v{s}a ili drajvera.
   fixed/.style={unit, fill=black!8}]
   \begin{scope}
     \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA (RT jezgra)};
-    \node[unit] (sm) at (1.9,2.5) {SM / \v{s}ejder};
+    \node[unit] (sm) at (1.9,2.5) {SM: program\\za senčenje};
     \node[fixed, below=12mm of sm, minimum height=14mm, text width=2.4cm] (rtc)
       {RT jezgro:\\obilazak \emph{i} preseci};
     \draw[->] ([xshift=-9mm]sm.south) -- node[left, font=\scriptsize] {1 zrak} ([xshift=-9mm]rtc.north);
@@ -150,27 +155,28 @@ ke\v{s}a ili drajvera.
   \end{scope}
   \begin{scope}[xshift=6.6cm]
     \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA (ray query)};
-    \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU / \v{s}ejder:\\petlja obilaska};
+    \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU: petlja\\obilaska};
     \node[fixed, below=12mm of cu, text width=2.4cm] (isect) {jedinica preseka};
     \draw[->] ([xshift=-9mm]cu.south) -- node[left, font=\scriptsize] {po \v{c}voru} ([xshift=-9mm]isect.north);
     \draw[<-] ([xshift=9mm]cu.south) -- node[right, font=\scriptsize] {rezultat} ([xshift=9mm]isect.north);
   \end{scope}
 \end{tikzpicture}
-\caption[Gde se nalazi petlja obilaska]{Preseci zrak-kutija i zrak-trougao su fiksna funkcija na obe
-arhitekture, a razlika je u tome ko vodi petlju obilaska. Na NVIDIA-i je petlja tako\dj e u hardveru, pa \v{s}ejder
-predaje zrak i \v{c}eka pogodak, dok se na RDNA arhitekturama petlja izvr\v{s}ava u \v{s}ejderu, koji po pose\'cenom \v{c}voru
-poziva jedinicu preseka, pa obilazak tro\v{s}i iste izvr\v{s}ne resurse kao sen\v{c}enje. Dijagram obja\v{s}njava
-za\v{s}to se razlika u ceni o\v{c}ekuje, ne koliko je velika.}
+\caption[Gde se nalazi petlja obilaska]{Testovi preseka zraka sa kutijom i sa trouglom su na obe arhitekture
+izvedeni u posebnom hardveru. Razlika je u tome ko vodi petlju koja obilazi stablo. Na NVIDIA karticama to
+radi RT jezgro, pa program za senčenje preda zrak i čeka pogodak. Na AMD karticama petlju izvršava sam
+program, koji za svaki čvor poziva jedinicu preseka. Obilazak tada troši iste resurse kao senčenje. SM i CU
+su osnovne računske jedinice grafičkog procesora.}
 \label{fig:traversal}
 \end{figure}
 
-Vulkan izla\v{z}e BVH kao dvonivosku strukturu: struktura ubrzanja donjeg nivoa (BLAS) sadr\v{z}i trouglove
-mre\v{z}e u prostoru objekta, a struktura gornjeg nivoa (TLAS) sadr\v{z}i instance, od kojih je svaka
-transformacija koja upu\'cuje na BLAS. Podela omogu\'cava da vi\v{s}e instanci deli jedan BLAS i da se TLAS, koji
-se menja dok se objekti kre\'cu, ponovo gradi po frejmu dok te\v{z}i BLAS ostaje (Slika~\ref{fig:tlasblas}).
-Svaka od njih mo\v{z}e se potpuno izgraditi iznova (najbolji kvalitet obilaska) ili osve\v{z}iti (refit: opsezi
-kutija se a\v{z}uriraju za male deformacije, jeftinije ali slabijeg kvaliteta). Dinami\v{c}ke scene biraju
-izme\dj u to dvoje u svakom frejmu.
+Vulkan izlaže BVH u dva nivoa. Struktura donjeg nivoa (eng. bottom-level acceleration structure, BLAS)
+sadrži trouglove jednog objekta, u njegovim sopstvenim koordinatama. Struktura gornjeg nivoa (eng.
+top-level acceleration structure, TLAS) sadrži instance, to jest položaje objekata u sceni. Zahvaljujući
+ovoj podeli više instanci može da deli jedan BLAS (Slika~\ref{fig:tlasblas}). Kada se objekti pomeraju,
+ponovo se gradi samo mali TLAS, a veliki BLAS ostaje isti. Struktura se može izgraditi iznova, što daje
+najbolje stablo, ili samo osvežiti (eng. refit). Osvežavanje menja granice postojećih kutija, pa je
+jeftinije, ali stablo postepeno gubi na kvalitetu. Dinamičke scene zato u svakoj slici biraju između ta
+dva postupka.
 
 \begin{figure}[tbp]
 \centering
@@ -181,7 +187,7 @@ izme\dj u to dvoje u svakom frejmu.
   \node[inst, right=10mm of i0] (i1) {Instance 25--28\\\footnotesize \v{c}etiri rotiraju\'ca objekta};
   \begin{scope}[on background layer]
     \node[draw, dashed, rounded corners, fit=(i0)(i1), inner sep=7pt,
-          label=above:{\small TLAS: 29 instanci (ponovna izgradnja u \quotedblbase{}prljavom\textquotedblright{} frejmu)}] (tlas) {};
+          label=above:{\small TLAS: 29 instanci (gradi se ponovo kada se nešto pomeri)}] (tlas) {};
   \end{scope}
   \node[blas, below=17mm of i0] (bA) {25 BLAS-ova\\\footnotesize po jedan za svaku mre\v{z}u};
   \node[blas, below=17mm of i1] (bB) {1 BLAS\\\footnotesize deli se 4 puta};
@@ -191,153 +197,266 @@ izme\dj u to dvoje u svakom frejmu.
   \draw[->] ([xshift=3mm]i1.south) -- (bB);
   \draw[->] ([xshift=9mm]i1.south) -- (bB);
 \end{tikzpicture}
-\caption[Dvonivoska struktura ubrzanja (TLAS/BLAS)]{Dvonivoska struktura ubrzanja, sa izmerenim
-brojevima iz scene \texttt{Sponza-Motion.world}: TLAS sadr\v{z}i 29 instanci (transformaciju i pokaziva\v{c} na
-BLAS) nad 26 BLAS-ova, jer \v{c}etiri rotiraju\'ca objekta dele istu mre\v{z}u, a svaka od 25 stati\v{c}nih mre\v{z}a ima
-svoju. BLAS \v{c}uva geometriju u lokalnom prostoru.}
+\caption[Dvonivoska struktura ubrzanja (TLAS/BLAS)]{Dvonivoska struktura ubrzanja za scenu
+\texttt{Sponza-Motion.world}. Gornji nivo (TLAS) sadrži 29 instanci, od kojih svaka ima transformaciju i
+pokazivač na jedan BLAS. Donji nivo ima 26 struktura. Svaka od 25 nepomičnih mreža ima svoju, a četiri
+rotirajuća objekta dele jednu.}
 \label{fig:tlasblas}
 \end{figure}
 
-\section{Pra\'cenje zraka u Vulkanu: RT pipeline naspram ray query}
+\section{Praćenje zraka u Vulkanu: protočna obrada i upit zraka}
 \label{sec:vulkanrt}
 
-Pra\'cenje zraka u Vulkanu po\v{c}iva na tri ekstenzije: \texttt{VK_KHR_acceleration_structure} za izgradnju
-i upravljanje BVH-om, i dva na\v{c}ina da se protiv njega trasira, \texttt{VK_KHR_ray_tracing_pipeline} i
-\texttt{VK_KHR_ray_query} \cite{khronos_rayquery}. Ray tracing pipeline je prirodna struktura za pun path tracer:
-on daje hardversko raspore\dj ivanje zraka i rekurziju, po ceni namenskih stupnjeva (ray generation, closest-hit,
-any-hit, miss, intersection) i tabele vezivanja \v{s}ejdera (shader binding table). Ta tabela je pretraga na strani GPU-a koja
-govori hardveru koji hit \v{s}ejder da izvr\v{s}i za svaki komad geometrije, i mora da se gradi i usagla\v{s}ava
-sa scenom. Inline ray query umesto toga izla\v{z}e objekat \texttt{RayQuery} upotrebljiv iz bilo kog postoje\'ceg
-stupnja \v{s}ejdera: \v{s}ejder sam izvr\v{s}ava petlju obilaska, bez tabele vezivanja i bez rekurzije
-(Tabela~\ref{tab:pipeline-vs-rayquery}). Ovaj rad koristi ray query jer su efekti ograni\v{c}ena dopuna
-postoje\'ceg rasterizacionog renderera, a ne samostalan tracer, kako je obrazlo\v{z}eno u
-odeljku~\ref{sec:rendergraph}.
+Vulkan je programski interfejs za rad sa grafičkim procesorom. Praćenje zraka u njemu počiva na tri
+ekstenzije \cite{khronos_rayquery}. Ekstenzija \texttt{VK_KHR_acceleration_structure} gradi strukture
+ubrzanja. Druge dve, \texttt{VK_KHR_ray_tracing_pipeline} i \texttt{VK_KHR_ray_query}, daju dva različita
+načina da se zrak prati (Tabela~\ref{tab:pipeline-vs-rayquery}).
+
+Prvi način je posebna protočna obrada za praćenje zraka (eng. ray tracing pipeline), to jest niz faza
+kroz koje prolazi svaki zrak. Jedna faza generiše zrake, a druge se pokreću kada zrak nešto pogodi ili
+promaši. Koji program se izvršava za koji objekat određuje tabela vezivanja (eng. shader binding table).
+Hardver sam raspoređuje zrake i podržava rekurziju, pa je ovo prirodan izbor za praćenje putanja (eng.
+path tracing). Tim nazivom označava se postupak koji svetlost prati kroz više uzastopnih odbijanja.
+
+Drugi način je upit zraka (eng. ray query). Bilo koji postojeći program za senčenje sam pokreće zrak,
+prolazi kroz preseke i odmah čita rezultat. Ne postoje ni tabela vezivanja ni rekurzija, pa je svako novo
+odbijanje nova iteracija petlje.
 
 \begin{table}[tbp]
-\caption[RT pipeline naspram inline ray query]{Ray tracing pipeline naspram inline ray query u Vulkanu.}
+\caption[Protočna obrada za praćenje zraka i upit zraka]{Protočna obrada za praćenje zraka (eng. ray tracing pipeline) naspram upita zraka (eng. ray query) u Vulkanu.}
 \label{tab:pipeline-vs-rayquery}
 \centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lll}
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Aspekt & RT pipeline & Ray query \\
+Osobina & Protočna obrada & Upit zraka \\
 \midrule
-Stupnjevi \v{s}ejdera    & namenski (raygen, hit, miss) & bilo koji postoje\'ci stupanj \\
-Tabela vezivanja     & obavezna & nije potrebna \\
-Rekurzija            & podr\v{z}ana & nije podr\v{z}ana \\
-Hardversko raspore\dj ivanje & da & ne (pozivalac pi\v{s}e petlju) \\
-Integracija          & zahteva zaseban pipeline & ume\'ce se u postoje\'ci prolaz \\
-Pogodno za           & pun path tracer & ograni\v{c}ene efekte na rasterizatoru \\
+Faze senčenja & posebne (generisanje, pogodak, promašaj) & bilo koja postojeća \\
+Tabela vezivanja & obavezna & nije potrebna \\
+Rekurzija & podržana & nije podržana \\
+Raspoređivanje zraka & radi ga hardver & petlju piše programer \\
+Uklapanje & traži zasebnu protočnu obradu & ubacuje se u postojeći prolaz \\
+Pogodno za & potpuno praćenje putanja & ograničene dopune rasterizacije \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-Hardversko raspore\dj ivanje zna\v{c}i da pipeline, a ne \v{s}ejder koji ga poziva, odlu\v{c}uje kada i u kakvom
-grupisanju se izvr\v{s}ava sen\v{c}enje pogodaka. NVIDIA izla\v{z}e eksplicitan oblik toga od generacije Ada
-nadalje kao promenu redosleda izvr\v{s}avanja \v{s}ejdera (shader execution reordering) \cite{nvidia_ada}, gde \v{s}ejder
-predaje rezultat obilaska drajveru i tra\v{z}i da se invokacije pregrupi\v{s}u po pogotku pre sen\v{c}enja.
-Inline upit nema nijedno: pozivalac vodi petlju i sen\v{c}i na licu mesta, pa zraci koji se razilaze unutar
-jednog talasa rade tempom najsporijeg.
+Razlika je najveća u tome kada se senči pogodak. Kod posebne protočne obrade hardver odlučuje o redosledu i
+grupisanju tih poslova. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
+shader execution reordering), kojom se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
+upita zraka program senči odmah. Grafički procesor niti izvršava u grupama koje rade zajedno (eng. wave),
+pa zraci različite dužine u istoj grupi čekaju najsporiji.
 
-\section{Za\v{s}to hibridni pristup i za\v{s}to ray query (a ne RT pipeline)}
+Uputstva proizvođača govore kada koji način odgovara. NVIDIA preporučuje upit zraka kada senčenje nije
+raznoliko, a posebnu protočnu obradu kada postoji više modela senčenja \cite{sjoholm2022bestpractices}.
+AMD za interfejs DirectX navodi da upit zraka najbolje radi u programima za računanje (eng. compute shader)
+\cite{amd2023rdnaguide}. To su programi koji ne crtaju geometriju, već samo računaju. Nijedno od ova dva
+uputstva ne navodi merenja.
 
-Vulkan nudi dva na\v{c}ina za pra\'cenje zraka: namenski ray tracing pipeline i inline ray query
-(\texttt{VK_KHR_ray_query}). Odeljak~\ref{sec:vulkanrt} ih poredi.
+Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga proizvođača test programa
+\cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
+sa drajverom 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok
+nisu pouzdano utvrdili. Blog nije recenziran. Ipak, on upozorava da AMD vremena iz ovog rada važe za upit
+zraka i ne moraju da važe za posebnu protočnu obradu.
 
-Ovaj rad koristi inline ray query iz razloga arhitektonske uklopljenosti: engine je rasterizacioni forward
-renderer, a inline upiti omogu\'cavaju da se svaki efekat ubaci kao obi\v{c}an compute ili fragment prolaz,
-bez preure\dj{}ivanja renderera oko ray tracing pipeline-a i njegove tabele vezivanja. Efekti se mogu
-dodavati jedan po jedan, \v{s}to odgovara hibridnom dizajnu u kome su zraci ciljani dodatak rasterizaciji, a
-ne primarna arhitektura. Cena je to \v{s}to se rad sa zracima ne mo\v{z}e preure\dj{}ivati izme\dj u invokacija
-\v{s}ejdera radi o\v{c}uvanja koherentnosti divergentnih putanja, i to \v{s}to rekurzija mora biti eksplicitna
-petlja, a ne \v{s}ejder koji pokre\'ce novi zrak. Efekti ovde su plitki (jedno odbijanje), pa je druga cena
-mala.
+Ovaj rad koristi upit zraka. Njegova mašina za iscrtavanje (eng. rendering engine) zasnovana je na
+rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki objekat senči čim se iscrta.
+Upit zraka se u takav program ubacuje kao obična dopuna jednog prolaza, bez preuređivanja i bez tabele
+vezivanja. Efekti se zato mogu dodavati jedan po jedan, a odeljak~\ref{sec:rendergraph} pokazuje gde se
+nalaze. Cena tog izbora je da se rad sa zracima ne može pregrupisati radi boljeg iskorišćenja procesora.
+Efekti ovde prate samo jedno odbijanje, pa nedostatak rekurzije malo smeta.
 
-\section{Postoje\'ca re\v{s}enja u realnom vremenu za GI i RT efekte}
+\section{Hibridni efekti i globalno osvetljenje u realnom vremenu}
 \label{sec:postojeca}
 
-Efekti implementirani ovde imaju dugu lozu aproksimacija u realnom vremenu
-(Tabela~\ref{tab:postojeca}), u dva nivoa. Porodica u prostoru ekrana implementirana je u ovom engine-u i
-merena uporedo sa putanjom pra\'cenja zraka u glavi~\ref{ch:analiza}, dok se voksel i probe metode
-pregledaju samo radi pozicioniranja: nisu ni implementirane ni mere se ovde. Prostorno-vremensko
-ponovno uzorkovanje rezervoara postoji u engine-u samo kao eksperimentalna opcija za globalno
-osvetljenje, podrazumevano isklju\v{c}ena i van merenja ovog rada. Ni o jednoj od ove tri porodice
-nema kvantitativne tvrdnje.
-
-Nivoi otkazuju na razli\v{c}ite na\v{c}ine. Metode u prostoru ekrana otkazuju zbog \emph{nedostaju\'ce informacije}:
-vide samo ono \v{s}to je trenutno na ekranu, pa je okluder ili reflektor van ekrana jednostavno odsutan, \v{s}to
-direktno pokazuje Slika~\ref{fig:ssvsrt-refl}, i to je klasa gre\v{s}ke koju ray query uklanja konsultovanjem
-prave scene. Voksel i probe metode vide celu scenu i otkazuju zbog \emph{rezolucije}: njihova reprezentacija
-sveta je grublja od efekta koji rekonstrui\v{s}u, \v{s}to se vidi kao curenje svetlosti kroz tanke zidove ili
-izgla\dj eno kontaktno zatamnjenje. Nikakvo uzorkovanje ne popravlja prvo, a finija re\v{s}etka, po
-cenu, ubla\v{z}ava drugo.
+Četiri efekta iz ovog rada dugo su računata samo približno (Tabela~\ref{tab:postojeca}). U tabeli su
+SSAO i HBAO postupci za ambijentalnu okluziju u prostoru ekrana, SSR za refleksije, a SSGI za globalno
+osvetljenje (GI). Postupci u prostoru ekrana (eng. screen space) koriste samo ono što je već na slici. Zbog toga greše kada je potreban
+objekat koji je van ekrana ili zaklonjen (Slika~\ref{fig:ssvsrt-refl}). Upit zraka tu grešku uklanja, jer
+ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng. voxels), a probe metode čuvaju
+svetlost u mreži tačaka (eng. probes). Obe vide celu scenu, ali je njihov opis scene grublji od efekta koji
+računaju. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
 
 \begin{table}[tbp]
-\caption[Postoje\'ci pristupi i njihova ograni\v{c}enja]{Porodice postoje\'cih re\v{s}enja za iste efekte.
-Prva tri reda ne vide scenu van ekrana, naredna dva je vide, ali grublje nego \v{s}to efekat zahteva.
-Od poslednja dva, Lumen je kompletan sistem, a ReSTIR na\v{c}in ponovne upotrebe uzoraka.}
+\caption[Postojeći pristupi i njihova ograničenja]{Porodice postojećih rešenja za iste efekte.
+Prve tri ne vide ništa što je van ekrana. Voksel i probe metode vide celu scenu, ali grublje nego što
+efekat traži. Poslednje dve su noviji sistemi zasnovani na praćenju zraka.}
 \label{tab:postojeca}
 \centering
 \small
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
-Pristup & Kako radi & \v{S}ta propu\v{s}ta \\
+Pristup & Kako radi & Šta propušta \\
 \midrule
 SSAO / HBAO \cite{mittring2007cryengine, bavoil2008hbao}
-  & uzorkuje bafer dubine oko piksela, ili integri\v{s}e ugao horizonta
-  & sve van ekrana, kao i tanku geometriju koju bafer dubine ne predstavlja \\
+  & uzorkuje dubinu oko piksela ili računa ugao horizonta
+  & sve van ekrana i tanke objekte \\
 \addlinespace[2pt]
 SSR
-  & vodi reflektovani zrak kroz bafer dubine do preseka
-  & isto, uz disokluziju pri kretanju kamere \\
+  & vodi reflektovani zrak kroz bafer dubine
+  & isto, uz greške na delovima koji se tek otkriju pri kretanju kamere \\
 \addlinespace[2pt]
 SSGI
-  & vodi zrak po hemisferi kroz bafer dubine i prikuplja boju \emph{prethodnog} frejma
-  & jedan odskok, samo sa ekrana, uz ka\v{s}njenje od jednog frejma i gubitak svetlosti iza kamere \\
+  & vodi zrake kroz bafer dubine i uzima boju prethodne slike
+  & jedno odbijanje, samo sa ekrana, uz kašnjenje od jedne slike \\
 \addlinespace[2pt]
 Voksel GI \cite{crassin2011vxgi}
-  & voksel re\v{s}etka sa radijansom, kroz koju se trasira konus
-  & gruba rezolucija: curenje svetlosti kroz tanke zidove, memorija i ponovna vokselizacija \\
+  & deli scenu na male kocke sa sačuvanom svetlošću
+  & curenje svetlosti kroz tanke zidove, velika potrošnja memorije \\
 \addlinespace[2pt]
-Probe / DDGI \cite{majercik2019ddgi, nvidia_rtxgi}
-  & re\v{s}etka proba sa iradijansom i raspodelom vidljivosti
-  & niske frekvencije: gubi kontaktno zatamnjenje i fini indirektni detalj \\
+Probe, DDGI \cite{majercik2019ddgi, nvidia_rtxgi}
+  & mreža tačaka koje čuvaju svetlost i vidljivost iz svih pravaca
+  & sitne detalje i kontaktno zatamnjenje \\
 \addlinespace[2pt]
 Lumen \cite{epic_lumen}
-  & softversko trasiranje SDF-ova uz hardversko trasiranje gde je dostupno, sa ke\v{s}om radijanse
-  & kompletan sistem, ovde referentna ta\v{c}ka, a ne cilj \\
+  & softversko i hardversko praćenje zraka uz keš osvetljenja
+  & kompletan sistem, ovde služi za poređenje \\
 \addlinespace[2pt]
 ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
-  & prostorno-vremensko ponovno uzorkovanje rezervoara
-  & najnovije dostignu\'ce; ovde samo eksperimentalna GI opcija, ina\v{c}e budu\'ci rad (glava~\ref{ch:zakljucak}) \\
+  & ponovo koristi uzorke susednih piksela i prethodnih slika
+  & u ovom radu samo eksperimentalna opcija (Glava~\ref{ch:zakljucak}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Uklanjanje \v{s}uma (denoising) za RT}
+U ovom radu postupci u prostoru ekrana su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
+probe metode navode se samo radi pregleda. Prostorno-vremensko ponovno uzorkovanje (ReSTIR) postoji samo kao
+eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van merenja.
+
+\subsection{Probe i Lumen}
+
+Kod metode DDGI (eng. dynamic diffuse global illumination) zraci iz mreže proba osvežavaju podatke o
+svetlosti, a pikseli ih samo čitaju \cite{majercik2019ddgi}. Autori navode 6~ms po slici na kartici RTX 2080
+Ti u rezoluciji $1920 \times 1080$. Kasnija proširenja uključuju isključivanje nepotrebnih proba i više
+mreža različite gustine za velike svetove, i ušla su u biblioteku RTXGI i u mašine Unity i Unreal Engine 4
+\cite{majercik2021scaling}.
+
+Sistem Lumen u mašini Unreal Engine 5 prati zrake softverski ili hardverski i kešira osvetljenje površina
+\cite{wright2022lumen}. Softverska putanja postoji zbog kartica bez hardverske podrške i zbog scena sa mnogo
+preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$ prikupljanje indirektne svetlosti
+traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a refleksije 1{,}76~ms i 1{,}79~ms.
+
+Za direktnu svetlost sa mnogo izvora ReSTIR ponovo koristi uzorke susednih piksela i prethodnih slika
+\cite{bitterli2020restir}. Njihov nepristrasni procenitelj postiže istu grešku
+6 do 60 puta brže od ranijih postupaka, sa do 3{,}4 miliona svetlećih trouglova i najviše 8 zraka po pikselu. Ista ideja
+primenjena je i na indirektne putanje \cite{ouyang2021restirgi}.
+
+\subsection{Hibridno renderovanje u praksi}
+
+Demonstracija PICA PICA najbliža je ovom radu po skupu efekata \cite{barrebrisebois2019hybrid}. Ona spaja
+rasterizaciju sa praćenjem senki, refleksija, ambijentalne okluzije i globalnog osvetljenja, na interfejsu
+DirectX. Refleksije se prate u polovini rezolucije, to jest jedan zrak na četiri piksela, a zatim se
+rekonstruišu. Na prototipu kartice Turing i na kartici Titan V senke sa jednim uzorkom po pikselu traju
+0{,}44~ms i 1{,}48~ms, a refleksije 1{,}45~ms i 2{,}97~ms. Demonstracija je radila u rezoluciji
+$1920 \times 1080$. Cena senki na kartici Titan V raste približno linearno sa brojem uzoraka: 1{,}48~ms,
+2{,}98~ms i 5{,}89~ms za jedan, dva i četiri uzorka.
+
+Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
+rezoluciji $2560 \times 1440$ svi ti efekti u dve prikazane slike traju 8{,}9~ms od 19~ms i 7{,}1~ms od
+16~ms. Vreme je razloženo na praćenje, senčenje i uklanjanje šuma po efektu, a izgradnja struktura ubrzanja
+nije uračunata. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
+doprinos kvalitetu. To se slaže sa merenjima iz odeljka~\ref{sec:raycount}.
+
+Vremena iz ovih radova potiču sa različitih scena, kartica i rezolucija. Zato se ne porede neposredno sa
+vremenima ovog rada i ne koriste se za rangiranje.
+
+\section{Uklanjanje šuma}
 \label{sec:denoise-pregled}
 
-Integral u jedna\v{c}ini~\eqref{eq:rendering} nema zatvoren oblik, pa se procenjuje Monte Karlo
-integracijom: izvla\v{c}enjem $N$ pravaca $\omega_k$ iz gustine verovatno\'ce $p$ i usrednjavanjem,
+Integral u jednačini~\eqref{eq:rendering} u opštem slučaju nema rešenje u zatvorenom obliku. Zato se
+procenjuje Monte Karlo metodom. Bira se $N$ slučajnih pravaca $\omega_k$ sa gustinom verovatnoće $p$, i
+uzima se prosek:
 \begin{equation}
 L_o \approx L_e + \frac{1}{N}\sum_{k=1}^{N}
 \frac{f_r(\omega_k)\, L_i(\omega_k)\, (\omega_k \cdot \mathbf{n})}{p(\omega_k)}.
 \label{eq:mc}
 \end{equation}
-Procenitelj je nepristrasan, ali mu varijansa opada samo kao $1/N$, pa gre\v{s}ka opada kao $1/\sqrt{N}$:
-\v{c}etiri puta vi\v{s}e zraka prepolovi \v{s}um. Pri jednom do nekoliko zraka po pikselu koje dozvoljava bud\v{z}et
-realnog vremena sirova procena je veoma bu\v{c}na, pa je uklanjanje \v{s}uma obavezan deo pipeline-a, a ne
-opcioni post-efekat (odeljak~\ref{sec:raycount} meri koliko malo dodatni zraci donose kad denoiser radi).
+Procena je u proseku tačna, ali joj se rezultat rasipa oko tačne vrednosti. Varijansa, mera tog rasipanja,
+opada kao $1/N$, pa standardna greška opada kao $1/\sqrt{N}$. Zato je potrebno četiri puta više zraka da bi
+se šum prepolovio. U realnom vremenu dostupno je svega nekoliko zraka po pikselu. Sirova procena je tada
+veoma bučna, pa je uklanjanje šuma obavezan deo obrade. Odeljak~\ref{sec:raycount} pokazuje koliko malo
+donose dodatni zraci kada filtar radi.
 
-Ovaj
-rad implementira prostorno-vremensko filtriranje vo\dj eno varijansom (Spatiotemporal Variance-Guided
-Filtering, SVGF) \cite{schied2017svgf}, koje kombinuje temporalnu reprojekciju i akumulaciju sa
-prostornim \`a-trous filterom vo\dj enim varijansom. Ja\v{c}ina zamu\'cenja tog filtera prati procenjenu varijansu
-po pikselu, pa zagla\dj uje bu\v{c}ne oblasti a \v{c}uva konvergirani detalj. Glavne alternative su njegov adaptivni
-naslednik A-SVGF \cite{schied2018asvgf}, NVIDIA-ini produkcioni Real-Time Denoisers (ReBLUR i ReLAX)
-\cite{nvidia_nrd} i denoiseri ma\v{s}inskog u\v{c}enja kao Intel Open Image Denoise \cite{intel_oidn}.
+Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
+filtering, SVGF) \cite{schied2017svgf}. Postupak prvo spaja trenutnu sliku sa prethodnim, koje su
+preslikane na nove položaje piksela. Zatim sliku zaglađuje prostornim filtrom à-trous, koji u više prolaza
+uzima sve udaljenije susede. Jačina zaglađivanja zavisi od procenjene varijanse piksela, pa se bučne oblasti
+jače zaglađuju, a smirene zadržavaju detalje.
 
-Nad
-uklonjenim \v{s}umom, temporalni anti-aliasing akumulira frejmove sa pomerajem (jitter) da ukloni
-aliasing i da konvergira preostali \v{s}um \cite{karis2014taa}. Njegova interakcija sa denoiserima po efektu
-deo je implementacije u glavi~\ref{ch:implementacija}.
+SVGF pri promeni osvetljenja kasni i ostavlja tragove. Njegov adaptivni naslednik A-SVGF zato prilagođava
+težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. ReBLUR, koji je deo
+NVIDIA biblioteke Real-Time Denoisers (NRD), ne prati varijansu, već širinu zaglađivanja bira prema broju
+sakupljenih slika \cite{zhdan2020recurrent}. Biblioteka NRD sadrži i filtar ReLAX, kao i filtar SIGMA za
+senke \cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image Denoise
+\cite{intel_oidn}. Novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju \cite{thomas2022joint}.
+Voorhuis je u master radu proširio SVGF na više vrsta scena i na bolje refleksije \cite{voorhuis2018beyond}.
+
+Objavljena vremena filtara data su u Tabeli~\ref{tab:denoise-lit}. Ona pokazuju red veličine, a ne
+redosled, jer se kartice, rezolucije i ulazni signali razlikuju.
+
+\begin{table}[tbp]
+\caption[Objavljena vremena filtara za uklanjanje šuma]{Vremena filtara za uklanjanje šuma koja navode
+njihovi autori. Vremena se ne porede međusobno jer su merena pod različitim uslovima.}
+\label{tab:denoise-lit}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrll@{}}
+\toprule
+Filtar i ulaz & Vreme [ms] & Kartica & Rezolucija \\
+\midrule
+SVGF, praćenje putanja \cite{schied2017svgf} & oko 10 & Titan X (Pascal) & $1920 \times 1080$ \\
+A-SVGF, samo vremenski filtar \cite{schied2018asvgf} & manje od 2 & Titan Xp & $1920 \times 1080$ \\
+ReBLUR, rani rezultat za tri signala \cite{zhdan2020recurrent} & oko 3{,}0 & RTX 2080 & $1920 \times 1080$ \\
+NRD 4.18.1 REBLUR, difuzno i spekularno \cite{nvidia_nrd} & 2{,}55 & RTX 4080 & $2560 \times 1440$ \\
+NRD 4.18.1 RELAX, difuzno i spekularno \cite{nvidia_nrd} & 3{,}25 & RTX 4080 & $2560 \times 1440$ \\
+NRD 4.18.1 SIGMA, senke \cite{nvidia_nrd} & 0{,}40 & RTX 4080 & $2560 \times 1440$ \\
+Mreža uz uvećanje $2\times$ \cite{thomas2022joint} & 5{,}19 & RTX 3070 & ulaz $1280 \times 720$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
+TAA) \cite{karis2014taa}. Ono u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
+slike, čime ublažava i preostali šum. Njegovo slaganje sa filtrima pojedinih efekata opisano je u
+Glavi~\ref{ch:implementacija}.
+
+\section{Srodne studije i praznina u literaturi}
+\label{sec:srodni}
+
+Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridni sistem. Granja je u master
+radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
+obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio metrikom SSIM u odnosu na referentnu
+sliku, na kartici RTX 2080, sa ciljem od bar 30 slika u sekundi. Indirektno difuzno osvetljenje ostavio je
+za dalji rad.
+
+Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni
+pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}. Poslednja dva koriste
+ReSTIR. Ovde je pregledan samo sažetak tog rada, koji ne pominje poređenje proizvođača ni razlaganje cene po
+efektima.
+
+Ta dva rada i dva primera iz prakse upoređena su u Tabeli~\ref{tab:srodni}.
+
+\begin{table}[tbp]
+\caption[Srodne studije i ovaj rad]{Srodne studije i ovaj rad. Kod rada Souza podaci potiču samo iz
+sažetka.}
+\label{tab:srodni}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Rad & Šta se meri & Kartice & Mera kvaliteta \\
+\midrule
+PICA PICA \cite{barrebrisebois2019hybrid} & vreme po efektu & dve NVIDIA & nije navedena uz vremena \\
+Control \cite{sjoholm2021control} & vreme po efektu u igri & RTX 3090 & nije navedena uz vremena \\
+Granja \cite{granja2021hybrid} & senke i refleksije & RTX 2080 & SSIM \\
+Souza \cite{souza2021analysis} & tri načina prikaza & nije navedeno & kvalitet slike \\
+Ovaj rad & cena i kvalitet četiri efekta & RX 9070 XT i RTX 5070 & FLIP, PSNR, SSIM \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Pregledani radovi najčešće opisuju jednu tehniku ili jedan sistem. Vremena koja navode potiču sa različitih
+scena i kartica, pa se ne mogu porediti. Među pregledanim izvorima nije nađen rad koji za četiri hibridna
+efekta realizovana upitom zraka meri cenu i kvalitet svakog od njih istim, ponovljivim postupkom na
+karticama dva proizvođača. Pretraga nije bila iscrpna. Ovaj rad popunjava tu prazninu za jednu scenu i dve
+kartice, uz izmeren prag ponovljivosti (Glava~\ref{ch:metodologija}).
