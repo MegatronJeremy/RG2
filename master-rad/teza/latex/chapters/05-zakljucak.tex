@@ -96,10 +96,13 @@ simplicity that would matter for deeper or more numerous bounces.
 \section{Future work}
 
 Sampling is the most immediate direction. The stochastic shadow path already resamples within a
-frame, so the missing piece is reservoir reuse across neighbouring pixels and across frames (ReSTIR
-\cite{bitterli2020restir}, and ReSTIR GI for the indirect paths \cite{ouyang2021restirgi}). The
-published results show better quality at equal cost, for ReSTIR in scenes with very many lights. The cosine-weighted hemisphere sampling
-behind GI and AO is untouched by that work and remains naive. On reconstruction, a learned denoiser
+frame but carries no reservoir over to neighbouring pixels or later frames, so what direct lighting
+still lacks is that reuse (ReSTIR \cite{bitterli2020restir}). The published results show better
+quality at equal cost, for ReSTIR in scenes with very many lights. For global illumination the engine
+already has such a path (ReSTIR GI \cite{ouyang2021restirgi}, with temporal and spatial reuse), but
+it is experimental and off by default: the engine's own notes record that it measures worse than the
+average it replaces. This thesis has not measured it, and making it pay off remains open. The
+hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, a learned denoiser
 or upscaler replacing or augmenting SVGF is a natural next step.
 
 The stochastic shadow strategy
