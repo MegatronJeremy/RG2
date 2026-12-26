@@ -154,3 +154,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
+
+## Glava 5, odeljci 5.1 do 5.4 (samo srpsko izdanje)
+
+- Ispravljeno: ambijentalna okluzija ne prati najviše zraka po pikselu (0,5 naspram do 10 za inline senke); Tabela brojeva zraka po efektu je iz podrazumevanih CVar vrednosti.
+- Ispravljeno: stohastičke senke prate četiri zraka po pikselu, ne jedan (engine `b253f916`, `render.shadows.rays`).
+- Dodato: poređenje sa objavljenim merenjima (Control, PICA PICA), pretnja validnosti za upit zraka na AMD (Evolve, AMD), ograničenja po pitanju.
+- Engleski original ove dve tvrdnje nije menjan.

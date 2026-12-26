@@ -1,71 +1,74 @@
 \chapter{Rezultati i diskusija}
 \label{ch:analiza}
 
-Svaki broj u ovoj glavi dolazi iz izmerenog pokretanja. Kvalitet slike na dve kartice je prakti\v{c}no isti (Prilog~\ref{sec:cross-vendor-quality}). Glava je duga, pa su njeni nalazi prvo sakupljeni ovde, svaki sa odeljkom koji ga utvr\dj{}uje.
+U ovoj glavi su izneti rezultati merenja i njihovo tumačenje. Za svako pitanje navode se rezultat, zatim
+diskusija i na kraju ograničenja, odnosno šta merenje ne pokazuje. Svi brojevi potiču iz izmerenih
+pokretanja. Kvalitet slike na dve kartice praktično je isti (Prilog~\ref{sec:cross-vendor-quality}), pa se
+poređenje kartica uglavnom odnosi na vreme.
+
+Glava je duga, pa su glavni nalazi prvo sakupljeni ovde.
 
 \begin{itemize}
-\item Sva \v{c}etiri efekta zajedno ko\v{s}taju \perfFourEffectsAMD{} ms na RX 9070 XT i
-      \perfFourEffectsNV{} ms na RTX 5070, \v{s}to je na obe kartice unutar frejma od 60 Hz
+\item Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
+      RTX 5070. Ceo frejm na obe kartice staje u vreme jedne slike pri 60 slika u sekundi
       (Odeljak~\ref{sec:cena}).
-\item Na obe kartice najskuplji efekat su \perfTopEffectAMD{}, na RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Kartice se ne sla\v{z}u oko toga koja je od dve strategije za senke jeftinija: svaka je jeftinija na jednoj kartici
-      (Odeljci~\ref{sec:cena} i \ref{sec:analiza-shadow-strategy}).
-\item Vi\v{s}e zraka donosi veoma malo. Osam puta ve\'ci bud\v{z}et vra\'ca \rcPsnrGain{} dB PSNR-a za
-      \rcGpuPct\% vi\v{s}e GPU vremena, pa je radna ta\v{c}ka jedan zrak po pikselu
-      (Odeljak~\ref{sec:raycount}). Pra\'cenje u polovini rezolucije pona\v{s}a se isto
-      (Odeljak~\ref{sec:halfres}).
-\item Prostorni denoiser opravdava svoju cenu stabilno\v{s}\'cu, a ne ta\v{c}no\v{s}\'cu na mirnoj slici: stati\v{c}ke metrike pomera za manje od \v{s}uma merenja, a treperenje izme\dj{}u frejmova
-      smanjuje za \flickerPct\% (Odeljci~\ref{sec:denoise-eval} i \ref{sec:motion}).
-\item Pra\'cenje zraka najvi\v{s}e podi\v{z}e kvalitet tamo gde rasterizacija ima najmanje \v{s}ta da
-      radi, pa FLIP pada sa \qRasterFlip{} na \qAllRtFlip{}, uz globalno osvetljenje kao dominantan \v{c}lan
-      (Odeljak~\ref{sec:poredjenje}).
-\item Inline ray query se pla\'ca zauzeto\v{s}\'cu: forward \v{s}ejder prelazi sa 87 na 130 registara, a sa
-      16 istovremeno rezidentnih talasa na 10 (Prilog~\ref{sec:occupancy}).
+\item Koji je od dva postupka za senke jeftiniji zavisi od kartice
+      (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item Više zraka po pikselu donosi veoma malo. Osam zraka umesto jednog popravlja PSNR za
+      \rcPsnrGain{}~dB, a produžava vreme za \rcGpuPct\% (Odeljak~\ref{sec:raycount}). Praćenje u polovini
+      rezolucije daje gotovo istu sliku za znatno manje vremena (Odeljak~\ref{sec:halfres}).
+\item Prostorni filtar za uklanjanje šuma ne popravlja mirnu sliku merljivo, ali smanjuje treperenje
+      između uzastopnih slika za \flickerPct\% (Odeljci~\ref{sec:denoise-eval} i \ref{sec:motion}).
+\item Praćenje zraka najviše popravlja sliku tamo gde rasterizacija nema zamenu. Mera greške FLIP pada sa
+      \qRasterFlip{} na \qAllRtFlip{}, najviše zbog globalnog osvetljenja (Odeljak~\ref{sec:poredjenje}).
+\item Upit zraka u programu za senčenje povećava broj zauzetih registara sa 87 na 130, pa se umesto
+      16 istovremenih grupa niti (talasa) izvršava 10 (Prilog~\ref{sec:occupancy}).
 \end{itemize}
 
-Dve stvari se ponavljaju i ovde se navode jednom, umesto u svakom odeljku. Cene se \v{c}itaju sa \emph{lestvice} konfiguracija, gde svaka \emph{prečka} dodaje jedan efekat, pa je cena efekta
-razlika izme\dj{}u susednih pre\v{c}ki. I svaka razlika se \v{c}ita naspram praga ponovljivosti
-utvr\dj{}enog u Odeljku~\ref{sec:metodologija}, ispod kog ovaj protokol ne mo\v{z}e da razdvoji dve
-konfiguracije, zbog \v{c}ega je nekoliko rezultata ispod prijavljeno kao nepostojanje razlike, a ne kao
-mala razlika.
+Dve stvari važe za ceo ostatak glave. Cene se čitaju sa \emph{lestvice} konfiguracija, u kojoj svaka
+sledeća konfiguracija (prečka) uključuje još jedan efekat, pa je cena efekta razlika dve susedne prečke.
+Svaka razlika se zatim poredi sa pragom ponovljivosti iz Odeljka~\ref{sec:metodologija}. Ako je manja od
+praga, ne tumači se kao razlika.
 
-\section{Cena po efektu (GPU ms)}
+\section{Cena po efektu}
 \label{sec:cena}
 
+Ovaj odeljak odgovara na pitanje koliko vremena grafičkog procesora troši svaki efekat.
+Tabela~\ref{tab:cena} sadrži merenja na obe kartice. Konfiguracija \texttt{rt-off} nema nijedan efekat sa
+praćenjem zraka, a \texttt{+gi} ima sva četiri. Poslednji blok tabele daje zamene u prostoru ekrana
+(eng. screen space), koje koriste samo ono što je već na slici.
+
 \begin{table}[tbp]
-\caption[Cena po efektu na oba adaptera]{Cena po efektu (GPU ms) na me\dj{}uvendorskom paru RX 9070 XT / RTX 5070, pri
-$\perfWidth \times \perfHeight$ sa fiksnom pozom kamere, usrednjeno preko \perfFrames{} frejmova.
-\texttt{rt-off} je ukupno GPU vreme bez RT efekata, a svaki red iznad prve linije je delta tog
-efekta nad konfiguracijom navedenom u prethodnom redu. Tri bloka odgovaraju na razli\v{c}ita
-pitanja: lestvica daje cenu svakog efekta sa pra\'cenjem zraka, srednji red daje cenu gotovog
-frejma kad su sva \v{c}etiri uklju\v{c}ena, a poslednji blok daje cenu screen-space alternative svakog od
-tri efekta koji je imaju. To nisu dalje pre\v{c}ke, pa se svaka oduzima od iste osnove
-kao njen parnjak sa pra\'cenjem zraka, a ne nadovezuje na njega, \v{s}to ih \v{c}ini direktno
-uporedivim. Sve vrednosti generi\v{s}e \texttt{tools/gen\_perf\_tables.py} iz commitovanih baznih linija.}
+\caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
+RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom, kao prosek \perfFrames{} frejmova.
+Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
+odnosu na prethodni red. Srednji red je vreme celog frejma sa sva četiri efekta. Zamene u prostoru ekrana
+u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
+reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sačuvanih merenja.}
 \label{tab:cena}
 \centering
 \input{data/perf-effects.tex}
 \end{table}
 
-U Tabeli~\ref{tab:cena} redovi po efektu su razlike, dok je ukupno izmereno vreme celog frejma
-konfiguracije \texttt{+gi}, a ne njihov zbir, pa se zaokru\v{z}ivanje ne mo\v{z}e nagomilati.
-Tabela~\ref{tab:pass-cost} razla\v{z}e isti frejm po prolazima.
+Svaki efekat se sastoji od jednog ili više \emph{prolaza}, to jest koraka iscrtavanja čije vreme mašina
+meri posebno. Tabela~\ref{tab:pass-cost} pokazuje najskuplje prolaze frejma sa sva četiri efekta. Senke su
+izuzetak: njihovi zraci se prate u glavnom prolazu (\texttt{Forward}), pa nemaju sopstveno vreme.
 
 \begin{table}[tbp]
-\caption[Najskuplji prolazi sa uklju\v{c}enim RT GI]{Najskuplji prolazi u konfiguraciji \texttt{+gi} (GPU ms, usrednjeno preko
-\perfFrames{} frejmova). \texttt{Forward} nosi i inline RT senke, pa one nemaju sopstveni opseg. GI i AO filtriraju u polovini rezolucije. Prolazi denoise refleksija nisu u
-tabeli jer se vi\v{s}e ne izvr\v{s}avaju: \texttt{render.reflections.denoise.iterations} je sada 0
-(Odeljak~\ref{sec:denoise-eval}).}
+\caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
+prosek \perfFrames{} frejmova). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
+uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filtar
+isključen (Odeljak~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}
 \centering
 \input{data/perf-passes.tex}
 \end{table}
 
-
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.88\textwidth, height=6.4cm,
-  xlabel={konfiguracija}, ylabel={ukupno GPU (ms)},
+  xlabel={konfiguracija}, ylabel={ukupno vreme (ms)},
   xtick={0,1,2,3,4},
   xticklabels={\texttt{rt-off},\texttt{shadows},\texttt{+ao},\texttt{+refl},\texttt{+gi}},
   ymin=0, grid=major, grid style={black!12},
@@ -76,18 +79,97 @@ tabeli jer se vi\v{s}e ne izvr\v{s}avaju: \texttt{render.reflections.denoise.ite
 \legend{RX 9070 XT, RTX 5070}
 \end{axis}
 \end{tikzpicture}
-\caption[Kumulativno GPU vreme preko lestvice konfiguracija]{Ukupno GPU vreme preko lestvice, gde
-svaka sledeća konfiguracija uklju\v{c}uje jo\v{s} jedan efekat. Nagib segmenta je cena tog efekta. Obe kartice
-rastu monotono, iako AMD po\v{c}inje vi\v{s}e i br\v{z}e raste, pa se razlika pove\'cava sa
-\perfGapBase{} ms pri \texttt{rt-off} na \perfGapGi{} ms pri \texttt{+gi}.}
+\caption[Ukupno vreme po prečkama lestvice]{Ukupno vreme grafičkog procesora po prečkama lestvice. Nagib
+segmenta je cena efekta koji ta prečka dodaje. Puna linija je RX 9070 XT, a isprekidana RTX 5070. Razlika
+među karticama raste sa \perfGapBase{}~ms bez efekata na \perfGapGi{}~ms sa sva četiri.}
 \label{fig:ladder}
 \end{figure}
+
+\paragraph{Rezultat.} Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i
+\perfFourEffectsNV{}~ms na RTX 5070. Ceo frejm traje \perfTotalAMD{}~ms i \perfTotalNV{}~ms, što je manje od
+16{,}7~ms, koliko traje jedna slika pri 60 slika u sekundi (Slika~\ref{fig:ladder}). Najskuplji efekat su
+senke, \perfEffShadowsAMD{}~ms i \perfEffShadowsNV{}~ms, a najjeftiniji ambijentalna okluzija. Redosled
+ostalih merenje samo delimično razlikuje. Svaka cena je razlika dve konfiguracije, pa nosi rasipanje oba
+pokretanja. Na RX 9070 XT senke su iznad tog rasipanja, a refleksije i globalno osvetljenje razdvaja samo
+\perfUnresolvedGapAMD{}~ms. Na RTX 5070 su senke i globalno osvetljenje (\perfEffGiNV{}~ms) izjednačeni,
+jer ih deli \perfUnresolvedGapNV{}~ms. Ova kartica zato pouzdano pokazuje samo da je globalno osvetljenje skuplje od
+refleksija (\perfEffReflNV{}~ms).
+
+Svaki efekat koji ima zamenu u prostoru ekrana jeftiniji je u tom obliku na obe kartice, od
+\perfSsFactorGiNV{} puta (globalno osvetljenje, RTX 5070) do \perfSsFactorReflAMD{} puta (refleksije,
+RX 9070 XT). Da li se razlika isplati zavisi od efekta, o čemu govori Odeljak~\ref{sec:poredjenje}.
+
+\paragraph{Diskusija.} Redosled cena postaje razumljiv kada se pogleda koliko zraka svaki efekat prati
+(Tabela~\ref{tab:zraci}). Senke prate najviše zraka, do deset po pikselu, i to u punoj rezoluciji.
+Ambijentalna okluzija je najjeftinija, jer prati samo pola zraka po pikselu slike, njen zrak je kratak
+(\texttt{render.ao.radius}) i staje na prvom pogotku. Globalno osvetljenje takođe prati pola zraka po
+pikselu, ali u svakoj pogođenoj tački računa i njeno osvetljenje, uz dodatne zrake ka svetlima. Zrak
+refleksije može da pređe celu scenu i da zatim senči ono što pogodi.
+
+\begin{table}[tbp]
+\caption[Broj zraka po efektu]{Broj zraka po pikselu slike pri podrazumevanim podešavanjima, na sceni sa
+pet uključenih svetala. Zraci ka svetlima u pogođenim tačkama nisu uračunati.}
+\label{tab:zraci}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth} l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+Efekat & Rezolucija & Zraka po pikselu & Napomena \\
+\midrule
+Senke & puna & do 10 & dva po svetlu \\
+Ambijentalna okluzija & polovina & 0{,}5 & kratak zrak, staje na prvom pogotku \\
+Refleksije & puna & do 1 & samo na dovoljno glatkim površinama \\
+Globalno osvetljenje & polovina & 0{,}5 & senči pogođenu tačku \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Refleksije više nisu najskuplji efekat, jer je njihov filtar za uklanjanje šuma sada isključen
+(Odeljak~\ref{sec:denoise-eval}). Filtar je kvario sliku, a njegovo isključivanje uklonilo je tri prolaza u
+punoj rezoluciji. To je promena podešavanja, a ne optimizacija.
+
+Objavljena merenja potiču iz drugih scena, kartica i rezolucija, pa se ne porede po milisekundama. Igra
+Control na kartici RTX 3090 u rezoluciji $2560 \times 1440$ troši na sve efekte sa praćenjem zraka 8{,}9~ms
+od 19~ms, odnosno 7{,}1~ms od 16~ms \cite{sjoholm2021control}. To je manje od polovine frejma. U ovom radu
+efekti čine oko tri četvrtine vremena (\perfFourEffectsAMD{} od \perfTotalAMD{}~ms na RX 9070 XT). Verovatan
+razlog je to što testna scena traži malo posla za rasterizaciju, dok igra ima mnogo više geometrije i
+efekata. Demonstracija PICA PICA prati refleksije u polovini rezolucije i zatim ih rekonstruiše
+\cite{barrebrisebois2019hybrid}. Ova mašina ih prati u punoj rezoluciji, pa je to mogući pravac uštede.
+
+Cenu senki daju samo cele konfiguracije. Od \texttt{rt-off} do \texttt{shadows} na RX 9070 XT prolaz
+\texttt{Forward} raste za \perfFwdGrowAMD{}~ms, a prolazi koji crtaju mape senki nestaju i vraćaju
+\perfShadowMapsAMD{}~ms. Ostaje \perfPassNetAMD{}~ms, dok je razlika celih frejmova
+\perfEffShadowsAMD{}~ms. Preostalih \perfPassResidAMD{}~ms potiče od manjih promena ostalih prolaza i od
+takta kartice, pa se navodi razlika celog frejma.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/dbg_ao.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/dbg_refl.png}
+
+\vspace{5pt}
+
+\includegraphics[width=0.48\textwidth]{figures/dbg_gi.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/dbg_normals.png}
+\caption[Pojedinačni signali efekata]{Međurezultati efekata sa istom scenom i kamerom: ambijentalna
+okluzija (gore levo), reflektovana svetlost (gore desno), indirektno osvetljenje (dole levo) i normale
+površina (dole desno). Belo u prvoj slici znači da tačka nije zaklonjena. Treća slika je tamna, jer
+indirektna svetlost je slaba u odnosu na direktnu.}
+\label{fig:effect-gallery}
+\end{figure}
+
+Slika~\ref{fig:effect-gallery} pokazuje šta svaki efekat računa. Samo globalno osvetljenje znatno menja
+krajnju sliku. Senke, ambijentalna okluzija i refleksije, svaki zasebno, menjaju je u proseku za 2{,}1 do
+2{,}5 nivoa od 255 sa ovog gledišta, a globalno osvetljenje za 24{,}4. Ambijentalna okluzija je skoro bela,
+jer je atrijum Sponze otvoren. Zaklonjeni su samo useci, lišće, nabori zavesa i spojevi površina.
+Globalno osvetljenje donosi ono što konstantna vrednost ambijentalnog svetla ne može, a to je topla
+svetlost odbijena pod lukove i uz ivice zavesa.
 
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[xbar, bar width=5pt, width=0.62\textwidth, height=9.5cm,
-  xlabel={odnos AMD / NVIDIA (GPU ms)},
+  xlabel={odnos vremena AMD / NVIDIA},
   xmin=0, xmax=2.5, y dir=reverse,
   ytick=data, yticklabels from table={data/passcost-vendor.dat}{pass},
   yticklabel style={font=\footnotesize}, tick label style={font=\small},
@@ -99,131 +181,63 @@ rastu monotono, iako AMD po\v{c}inje vi\v{s}e i br\v{z}e raste, pa se razlika po
   {data/passcost-vendor.dat};
 \end{axis}
 \end{tikzpicture}
-\caption[Odnos cene po prolazu izme\dj{}u proizvo\dj a\v{c}a]{Cena svakog prolaza na AMD podeljena cenom istog prolaza
-na NVIDIA, u konfiguraciji \texttt{+gi}. Isprekidana linija je parnost. Desno od nje NVIDIA je
-br\v{z}a, levo AMD. Prolazi kra\'ci od \perfRatioFloor{} ms na bilo kojoj kartici izostavljeni su kao \v{s}um
-vremenskih oznaka. Raspon od \perfRatioMin{} do \perfRatioMax{} pokazuje da razlika nije jedan globalni faktor takta:
-\texttt{TemporalResolve}, \texttt{Forward} (koji nosi inline senke), \texttt{GI} trace i prva a-trous
-iteracija snažno idu u prilog NVIDIA-i, dok treća a-trous iteracija i \texttt{DepthNormal} idu u prilog
-AMD-u.}
+\caption[Odnos vremena po prolazu na AMD i NVIDIA]{Vreme svakog prolaza na RX 9070 XT podeljeno vremenom
+istog prolaza na RTX 5070, u konfiguraciji \texttt{+gi}. Desno od isprekidane linije (vrednost 1) brži je
+RTX 5070, a levo RX 9070 XT. Prolazi kraći od \perfRatioFloor{}~ms su izostavljeni, jer su njihova merenja
+nepouzdana.}
 \label{fig:vendor-ratio}
 \end{figure}
 
-Obe kartice se sla\v{z}u oko najskupljeg efekta, \perfTopEffectAMD{} na RX 9070 XT
-(\perfEffShadowsAMD{} ms) i \perfTopEffectNV{} na RTX 5070 (\perfEffShadowsNV{} ms), i oko
-najjeftinijeg, ambijentalne okluzije. Ispod vrha ne daju isti redosled, a merenje
-razre\v{s}ava samo njegov deo.
+Odnos vremena dve kartice razlikuje se od prolaza do prolaza, od \perfRatioMin{} do \perfRatioMax{}
+(Slika~\ref{fig:vendor-ratio}). Razlika kartica zato nije jedan faktor, na primer takt. Najveći odnos ima
+prolaz \texttt{TemporalResolve}, koji meša tekuću sliku sa prethodnim. Njegovo vreme je međutim
+nestabilno: u pet konfiguracija lestvice traje od \perfTaaLoAMD{} do \perfTaaHiAMD{}~ms na RX 9070 XT i od
+\perfTaaLoNV{} do \perfTaaHiNV{}~ms na RTX 5070, a sačuvana merenja ne otkrivaju razlog.
 
-Svaka cena je razlika dve konfiguracije, pa nosi rasipanje izme\dj{}u
-pokretanja obe konfiguracije. Na 9070 XT senke prevazilaze to rasipanje, dok su
-\perfUnresolvedAMD{} udaljeni \perfUnresolvedGapAMD{} ms, unutar njega. Na 5070 senke ga ne prevazilaze
-u odnosu na globalno osvetljenje (\perfEffGiNV{} ms), jer ih deli \perfUnresolvedGapNV{} ms.
-Zato je vrh rang-liste 5070 izjedna\v{c}en, a redosled efekata ispod njega (globalno osvetljenje iznad
-refleksija sa \perfEffReflNV{} ms) jedini je koji ona podr\v{z}ava.
+\paragraph{Odnos zavisi od rezolucije.} Tri prolaza filtra za uklanjanje šuma (iteracije
+\mbox{à-trous}) su isti program, pokrenut tri puta sa sve širim korakom uzorkovanja. Odnos AMD / NVIDIA
+preko njih ipak pada sa \perfAtrousGIFirst{} na \perfAtrousGILast{} za globalno osvetljenje i sa
+\perfAtrousAOFirst{} na \perfAtrousAOLast{} za AO. Posebnim eksperimentom na filtru za senke proverene su
+dve moguće promenljive. Kada se jezgro filtra drži jednakim, a menja samo rezolucija, odnos prve i treće
+iteracije je \(1{,}02\) u punoj i \(0{,}47\) u polovini rezolucije. Sa jezgrom čija širina zavisi od
+veličine polusenke dobija se \(1{,}20\) i \(0{,}65\). Obrt dakle izaziva rezolucija, a ne jezgro. Grana
+sa jednakim jezgrom u polovini rezolucije daje \(0{,}47\), a isti pad od prve do treće iteracije na GI i AO
+iznosi \perfAtrousGIDrop{} i \perfAtrousAODrop{}. Vrednosti su medijane tri pokretanja po grani. Zašto
+manja rezolucija obrće redosled kartica nije ispitano, jer bi zahtevalo hardverske brojače. Zaključak je da
+se odnos proizvođača po prolazu mora navoditi zajedno sa rezolucijom.
 
-Sva \v{c}etiri zajedno ko\v{s}taju \perfFourEffectsAMD{} i
-\perfFourEffectsNV{} ms, za ukupno \perfTotalAMD{} i \perfTotalNV{} ms, \v{s}to je na obe unutar
-16{,}7 ms frejma od 60 Hz i \v{c}ini tvrdnju o realnom vremenu merenjem, a ne oznakom.
-Slika~\ref{fig:ladder} crta lestvicu, a Slika~\ref{fig:effect-gallery} pokazuje \v{s}ta svaki efekat
-doprinosi slici.
+\paragraph{Da li je praćenje zraka razlog što je AMD kartica sporija.} Na karticama RDNA obilazak strukture
+ubrzanja vodi program za senčenje, a na NVIDIA karticama posebna jedinica (Odeljak~\ref{sec:accel-pregled}).
+Očekuje se zato da će posao sa zracima na AMD biti relativno skuplji. Podela po prolazima je u skladu sa
+tim: prolazi koji prate zrake imaju prosečan odnos \perfVendorTracingMean{}, a ostali
+\perfVendorOtherMean{}. Ceo frejm govori suprotno. RX 9070 XT je sporija \perfLadderRatioBase{} puta bez
+efekata, \perfLadderRatioShadows{} puta sa senkama i \perfLadderRatioGi{} puta sa sva četiri efekta, pa se
+razlika smanjuje kako se zraci dodaju. Sam dodatak praćenja zraka (\texttt{+gi} minus \texttt{rt-off}) ima
+odnos \perfRtOnlyRatio{}. Pošteno tumačenje je da je mašina na ovoj AMD kartici uopšte sporija iz razloga
+koje merenje ne utvrđuje, i da se ta razlika ne gomila u praćenju zraka.
 
-Tri od \v{c}etiri rang-liste slede iz toga kuda zraci idu. GI i AO ostaju jeftini uprkos prikupljanju preko
-hemisfere jer oba prate i uklanjaju \v{s}um u polovini rezolucije. AO je najjeftiniji uprkos tome \v{s}to
-baca najvi\v{s}e zraka po pikselu, jer su njegovi zraci ograni\v{c}eni sa \texttt{render.ao.radius} i
-zavr\v{s}avaju se na prvom pogotku, dok zrak refleksije mo\v{z}e da pre\dj e scenu i zatim sen\v{c}i ono \v{s}to na\dj e.
+\paragraph{Ograničenja.} Cene važe za jednu scenu, jedan položaj kamere i jednu verziju drajvera po
+kartici. Meri se samo vreme grafičkog procesora, a ne vreme procesora. Merenje \texttt{rt-off} na
+RX 9070 XT najmanje je pouzdano, sa rasipanjem od \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\%
+na RTX 5070). Smanjivanje razlike među karticama vidi se i bez te prečke, jer se susedne prečke rasipaju
+najviše \perfSpreadNeighbourMax{}\%. Meri se samo upit zraka, a ne posebna protočna obrada za praćenje
+zraka. Blog alata za merenje brzine Evolve navodi da je na kartici RX 9070 XT protočna obrada znatno brža
+od upita zraka \cite{oomen2025inline}, pa se ovde izmerene vrednosti za AMD ne smeju preneti na drugu
+realizaciju. AMD uz to za DirectX preporučuje upit zraka u programima za računanje \cite{amd2023rdnaguide}, dok se
+zraci za senke ovde prate iz programa za senčenje piksela.
 
-Refleksije i senke i dalje prate u punoj rezoluciji: refleksije u sopstvenom compute prolazu, a
-senke inline u \texttt{Forward} prolazu. To \v{s}to refleksije vi\v{s}e nisu najskuplji
-efekat je promena podrazumevane vrednosti, a ne optimizacija: njihov à-trous se pokazao neto negativnim i
-sada izvr\v{s}ava nula iteracija (Odeljak~\ref{sec:denoise-eval}), \v{s}to uklanja lanac od tri prolaza u punoj rezoluciji.
-
-Svaki efekat sa screen-space alternativom jeftiniji je u tom obliku, na obe kartice, ali ne sa istim faktorom: \perfSsFactorMin{} do \perfSsFactorMax{} puta (Tabela~\ref{tab:cena}), od
-\perfSsFactorGiNV{} za globalno osvetljenje na 5070 do \perfSsFactorReflAMD{} za refleksije na
-9070 XT. Taj faktor je cena pitanja o geometriji van ekrana i stabilna je polovina
-poređenja, jer nikad ne pada ispod \perfSsFactorMin{}. Da li se isplati, pitanje je za Odeljak~\ref{sec:poredjenje}, gde se pokazuje da odgovor potpuno zavisi od toga za koji se
-efekat pla\'ca.
-
-Senke se \v{c}itaju preko konfiguracija, a ne iz prolaza, jer nemaju sopstveni opseg, i
-njihovi \v{c}lanovi po prolazu se ne zatvaraju sasvim. Izme\dj{}u \texttt{rt-off} i \texttt{shadows} na 9070 XT
-Forward prolaz raste za \perfFwdGrowAMD{} ms dok rasterski prolazi senki (\texttt{Shadow} i
-\texttt{PointShadows}) vra\'caju \perfShadowMapsAMD{} ms, \v{s}to daje \perfPassNetAMD{} ms naspram izmerene
-razlike celog frejma od \perfEffShadowsAMD{} ms. Preostalih \perfPassResidAMD{} ms su istovremeno smanjivanje ostalih
-prolaza i vreme izvan svakog opsega prolaza, \v{s}to je pomeranje takta, a ne
-u\v{s}teda, pa je razlika celog frejma broj koji treba navoditi.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth]{figures/dbg_ao.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_refl.png}
-
-\vspace{5pt}
-
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_normals.png}
-\caption[Pojedina\v{c}ni signali izolovani debug prikazom]{Pojedina\v{c}ni signali izolovani kroz \texttt{render.debugview}, ista scena i kamera: ambijentalna
-okluzija (gore levo), reflektovana radijansa (gore desno), indirektni GI \v{c}lan (dole levo) i normale G-bafera
-(dole desno). To su sirovi me\dj{}urezultati pre nego \v{s}to se u forward prolazu kombinuju,
-a ne gotova slika.}
-\label{fig:effect-gallery}
-\end{figure}
-
-Globalno osvetljenje je jedini od \v{c}etiri efekta koji znatno menja sliku.
-Pojedina\v{c}no uklju\v{c}ivanje senki, ambijentalne okluzije ili refleksija pomera kona\v{c}nu sliku za prosek od
-2{,}1 do 2{,}5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 24{,}4, faktor
-deset. Bafer
-ambijentalne okluzije je skoro beo preko ve\'ceg dela frejma jer je atrijum Sponze otvoren, pa je
-okluzija ograni\v{c}ena na useke: li\v{s}\'ce, nabore zavesa i ivice na kojima se povr\v{s}ine spajaju. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
-ali nosi ono \v{s}to konstantan ambijent ne mo\v{z}e da reprodukuje:
-toplu svetlost odbijenu pod lukove i na pod du\v{z} poruba zavesa.
-
-Na Slici~\ref{fig:vendor-ratio} najve\'ci odnos, kod prolaza \texttt{TemporalResolve}, po\v{c}iva na nestabilnom vremenu. U pet konfiguracija
-lestvice, koje sve izvr\v{s}avaju isto temporalno razre\v{s}avanje, prolaz traje od \perfTaaLoAMD{} do
-\perfTaaHiAMD{} ms na RX 9070 XT, a od \perfTaaLoNV{} do \perfTaaHiNV{} ms na RTX 5070, i bazne linije
-ne otkrivaju za\v{s}to.
-
-\paragraph{Dva upozorenja ograni\v{c}avaju odnose izme\dj{}u proizvo\dj a\v{c}a.} Prvo je da oni nisu svojstva
-\v{s}ejdera. Tri a-trous reda na Slici~\ref{fig:vendor-ratio} su jedan \v{s}ejder pokrenut tri puta sa
-sve \v{s}irim korakom uzorkovanja, a odnos pada preko njih sa \perfAtrousGIFirst{} na \perfAtrousGILast{} na GI lancu (\perfAtrousAOFirst{} na \perfAtrousAOLast{} na AO).
-
-Kontrolisani eksperiment na lancu denoisa senki, koji izvr\v{s}ava isti \v{s}ejder, razdvaja dve stvari
-koje se razlikuju izme\dj{}u tih redova. Kad se jezgro dr\v{z}i uniformnim, a menja samo unutra\v{s}nja rezolucija, odnos izme\dj{}u prve i tre\'ce iteracije je \(1{,}02\) u punoj rezoluciji i \(0{,}47\) u polovini, a
-sa jezgrom veli\v{c}ine penumbre je \(1{,}20\) i \(0{,}65\). Obe grane u punoj rezoluciji su ravne, a
-obe grane u polovini rezolucije se invertuju, pa ga pokre\'ce rezolucija na kojoj lanac radi, a ne
-jezgro. Uz to, uniformna grana u polovini rezolucije reprodukuje GI i AO lance (\(0{,}47\) naspram
-\perfAtrousGIDrop{} i \perfAtrousAODrop{}, isti pad od prve do tre\'ce \v{c}itan iz baznih linija \texttt{+gi}).
-
-Za\v{s}to bi manji radni skup trebalo da obrne redosled proizvo\dj a\v{c}a ovde nije izolovano i
-zahtevalo bi hardverske brojače, a ne timestampove. Eksperiment ipak utvr\dj{}uje da se odnos
-proizvo\dj a\v{c}a po prolazu mora navoditi sa rezolucijom pri kojoj je izmeren, jer se isti kod
-invertuje preko te jedne promenljive (tri pokretanja po grani, medijane, RX 9070 XT naspram RTX 5070).
-
-Drugo ograni\v{c}ava sam argument o obilasku. Odeljak~\ref{sec:accel-pregled} nudi
-petlju obilaska vo\dj enu \v{s}ejderom kao strukturni razlog da se o\v{c}ekuje da posao sa zracima ko\v{s}ta vi\v{s}e na RDNA,
-a podela po prolazima je s tim u skladu, jer prolazi koji prate imaju prose\v{c}an odnos \perfVendorTracingMean{} naspram
-\perfVendorOtherMean{} za sve ostale prolaze. To ipak ne obja\v{s}njava razliku celog frejma, a
-lestvica to ka\v{z}e. RX 9070 XT je \perfLadderRatioShadows{} puta sporija od RTX 5070 na pre\v{c}ki \texttt{shadows}
-i \perfLadderRatioGi{} puta sporija na \texttt{+gi}, pa se razlika \emph{smanjuje} kako se pra\'cenje zraka dodaje.
-Tako\dj e, sam posao sa pra\'cenjem zraka (ukupno \texttt{+gi} minus ukupno \texttt{rt-off}) nosi odnos od
-\perfRtOnlyRatio{} naspram \perfLadderRatioBase{} za frejm bez pra\'cenja zraka.
-
-Da je obilazak vo\dj en \v{s}ejderom
-dominantan \v{c}lan, dodavanje pra\'cenja zraka trebalo bi da pove\'ca razliku, a ne da je zatvara. Po\v{s}teno tuma\v{c}enje je da je ovaj engine uop\v{s}te sporiji na ovoj AMD kartici iz razloga koje merenje ne identifikuje,
-i da se kazna ne koncentri\v{s}e u pra\'cenju zraka. Pre\v{c}ka \texttt{rt-off} je najmanje
-pouzdana od ovih vrednosti, sa \perfSpreadBaseAMD{}\% rasipanja izme\dj{}u pokretanja naspram \perfSpreadBaseNV{}\% na NVIDIA strani, iz
-razloga datog u Odeljku~\ref{sec:metodologija}, iako trend pre\v{z}ivljava i bez nje. Razlog je to \v{s}to se dve
-pre\v{c}ke sa obe njene strane rasipaju najvi\v{s}e \perfSpreadNeighbourMax{}\% na bilo kojoj kartici.
-
-\section{Dve strategije senki: inline naspram stohasti\v{c}ke}
+\section{Dva postupka za senke}
 \label{sec:analiza-shadow-strategy}
 
-Dve strategije senki iz Odeljka~\ref{sec:senke} imaju razli\v{c}ito oblikovane krive cene:
-inline putanja prati dva zraka po svetlu po pikselu unutar forward \v{s}ejdera, dok stohasti\v{c}ka
-bira jedno svetlo po pikselu resampliranim uzorkovanjem po zna\v{c}aju i rekonstrui\v{s}e rezultat zajedni\v{c}kim
-denoiserom. Tabela~\ref{tab:shadow-strategy} meri obe na istoj sceni.
+Ovaj odeljak odgovara na pitanje koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji.
+Podrazumevani postupak za svako svetlo prati dva zraka po pikselu, u glavnom prolazu (\emph{inline}).
+\emph{Stohastički} postupak prati četiri zraka po pikselu, svaki ka jednom nasumično izabranom svetlu, pri
+čemu jača svetla češće dolaze na red. Pošto je takav rezultat pun šuma, zatim se uklanja istim filtrom kao
+kod ostalih efekata. Oba postupka rade u punoj rezoluciji.
 
 \begin{table}[tbp]
-\caption[Cena inline naspram stohasti\v{c}kih senki]{Dve strategije senki na istoj sceni sa pet uklju\v{c}enih svetala (GPU ms, delta nad
-\texttt{rt-off}).}
+\caption[Cena dva postupka za senke]{Cena dva postupka za senke na istoj sceni sa pet uključenih svetala
+(ms, razlika u odnosu na \texttt{rt-off}).}
 \label{tab:shadow-strategy}
 \centering
 \input{data/perf-shadow-strategy.tex}
@@ -233,7 +247,7 @@ denoiserom. Tabela~\ref{tab:shadow-strategy} meri obe na istoj sceni.
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.7\textwidth, height=6.0cm,
-  xlabel={adapter}, ylabel={cena nad \texttt{rt-off} (GPU ms)},
+  xlabel={kartica}, ylabel={cena nad \texttt{rt-off} (ms)},
   xtick={0,1}, xticklabels={RX 9070 XT, RTX 5070},
   xmin=-0.3, xmax=1.3, ymin=0, ymax=4,
   grid=major, grid style={black!12},
@@ -241,159 +255,136 @@ denoiserom. Tabela~\ref{tab:shadow-strategy} meri obe na istoj sceni.
   legend style={at={(0.02,0.98)}, anchor=north west, font=\small, draw=black!30}]
 \addplot[thick, mark=*] table[x=i, y=inline] {data/shadow-strategy.dat};
 \addplot[thick, mark=square*, dashed] table[x=i, y=stochastic] {data/shadow-strategy.dat};
-\legend{inline, stohasti\v{c}ka}
+\legend{inline, stohastički}
 \end{axis}
 \end{tikzpicture}
-\caption[Cena strategije senki se obr\'ce izme\dj{}u proizvo\dj a\v{c}a]{Linije se seku. Na 9070 XT
-stohasti\v{c}ka putanja je jeftinija, dok je na 5070 inline putanja jeftinija za faktor
-\perfShadowRatioNV{}. Nijedan redosled se ne uop\v{s}tava.}
+\caption[Jeftiniji postupak zavisi od kartice]{Cena dva postupka po karticama. Linije se seku: na
+RX 9070 XT jeftiniji je stohastički (isprekidana linija), a na RTX 5070 inline, \perfShadowRatioNV{} puta.}
 \label{fig:shadow-strategy}
 \end{figure}
 
-Dve kartice se ne sla\v{z}u oko toga koja je strategija jeftinija, a Slika~\ref{fig:shadow-strategy} pokazuje
-kako se linije seku. Na RX 9070 XT stohasti\v{c}ka putanja pobe\dj uje,
-\perfShadowStochAMD{} ms naspram \perfShadowInlineAMD{} ms. Na RTX 5070 ubedljivo gubi,
-\perfShadowStochNV{} ms naspram \perfShadowInlineNV{} ms, faktor \perfShadowRatioNV{}.
+\paragraph{Rezultat.} Na RX 9070 XT stohastički postupak traje \perfShadowStochAMD{}~ms, a inline
+\perfShadowInlineAMD{}~ms. Na RTX 5070 stohastički traje \perfShadowStochNV{}~ms, a inline
+\perfShadowInlineNV{}~ms (Tabela~\ref{tab:shadow-strategy}, Slika~\ref{fig:shadow-strategy}).
 
-Stohasti\v{c}ka putanja zamenjuje zrake po svetlu jednim zrakom uzorkovanim po zna\v{c}aju plus lancem
-rekonstrukcije, \v{s}to menja broj zraka za cenu filtriranja, i isplati se upravo kad su zraci skupi u odnosu na
-filtriranje. Na 5070 o\v{c}igledno nisu, jer pla\'canje temporalnog prolaza, tri à-trous
-iteracije i upsample-a da bi se izbeglo deset koherentnih inline zraka ovde donosi neto gubitak, dok se na
-9070 XT ista razmena isplati. Taj redosled je ono \v{s}to bi podela obilaska iz
-Odeljka~\ref{sec:accel-pregled} predvidela, jer vo\dj enje obilaska iz instrukcija \v{s}ejdera \v{c}ini da
-zrak konkuri\v{s}e sen\v{c}enju za iste izvr\v{s}ne resurse, \v{s}to namenski hardver za obilazak ne \v{c}ini.
-Dva merenja celog frejma po kartici ne mogu da razdvoje taj mehanizam od taktova, ke\v{s}a, raspore\dj{}ivanja u drajveru ili pona\v{s}anja samog lanca denoisa po proizvo\dj a\v{c}u, za koji ova glava pokazuje da se
-invertuje sa rezolucijom. Inverzija je izmeren rezultat, a mehanizam je samo o\v{c}ekivano
-obja\v{s}njenje za nju.
+\paragraph{Diskusija.} Stohastički postupak zamenjuje do deset zraka sa četiri, ali dodaje filtriranje. Isplati
+se kada je zrak skup u odnosu na filtriranje. Na RTX 5070 to očigledno nije slučaj: ušteda do šest zraka
+ne pokriva cenu filtriranja. Na RX 9070 XT ista razmena daje dobitak. Takav ishod očekuje se ako obilazak na
+AMD kartici deli resurse sa senčenjem (Odeljak~\ref{sec:accel-pregled}). Merenje celog frejma ipak ne
+razdvaja taj uzrok od takta, keša, drajvera ili ponašanja samog filtra, koje zavisi od rezolucije i
+proizvođača (Odeljak~\ref{sec:cena}). Uzrok je zato pretpostavka, a ne nalaz. Praktična posledica je da
+mašina koja ima samo jedan od dva postupka na jednoj od ove dve kartice ne koristi jeftiniji. Merenje na
+jednom proizvođaču to ne bi moglo da pokaže.
 
-Izbor tehnike senki je stoga svojstvo ciljne arhitekture: renderer koji
-fiksira bilo koju strategiju je pogre\v{s}an na jednoj od ove dve kartice, a evaluacija na jednom proizvo\dj a\v{c}u to
-ne mo\v{z}e da vidi.
+\paragraph{Ograničenja.} Cena stohastičkog postupka gotovo ne zavisi od broja svetala, a cena inline
+postupka raste s njim. Pet svetala je zato jedna tačka na dve krive, a ova scena ne pokazuje gde se one
+seku. Stohastički postupak je eksperimentalan i podrazumevano isključen, sa poznatim greškama pri kretanju
+kamere na mestima gde se preklapaju dva tačkasta svetla. Njegovi brojevi opisuju prototip.
 
-Dva upozorenja ograni\v{c}avaju tvrdnju. Cena stohasti\v{c}ke putanje je skoro nezavisna od broja svetala, dok
-cena inline putanje raste sa njim, pa je pet svetala jedna ta\v{c}ka na dve krive koje se moraju
-negde se\'ci, iako ova scena ne mo\v{z}e da poka\v{z}e gde. A stohasti\v{c}ka putanja je eksperimentalna i podrazumevano isklju\v{c}ena, sa poznatim
-artefaktima pri kretanju kamere gde se dva ta\v{c}kasta svetla preklapaju, pa su ovo brojevi prototipa,
-a ne tehnike spremne za isporuku.
-
-\section{Broj zraka naspram kvaliteta i brzine}
+\section{Broj zraka i kvalitet}
 \label{sec:raycount}
 
-Broj GI zraka po pikselu menja se kroz ceo pipeline (denoiser i temporalno razre\v{s}avanje uklju\v{c}eni,
-stabilizovano preko 90 frejmova, RX 9070 XT), uz ocenu kvaliteta rekonstrukcije naspram path-traced reference
-i GPU vremena naspram broja zraka.
+Ovaj odeljak odgovara na pitanje da li se isplati pratiti više zraka po pikselu. Meri se globalno
+osvetljenje sa 1, 2, 4 i 8 zraka po pikselu njegove rezolucije (polovina), na kartici RX 9070 XT, sa
+uključenim filtrom za uklanjanje šuma i temporalnom akumulacijom (spajanjem sa prethodnim slikama). Slika se
+beleži posle 90 frejmova i poredi sa slikom koju daje praćenje putanja.
 
 \begin{table}[htb]
 \centering
-\caption[Kvalitet i GPU cena GI u zavisnosti od broja zraka po pikselu]{Kvalitet i GPU cena GI kao funkcija
-zraka po pikselu (denoiser i temporalno razre\v{s}avanje uklju\v{c}eni, RX 9070 XT). GPU ukupno je GI-only
-konfiguracija sa ostala tri efekta isklju\v{c}ena, pa je manji frejm od ukupnog
-\texttt{+gi} iz Tabele~\ref{tab:cena}: isto apsolutno pove\'canje je \rcGpuPct\% ovog
-frejma i otprilike tre\'cina punog frejma sa \v{c}etiri efekta.}
+\caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
+po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
+isključena, pa je frejm manji nego \texttt{+gi} u Tabeli~\ref{tab:cena}.}
 \label{tab:raycount}
 \input{data/raycount.tex}
 \end{table}
 
-Koleno kvaliteta le\v{z}i na jednom zraku po pikselu, iako ne zato \v{s}to dodatni zraci ne rade ni\v{s}ta. Prelazak
-sa 1 na 8 zraka ko\v{s}ta \rcGpuPct\% vi\v{s}e GPU vremena (\rcGpuLow{} do \rcGpuHigh{} ms) i vra\'ca
-\rcPsnrGain{} dB PSNR-a, uz FLIP koji se pomera sa \rcFlipLow{} na \rcFlipHigh{}. Obe razlike
-prevazilaze pragove iz Tabele~\ref{tab:metrics}, pa je dobitak stvaran i ovo
-nije nulti rezultat.
+\paragraph{Rezultat.} Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms, to jest za
+\rcGpuPct\%, a PSNR raste za \rcPsnrGain{}~dB (Tabela~\ref{tab:raycount}). FLIP pada sa \rcFlipLow{} na
+\rcFlipHigh{}. Obe promene su veće od pragova iz Tabele~\ref{tab:metrics}, pa dobitak postoji, ali je mali.
+FLIP ne opada ravnomerno: sa dva zraka je 0{,}1449, a sa četiri 0{,}1458. Susedna podešavanja se zato ne
+mogu pouzdano poredati, iako se krajnje vrednosti razlikuju.
 
-Radnu ta\v{c}ku na jednom zraku odre\dj{}uje odnos razmene:
-osam puta ve\'ci bud\v{z}et zraka kupuje 0{,}2 dB, otprilike tri puta prag merenja,
-za \rcGpuPct\% frejma. FLIP se tako\dj e ne pobolj\v{s}ava monotono du\v{z} merenja, rastu\'ci sa
-0{,}1449 pri dva zraka na 0{,}1458 pri \v{c}etiri pre nego \v{s}to ponovo padne, pa redosled izme\dj{}u susednih
-pode\v{s}avanja nije razre\v{s}en ni tamo gde su krajnje ta\v{c}ke.
+\paragraph{Diskusija.} Po ovom merenju isplativa radna tačka je jedan zrak po pikselu, jer osam puta veći
+broj zraka donosi oko tri praga poboljšanja, a porast vremena je približno trećina celog frejma sa sva četiri
+efekta. Mašina podrazumevano prati dva zraka. Drugi zrak donosi nešto više od
+polovine ukupnog dobitka u PSNR (24{,}52 na 24{,}65~dB) i produžava vreme sa 3{,}51 na 3{,}85~ms. Razlog je to što
+filtar i temporalna akumulacija već iz malog broja zraka izvuku najveći deo kvaliteta, što je i svrha filtra
+SVGF za jedan zrak po pikselu \cite{schied2017svgf}. Isti zaključak navode autori igre Control: drugi zrak
+po pikselu često udvostručuje vreme praćenja, a kvalitet malo raste \cite{sjoholm2021control}. Demonstracija
+PICA PICA na kartici Titan V beleži da vreme senki raste približno linearno sa brojem uzoraka
+\cite{barrebrisebois2019hybrid}. Ovde se meri ceo frejm, pa porast vremena po zraku nije neposredno
+uporediv sa tim.
 
-Denoiser i temporalna akumulacija ve\'c vra\'caju ve\'cinu dostupnog kvaliteta
-iz jednog zraka, pa dodatni uzorci po pikselu nisu mesto gde bi trebalo da ode bud\v{z}et zraka ovog engine-a.
-To je u skladu sa ciljem dizajna SVGF-a (prostorno-temporalno
-filtriranje koje 1 uzorak po pikselu \v{c}ini upotrebljivim), a ne svojstvom specifi\v{c}nim za ovu implementaciju.
-
-Slika~\ref{fig:spp-sweep} prikazuje sirovi \v{s}um koji ovo filtriranje maskira, snimljen
-sa isklju\v{c}enim GI prostornim denoiserom, GI temporalnom akumulacijom i TAA, pri fiksnom ograni\v{c}enju od 30 frejmova.
-Isklju\v{c}ivanje TAA \v{c}ini sliku po\v{s}tenom: TAA je i sam temporalni
-akumulator, pa se sa njim uklju\v{c}enim snimak stabilizuje na istu glatko\'cu kao denoisirana slika i
-broj zraka izgleda kao da uop\v{s}te ne pravi razliku.
-
-Za kvantifikaciju je potrebna mera hrapavosti po pikselu. \emph{Visokofrekventna energija} slike defini\v{s}e se kao
-srednja apsolutna razlika izme\dj{}u vertikalno susednih piksela njenog kanala sivih tonova,
-$\frac{1}{(H-1)W}\sum_{y,x} |g_{y+1,x} - g_{y,x}|$, ra\v{c}unata na 8-bitnom tonemapiranom snimku. \v{S}um
-je podi\v{z}e, zamu\'cenje spu\v{s}ta, a mo\v{z}e se ponovo izra\v{c}unati iz commitovanih slika. Sa uklju\v{c}enim TAA, jedan
-zrak po pikselu i potpuno denoisirana slika daju istu vrednost, 5{,}9, \v{s}to je merenje koje ka\v{z}e da
-slika ne bi pokazala ni\v{s}ta. Sa isklju\v{c}enim TAA broj zraka se \v{c}isto razdvaja: \hfSppOne{}, \hfSppTwo{}, \hfSppFour{} i \hfSppEight{} za
-jedan, dva, \v{c}etiri i osam zraka po pikselu, monotono se pribli\v{z}avaju\'ci referenci kako broj uzoraka
-raste.
+Koliko šuma filtar prikriva pokazuje Slika~\ref{fig:spp-sweep}, snimljena bez prostornog filtra, bez
+temporalne akumulacije i bez vremenskog umekšavanja ivica (TAA), posle 30 frejmova. TAA se isključuje jer i
+sama spaja uzastopne slike. Sa uključenim TAA slika sa jednim zrakom i potpuno filtrirana slika imaju istu hrapavost
+(5{,}9), pa se razlika ne bi videla. Meru hrapavosti (visokofrekventnu energiju) čini srednja apsolutna razlika sivih vrednosti dva
+vertikalno susedna piksela na 8-bitnoj slici,
+$\frac{1}{(H-1)W}\sum_{y,x} |g_{y+1,x} - g_{y,x}|$. Šum je povećava, a zamućenje smanjuje. Bez TAA ona
+iznosi \hfSppOne{}, \hfSppTwo{}, \hfSppFour{} i \hfSppEight{} za 1, 2, 4 i 8 zraka, pa opada kako broj
+zraka raste.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.48\textwidth]{figures/spp_sweep_1.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/spp_sweep_8.png}
-\caption[Sirovi GI \v{s}um pri jednom i osam zraka]{Uticaj zraka po pikselu na \v{s}um pre uklanjanja \v{s}uma, pre temporalnog razre\v{s}avanja i sa isklju\v{c}enim TAA
-(GI; 1 zrak levo, 8 zraka po pikselu desno): vi\v{s}e zraka konvergira ka referenci uz
-srazmerno vi\v{s}u cenu (Tabela~\ref{tab:raycount}).}
+\caption[Šum pre filtriranja sa jednim i osam zraka]{Globalno osvetljenje bez ikakvog uklanjanja šuma, sa
+jednim (levo) i osam zraka po pikselu (desno). Leva slika je zrnastija.}
 \label{fig:spp-sweep}
 \end{figure}
 
-\section{Polovina naspram pune rezolucije}
+\paragraph{Ograničenja.} Mereno je samo globalno osvetljenje, samo na RX 9070 XT i sa po jednim pokretanjem
+po broju zraka. Kvalitet se meri na mirnoj slici, pa ne pokazuje da li više zraka smanjuje treperenje pri
+kretanju kamere.
+
+\section{Polovina i puna rezolucija}
 \label{sec:halfres}
 
-Pra\'cenje dva hemisferna efekta prikupljanja u polovini rezolucije je najve\'ca pojedina\v{c}na odluka o ceni u
-rendereru (Odeljak~\ref{sec:rendergraph}). Pode\v{s}avanje \texttt{render.gi.scale} i \texttt{render.ao.scale} na 1{,}0 isklju\v{c}uje je, ne menjaju\'ci ni\v{s}ta drugo, pa
-se dve konfiguracije razlikuju u ta\v{c}no jednoj promenljivoj.
+Ovaj odeljak odgovara na pitanje šta se gubi kada se zraci prate u polovini rezolucije. Globalno
+osvetljenje i AO podrazumevano se prate u polovini širine i visine slike, to jest na četvrtini piksela, a
+rezultat se zatim uvećava na punu rezoluciju. Ovo je najveća pojedinačna ušteda u mašini
+(Odeljak~\ref{sec:rendergraph}). Podešavanja \texttt{render.gi.scale} i \texttt{render.ao.scale} sa
+vrednošću 1{,}0 isključuju je, a sve ostalo ostaje isto.
 
 \begin{table}[tbp]
-\caption[Pra\'cenje u polovini naspram pune rezolucije]{Polovina naspram pune rezolucije za GI i AO pra\'cenje (RX 9070 XT). Vreme je ukupno GPU vreme
-konfiguracije \texttt{+gi}, a kvalitet je meren sa gledi\v{s}ta atrijuma naspram
-konvergirane path-traced reference.}
+\caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
+(RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri sa gledišta atrijuma prema slici
+dobijenoj praćenjem putanja.}
 \label{tab:halfres}
 \centering
 \input{data/halfres.tex}
 \end{table}
 
-Pra\'cenje u punoj rezoluciji ko\v{s}ta \hrDeltaMs{} ms vi\v{s}e po frejmu, pove\'canje od \hrDeltaPct\% na
-bud\v{z}et od \hrHalfTotal{} ms, i vra\'ca \hrPsnrGain{} dB PSNR-a: dve konfiguracije su identi\v{c}ne
-na drugoj decimali. SSIM i FLIP se pomeraju za 0{,}0008 i 0{,}0002, oba daleko unutar rasipanja
-izme\dj{}u pokretanja. \v{C}itanje nije \rqt{puna rezolucija je malo bolja}, ve\'c \rqt{merenje ih ne
-mo\v{z}e uop\v{s}te da razlikuje}.
+\paragraph{Rezultat.} Puna rezolucija produžava frejm za \hrDeltaMs{}~ms, to jest za \hrDeltaPct\% od
+\hrHalfTotal{}~ms. PSNR se pri tome menja za \hrPsnrGain{}~dB, a SSIM i FLIP za 0{,}0008 i 0{,}0002, što je
+manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne razlikuje dve slike.
 
-Razlog je to \v{s}to je denoiser ograni\v{c}avaju\'ci \v{c}inilac, a ne mre\v{z}a uzoraka. Obe konfiguracije
-hrane isti à-trous filter, \v{c}ije jezgro sa zaustavljanjem na ivicama ve\'c zamu\'cuje okolinu \v{s}iru od
-faktora dva koji ih razdvaja, pa dodatne uzorke usrednjava upravo onaj filter koji \v{c}ini rezultat u
-polovini rezolucije upotrebljivim. Obrazac polovina rezolucije plus bilateralni upsample stoga je
-skoro besplatan, a ne kompromis kvaliteta prihva\'cen radi brzine.
-
-Slika~\ref{fig:halfres-buffer} prikazuje sirovu GI iradijansu pod oba pode\v{s}avanja, snimljenu kroz
-debug prikaz koji zaobilazi upsample, denoiser i kompoziciju. Bafer u polovini rezolucije nosi
-44\% vi\v{s}e visokofrekventne energije po meri hrapavosti iz Odeljka~\ref{sec:raycount} (41{,}68
-naspram 28{,}91). Ta mera je ponovljiva tamo gde razlika po pikselu nije: drugi
-snimak u punoj rezoluciji sa identi\v{c}nim pode\v{s}avanjima daje 28{,}85, u okviru 0{,}2\%, a od
-prvog se razlikuje za 18{,}3 nivoa sivog po pikselu samo zato \v{s}to su dva pra\'cenja izvukla razli\v{c}ite slu\v{c}ajne uzorke. Dakle
-razlika od 35{,}4 po pikselu izme\dj{}u bafera u polovini i punoj rezoluciji je samo oko dvostruko ve\'ca od
-praga izme\dj{}u pokretanja i nosi malo informacije, dok je razlika u hrapavosti daleko izvan njega. \v{C}etiri
-puta vi\v{s}e zraka zaista daje merljivo \v{c}i\v{s}\'ci bafer, iako Tabela~\ref{tab:halfres} pokazuje da
-ni\v{s}ta nizvodno od filtera to ne \v{c}uva.
+\paragraph{Diskusija.} Razlog je filtar za uklanjanje šuma. On radi u oba slučaja i zamućuje okolinu veću
+od razlike u rezoluciji, pa dodatne uzorke usrednjava isti filtar koji čini rezultat polovine rezolucije
+upotrebljivim. Razlika se ipak vidi na sirovom rezultatu, pre filtra (Slika~\ref{fig:halfres-buffer}). Po
+meri hrapavosti iz Odeljka~\ref{sec:raycount}, polovina rezolucije ima 44\% više energije šuma (41{,}68
+prema 28{,}91). Drugo pokretanje pune rezolucije daje 28{,}85, odnosno razliku od 0{,}2\%, pa je ta mera
+ponovljiva. Prosečna razlika po pikselu nije takva: dva pokretanja pune rezolucije razlikuju se za 18{,}3
+nivoa sivog, a polovina i puna rezolucija za 35{,}4. Zbog toga se ovde koristi hrapavost.
 
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small pola (0{,}5)}
+\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small polovina (0{,}5)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/gi_fullres.png}\\{\small puna (1{,}0)}
 \end{minipage}
-\caption[Sirovi GI bafer: polovina naspram pune rezolucije]{Sirovi GI bafer pre upsample-a i
-denoisera, pri \texttt{render.gi.scale} 0{,}5 i 1{,}0 (\texttt{render.debugview} 6). Puna rezolucija daje sitnije zrno: 28{,}91 naspram 41{,}68 po meri visokofrekventne energije. U kona\v{c}noj slici ta
-razlika se ne meri (Tabela~\ref{tab:halfres}).}
+\caption[Sirovo globalno osvetljenje u dve rezolucije]{Sirovo globalno osvetljenje pre filtra i uvećanja, u
+polovini (levo) i punoj rezoluciji (desno). Puna rezolucija daje sitnije zrno. Na krajnjoj slici ta razlika
+se ne meri (Tabela~\ref{tab:halfres}).}
 \label{fig:halfres-buffer}
 \end{figure}
 
-Dva upozorenja ograni\v{c}avaju tu tvrdnju. Vrednosti kvaliteta dolaze sa jednog gledi\v{s}ta, a ne iz prose\v{c}ne
-vrednosti tri pogleda kori\v{s}\'cene drugde. Zaklju\v{c}ak je tako\dj e specifi\v{c}an za difuzne signale prikupljanja: kao \v{s}to
-Odeljak~\ref{sec:rendergraph} obrazla\v{z}e, isti tretman primenjen na senke ili refleksije
-uni\v{s}tio bi ta\v{c}no visokofrekventni detalj zbog kog ti efekti postoje, zbog \v{c}ega se nijedan
-ne prati u polovini rezolucije.
+\paragraph{Ograničenja.} Kvalitet je meren sa jednog gledišta, a ne kao prosek tri gledišta kao na drugim
+mestima. Zaključak važi za difuzne efekte, koji se sporo menjaju preko površine. Kod senki i refleksija
+polovina rezolucije bi uništila upravo oštre detalje zbog kojih ti efekti postoje, pa se oni ne prate u
+polovini rezolucije (Odeljak~\ref{sec:rendergraph}).
 
 \section{Evaluacija denoisera (SVGF)}
 \label{sec:denoise-eval}
