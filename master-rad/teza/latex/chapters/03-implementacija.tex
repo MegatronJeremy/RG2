@@ -37,8 +37,9 @@ The graph can also schedule from those edges rather than follow them, grouping t
 into one contiguous compute run so the block could move to an asynchronous queue. Both halves were
 built and both measured net-negative. Reordering alone moves whole-frame time 0.2\% on an
 RX 9070 XT, inside the run-to-run spread. The asynchronous queue, in turn, costs $+0.675$ ms,
-$+4.1\%$ on an RX 9060 XT, because the fork, the join and the queue-family ownership transfers
-exceed the overlap available, 1.1\% of frame time.
+$+4.1\%$ on an RX 9060 XT: the frame there is 91\% compute, leaving only 1.46 ms of raster work to
+overlap, and the fork, the join and the queue-family ownership transfers cost more than that overlap
+recovers.
 Grouping compute work is standard advice that this frame has nothing to pay for itself with, so both
 flags stay off and the schedule is a capability of the graph rather than a property of any number in
 Chapter~\ref{ch:analiza}.

@@ -189,5 +189,5 @@ Englesko izdanje menjano je samo u redu listinga.
 
 ## Asinhroni red i redosled prolaza (SR 4.1, EN pogl. 3)
 
-- 1,1% je udeo vremena slike koji preklapanje najviše može da uštedi, ne udeo posla rasterizacije (engine 44a85e2d).
+- Uklonjeno 1,1%: poruka engine commit-a 44a85e2d kaže "of frame", a opis CVar-a `render.async_compute` iz istog commit-a "of raster work"; sama analiza nije sačuvana. Umesto toga: 91% proračuna i 1,46 ms rasterizacije (engine 9a336660).
 - 0,2% od novog redosleda izmereno je na RX 9070 XT (RG2 3c36f32), a +0,675 ms asinhronog reda na RX 9060 XT (engine 44a85e2d); obe kartice su sada imenovane.
