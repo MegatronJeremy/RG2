@@ -6,7 +6,8 @@ thesis_shots.py calls compute() after capturing and writes image_diff_results.js
 
 "Levels out of 255" is the mean absolute difference over the RGB channels of two 8-bit frames: it
 reproduces the typed 6.2, 11.8, 43.7 and 35.4 from the committed figures, and 3.3 and 8.8 from the
-figures of commits 0051466 and ce7d56c."""
+figures of commits 0051466 and ce7d56c. "Near white" is an RGB mean above 200: 9.0% (SSR) and 0.0%
+(RT) on the committed reflection buffers."""
 import json
 from pathlib import Path
 
@@ -36,6 +37,8 @@ METRICS = [
     ("rtao_pct_below_240", "ch4 sec:poredjenje", "pct_below_240", "raw:ssvsrt_rtao"),
     ("ssr_buffer_mean", "ch4 fig:ssvsrt-refl", "mean", "raw:ssvsrt_ssr"),
     ("rtrefl_buffer_mean", "ch4 fig:ssvsrt-refl", "mean", "raw:ssvsrt_rtrefl"),
+    ("ssr_pct_near_white", "ch4 fig:ssvsrt-refl", "pct_near_white", "raw:ssvsrt_ssr"),
+    ("rtrefl_pct_near_white", "ch4 fig:ssvsrt-refl", "pct_near_white", "raw:ssvsrt_rtrefl"),
 ]
 
 
@@ -55,6 +58,7 @@ FUNCTIONS = {
     "mean": lambda a: a.mean(),
     "median": lambda a: np.median(a[..., 0]),  # AO is grey, one channel carries it
     "pct_below_240": lambda a: 100.0 * (a[..., 0] < 240).mean(),
+    "pct_near_white": lambda a: 100.0 * (a.mean(axis=2) > 200).mean(),  # near white: RGB mean above 200
 }
 
 
