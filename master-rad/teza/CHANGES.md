@@ -230,3 +230,12 @@ Englesko izdanje menjano je samo u redu listinga.
 - Dodato: uslov zaustavljanja referentnog path tracera (najmanje 400 slika, provera na 16 slika, prag 0,0005, najviše 3000; `quality-bench.py`, `QualityCapturePass`).
 - Uklonjeno: „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora). Dodate reference za specifikacije kartica i model Sponza.
 - Slika referentnog path tracera posvetljena za štampu (gama 0,5, `gen_print_variants.py`).
+
+## Srpsko izdanje: skraćena glava 5
+
+Engleski i odbranjeni tekst nisu menjani. Brojevi nisu menjani.
+
+- U priloge: tabela vremena po prolazima (prilog B), slike samih rezultata okluzije i refleksija (prilog A).
+- Izostavljene slike: lestvica, galerija međurezultata, odnos AMD / NVIDIA po prolazu, grafik dva postupka za senke, šum sa 1 i 8 zraka, sirovo GI u dve rezolucije, sirov signal/rekonstrukcija/referenca, FLIP sa rasponom po gledištima, cena naspram dobitka, scena sa kretanjem.
+- Izostavljena tabela: kašnjenje i tFLIP po tački rute (ostaje zaključak o obrtanju i mirovanju).
+- Izostavljeno iz teksta: spisak glavnih nalaza na početku glave; ostatak razlike po prolazima kod senki; nestabilnost prolaza TemporalResolve; detalji ogleda sa jezgrom i korakom filtra (ostaje zaključak o rezoluciji); mera hrapavosti po broju zraka; procena stohastičkog postupka bez spekularnog lanca i uloga takta; ponovljivost mere hrapavosti i razlike sirovih slika po pikselu; poređenje cene filtra sa SVGF i NRD; rasipanje susednih prečki; medijane izolovane okluzije i raspon FLIP po gledištima; tFLIP po tačkama rute.
