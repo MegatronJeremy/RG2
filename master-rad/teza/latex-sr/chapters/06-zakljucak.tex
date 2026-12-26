@@ -7,17 +7,17 @@ navedena ograničenja rešenja. Na kraju su predloženi pravci daljeg rada.
 \section{Zaključak}
 
 Cilj rada je ostvaren. U sopstvenoj mašini za iscrtavanje napravljene su senke, ambijentalna okluzija,
-refleksije i difuzno globalno osvetljenje, a programi za senčenje prate zrake upitom
-zraka. Efekti su
-dodati postojećoj rasterizaciji, pa nije bio potreban zaseban program za praćenje putanja. Refleksije i
-globalno osvetljenje dele postupak za senčenje pogođene tačke. Za uklanjanje šuma ambijentalna okluzija,
-refleksije, globalno osvetljenje i stohastički postupak za senke koriste isti kod.
+refleksije i difuzno globalno osvetljenje, a programi za senčenje prate zrake upitom zraka. Efekti su dodati
+postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike. Refleksije i globalno osvetljenje
+dele postupak za senčenje pogođene tačke. Za uklanjanje šuma ambijentalna okluzija, refleksije, globalno
+osvetljenje i stohastički postupak za senke koriste isti kod.
 
-Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
-RTX 5070, pa ceo frejm staje u vreme jedne slike pri 60 slika u sekundi. Najskuplje su senke, na RTX 5070
-izjednačene sa globalnim osvetljenjem, koje ujedno najviše popravlja sliku. Za globalno osvetljenje dovoljni su jedan do dva
-zraka po pikselu. Više zraka, kao i puna rezolucija, znatno produžavaju vreme, a kvalitet popravljaju vrlo malo
-ili nemerljivo. Prostorni filter smanjuje treperenje, ali mirnu sliku ne menja merljivo.
+Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na RTX 5070.
+Ceo frejm sa njima traje \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms, što je manje od 16{,}7~ms, koliko
+traje jedna slika pri 60 slika u sekundi. Najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+osvetljenjem, koje ujedno najviše popravlja sliku. Za globalno osvetljenje dovoljni su jedan do dva zraka po
+pikselu. Više zraka, kao i puna rezolucija, znatno produžavaju vreme, a kvalitet popravljaju vrlo malo ili
+nemerljivo. Prostorni filter je u jednom merenju smanjio treperenje, ali mirnu sliku ne menja merljivo.
 
 Kvalitet slike na dva proizvođača praktično je isti, a vreme nije. Posebno se to vidi kod senki, gde je
 postupak koji je jeftiniji na jednoj kartici skuplji na drugoj. Zato se on ne može izabrati unapred, nego
@@ -25,17 +25,19 @@ ga treba izmeriti na ciljnoj kartici. Potpuni odgovori i preporuke dati su u Ode
 
 \section{Ograničenja}
 
-Zaključci važe za jednu zatvorenu scenu, dve kartice i jednu mašinu za iscrtavanje. Standard za ocenu
+Zaključci važe za jednu zatvorenu scenu, dve kartice i jednu mašinu za iscrtavanje. Broj zraka, filter i
+polovina rezolucije mereni su na jednom gledištu i samo na kartici RX 9070 XT. Standard za ocenu
 video-kvaliteta ITU-T P.910 \cite{itu_p910} traži najmanje četiri izvorne sekvence različite prostorne i
-vremenske složenosti. U ovom radu postoje jedna scena i dve putanje kamere, pa artefakt koji bi se javio
-samo na drugom sadržaju ne bi bio otkriven.
+vremenske složenosti. U ovom radu postoje jedna scena i dve putanje kamere, pa artefakt koji bi se javio samo
+na drugom sadržaju ne bi bio otkriven.
 
-Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje
-filter za uklanjanje šuma. Pri brzom kretanju zato mogu da nastanu kašnjenje i tragovi (eng. ghosting).
-To najviše pogađa refleksije, koje koriste postupak napravljen za difuznu svetlost. Struktura ubrzanja
-najvišeg nivoa (TLAS) gradi se cela u svakoj slici u kojoj se scena promenila, iako bi osvežavanje bilo
-jeftinije. Upit zraka je jednostavan za ugradnju, ali nema rekurziju ni hardversko raspoređivanje zraka.
-To bi bilo važno za više odbijanja.
+Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za
+uklanjanje šuma. Pri brzom kretanju zato mogu da nastanu kašnjenje i tragovi (eng. ghosting). Refleksije su
+tome posebno izložene, jer koriste postupak napravljen za difuznu svetlost, a odraz se pomera drugačije od
+površine na kojoj leži. Struktura ubrzanja najvišeg nivoa (TLAS) gradi se cela u svakoj slici u kojoj se scena
+promenila, iako bi osvežavanje bilo jeftinije. Upit zraka je jednostavan za ugradnju, ali hardver tada ne može
+da pregrupiše zrake radi boljeg iskorišćenja grafičkog procesora. Kod više odbijanja, gde se zraci razilaze,
+to bi verovatno bilo važnije.
 
 \section{Dalji pravci}
 
@@ -48,5 +50,5 @@ Ona je eksperimentalna, po beleškama uz mašinu radi lošije od podrazumevanog 
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
 zameni SVGF. Naučeno uvećanje slike (\texttt{render.upscaler}) postoji, ali je eksperimentalno, nema
-istreniran model i nije mereno. Treći pravac je šira provera, pa merenja treba ponoviti na više scena, na više kartica i preko
-interfejsa DirectX 12.
+istreniran model i nije mereno. Treći pravac je šira provera, pa merenja treba ponoviti na više scena, na više
+kartica i preko interfejsa DirectX 12.
