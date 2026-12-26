@@ -6,7 +6,7 @@ U ovoj glavi se opisuje kako su dobijeni rezultati iz Glave~\ref{ch:analiza}. Na
 \section{Istraživačka pitanja i plan merenja}
 \label{sec:plan}
 
-Istraživanje je eksperimentalno. U sopstvenoj mašini za iscrtavanje (eng. rendering engine) menja se jedno po jedno podešavanje, a meri se posledica po vreme i po izgled slike. Tabela~\ref{tab:pitanja} za svako pitanje iz uvoda navodi šta se poredi, kojom merom i gde je odgovor.
+Istraživanje je eksperimentalno. U sopstvenoj mašini za iscrtavanje (eng. rendering engine) menja se jedno po jedno podešavanje, a meri se posledica po vreme i po izgled slike. Jedna slika na ekranu iscrtava se u više koraka, koji se zovu prolazi (eng. render pass). Tabela~\ref{tab:pitanja} za svako pitanje iz uvoda navodi šta se poredi, kojom merom i gde je odgovor.
 
 \begin{table}[tbp]
 \caption[Istraživačka pitanja i merenja]{Istraživačka pitanja i merenja koja na njih odgovaraju. FLIP, PSNR i SSIM su mere razlike od referentne slike (Odeljak~\ref{sec:mere}).}
@@ -40,7 +40,7 @@ Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje 
 \paragraph{Dve grafičke kartice.} Poređenje se radi na karticama aktuelne generacije dva proizvođača, AMD Radeon RX 9070 XT (arhitektura RDNA4) i NVIDIA GeForce RTX 5070 (arhitektura Blackwell). Njihove osobine date su u Tabeli~\ref{tab:gpus}. Na obe se pokreću isti izvršni program, isti prevedeni programi za senčenje (eng. shader) i ista scena sa istim podešavanjima. Menja se samo izabrani uređaj, pa razlika u vremenu potiče od hardvera i upravljačkog programa (eng. driver). Jedini izuzetak je opisan u nastavku, kod mapa neprozirnosti.
 
 \begin{table}[tbp]
-\caption[Grafičke kartice u međuvendorskom poređenju]{Dve poređene grafičke kartice, prema specifikacijama proizvođača i verzijama upravljačkih programa na računaru za merenje. CU i SM su osnovne računske jedinice jedne i druge arhitekture, a RT akceleratori su jedinice za praćenje zraka.}
+\caption[Grafičke kartice u međuvendorskom poređenju]{Dve poređene grafičke kartice, prema specifikacijama proizvođača \cite{amd_rx9070xt, nvidia_rtx5070} i verzijama upravljačkih programa na računaru za merenje. CU i SM su osnovne računske jedinice jedne i druge arhitekture, a RT akceleratori su jedinice za praćenje zraka. TBP i TGP su nazivi dva proizvođača za ukupnu potrošnju kartice.}
 \label{tab:gpus}
 \centering
 \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
@@ -49,7 +49,7 @@ Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje 
 \midrule
 Arhitektura            & RDNA4 (Navi 48) & Blackwell (GB205) \\
 Računske jedinice      & 64 CU, 4096 stream procesora & 48 SM, 6144 CUDA jezgra \\
-RT akceleratori        & 64 (3. generacija) & 48 \\
+RT akceleratori        & 64 (3. generacija) & 48 (4. generacija) \\
 Takt (boost)           & 2970 MHz & 2512 MHz \\
 Memorija / propusnost  & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
 TDP (TBP / TGP)        & 304 W & 250 W \\
@@ -58,11 +58,11 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 \end{tabularx}
 \end{table}
 
-Brojevi računskih jedinica u tabeli ne mogu se direktno porediti. Stream procesor kompanije AMD i CUDA jezgro kompanije NVIDIA nisu ista jedinica posla, pa odnos 4096 prema 6144 ne znači da je jedna kartica 1{,}5 puta jača. Isto važi za broj RT akceleratora, jer dva proizvođača posao praćenja zraka različito dele između hardvera i programa (Odeljak~\ref{sec:accel-pregled}). Kartice su zato izabrane po onome što se može porediti. Propusnost memorije im se razlikuje najviše 5\%, izrađene su u istoj generaciji proizvodnog procesa i zauzimaju susedna mesta u ponudi. Odnos vremena istog prolaza na dve kartice kreće se od \perfRatioMin{} do \perfRatioMax{} (Odeljak~\ref{sec:cena}), što se ne može objasniti nijednim pojedinačnim brojem iz tabele.
+Brojevi računskih jedinica u tabeli ne mogu se direktno porediti. Stream procesor kompanije AMD i CUDA jezgro kompanije NVIDIA nisu ista jedinica posla, pa odnos 4096 prema 6144 ne znači da je jedna kartica 1{,}5 puta jača. Isto važi za broj RT akceleratora, jer dva proizvođača posao praćenja zraka različito dele između hardvera i programa (Odeljak~\ref{sec:accel-pregled}). Kartice su zato izabrane po onome što se može porediti. Obe su iz aktuelne generacije, a propusnost memorije im se razlikuje najviše 5\%. Odnos vremena istog prolaza na dve kartice kreće se od \perfRatioMin{} do \perfRatioMax{} (Odeljak~\ref{sec:cena}), što se ne može objasniti nijednim pojedinačnim brojem iz tabele.
 
-\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, zatvorenom atrijumu sa mnogo odbijene svetlosti (Slika~\ref{fig:pt-ref}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
+\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, zatvorenom atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:pt-ref}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
-Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj je mali. Same praćene senke menjaju PSNR za 0{,}66~dB od ukupnih \qRtLiftPsnr{}~dB koje donose svi efekti, a FLIP za 0{,}024 od 0{,}349. Najveći deo poboljšanja iz Odeljka~\ref{sec:poredjenje} potiče od globalnog osvetljenja.
+Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Sva četiri efekta zajedno daju \qRtLiftPsnr{}~dB i 0{,}349 (Tabela~\ref{tab:quality}).
 
 Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
 
@@ -75,7 +75,7 @@ Ova razlika menja samo koliko traje obilazak, a ne i šta zrak pogodi. Delovi tr
 
 Konfiguracija je skup vrednosti konzolnih promenljivih (CVar) koje uključuju ili isključuju efekte. Ne menja se kod programa. Sve konfiguracije koriste vremensko uklanjanje nazubljenih ivica (eng. temporal anti-aliasing, TAA), jer efekti sa praćenjem zraka od njega zavise.
 
-Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Efekat se ne meri sam, jer svi efekti dele deo posla. Struktura za ubrzanje praćenja zraka gradi se jednom, kao i međubafer sa geometrijom vidljivih površina (G-bafer). Kada bi se svaki efekat merio zasebno, zajednički posao bi se uračunao više puta. Razlika se uzima na ukupnom vremenu i zato što se senke prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
+Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Efekat se ne meri sam, jer svi efekti dele deo posla. Struktura ubrzanja za praćenje zraka gradi se jednom, kao i međubafer sa geometrijom vidljivih površina (G-bafer). Kada bi se svaki efekat merio zasebno, zajednički posao bi se uračunao više puta. Razlika se uzima na ukupnom vremenu i zato što se senke prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
 
 \begin{table}[tbp]
 \caption[Konfiguracije za merenje cene]{Konfiguracije za merenje cene. Imena su ista kao u tabelama Glave~\ref{ch:analiza}. Prvih pet čine niz u kome se efekti sabiraju. Ostale menjaju način na koji se jedan efekat računa i porede se sa istom osnovom kao njegova osnovna varijanta.}
@@ -100,9 +100,9 @@ Konfiguracija & Šta je uključeno & Poredi se sa \\
 \end{tabularx}
 \end{table}
 
-Poslednji red je drugi, eksperimentalni postupak za senke. Prvi postupak šalje zrake ka svakom svetlu. Stohastički postupak za svaki piksel nasumično bira svetla ka kojima šalje ograničen broj zraka, podrazumevano četiri, a zatim uklanja šum. Zato mu cena ne raste sa brojem svetala kao kod prvog postupka. Scena ima stalan broj svetala, pa ovo poređenje predstavlja jednu tačku te zavisnosti.
+Poslednji red je drugi postupak za senke, koji je u mašini podrazumevano isključen. Prvi postupak šalje zrake ka svakom svetlu. Stohastički postupak za svaki piksel nasumično bira svetla ka kojima šalje ograničen broj zraka, podrazumevano četiri, a zatim uklanja šum. Broj zraka zato ne zavisi od broja svetala, pa se očekuje da mu cena sa brojem svetala raste sporije nego kod prvog postupka. To u radu nije mereno, jer scena ima stalan broj svetala.
 
-Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko rasterizacije, kako bi se videlo šta ona donosi. Jedino konfiguracija \texttt{all-RT} uključuje sva četiri efekta praćenjem zraka, sa prvim postupkom za senke.
+Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko rasterizacije, kako bi se videlo šta ona donosi. Jedino konfiguracija sve RT uključuje sva četiri efekta praćenjem zraka, sa prvim postupkom za senke (u tabelama \emph{inline}, jer se zraci prate unutar glavnog prolaza). U tabelama ocena konfiguracije se zovu: raster (bez efekata), SSAO, RT AO, SSR, RT refleksije, RT senke (inline), RT senke (stohastičke), SSGI, RT GI i sve RT (all-RT).
 
 \section{Mere i postupak merenja}
 \label{sec:mere}
@@ -136,7 +136,7 @@ Mere se dve stvari, cena u vremenu grafičkog procesora i sličnost slike sa ref
 \label{fig:metod-tok}
 \end{figure}
 
-\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza, odnosno koraka u iscrtavanju jedne slike. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka dok se vreme poslednjih 30 slika razlikuje za manje od 5\% od njihovog proseka, a najviše 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru pri rezoluciji $\perfWidth \times \perfHeight$. Saglasnost dva proizvođača u jedinicama obezbeđena je preračunavanjem oznaka pomoću perioda koji prijavljuje svaki uređaj.
+\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka dok se vreme poslednjih 30 slika razlikuje za manje od 5\% od njihovog proseka, a najviše 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Kartice vremenske oznake beleže u sopstvenim jedinicama, pa se one preračunavaju u milisekunde pomoću perioda koji prijavljuje svaki uređaj.
 
 \paragraph{Kvalitet.} Slika koju daje tehnika u realnom vremenu poredi se sa referentnom slikom iz Odeljka~\ref{sec:pathtracer}. Obe prolaze isto preslikavanje tonova (eng. tone mapping), kojim se veliki raspon osvetljenosti svodi na raspon ekrana. Koriste se tri mere:
 
@@ -147,9 +147,9 @@ Mere se dve stvari, cena u vremenu grafičkog procesora i sličnost slike sa ref
 \item \textbf{SSIM} poredi lokalnu osvetljenost, kontrast i strukturu \cite{wang2004ssim}. Veća vrednost je bolja.
 \end{itemize}
 
-FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan kadar ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom bez editora, dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
+FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan kadar ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
 
-Izuzetak su merenja u kojima se menja samo jedno podešavanje: broj zraka, rezolucija ili filtar (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju i kvalitetom samo iz pogleda niz atrijum, pa za ta vremena rasipanje nije poznato.
+Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju i kvalitetom samo iz pogleda niz atrijum, pa za ta vremena rasipanje nije poznato.
 
 \paragraph{Kretanje.} Mirna slika ne pokazuje treperenje ni kašnjenje slike za pokretom. Zato se uz tri prethodne koriste još tri mere (Tabela~\ref{tab:metrics}), na putanji kamere kroz scenu sa pokretnim objektima.
 
@@ -164,11 +164,11 @@ Mera & Šta poredi & Bolje & Prag \\
 \midrule
 FLIP  & sliku sa referencom, prema onome što posmatrač primećuje & niže & 0{,}0024 \\
 PSNR  & sliku sa referencom, preko srednje kvadratne greške & više & 0{,}06 dB \\
-SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0022 \\
+SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0033 \\
 \addlinespace[3pt]
-tFLIP & koliko se tehnika menja između susednih slika preko onoga koliko se menja referenca & niže & nije određen \\
+tFLIP & koliko se slika tehnike menja od jedne do druge slike više nego referenca & niže & nije određen \\
 kašnjenje & sliku u pokretu sa mirnom slikom iste tehnike iz istog položaja & niže & nije određen \\
-JOD   & ceo video sa referentnim (mera ColorVideoVDP); razlika od 1 JOD znači da bi oko 75\% ljudi izabralo bolji snimak & više & nije određen \\
+JOD   & ceo video sa referentnim (mera ColorVideoVDP \cite{mantiuk2024cvvdp}); razlika od 1 JOD znači da bi oko 75\% ljudi izabralo bolji snimak & više & nije određen \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -180,15 +180,15 @@ Dva pokretanja istog programa ne daju potpuno iste brojeve. Zato se za vreme i z
 
 Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
 
-Pragovi za kvalitet dobijeni su ponovnim snimanjem svih tehnika posle izmene filtra za uklanjanje šuma. Pet tehnika (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao}, \texttt{rtrefl}) ne koristi izmenjeni filtar, pa je svaka promena njihovih ocena posledica samog merenja. Prag je najveća takva promena u 15 snimaka (pet tehnika iz tri pogleda). Tehnike koje koriste filtar promenile su se do 0{,}0096 FLIP, četiri puta više od praga, pa prag razdvaja stvarne promene od šuma merenja. Snimanje je ponovljeno samo jednom. Pragove zato treba čitati kao red veličine, a ne kao statistički interval poverenja.
+Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle izmene prostornog filtra za uklanjanje šuma. Izmena je ispravila proračun varijanse, od koje zavisi koliko filtar zamućuje sliku. Prag je najveća promena ocene među pet konfiguracija koje izmenjeni filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka (tri pogleda po konfiguraciji). Prag za FLIP potiče od SSAO, za PSNR od RT refleksija, a za SSIM od RT senki (inline). Među konfiguracijama koje filtar koriste, RT AO se promenio manje od praga. Stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, a sve RT do 0{,}0007 FLIP. Dva snimanja potiču iz dve verzije programa i samo su dva, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
 
 \section{Reproduktivnost i alati}
 \label{sec:alati}
 
-Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Od alata iz Tabele~\ref{tab:tooling}, pet poredi rezultat sa osnovnim vrednostima iz repozitorijuma i prijavljuje neuspeh kada se rezultat pogorša. Alat \texttt{smoke-test} prijavljuje neuspeh pri padu ili grešci, a ostali samo izveštavaju.
+Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Od alata iz Tabele~\ref{tab:tooling}, pet poredi rezultat sa osnovnim (ranije sačuvanim) vrednostima iz repozitorijuma i prijavljuje neuspeh kada se rezultat pogorša. Alat \texttt{smoke-test} prijavljuje neuspeh pri padu ili grešci, a ostali samo izveštavaju. Tracy je alat za profilisanje, a nadzornik vremena slike beleži slike koje na procesoru traju duže od zadate granice.
 
 \begin{table}[tbp]
-\caption[Alati za merenje]{Alati za merenje. Poslednja kolona kaže da li alat prijavljuje neuspeh kada je rezultat lošiji od sačuvane osnovne vrednosti; \texttt{smoke-test} je nema, pa neuspeh prijavljuje pri padu ili grešci. Svim alatima osim \texttt{rga-occupancy} potreban je pravi grafički procesor.}
+\caption[Alati za merenje]{Alati za merenje. Poslednja kolona kaže kada alat prijavljuje neuspeh. Svim alatima osim \texttt{rga-occupancy} potreban je pravi grafički procesor.}
 \label{tab:tooling}
 \centering
 \small
@@ -196,21 +196,38 @@ Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponovi
 \toprule
 Alat & Šta meri & Neuspeh \\
 \midrule
-\texttt{perf-bench}     & vreme svakog prolaza u svim konfiguracijama; može i naizmenično da poredi dve verzije programa & da \\
-\texttt{quality-bench}  & FLIP, PSNR i SSIM prema referenci, sa nepomičnom kamerom & da \\
-\texttt{quality-motion} & mere kretanja duž putanje kamere & da \\
-\texttt{rga-occupancy}  & broj registara koje programi za senčenje zauzimaju, bez pokretanja na kartici & da \\
-\texttt{shader-stats}   & broj registara koji prijavljuje upravljački program & da \\
+\texttt{perf-bench}     & vreme svakog prolaza u svim konfiguracijama; može i naizmenično da poredi dve verzije programa & pogoršanje \\
+\texttt{quality-bench}  & FLIP, PSNR i SSIM prema referenci, sa nepomičnom kamerom & pogoršanje \\
+\texttt{quality-motion} & mere kretanja duž putanje kamere & pogoršanje \\
+\texttt{rga-occupancy}  & broj registara koje programi za senčenje zauzimaju, bez pokretanja na kartici & pogoršanje \\
+\texttt{shader-stats}   & broj registara koji prijavljuje upravljački program & pogoršanje \\
 \texttt{quality-tune}   & traži podešavanja koja daju sliku najbližu referenci & ne \\
 \texttt{speed-tune}     & traži podešavanja sa najkraćim vremenom uz isti kvalitet & ne \\
 \texttt{pt-convergence} & grešku reference pri zadatom broju uzoraka & ne \\
-\texttt{smoke-test}     & pad programa, zamrzavanje i greške u pozivima interfejsa Vulkan & da \\
-Tracy i nadzornik       & trajanje poslova na procesoru i zastoje po slici & ne \\
+\texttt{smoke-test}     & pad programa, zamrzavanje i greške u pozivima interfejsa Vulkan & pad ili greška \\
+Tracy i nadzornik vremena slike & trajanje poslova na procesoru i predugačke slike & ne \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Vremena grafičkog procesora i podaci o registrima u ovom izdanju potiču iz osnovnih vrednosti koje su u reviziji \texttt{7e63037} mašine za iscrtavanje, a snimljene su ranije. Vremena su snimljena na reviziji \texttt{b253f916}, registri na NVIDIA kartici na \texttt{202d77d2}, a na AMD kartici na \texttt{463f7028}. Ocene kvaliteta mirne slike i kretanja, merenja po broju zraka, rezoluciji i filtru, kao i prikazane slike, preuzete su iz odbranjenog izdanja rada. Zato poređenje vremena sa ocenom kvaliteta obuhvata različite revizije programa.
+Brojevi u ovom izdanju ne potiču iz jedne revizije programa (Tabela~\ref{tab:revizije}). Vremena i podaci o registrima uzeti su iz osnovnih vrednosti koje se čuvaju u reviziji \texttt{7e63037} mašine za iscrtavanje, a snimljene su ranije. Zato poređenje vremena sa ocenom kvaliteta obuhvata različite revizije.
+
+\begin{table}[tbp]
+\caption[Revizije programa iza podataka]{Revizija programa na kojoj je snimljen svaki skup podataka.}
+\label{tab:revizije}
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Podatak & Revizija \\
+\midrule
+vremena grafičkog procesora & \texttt{b253f916} \\
+zauzeće registara, NVIDIA   & \texttt{202d77d2} \\
+zauzeće registara, AMD      & \texttt{463f7028} \\
+ocene kvaliteta i kretanja; broj zraka, rezolucija, filtar; slike & odbranjeno izdanje rada \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Referentna slika praćenjem putanja}
 \label{sec:pathtracer}
@@ -220,25 +237,25 @@ Referentna slika je ona kojoj tehnike u realnom vremenu teže. Daje je program z
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.64\textwidth]{figures/pt_ref.png}
-\caption[Referentna slika dobijena praćenjem putanja]{Scena Sponza iz osnovnog pogleda, iscrtana praćenjem putanja. Sa ovom vrstom slike porede se sve tehnike u realnom vremenu.}
+\caption[Referentna slika dobijena praćenjem putanja]{Scena Sponza iz osnovnog pogleda, iscrtana praćenjem putanja. Sa ovom vrstom slike porede se sve tehnike u realnom vremenu. Slika je posvetljena za štampu (gama 0{,}5); ocene se računaju na neposvetljenoj.}
 \label{fig:pt-ref}
 \end{figure}
 
 U svakoj tački putanje program neposredno uzorkuje izvore svetlosti (eng. next-event estimation, NEE), a za nebo kombinuje dva načina uzorkovanja (eng. multiple importance sampling, MIS). Model površine je isti kao pri senčenju u realnom vremenu. Putanja ima najviše 8 odbijanja, a posle trećeg se nasumično prekida tako da prosek ostaje tačan (ruski rulet). Sunce je mali disk iste ugaone veličine kao kod mekih senki u realnom vremenu (\texttt{render.shadow.sun\_angle\_deg}). Zato razlika na ivicama senki potiče od uzorkovanja i filtriranja, a ne od drugačijeg modela svetla.
 
-Po slici se prate dve putanje po pikselu, najmanje 400 slika, dakle najmanje 800 putanja po pikselu. Snimanje se zatim nastavlja dok slika ne prestane primetno da se menja. Pri snimanju reference isključena su oba ograničenja koja inače sprečavaju pojavu vrlo svetlih tačaka (\texttt{render.pathtrace.clamp} i \texttt{weightclamp}), jer bi ona umanjila upravo svetlost koja se meri.
+U svakoj slici prate se dve putanje po pikselu. Snimanje traje najmanje 400 slika, dakle najmanje 800 putanja po pikselu. Posle toga program na svakih 16 slika poredi trenutnu sliku sa onom od prethodne provere. Staje kada srednja apsolutna razlika po kanalu boje padne ispod 0{,}05\% pune vrednosti, a najkasnije kod 3000.\ slike. Ovaj uslov meri koliko se slika još menja, a ne koliko je daleko od tačnog rešenja, pa greška reference u radu nije posebno izmerena. Pri snimanju reference isključena su oba ograničenja koja inače sprečavaju pojavu vrlo svetlih tačaka (\texttt{render.pathtrace.clamp} i \texttt{weightclamp}), jer bi ona umanjila upravo svetlost koja se meri.
 
 \section{Pojednostavljenja i granice zaključaka}
 \label{sec:uslovi}
 
-Da bi se zadržalo u realnom vremenu, implementacija namerno pojednostavljuje pun proračun osvetljenja.
+Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavljuje pun proračun osvetljenja.
 
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item \textbf{Jedan odskok globalnog osvetljenja.} Računa se jedno difuzno odbijanje. Više odbijanja i sjajna indirektna svetlost nisu obuhvaćeni.
   \item \textbf{Polovina rezolucije.} Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, a zatim se uvećavaju uz očuvanje ivica. Refleksije se računaju u punoj rezoluciji.
-  \item \textbf{Malo zraka.} Efekti koriste jedan ili dva zraka po pikselu i oslanjaju se na usrednjavanje kroz vreme. Globalno osvetljenje i ambijentalna okluzija koriste i prostorni filtar SVGF, koji je za refleksije isključen (Odeljak~\ref{sec:denoise-eval}).
-  \item \textbf{Približne meke senke.} Kod prvog postupka senke imaju jedan zrak (tvrde) ili dva zraka (meke) po svetlu i ne prolaze kroz prostorni filtar. Stohastički postupak koristi filtar, ali u svakom pikselu obrađuje samo nasumično izabrana svetla.
+  \item \textbf{Malo zraka.} Ambijentalna okluzija i globalno osvetljenje koriste po dva zraka po pikselu svoje (polovične) rezolucije, a refleksije jedan. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, dakle sa pet svetala do deset po pikselu, a stohastički postupak četiri. Svi se oslanjaju na usrednjavanje kroz vreme. Globalno osvetljenje i ambijentalna okluzija koriste i prostorni filtar SVGF, koji je za refleksije isključen (Odeljak~\ref{sec:denoise-eval}).
+  \item \textbf{Približne meke senke.} Senke prvog postupka ne prolaze kroz prostorni filtar. Stohastički postupak koristi filtar, ali u svakom pikselu obrađuje samo nasumično izabrana svetla.
   \item \textbf{Samo upit zraka.} Ne koristi se zasebna protočna obrada za praćenje zraka (eng. ray tracing pipeline), pa zrak ne može da pokrene nove zrake rekurzivno. Osvetljenje pogođene tačke računa jedna zajednička funkcija.
   \item \textbf{Lokalna svetla u odbijenoj svetlosti.} Za tačku koju pogodi zrak globalnog osvetljenja uzima se jedno nasumično izabrano tačkasto ili reflektorsko svetlo. Refleksije ta svetla ne uzimaju u obzir, jer pri merenju to nije popravilo kvalitet, a koštalo je dvostruko više nego isti dodatak kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
   \item \textbf{Struktura ubrzanja.} Kada se scena menja, najviši nivo strukture ubrzanja (TLAS) gradi se iznova u svakoj slici.
