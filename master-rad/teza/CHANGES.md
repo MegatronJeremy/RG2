@@ -56,6 +56,9 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - 3.8: path tracer radi NEE ka suncu, tačkastim i spot svetlima i, uz MIS, ka nebu (ranije samo sunce). Uzorkovanje je beli šum, opciono Owen-scrambled Sobol (`render.pathtrace.sampler`).
 - Jasnoća: 3.1, 3.2 do 3.4, 3.5 (SVGF više nije „standardni” filter), 3.6, 3.9.
 - Ispravljen broj zraka (3.9): stohastičke senke prate četiri zraka po pikselu, ne jedan („jedno svetlo po pikselu”), a senke ukupno do deset.
+- Senke (3.1, 3.4.1): inline zrak se prati za svako uključeno svetlo u svakom pikselu, podrazumevano po dva zraka po svetlu (ne „jednom po svetlu po pikselu”).
+- 3.4.1: stohastički lanac radi podrazumevano u punoj rezoluciji (ne pola); 4.3 poredi dva postupka na pet svetala ove scene, ne meri tačku preseka.
+- 3.9: prostorni SVGF filter rade GI, AO i stohastičke senke; inline senke nemaju denoiser, samo temporalni resolve. Dijagram `fig:svgf` i natpis usklađeni (stohastičke senke: puna rezolucija, 3 iteracije).
 
 ## 4 Analiza
 
@@ -142,6 +145,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 ## 5 Zaključak
 
+- Ograničenja: uz brojeve zraka navedena su i četiri zraka po pikselu za stohastičke senke.
 - 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena po efektu, ukupno i bez RT kao u `tab:cena`, sva četiri efekta kao u 4.2, strategije za senke i denoiser kao u 4.3 i 4.6.
 - 5.3, **budući rad prepisan:** ReSTIR ostaje za direktno svetlo; ReSTIR GI postoji kao eksperiment koji po beleškama engine-a meri lošije; naučeni upscaler postoji bez istreniranog modela, naučeni denoiser ne postoji; deljeni denoiser već skalira jezgro senki prema udaljenosti zaklona.
 - Jasnoća: 5.1, 5.2.

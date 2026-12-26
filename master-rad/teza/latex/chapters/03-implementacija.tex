@@ -136,7 +136,7 @@ feeding a forward combine follows how hybrid renderers such as Unreal's Lumen se
 passes from hit lighting.
 
 Shadows are the deliberate exception: the shadow ray is traced \emph{inline} inside the forward
-shader, once per light per pixel, at full resolution and with no denoiser in between
+shader, for every enabled light at every pixel, at full resolution and with no denoiser in between
 (Section~\ref{sec:senke}). A visibility test is a single bit that is cheap to compute exactly and
 expensive to reconstruct approximately, so for a handful of lights answering it in place beats
 writing a buffer, filtering it, and reading it back. The cost is linear growth in light count, which
@@ -317,8 +317,8 @@ degrades to off without ray-tracing support.
 \subsection{Shadows (RT shadows)}
 \label{sec:senke}
 
-Shadows are traced inline in the forward pass, once per light per pixel for every enabled directional,
-point and spot light (up to four directionals), at full resolution and
+Shadows are traced inline in the forward pass for every enabled directional, point and spot light
+(up to four directionals) at every pixel, with two rays per light by default, at full resolution and
 without an intervening denoiser (\texttt{DefaultLit.frag.hlsl} and the shared RT includes, in the
 \texttt{SS_RAYTRACING} permutation). A shadow ray is a pure visibility test, so it uses the cheapest
 traversal, \texttt{ACCEPT_FIRST_HIT_AND_END_SEARCH}. That traversal is not fully fixed-function,
@@ -468,15 +468,17 @@ samples gives one aggregate visibility ratio, so the cost is set by the sample c
 the light count.
 
 The estimate is unbiased but extremely noisy, since one pixel's samples say nothing about which
-lights its neighbour drew. This path therefore necessarily runs as its own half-resolution chain,
+lights its neighbour drew. This path therefore needs its own reconstruction chain, at full resolution
+by default
+(\texttt{render.shadows.scale} = 1.0),
 \texttt{RTShadow} $\rightarrow$ \texttt{ShadowTemporal} $\rightarrow$ \texttt{ShadowDenoise0..2}
 $\rightarrow$ \texttt{ShadowUpsample}, reusing the shared denoiser, with a parallel
 demodulated-specular chain for the specular occlusion term. Those passes carry their own GPU timestamp
 scopes, which Section~\ref{sec:cena} accounts for separately from the forward pass.
 
 Its cost is constant in light count, which is the whole point: the inline path wins for a handful of lights and
-loses for many. Section~\ref{sec:analiza-shadow-strategy} measures the crossover on this scene, and
-the debug views expose the aggregate visibility buffer before and after filtering
+loses for many. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
+lights, and the debug views expose the aggregate visibility buffer before and after filtering
 (Figure~\ref{fig:shadow-denoise-ab}), where so few samples per pixel leave the raw ratio nearly
 binary noise.
 
@@ -750,19 +752,21 @@ content that a diffuse-tuned reprojection does not perfectly handle.
 \centering
 \begin{tikzpicture}[>={Stealth[]}, node distance=5mm,
   box/.style={draw, rounded corners, align=center, text width=10.6cm, inner sep=4pt, font=\small}]
-  \node[box] (in)  {Noisy input (GI, AO and stochastic shadows at half resolution, reflections at
+  \node[box] (in)  {Noisy input (GI and AO at half resolution, reflections and stochastic shadows at
     full)};
   \node[box, below=of in]  (tp) {\textbf{Temporal:} reproject by motion vectors, accumulate history
     (up to 32 frames), estimate per-pixel variance};
-  \node[box, below=of tp]  (at) {\textbf{\`A-trous spatial filter:} 3 iterations for GI and AO, 0 for
-    reflections (up to 5), stride $1, 2, 4, \dots$; edge-stopping on normal, depth, and variance};
+  \node[box, below=of tp]  (at) {\textbf{\`A-trous spatial filter:} 3 iterations for GI, AO and
+    stochastic shadows, 0 for reflections (up to 5), stride $1, 2, 4, \dots$; edge-stopping on normal,
+    depth, and variance};
   \node[box, below=of at]  (out){Denoised, then upsampled (half-resolution signals), into the Forward
     pass};
   \draw[->] (in) -- (tp); \draw[->] (tp) -- (at); \draw[->] (at) -- (out);
 \end{tikzpicture}
 \caption[The shared SVGF denoiser]{SVGF denoiser: temporal accumulation with variance estimation,
 then a variance-guided \`a-trous spatial filter. One implementation serves GI, AO, reflections and
-the stochastic shadow path. GI and AO run three \`a-trous iterations by default and reflections none,
+the stochastic shadow path. GI, AO and stochastic shadows run three \`a-trous iterations by default
+and reflections none,
 for the reason measured in Section~\ref{sec:denoise-eval}. The inline shadow path does not enter this chain at all.}
 \label{fig:svgf}
 \end{figure}
@@ -994,8 +998,9 @@ Chapter~\ref{ch:analiza}.
     upsampled. Reflections are traced at full resolution.
   \item \textbf{Low sample counts with reconstruction.} Ambient occlusion, reflections and GI use one or two
     rays per pixel of their own resolution and shadows up to ten (four in the stochastic path). All depend
-    on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
-    image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
+    on temporal accumulation for a usable image. GI, AO and stochastic shadows also run the spatial
+    SVGF filter, while inline shadows have no denoiser, only the temporal resolve. The spatial filter
+      is disabled for reflections (Section~\ref{sec:denoise-eval}).
   \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
     soft rays per light, traced inline and applied directly with no denoiser. The penumbra is therefore a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
