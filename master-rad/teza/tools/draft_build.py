@@ -70,7 +70,7 @@ def main() -> int:
             continue
         tex.write_text(s.replace(".png}", ".jpg}"), encoding="utf-8")
 
-    for _ in range(2):
+    for _ in range(3):
         r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"],
                            cwd=WORK, capture_output=True, text=True, encoding="utf-8",
                            errors="replace")

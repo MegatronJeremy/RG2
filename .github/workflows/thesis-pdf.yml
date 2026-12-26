@@ -31,7 +31,7 @@ jobs:
         run: |
           build() {
             cd "$GITHUB_WORKSPACE/master-rad/teza/$1"
-            for pass in 1 2; do
+            for pass in 1 2 3; do
               pdflatex -interaction=nonstopmode -halt-on-error main.tex > /dev/null \
                 || { tail -n 60 main.log; exit 1; }
             done
