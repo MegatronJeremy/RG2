@@ -12,10 +12,10 @@ popunjava.
 
 Rasterizacija prenosi svaki trougao scene na ravan slike. Koji je trougao najbliži kameri određuje bafer
 dubine, odnosno tabela koja za svaki piksel pamti najmanje rastojanje. Grafički procesor ovo radi veoma
-brzo, ali obrađuje jedan po jedan trougao, pa pri senčenju jednog piksela nema pristup ostatku scene i ne
+brzo, i to za mnogo trouglova istovremeno, ali svaki trougao obrađuje nezavisno od ostalih, pa pri senčenju jednog piksela nema pristup ostatku scene i ne
 može da utvrdi šta se vidi iz neke druge tačke.
 
-Praćenje zraka (eng. ray tracing) radi obrnuto. Iz tačke se u scenu šalje zrak, to jest poluprava u
+Praćenje zraka (eng. ray tracing) radi obrnuto (Slika~\ref{fig:rastervsrt}). Iz tačke se u scenu šalje zrak, to jest poluprava u
 zadatom pravcu, i traži se njegov najbliži presek sa trouglovima \cite{moller1997raytri}. Količina
 svetlosti koja dolazi iz svih pravaca zatim se procenjuje uzorkovanjem, odnosno slanjem ograničenog broja
 zraka \cite{pharr2016pbrt}. Time se može utvrditi vidljivost između bilo koje dve tačke, što je potrebno za
@@ -39,7 +39,7 @@ $\omega_i$. Funkcija $f_r$, poznata kao BRDF, opisuje koliki deo dolazne svetlos
 pravcu $\omega_o$. Vektor $\mathbf{n}$ je normala površine, a integral ide po hemisferi $\Omega$ iznad nje.
 Rasterizacija lako računa emitovanu i direktnu svetlost, dok integral zahteva podatak o tome šta se
 vidi iz tačke u svim pravcima. Hibridni pristup zato svaki postupak koristi tamo gde je jak
-(Slika~\ref{fig:rastervsrt}) \cite{akenine2018rtr}.
+\cite{akenine2018rtr}.
 
 \begin{figure}[tbp]
 \centering
@@ -142,7 +142,7 @@ brzinu testova preseka i koristi čvorove sa osam kutija, ali obilaskom i dalje 
 \cite{clamchowder2025rdna4}.
 
 Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To je očekivanje, a ne objašnjenje
-izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Isti prolaz na AMD kartici traje od \perfRatioMin{} do \perfRatioMax{} puta koliko na NVIDIA kartici, pa razlika nije jedan stalan faktor. Ovo vrednovanje
+izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
 ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
 
 \begin{figure}[tbp]
@@ -248,8 +248,8 @@ Pogodno za & potpuno praćenje putanja & ograničene dopune rasterizacije \\
 Razlika je najveća u tome kada se senči pogodak. Kod posebne protočne obrade hardver odlučuje o redosledu i
 grupisanju tih poslova. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
 shader execution reordering), kojom se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
-upita zraka program senči odmah, a pošto grafički procesor niti izvršava u grupama koje rade zajedno (eng.
-wave), zraci različite dužine u istoj grupi čekaju najsporiji.
+upita zraka program senči odmah, a pošto grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
+wave), zraci različite dužine u istoj grupi čekaju na najsporiji.
 
 Uputstva proizvođača govore kada koji način odgovara. NVIDIA preporučuje upit zraka kada senčenje nije
 raznoliko, a posebnu protočnu obradu kada postoji više modela senčenja \cite{sjoholm2022bestpractices}. AMD
@@ -257,9 +257,9 @@ za interfejs DirectX navodi da upit zraka najbolje radi u programima za računan
 \cite{amd2023rdnaguide}, to jest u programima koji ne crtaju geometriju, već samo računaju. Nijedno od ova
 dva uputstva ne navodi merenja.
 
-Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga test programa Evolve kompanije Traverse Research \cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
-sa drajverom 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Iako blog nije recenziran, on upozorava da AMD vremena iz ovog rada važe za upit
-zraka i ne moraju da važe za posebnu protočnu obradu.
+Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga kompanije Traverse Research, autora test programa Evolve \cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
+sa drajverom 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Blog nije recenziran, ali ukazuje na to da AMD vremena iz ovog rada, merena upitom zraka, ne moraju
+da važe za posebnu protočnu obradu.
 
 Ovaj rad koristi upit zraka. Njegova mašina za iscrtavanje (eng. rendering engine) zasnovana je na
 rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki objekat senči čim se iscrta.
@@ -327,7 +327,7 @@ Lumen \cite{epic_lumen}
 \addlinespace[2pt]
 ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
   & ponovo koristi uzorke susednih piksela i prethodnih slika
-  & brža, pristrasna varijanta gubi deo svetlosti \\
+  & brža, pristrasna varijanta (u proseku nije tačna) gubi deo svetlosti \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -350,7 +350,8 @@ preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rez
 traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a praćenje zraka za refleksije 1{,}76~ms i 1{,}79~ms.
 
 Za direktnu svetlost sa mnogo izvora ReSTIR ponovo koristi uzorke susednih piksela i prethodnih slika
-\cite{bitterli2020restir}. Njihov nepristrasni procenitelj postiže istu grešku
+\cite{bitterli2020restir}. Njihov nepristrasni procenitelj (eng. unbiased estimator), to jest onaj koji u proseku daje tačnu
+vrednost, postiže istu grešku
 6 do 60 puta brže od ranijih postupaka, sa do 3{,}4 miliona svetlećih trouglova i najviše 8 zraka po pikselu. Ista ideja
 primenjena je i na indirektne putanje \cite{ouyang2021restirgi}.
 
@@ -365,8 +366,8 @@ $1920 \times 1080$. Cena senki na kartici Titan V raste približno linearno sa b
 
 Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
 rezoluciji $2560 \times 1440$ autori za dve slike iz igre navode koliko traju svi efekti praćenja zraka zajedno: u prvoj 8{,}9~ms od ukupno 19~ms, a u drugoj 7{,}1~ms od ukupno 16~ms. Vreme je razloženo na praćenje, senčenje i uklanjanje šuma po efektu, a izgradnja struktura ubrzanja
-nije uračunata. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
-doprinos kvalitetu. I merenja iz odeljka~\ref{sec:raycount} pokazuju da dodatni zraci malo popravljaju kvalitet.
+nije uračunata. Autori rada o igri Control navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
+doprinos kvalitetu. I merenja iz Odeljka~\ref{sec:raycount} pokazuju da dodatni zraci malo popravljaju kvalitet.
 
 Vremena iz ovih radova potiču sa različitih scena, kartica i rezolucija. Zato se ne porede neposredno sa
 vremenima ovog rada i ne koriste se za rangiranje.
@@ -388,15 +389,15 @@ se šum prepolovio. U realnom vremenu dostupno je svega nekoliko zraka po piksel
 donose dodatni zraci kada filter radi.
 
 Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
-filtering, SVGF) \cite{schied2017svgf}. Postupak prvo spaja trenutnu sliku sa prethodnim, koje su
+filtering, SVGF) \cite{schied2017svgf}. Postupak prvo spaja trenutnu sliku sa prethodnim slikama, koje su
 preslikane na nove položaje piksela. Zatim sliku zaglađuje prostornim filtrom à-trous, koji u više prolaza
 uzima sve udaljenije susede. Jačina zaglađivanja zavisi od procenjene varijanse piksela, pa se bučne oblasti
 jače zaglađuju, a smirene zadržavaju detalje.
 
 SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptivni naslednik A-SVGF
-prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. ReBLUR,
+prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. REBLUR,
 koji je deo NVIDIA biblioteke Real-Time Denoisers (NRD), ne prati varijansu, već širinu zaglađivanja bira
-prema broju sakupljenih slika \cite{zhdan2020recurrent}. Biblioteka NRD sadrži i filter ReLAX, kao i filter
+prema broju sakupljenih slika \cite{zhdan2020recurrent}. Biblioteka NRD sadrži i filter RELAX, kao i filter
 SIGMA za senke \cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image
 Denoise \cite{intel_oidn}. Novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
 \cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF na više vrsta scena i na bolje refleksije
@@ -417,7 +418,7 @@ Filter i ulaz & Vreme [ms] & Kartica & Rezolucija \\
 \midrule
 SVGF, praćenje putanja \cite{schied2017svgf} & oko 10 & Titan X (Pascal) & $1920 \times 1080$ \\
 A-SVGF, samo vremenski filter \cite{schied2018asvgf} & manje od 2 & Titan Xp & $1920 \times 1080$ \\
-ReBLUR, preliminarno: difuzno, spekularno i senka sunca zajedno \cite{zhdan2020recurrent} & oko 3{,}0 & RTX 2080 & $1920 \times 1080$ \\
+REBLUR, preliminarno: difuzno, spekularno i senka sunca zajedno \cite{zhdan2020recurrent} & oko 3{,}0 & RTX 2080 & $1920 \times 1080$ \\
 NRD 4.18.1 REBLUR, difuzno i spekularno \cite{nvidia_nrd} & 2{,}55 & RTX 4080 & $2560 \times 1440$ \\
 NRD 4.18.1 RELAX, difuzno i spekularno \cite{nvidia_nrd} & 3{,}25 & RTX 4080 & $2560 \times 1440$ \\
 NRD 4.18.1 SIGMA, senke \cite{nvidia_nrd} & 0{,}40 & RTX 4080 & $2560 \times 1440$ \\

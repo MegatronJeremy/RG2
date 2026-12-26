@@ -6,8 +6,8 @@
 \label{sec:rastervsrt}
 
 Rasterization projects each triangle onto the image plane and resolves visibility with a depth
-buffer. That is a stream operation and it maps well to GPU hardware, but it processes one triangle at
-a time with no access to the rest of the scene, so it cannot natively answer ``what else is visible
+buffer. That is a stream operation and it maps well to GPU hardware, but it processes each triangle
+independently, with no access to the rest of the scene, so it cannot natively answer ``what else is visible
 from this point.'' Ray tracing instead casts rays into the scene and finds their nearest
 intersections \cite{moller1997raytri}, estimating light transport by sampling \cite{pharr2016pbrt}.
 That answers visibility between arbitrary points, which is what indirect lighting, reflections and
