@@ -24,7 +24,7 @@ Svaki broj u ovoj glavi dolazi iz izmerenog pokretanja. Kvalitet slike na dve ka
 
 Dve stvari se ponavljaju i ovde se navode jednom, umesto u svakom odeljku. Cene se \v{c}itaju sa \emph{lestvice} konfiguracija, gde svaka \emph{prečka} dodaje jedan efekat, pa je cena efekta
 razlika izme\dj{}u susednih pre\v{c}ki. I svaka razlika se \v{c}ita naspram praga ponovljivosti
-utvr\dj{}enog u Odeljku~\ref{sec:metodologija}, ispod kog ovaj protokol ne mo\v{z}e da razdvoji dve
+utvr\dj{}enog u Odeljku~\ref{sec:ponovljivost}, ispod kog ovaj protokol ne mo\v{z}e da razdvoji dve
 konfiguracije, zbog \v{c}ega je nekoliko rezultata ispod prijavljeno kao nepostojanje razlike, a ne kao
 mala razlika.
 
@@ -210,7 +210,7 @@ Da je obilazak vo\dj en \v{s}ejderom
 dominantan \v{c}lan, dodavanje pra\'cenja zraka trebalo bi da pove\'ca razliku, a ne da je zatvara. Po\v{s}teno tuma\v{c}enje je da je ovaj engine uop\v{s}te sporiji na ovoj AMD kartici iz razloga koje merenje ne identifikuje,
 i da se kazna ne koncentri\v{s}e u pra\'cenju zraka. Pre\v{c}ka \texttt{rt-off} je najmanje
 pouzdana od ovih vrednosti, sa \perfSpreadBaseAMD{}\% rasipanja izme\dj{}u pokretanja naspram \perfSpreadBaseNV{}\% na NVIDIA strani, iz
-razloga datog u Odeljku~\ref{sec:metodologija}, iako trend pre\v{z}ivljava i bez nje. Razlog je to \v{s}to se dve
+razloga datog u Odeljku~\ref{sec:ponovljivost}, iako trend pre\v{z}ivljava i bez nje. Razlog je to \v{s}to se dve
 pre\v{c}ke sa obe njene strane rasipaju najvi\v{s}e \perfSpreadNeighbourMax{}\% na bilo kojoj kartici.
 
 \section{Dve strategije senki: inline naspram stohasti\v{c}ke}
@@ -656,7 +656,7 @@ osvetljenje, a ne pokazuje je za okluziju.
 \caption[\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta vra\'ca]{\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta
 vra\'ca, po efektu. Svaki segment obuhvata umno\v{s}ke cene dva adaptera pri dobitku
 kvaliteta tog efekta, koji je meren samo na RX 9070 XT, a isprekidana linija je prag merenja iz
-Odeljka~\ref{sec:metodologija}. Cene su izme\dj{}u \perfSsFactorMin{} i \perfSsFactorMax{} puta screen-space
+Odeljka~\ref{sec:mere}. Cene su izme\dj{}u \perfSsFactorMin{} i \perfSsFactorMax{} puta screen-space
 metode, \v{s}to je mnogo u\v{z}i raspon od raspona dobitaka: globalno osvetljenje je za red veli\v{c}ine iznad druga dva,
 a ambijentalna okluzija pada na prag. Obe ose se ra\v{c}unaju
 unutar jednog para screen-space/ray-traced, odnos i razlika, pa nijedna ne zavisi od toga na kojoj
