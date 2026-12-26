@@ -35,7 +35,7 @@ Drajver / OS           & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0.15
 \end{table}
 
 Dva reda koja najvi\v{s}e li\v{c}e na rang-listu su ona koja se najmanje mogu porediti. Stream procesor
-i CUDA jezgro nisu ista jedinica posla, pa 4096 prema 6144 nije faktor 1.5 ni u \v{c}emu, a broj RT
+i CUDA jezgro nisu ista jedinica posla, pa 4096 prema 6144 nije faktor 1{,}5 ni u \v{c}emu, a broj RT
 akceleratora ima razli\v{c}it smisao kod svakog proizvo\dj a\v{c}a upravo zato \v{s}to dva proizvo\dj a\v{c}a razli\v{c}ito dele
 obilazak (Odeljak~\ref{sec:accel-pregled}). Kartice su uparene po onome \v{s}to se mo\v{z}e porediti:
 propusnost memorije u okviru 5\%, ista generacija procesa i susedni polo\v{z}aji u linijama proizvoda. Gde se u merenjima koja slede razilaze,
@@ -67,8 +67,8 @@ omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), p
 ta\v{c}kasta svetla renderuju bez senke. Senke sa pra\'cenjem zraka nemaju takvo ograni\v{c}enje i prate svako svetlo, pa
 svaka tehnika u Tabeli~\ref{tab:quality} osim \texttt{all-RT} stoji na slabijoj osnovi senki
 nego renderer bez tog ograni\v{c}enja, \v{s}to ide u korist strane sa pra\'cenjem zraka. Efekat je ograni\v{c}en i
-mali: sama tehnika senki pomera PSNR za 0.66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
-a FLIP za 0.024 od 0.349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
+mali: sama tehnika senki pomera PSNR za 0{,}66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
+a FLIP za 0{,}024 od 0{,}349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
 osvetljenje, a ne ovo ograni\v{c}enje.
 
 Dve porodice merenja u Glavi~\ref{ch:analiza} ne dele rezoluciju, jer se izvode na razli\v{c}itim mestima. Vremena dolaze iz editora u
@@ -134,9 +134,9 @@ ovde, jer su snimljene jednom, a ne ponovo.}
 \toprule
 Mera & \v{S}ta poredi & Bolje & Prag \\
 \midrule
-FLIP  & frejm naspram path-traced reference, ponderisano onim \v{s}to posmatra\v{c} primeti\'ce & ni\v{z}e & 0.0024 \\
-PSNR  & isto, kao logaritam srednje kvadratne gre\v{s}ke, \v{s}to favorizuje zamu\'cenu sliku & vi\v{s}e & 0.06 dB \\
-SSIM  & isto, kao lokalna osvetljenost, kontrast i struktura & vi\v{s}e & 0.0022 \\
+FLIP  & frejm naspram path-traced reference, ponderisano onim \v{s}to posmatra\v{c} primeti\'ce & ni\v{z}e & 0{,}0024 \\
+PSNR  & isto, kao logaritam srednje kvadratne gre\v{s}ke, \v{s}to favorizuje zamu\'cenu sliku & vi\v{s}e & 0{,}06 dB \\
+SSIM  & isto, kao lokalna osvetljenost, kontrast i struktura & vi\v{s}e & 0{,}0022 \\
 \addlinespace[3pt]
 tFLIP & koliko se tehnika menja izme\dj{}u susednih frejmova, preko onoga koliko se referenca menja u istom intervalu & ni\v{z}e & -- \\
 kašnjenje & pokretni frejm naspram sopstvenog konvergiranog mirnog frejma ovog renderera u istoj pozi & ni\v{z}e & -- \\
@@ -149,7 +149,7 @@ Nekoliko rezultata u Glavi~\ref{ch:analiza} zavisi od razlike koja je premala da
 odnekud da dođu. Ponovno snimanje cele matrice posle promene denoisera daje ih bez posebnog
 eksperimenta: pet tehnika (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao},
 \texttt{rtrefl}) ne izvr\v{s}ava filter koji se promenio, pa je ono za \v{s}ta su se njihove ocene pomerile
-ponovljivost, a ne efekat. Tri koje ga izvr\v{s}avaju pomerile su se do 0.0096 FLIP, \v{c}etiri puta vi\v{s}e od
+ponovljivost, a ne efekat. Tri koje ga izvr\v{s}avaju pomerile su se do 0{,}0096 FLIP, \v{c}etiri puta vi\v{s}e od
 praga, \v{s}to je razdvajanje koje metodu \v{c}ini vrednom. To je jedno ponovno snimanje, a ne
 studija ponovljenih merenja, pa vrednosti iz Tabele~\ref{tab:metrics} treba \v{c}itati kao pravi red
 veli\v{c}ine, a ne kao intervale poverenja.
