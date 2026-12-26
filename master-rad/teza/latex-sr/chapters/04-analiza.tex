@@ -930,9 +930,12 @@ uvek bi mogla da se odbaci kao posledica toga \v{s}to su dve kartice radile razl
 Cela matrica kvaliteta snimljena je drugi put na RTX 5070, \v{s}to daje 33 para gledi\v{s}ta i tehnike.
 Preko svih 33 najve\'ca apsolutna razlika u FLIP-u izme\dj{}u adaptera je \textbf{0.0037},
 medijana je \textbf{0.0007}, a 24 od 33 pada ispod 0.001. Sekundarne metrike se sla\v{z}u u
-istoj meri: PSNR se nikad ne razlikuje za vi\v{s}e od 0.10 dB, a SSIM nikad za vi\v{s}e od 0.0045. Radi razmere,
-razlika koja ovu glavu zaista zanima, izme\dj{}u rastera i svih uklju\v{c}enih efekata, je
-FLIP od \qRasterFlip{} naspram \qAllRtFlip{}, dva reda veli\v{c}ine ve\'ca od neslaganja
+istoj meri: PSNR se nikad ne razlikuje za vi\v{s}e od 0.10 dB, a SSIM nikad za vi\v{s}e od 0.0045. Ove uparene
+razlike nisu izra\v{c}unate iz Tabele~\ref{tab:quality}: porede osnovne linije dva adaptera onako kako su
+commitovane u reviziji \texttt{188818ee} engine-a, gde je dodat skup za RTX 5070, dok je skup za
+RX 9070 XT snimljen ranije, u reviziji \texttt{f92e4e56}. Radi razmere,
+razlika koja ovu glavu zaista zanima, izme\dj{}u rastera i svih uklju\v{c}enih efekata, je u
+toj tabeli FLIP od \qRasterFlip{} naspram \qAllRtFlip{}, dva reda veli\v{c}ine ve\'ca od neslaganja
 proizvo\dj a\v{c}a.
 
 Kvalitet tehnika je stoga ovde efektivno nezavisan od proizvo\dj a\v{c}a, pa je cela

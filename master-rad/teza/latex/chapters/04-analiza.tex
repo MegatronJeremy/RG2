@@ -951,9 +951,12 @@ always be dismissed as the two cards having done different amounts of work.
 The whole quality matrix was captured a second time on the RTX 5070, giving 33 viewpoint and technique
 pairs. Across all 33 the largest absolute difference in FLIP between the adapters is \textbf{0.0037},
 the median is \textbf{0.0007}, and 24 of the 33 fall below 0.001. The secondary metrics agree to the
-same degree: PSNR never differs by more than 0.10 dB and SSIM never by more than 0.0045. For scale,
-the difference this chapter is actually interested in, between raster and all effects enabled, is a
-FLIP of \qRasterFlip{} against \qAllRtFlip{}, two orders of magnitude larger than the vendor
+same degree: PSNR never differs by more than 0.10 dB and SSIM never by more than 0.0045. These paired
+differences are not computed from Table~\ref{tab:quality}: they compare the two adapters' baselines as
+committed in engine revision \texttt{188818ee}, where the RTX 5070 set was added and the
+RX 9070 XT set had been captured earlier, at \texttt{f92e4e56}. For scale,
+the difference this chapter is actually interested in, between raster and all effects enabled, is in
+that table a FLIP of \qRasterFlip{} against \qAllRtFlip{}, two orders of magnitude larger than the vendor
 disagreement.
 
 Technique quality is therefore effectively vendor-independent here, so the entire
