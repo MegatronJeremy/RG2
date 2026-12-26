@@ -61,6 +61,17 @@ PASSES = [
 ]
 
 
+# A pass enters the vendor comparison only if BOTH adapters reach this. Below it the timestamp reading
+# is noise, and a ratio with noise on either side is noise. gen_perf_plots.py imports this rule.
+MIN_MS = 0.05
+
+
+def vendor_passes(pa, pn):
+    """(amd_ms, nv_ms) for every pass both adapters report at MIN_MS or more."""
+    pairs = {n: (pa[n]["avgMs"], pn[n]["avgMs"]) for n in pa if n in pn}
+    return {n: (a, b) for n, (a, b) in pairs.items() if min(a, b) >= MIN_MS}
+
+
 def load(slug, config):
     p = BASE / slug / f"{config}.json"
     if not p.exists():
@@ -220,11 +231,19 @@ def build(lang):
 
     # Span of the per-pass AMD/NVIDIA cost ratio. The chapter's point is that this is a RANGE rather
     # than one clock factor, so both ends are quoted in two places and both move on every re-capture.
-    ratios = [pass_ms(p9, n) / pass_ms(p5, n) for n in p9
-              if n in p5 and pass_ms(p9, n) and pass_ms(p5, n)
-              and max(pass_ms(p9, n), pass_ms(p5, n)) >= 0.05]
+    vr = {n: a / b for n, (a, b) in vendor_passes(p9, p5).items()}
+    ratios = list(vr.values())
     macros.append(rf"\newcommand{{\perfRatioMin}}{{{min(ratios):.2f}}}")
     macros.append(rf"\newcommand{{\perfRatioMax}}{{{max(ratios):.2f}}}")
+    macros.append(rf"\newcommand{{\perfRatioFloor}}{{{MIN_MS:.2f}}}")
+    # TemporalResolve carries the largest ratio, so the prose states how far its own time moves across
+    # the five ladder rungs, which all run the same resolve.
+    for slug, col in ADAPTERS:
+        taa = [load(slug, c)["passes"]["TemporalResolve"]["avgMs"]
+               for c in ("rt-off", "shadows", "+ao", "+refl", "+gi")]
+        who = "AMD" if col == "9070" else "NV"
+        macros.append(rf"\newcommand{{\perfTaaLo{who}}}{{{min(taa):.3f}}}")
+        macros.append(rf"\newcommand{{\perfTaaHi{who}}}{{{max(taa):.3f}}}")
 
     # The shadow-strategy pair, which the prose quotes on both adapters plus the margin each way. The
     # ranking inverts between vendors, so these four are the chapter's load-bearing numbers and were
@@ -251,12 +270,8 @@ def build(lang):
     macros.append(rf"\newcommand{{\perfLadderRatioBase}}{{{amd_t('rt-off') / nv_t('rt-off'):.2f}}}")
     macros.append(rf"\newcommand{{\perfLadderRatioShadows}}{{{amd_t('shadows') / nv_t('shadows'):.2f}}}")
     macros.append(rf"\newcommand{{\perfLadderRatioGi}}{{{amd_t('+gi') / nv_t('+gi'):.2f}}}")
-    # Per-pass vendor ratios at +gi (same pass set and 0.05 ms floor as passcost-vendor.dat): the mean
-    # over the passes that trace rays against the mean over every other pass, and the a-trous chains'
-    # first-to-last-iteration drop.
-    pa, pn = load(ADAPTERS[0][0], "+gi")["passes"], load(ADAPTERS[1][0], "+gi")["passes"]
-    vr = {n: pa[n]["avgMs"] / pn[n]["avgMs"] for n in pa
-          if n in pn and pn[n]["avgMs"] and max(pa[n]["avgMs"], pn[n]["avgMs"]) >= 0.05}
+    # Per-pass vendor ratios at +gi (vendor_passes, as in passcost-vendor.dat): the mean over the passes
+    # that trace rays against the mean over every other pass, and the a-trous chains' first-to-last drop.
     tracing = ("Forward", "Reflection", "GI", "AO")
     mean = lambda xs: sum(xs) / len(xs)
     macros.append(rf"\newcommand{{\perfVendorTracingMean}}{{{mean([vr[n] for n in tracing]):.2f}}}")

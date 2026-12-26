@@ -259,17 +259,18 @@ rise monotonically, although AMD starts higher and rises faster, so the gap wide
   label style={font=\small}, grid=major, grid style={black!12},
   nodes near coords, nodes near coords style={font=\scriptsize, fill=white, inner sep=1pt, /pgf/number format/fixed,
     /pgf/number format/precision=2}]
-\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
+\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,15);
 \addplot[fill=black!18, draw=black!55] table[col sep=tab, x=ratio, y expr=\coordindex]
   {data/passcost-vendor.dat};
 \end{axis}
 \end{tikzpicture}
 \caption[Per-pass cost ratio between vendors]{Each pass's cost on AMD divided by the same pass's cost
 on NVIDIA, in the \texttt{+gi} configuration. The dashed line is parity. To its right NVIDIA is
-faster, to its left AMD. The \perfRatioMin{} to \perfRatioMax{} range shows the difference is not one global clock factor:
-\texttt{Forward} (which carries the inline shadows), the \texttt{GI} trace and the first a-trous
-iteration favour NVIDIA strongly, while the third a-trous iteration and \texttt{DepthNormal} favour
-AMD.}
+faster, to its left AMD. Passes under \perfRatioFloor{} ms on either card are omitted as timestamp
+noise. The \perfRatioMin{} to \perfRatioMax{} range shows the difference is not one global clock factor:
+\texttt{TemporalResolve}, \texttt{Forward} (which carries the inline shadows), the \texttt{GI} trace
+and the first a-trous iteration favour NVIDIA strongly, while the third a-trous iteration and
+\texttt{DepthNormal} favour AMD.}
 \label{fig:vendor-ratio}
 \end{figure}
 
@@ -342,6 +343,11 @@ occlusion is confined to crevices: the foliage, the drape folds and the edges wh
 terms yet carries what a
 constant ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
 drape hems.
+
+In Figure~\ref{fig:vendor-ratio} the largest ratio, on \texttt{TemporalResolve}, rests on an unstable time. Across the five ladder
+configurations, which all run the same resolve, the pass takes \perfTaaLoAMD{} to \perfTaaHiAMD{} ms
+on the RX 9070 XT against \perfTaaLoNV{} to \perfTaaHiNV{} ms on the RTX 5070, and the baselines do
+not identify why.
 
 \paragraph{Two caveats bound the vendor ratios.} The first is that they are not properties of a
 shader. The three a-trous rows in Figure~\ref{fig:vendor-ratio} are one shader dispatched three times
@@ -825,8 +831,8 @@ illumination, and does not demonstrate it for occlusion.
 \caption[What ray tracing costs against what it returns]{What ray tracing costs against what it
 returns, per effect. Each segment spans the two adapters' cost multiples at that effect's quality
 gain, which is measured on the RX 9070 XT alone, and the dashed line is the measurement floor of
-Section~\ref{sec:metodologija}. The prices are all alike, between \perfSsFactorMin{} and \perfSsFactorMax{} times the screen-space
-method, and the returns are not: global illumination sits an order of magnitude above the other two,
+Section~\ref{sec:metodologija}. The prices lie between \perfSsFactorMin{} and \perfSsFactorMax{} times the screen-space
+method, a far narrower spread than that of the returns: global illumination sits an order of magnitude above the other two,
 and ambient occlusion lands on the floor. Both axes are computed
 inside one screen-space/ray-traced pair, a ratio and a difference, so neither depends on which
 configuration the pair sits on and the two gates' different baselines do not have to agree.}

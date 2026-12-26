@@ -245,15 +245,16 @@ rastu monotono, iako AMD po\v{c}inje vi\v{s}e i br\v{z}e raste, pa se razlika po
   label style={font=\small}, grid=major, grid style={black!12},
   nodes near coords, nodes near coords style={font=\scriptsize, fill=white, inner sep=1pt, /pgf/number format/fixed,
     /pgf/number format/precision=2}]
-\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
+\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,15);
 \addplot[fill=black!18, draw=black!55] table[col sep=tab, x=ratio, y expr=\coordindex]
   {data/passcost-vendor.dat};
 \end{axis}
 \end{tikzpicture}
 \caption[Odnos cene po prolazu izme\dj{}u proizvo\dj a\v{c}a]{Cena svakog prolaza na AMD podeljena cenom istog prolaza
 na NVIDIA, u konfiguraciji \texttt{+gi}. Isprekidana linija je parnost. Desno od nje NVIDIA je
-br\v{z}a, levo AMD. Raspon od \perfRatioMin{} do \perfRatioMax{} pokazuje da razlika nije jedan globalni faktor takta:
-\texttt{Forward} (koji nosi inline senke), \texttt{GI} trace i prva a-trous
+br\v{z}a, levo AMD. Prolazi kra\'ci od \perfRatioFloor{} ms na bilo kojoj kartici izostavljeni su kao \v{s}um
+vremenskih oznaka. Raspon od \perfRatioMin{} do \perfRatioMax{} pokazuje da razlika nije jedan globalni faktor takta:
+\texttt{TemporalResolve}, \texttt{Forward} (koji nosi inline senke), \texttt{GI} trace i prva a-trous
 iteracija snažno idu u prilog NVIDIA-i, dok treća a-trous iteracija i \texttt{DepthNormal} idu u prilog
 AMD-u.}
 \label{fig:vendor-ratio}
@@ -325,6 +326,11 @@ ambijentalne okluzije je skoro beo preko ve\'ceg dela frejma jer je atrijum Spon
 okluzija ograni\v{c}ena na useke: li\v{s}\'ce, nabore zavesa i ivice na kojima se povr\v{s}ine spajaju. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
 ali nosi ono \v{s}to konstantan ambijent ne mo\v{z}e da reprodukuje:
 toplu svetlost odbijenu pod lukove i na pod du\v{z} poruba zavesa.
+
+Na Slici~\ref{fig:vendor-ratio} najve\'ci odnos, kod prolaza \texttt{TemporalResolve}, po\v{c}iva na nestabilnom vremenu. U pet konfiguracija
+lestvice, koje sve izvr\v{s}avaju isto temporalno razre\v{s}avanje, prolaz traje od \perfTaaLoAMD{} do
+\perfTaaHiAMD{} ms na RX 9070 XT, a od \perfTaaLoNV{} do \perfTaaHiNV{} ms na RTX 5070, i bazne linije
+ne otkrivaju za\v{s}to.
 
 \paragraph{Dva upozorenja ograni\v{c}avaju odnose izme\dj{}u proizvo\dj a\v{c}a.} Prvo je da oni nisu svojstva
 \v{s}ejdera. Tri a-trous reda na Slici~\ref{fig:vendor-ratio} su jedan \v{s}ejder pokrenut tri puta sa
@@ -801,8 +807,8 @@ osvetljenje, a ne pokazuje je za okluziju.
 \caption[\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta vra\'ca]{\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta
 vra\'ca, po efektu. Svaki segment obuhvata umno\v{s}ke cene dva adaptera pri dobitku
 kvaliteta tog efekta, koji je meren samo na RX 9070 XT, a isprekidana linija je prag merenja iz
-Odeljka~\ref{sec:metodologija}. Cene su sve sli\v{c}ne, izme\dj{}u \perfSsFactorMin{} i \perfSsFactorMax{} puta screen-space
-metode, a dobici nisu: globalno osvetljenje je za red veli\v{c}ine iznad druga dva,
+Odeljka~\ref{sec:metodologija}. Cene su izme\dj{}u \perfSsFactorMin{} i \perfSsFactorMax{} puta screen-space
+metode, \v{s}to je mnogo u\v{z}i raspon od raspona dobitaka: globalno osvetljenje je za red veli\v{c}ine iznad druga dva,
 a ambijentalna okluzija pada na prag. Obe ose se ra\v{c}unaju
 unutar jednog para screen-space/ray-traced, odnos i razlika, pa nijedna ne zavisi od toga na kojoj
 konfiguraciji par le\v{z}i i razli\v{c}ite bazne linije dve kapije ne moraju da se sla\v{z}u.}
