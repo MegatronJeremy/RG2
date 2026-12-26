@@ -16,6 +16,9 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+\usepackage{etoolbox}
+% Table captions sit above the rule; etf.cls only spaces captions that sit below their float.
+\AtBeginEnvironment{table}{\setlength{\abovecaptionskip}{0pt}\setlength{\belowcaptionskip}{6pt}}
 \usepackage{tabularx}
 \usepackage{xcolor}
 \usepackage{listings}
