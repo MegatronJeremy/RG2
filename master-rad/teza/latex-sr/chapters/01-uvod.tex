@@ -1,86 +1,89 @@
 \chapter{Uvod}
 \label{ch:uvod}
 
-U ovoj glavi su opisani problem i motivacija, cilj rada sa istra\v{z}iva\v{c}kim pitanjima, doprinosi i struktura rada.
+U ovoj glavi su opisani problem koji rad rešava, cilj i istraživačka pitanja, ključni doprinosi i struktura rada.
 
 \section{Problem i motivacija}
 
-Renderovanje u realnom vremenu dominantno se zasniva na rasterizaciji, koja veoma efikasno
-razre\v{s}ava primarnu vidljivost (\v{s}ta kamera neposredno vidi), ali nema nikakav prirodan pojam o tome
-\v{s}ta bilo koja ta\v{c}ka povr\v{s}i vidi izvan sebe. Efekti po kojima slika deluje verodostojno zavise upravo
-od toga: indirektno osvetljenje koje se odbija izme\dj u povr\v{s}i, kontaktne senke, sjajne refleksije i
-ambijentalna okluzija svi odgovaraju na pitanje \quotedblbase{}\v{s}ta je jo\v{s} vidljivo odavde\textquotedblright{}. Engine-i za
-renderovanje u realnom vremenu odavno ih aproksimiraju. Metode u prostoru ekrana (SSAO \cite{mittring2007cryengine, bavoil2008hbao}, refleksije i
-globalno osvetljenje u prostoru ekrana) su jeftine, ali vide samo ono \v{s}to je trenutno na ekranu, pa
-otkazuju kad je potrebna geometrija van ekrana ili tek otkrivena disokluzijom. Prora\v{c}unate metode pe\v{c}u osvetljenje u lightmape ili
-probe i ne mogu da prate dinami\v{c}ku geometriju. Voksel pristupi, kao \v{s}to je voxel cone tracing, pokrivaju
-celu scenu, ali su grubi i skloni curenju svetlosti \cite{crassin2011vxgi}.
+Aplikacije koje sliku prikazuju u realnom vremenu, kao što su računarske igre, najčešće koriste
+rasterizaciju. Ona veoma brzo određuje šta kamera neposredno vidi. Ne određuje, međutim, šta vidi neka
+tačka na površini. Upravo od toga zavise efekti po kojima slika deluje uverljivo, a to su senke,
+refleksije, ambijentalna okluzija (zatamnjenje uglova i spojeva) i globalno osvetljenje (svetlost
+odbijena od drugih površina).
 
-Hardversko pra\'cenje zraka menja ono \v{s}to je isplativo. GPU-ovi od NVIDIA RTX (2018) i AMD RDNA2 (2020)
-imaju namenske jedinice za obilazak hijerarhije grani\v{c}nih zapremina (BVH) i presek zraka i trougla, pa je
-zrak prema celoj sceni dovoljno jeftin da se baca po pikselu interaktivnom brzinom. Navedeni efekti
-postaju fizi\v{c}ki zasnovani prolazi koji uzorkuju stvarnu scenu umesto proksija u prostoru ekrana.
-Problem je cena. Direktno re\v{s}avanje jedna\v{c}ine renderovanja \cite{kajiya1986rendering} path tracing-om,
-koji integri\v{s}e svetlost koja sti\v{z}e u ta\v{c}ku povr\v{s}i iz svih pravaca, ostaje daleko izvan bud\v{z}eta
-realnog vremena pri rezoluciji ekrana. Prihvatljiv bud\v{z}et je jedan ili nekoliko zraka po pikselu, \v{s}to
-uzorkuje samo mali deo putanja svetlosti koje sti\v{z}u u piksel, pa je procena ta\v{c}na u proseku, ali ne i po
-pikselu. Ta gre\v{s}ka je \v{s}um. Prakti\v{c}an put, kojim ide i ovaj rad, zato je hibridan: primarna
-vidljivost se rasterizuje, sekundarni efekti se dodaju kao prolazi sa pra\'cenjem zraka pri malom broju
-uzoraka, a \v{c}ista slika se rekonstrui\v{s}e uklanjanjem \v{s}uma \cite{schied2017svgf}
+Zato se ti efekti dugo dočaravaju samo približno. Postupci u prostoru ekrana (eng. screen space), kao što
+je ambijentalna okluzija u prostoru ekrana (SSAO) \cite{mittring2007cryengine, bavoil2008hbao}, koriste
+samo ono što je već na slici. Zbog toga greše kada je potreban objekat koji je van slike ili zaklonjen.
+Drugi postupci unapred izračunaju osvetljenje i čuvaju ga u teksturama ili u tačkama raspoređenim po
+sceni, pa ne prate objekte koji se pomeraju. Postupci koji scenu dele na male kocke (eng. voxels)
+pokrivaju celu scenu, ali su grubi i propuštaju svetlost kroz zidove \cite{crassin2011vxgi}.
+
+Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Grafički procesori od serija NVIDIA
+RTX (2018) i AMD RDNA2 (2020) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće
+pratiti bar jedan zrak za svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja
+\cite{kajiya1986rendering}, koji se radi praćenjem putanja (eng. path tracing), i dalje je preskup. Sa jednim
+ili nekoliko zraka po pikselu procena je tačna u proseku, ali ne i u svakom pikselu, što se na slici vidi
+kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi se rasterizuje, efekti se
+dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied2017svgf}
 (Slika~\ref{fig:teaser}).
 
-\begin{figure}[tbp]
+\section{Cilj i istraživačka pitanja}
+
+Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
+rendering engine), napisanoj nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
+prate upitom zraka (eng. ray query), kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
+odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istraživačka pitanja.
+
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item Koliko vremena grafičkog procesora troši svaki efekat?
+\item Kako broj zraka po pikselu utiče na kvalitet slike i na vreme?
+\item Šta uklanjanje šuma donosi i koliko košta?
+\item Šta se gubi, a šta dobija kada se zraci prate u polovini rezolucije?
+\item Kako se isti kod ponaša na grafičkim karticama dva proizvođača, AMD (arhitektura RDNA4) i NVIDIA
+(arhitektura Blackwell)?
+\end{enumerate}
+
+Obim je namerno ograničen na jednu zatvorenu scenu (Sponza), dve kartice sličnog ranga
+(Tabela~\ref{tab:gpus}) i difuzno globalno osvetljenje. Kvalitet se meri prema slici koju daje praćenje
+putanja.
+
+\begin{figure}[bp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/teaser_raster.png}\\[2mm]
-\includegraphics[width=0.92\textwidth]{figures/teaser.png}
-\caption[Isti frejm rasterizovan i sa osvetljenjem zasnovanim na pra\'cenju zraka]{Isti frejm, kamera i
-ekspozicija na test sceni (Sponza). \textbf{Gore:} sam rasterizovani forward prolaz, u kome konstantan
-ambijentalni \v{c}lan zamenjuje sve \v{s}to svetlost radi posle prvog odbijanja. \textbf{Dole:} isti prolaz sa
-senkama, ambijentalnom okluzijom, refleksijama i globalnim osvetljenjem zasnovanim na pra\'cenju zraka.
-Gornja slika je svetlija, \v{s}to je i poenta: njen ambijentalni \v{c}lan podjednako podi\v{z}e svaku povr\v{s}inu,
-osvetljenu ili ne, dok ga na donjoj zamenjuje svetlost koja je stvarno pre\v{s}la put.}
+\includegraphics[width=0.49\textwidth]{figures/teaser_raster.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/teaser.png}
+\caption[Ista scena bez praćenja zraka i sa njim]{Ista scena, kamera i ekspozicija. \textbf{Levo:} samo
+rasterizacija, u kojoj svu odbijenu svetlost zamenjuje ista konstantna vrednost na svakoj površini.
+\textbf{Desno:} sa senkama, ambijentalnom okluzijom, refleksijama i globalnim osvetljenjem zasnovanim na
+praćenju zraka. Leva slika je svetlija jer konstantna vrednost osvetljava i mesta do kojih svetlost ne
+dopire.}
 \label{fig:teaser}
 \end{figure}
 
-\section{Cilj i istra\v{z}iva\v{c}ko pitanje}
-
-Cilj je da se implementiraju \v{c}etiri efekta osvetljenja zasnovana na pra\'cenju zraka: senke,
-ambijentalna okluzija, refleksije i difuzno globalno osvetljenje, kroz inline ray query u sopstvenom Vulkan
-engine-u, i da se svaki od njih okarakteri\v{s}e. Istra\v{z}iva\v{c}ko pitanje se razla\v{z}e na merljiva potpitanja:
-cena svakog efekta na GPU-u u milisekundama; uticaj broja uzoraka po pikselu na kvalitet (PSNR/SSIM) i na
-vreme; kvalitet i cena uklanjanja \v{s}uma kad je uklju\v{c}eno u odnosu na isklju\v{c}eno; uticaj pra\'cenja zraka pri
-polovini u odnosu na punu rezoluciju; i kako se identi\v{c}na Vulkan implementacija pona\v{s}a na GPU-ovima
-razli\v{c}itih proizvo\dj{}a\v{c}a (AMD RDNA4 prema NVIDIA Blackwell). Obim je namerno ograni\v{c}en: jedna
-zatvorena scena (Sponza), dva GPU-a aktuelne generacije sli\v{c}nog ranga (Tabela~\ref{tab:gpus}), difuzno
-globalno osvetljenje i konvergirana path-traced referenca za metrike kvaliteta.
-
-Tri odgovora protivre\v{c}e intuiciji. Osam puta ve\'ci bud\v{z}et zraka donosi samo \rcPsnrGain{} dB PSNR-a.
-Dobitak je stvaran, jer pribli\v{z}no tri puta prema\v{s}uje prag merenja, ali ko\v{s}ta \rcGpuPct\% vi\v{s}e GPU
-vremena, pa radnu ta\v{c}ku postavlja na jedan zrak po pikselu (Odeljak~\ref{sec:raycount}). Uklanjanje
-\v{s}uma se isplati u temporalnoj stabilnosti, a ne u stati\v{c}koj vernosti (Odeljak~\ref{sec:motion}). I
-\v{s}ejder koji nosi inline upit za senke zauzima 130 registara prema 87 bez njega, \v{s}to prelazi granicu
-alokacije i spu\v{s}ta ga sa 16 istovremeno rezidentnih talasa na 10, a upravo tu se cena tog upita
-stati\v{c}ki vidi (Prilog~\ref{sec:occupancy}).
-
 \section{Doprinosi}
 
-Doprinosi su:
+Ključni doprinosi rada su sledeći.
 
-\begin{itemize}
-\item integrisana implementacija \v{c}etiri hibridna efekta osvetljenja zasnovana na ray query-ju, otvorene
-licence, u jednom sopstvenom Vulkan engine-u;
-\item raspodela cene GPU-a po efektima dobijena ponovljivim A/B benchmark okvirom, a ne ad hoc
-snimcima;
-\item ponovo upotrebljiv obrazac sa polovinom rezolucije, prepass-om G-bafera, uklanjanjem \v{s}uma i
-upsampling-om;
-\item evaluacija sopstvene implementacije SVGF filtera koji dele svi signali kojima je potreban: kvalitet
-koji vra\'ca, cena i temporalna stabilnost;
-\item pore\dj{}enje performansi istog koda identi\v{c}nog ray query pipeline-a na AMD RDNA4 i NVIDIA Blackwell
-hardveru, koje pokazuje da se rang dve strategije senki me\dj{}u proizvo\dj{}a\v{c}ima obr\'ce
-(Odeljak~\ref{sec:analiza-shadow-strategy}, Tabela~\ref{tab:shadow-strategy}): stohasti\v{c}ka strategija
-pobe\dj{}uje za \perfShadowGapAMD{} ms na RX 9070 XT, a gubi za faktor \perfShadowRatioNV{} na RTX 5070.
-\end{itemize}
+\begin{enumerate}
+\setlength{\itemsep}{0pt}
+\item \textbf{Implementacija četiri efekta.} Refleksije i globalno osvetljenje dele isti postupak
+za senčenje tačke koju zrak pogodi, a efekti čiji rezultat sadrži šum dele i filtar za njegovo
+uklanjanje. Kod je dostupan pod otvorenom
+licencom.
+\item \textbf{Ponovljiv postupak vrednovanja.} Cena efekta dobija se kao razlika vremena dve
+konfiguracije koje se razlikuju samo po tom efektu. Razlika manja od praga ponovljivosti ne tumači se
+kao razlika.
+\item \textbf{Poređenje dva proizvođača.} Izbor jeftinijeg postupka za senke zavisi od kartice.
+Stohastički (eksperimentalni) postupak, koji po pikselu prati četiri zraka, svaki
+ka jednom nasumično izabranom svetlu, na RX 9070 XT je za \perfShadowGapAMD{} ms
+jeftiniji od praćenja zraka ka svim svetlima. Na RTX 5070 je \perfShadowRatioNV{} puta skuplji
+(Odeljak~\ref{sec:analiza-shadow-strategy}, Tabela~\ref{tab:shadow-strategy}).
+\end{enumerate}
 
 \section{Struktura rada}
 
-Glava~\ref{ch:pregled} daje pregled literature i postoje\'cih re\v{s}enja: teorijske osnove, Vulkan ekstenzije za pra\'cenje zraka i razloge za hibridni pristup. Glava~\ref{ch:metodologija} opisuje metodologiju istra\v{z}ivanja: hardver, scenu, mere, alate, referentni path tracer i pretpostavke. Glava~\ref{ch:implementacija} opisuje realizaciju: engine i graf renderovanja, strukture ubrzanja, \v{c}etiri efekta, SVGF filter i temporalni resolve. Glava~\ref{ch:analiza} iznosi rezultate i diskusiju: cenu svakog efekta, kvalitet rekonstrukcije i poređenje sa postoje\'cim re\v{s}enjima. Glava~\ref{ch:zakljucak} daje zaklju\v{c}ak, ograni\v{c}enja i pravce daljeg rada. Prilozi sadr\v{z}e poređenje kvaliteta slike izme\dj{}u proizvo\dj{}a\v{c}a i analizu zauzetosti \v{s}ejdera.
+Glava~\ref{ch:pregled} daje pregled literature i postojećih rešenja. Glava~\ref{ch:metodologija} opisuje
+metodologiju istraživanja, odnosno hardver, scenu, mere i alate. Glava~\ref{ch:implementacija} opisuje
+realizaciju mašine za iscrtavanje, četiri efekta i uklanjanja šuma. Glava~\ref{ch:analiza} iznosi
+rezultate i diskusiju, a Glava~\ref{ch:zakljucak} zaključak i dalje pravce. U prilozima su poređenje
+kvaliteta i zauzetost registara.
