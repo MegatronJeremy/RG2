@@ -282,8 +282,9 @@ hemisfere jer oba prate i uklanjaju \v{s}um u polovini rezolucije. AO je najjeft
 baca najvi\v{s}e zraka po pikselu, jer su njegovi zraci ograni\v{c}eni sa \texttt{render.ao.radius} i
 zavr\v{s}avaju se na prvom pogotku, dok zrak refleksije mo\v{z}e da pre\dj e scenu i zatim sen\v{c}i ono \v{s}to na\dj e.
 
-Refleksije su jedini efekat koji i dalje prati u punoj rezoluciji, a to \v{s}to vi\v{s}e nisu najskuplje
-je promena podrazumevane vrednosti, a ne optimizacija: njihov à-trous se pokazao neto negativnim i
+Refleksije i senke i dalje prate u punoj rezoluciji: refleksije u sopstvenom compute prolazu, a
+senke inline u \texttt{Forward} prolazu. To \v{s}to refleksije vi\v{s}e nisu najskuplji
+efekat je promena podrazumevane vrednosti, a ne optimizacija: njihov à-trous se pokazao neto negativnim i
 sada izvr\v{s}ava nula iteracija (Odeljak~\ref{sec:denoise-eval}), \v{s}to uklanja lanac od tri prolaza u punoj rezoluciji.
 
 Svaki efekat sa screen-space alternativom jeftiniji je u tom obliku, na obe kartice, ali ne sa istim faktorom: \perfSsFactorMin{} do \perfSsFactorMax{} puta (Tabela~\ref{tab:cena}), od
@@ -441,8 +442,8 @@ frejma i otprilike tre\'cina punog frejma sa \v{c}etiri efekta.}
 Koleno kvaliteta le\v{z}i na jednom zraku po pikselu, iako ne zato \v{s}to dodatni zraci ne rade ni\v{s}ta. Prelazak
 sa 1 na 8 zraka ko\v{s}ta \rcGpuPct\% vi\v{s}e GPU vremena (\rcGpuLow{} do \rcGpuHigh{} ms) i vra\'ca
 \rcPsnrGain{} dB PSNR-a, uz FLIP koji se pomera sa \rcFlipLow{} na \rcFlipHigh{}. Obe razlike
-prevazilaze pragove iz Tabele~\ref{tab:metrics}, pa je dobitak stvaran, a ne
-\v{s}um, i nazvati ga \v{s}umom bi precenilo rezultat.
+prevazilaze pragove iz Tabele~\ref{tab:metrics}, pa je dobitak stvaran i ovo
+nije nulti rezultat.
 
 Radnu ta\v{c}ku na jednom zraku odre\dj{}uje odnos razmene:
 osam puta ve\'ci bud\v{z}et zraka kupuje 0.2 dB, otprilike tri puta prag merenja,
