@@ -37,8 +37,8 @@ f_r(\mathbf{x}, \omega_i, \omega_o)\, L_i(\mathbf{x}, \omega_i)\, (\omega_i \cdo
 gde je $L_e$ svetlost koju površina sama emituje, a $L_i$ svetlost koja do nje dolazi iz pravca
 $\omega_i$. Funkcija $f_r$, poznata kao BRDF, opisuje koliki deo dolazne svetlosti materijal odbija u
 pravcu $\omega_o$. Vektor $\mathbf{n}$ je normala površine, a integral ide po hemisferi $\Omega$ iznad nje.
-Rasterizacija lako računa emitovanu i direktnu svetlost, dok integral zahteva podatak o tome šta se
-vidi iz tačke u svim pravcima. Hibridni pristup zato svaki postupak koristi tamo gde je jak
+Rasterizacija lako računa emitovanu svetlost i direktnu svetlost bez senki, dok senke i svetlost odbijena
+od drugih površina zahtevaju podatak o tome šta se vidi iz tačke. Hibridni pristup zato svaki postupak koristi tamo gde je jak
 \cite{akenine2018rtr}.
 
 \begin{figure}[tbp]
@@ -130,7 +130,8 @@ taj deo stabla preskače. Ovde zrak ulazi u kutije A i B, a promašuje C, pa se 
 \end{figure}
 
 Koliko je stablo dobro zavisi od toga kako su trouglovi podeljeni po kutijama. Podele se obično biraju
-heuristikom površine, koja bira podelu kod koje zrak retko ulazi u obe kutije potomka. Na hardveru koji se
+heuristikom površine (eng. surface area heuristic, SAH). Ona iz površine kutija potomaka i broja trouglova u njima
+procenjuje koliko testova zrak očekivano izvede, pa od mogućih podela bira najjeftiniju \cite{wald2007sah}. Na hardveru koji se
 ovde koristi stablo gradi drajver, pa heuristika nije parametar ovog rada.
 
 Savremeni grafički procesori testove zraka sa kutijom i sa trouglom izvode u posebnom hardveru \cite{nvidia_turing, amd_rdna_isa}. Zbog toga
@@ -151,7 +152,7 @@ ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
   unit/.style={draw, rounded corners, align=center, minimum width=2.6cm, minimum height=9mm},
   fixed/.style={unit, fill=black!8}]
   \begin{scope}
-    \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA (RT jezgra)};
+    \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA: petlja u hardveru};
     \node[unit] (sm) at (1.9,2.5) {SM: program\\za senčenje};
     \node[fixed, below=12mm of sm, minimum height=14mm, text width=2.4cm] (rtc)
       {RT jezgro:\\obilazak \emph{i} preseci};
@@ -159,7 +160,7 @@ ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
     \draw[<-] ([xshift=9mm]sm.south) -- node[right, font=\scriptsize] {pogodak} ([xshift=9mm]rtc.north);
   \end{scope}
   \begin{scope}[xshift=6.6cm]
-    \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA (upit zraka)};
+    \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA: petlja u programu};
     \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU: petlja\\obilaska};
     \node[fixed, below=12mm of cu, text width=2.4cm] (isect) {jedinica preseka};
     \draw[->] ([xshift=-9mm]cu.south) -- node[left, font=\scriptsize] {po \v{c}voru} ([xshift=-9mm]isect.north);
@@ -193,7 +194,7 @@ postepeno gubi na kvalitetu, zbog čega dinamičke scene u svakoj slici biraju i
     \node[draw, dashed, rounded corners, fit=(i0)(i1), inner sep=7pt,
           label=above:{\small TLAS: 29 instanci (gradi se ponovo kada se nešto pomeri)}] (tlas) {};
   \end{scope}
-  \node[blas, below=17mm of i0] (bA) {25 struktura BLAS\\\footnotesize po jedan za svaku mre\v{z}u};
+  \node[blas, below=17mm of i0] (bA) {25 struktura BLAS\\\footnotesize po jedna za svaku mre\v{z}u};
   \node[blas, below=17mm of i1] (bB) {1 BLAS\\\footnotesize deli se 4 puta};
   \draw[->] (i0) -- (bA);
   \draw[->] ([xshift=-9mm]i1.south) -- (bB);
@@ -257,7 +258,7 @@ za interfejs DirectX navodi da upit zraka najbolje radi u programima za računan
 \cite{amd2023rdnaguide}, to jest u programima koji ne crtaju geometriju, već samo računaju. Nijedno od ova
 dva uputstva ne navodi merenja.
 
-Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga kompanije Traverse Research, autora test programa Evolve \cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
+Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga kompanije Traverse Research, autora programa Evolve za merenje performansi \cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
 sa drajverom 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Blog nije recenziran, ali ukazuje na to da AMD vremena iz ovog rada, merena upitom zraka, ne moraju
 da važe za posebnu protočnu obradu.
 
@@ -266,7 +267,7 @@ rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki obje
 Upit zraka može da se pozove iz postojećeg prolaza, kao kod senki, ili iz posebnog programa za računanje,
 kao kod ostala tri efekta. Na ovaj način mašina se ne preuređuje i tabela vezivanja nije potrebna, pa se
 efekti mogu dodavati jedan po jedan, a Odeljak~\ref{sec:rendergraph} pokazuje gde se nalaze. Cena tog izbora
-je da se rad sa zracima ne može pregrupisati radi boljeg iskorišćenja grafičkog procesora. Efekti ovde prate samo
+je da se poslovi senčenja ne mogu pregrupisati radi boljeg iskorišćenja grafičkog procesora. Efekti ovde prate samo
 jedno odbijanje, pa im rekurzija nije ni potrebna.
 
 \section{Hibridni efekti i globalno osvetljenje u realnom vremenu}
@@ -284,8 +285,8 @@ U tabeli su SSAO i HBAO postupci za ambijentalnu okluziju u prostoru ekrana, SSR
 (GI). Postupci u prostoru ekrana (eng. screen space) koriste samo ono što je već na slici, pa greše kada je
 potreban objekat koji je van ekrana ili zaklonjen (Slika~\ref{fig:ssvsrt-refl}). Upit zraka tu grešku
 uklanja, jer ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng. voxels), a probe metode
-čuvaju svetlost u mreži tačaka (eng. probes). Obe vide celu scenu, ali je njihov opis scene grublji od
-efekta koji računaju. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
+čuvaju svetlost u mreži tačaka (eng. probes). Obe vide celu scenu, ali je opisuju grublje nego
+što efekat traži. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
 
 \begin{table}[tbp]
 \caption[Postojeći pristupi i njihova ograničenja]{Porodice postojećih rešenja za iste efekte.
@@ -352,7 +353,7 @@ traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a praćenje zraka za refleksi
 Za direktnu svetlost sa mnogo izvora ReSTIR ponovo koristi uzorke susednih piksela i prethodnih slika
 \cite{bitterli2020restir}. Njihov nepristrasni procenitelj (eng. unbiased estimator), to jest onaj koji u proseku daje tačnu
 vrednost, postiže istu grešku
-6 do 60 puta brže od ranijih postupaka, sa do 3{,}4 miliona svetlećih trouglova i najviše 8 zraka po pikselu. Ista ideja
+6 do 60 puta brže od ranijih postupaka, u scenama sa najviše 3{,}4 miliona svetlećih trouglova, uz najviše 8 zraka po pikselu. Ista ideja
 primenjena je i na indirektne putanje \cite{ouyang2021restirgi}.
 
 \subsection{Hibridno renderovanje u praksi}
@@ -383,10 +384,9 @@ L_o \approx L_e + \frac{1}{N}\sum_{k=1}^{N}
 \frac{f_r(\omega_k)\, L_i(\omega_k)\, (\omega_k \cdot \mathbf{n})}{p(\omega_k)}.
 \label{eq:mc}
 \end{equation}
-Procena je u proseku tačna, ali joj se rezultat rasipa oko tačne vrednosti. Varijansa, mera tog rasipanja,
+Procena je u proseku tačna, ali se pojedinačni rezultati rasipaju oko tačne vrednosti. Varijansa, mera tog rasipanja,
 opada kao $1/N$, pa standardna greška opada kao $1/\sqrt{N}$. Zato je potrebno četiri puta više zraka da bi
-se šum prepolovio. U realnom vremenu dostupno je svega nekoliko zraka po pikselu, pa je sirova procena veoma bučna i uklanjanje šuma obavezan deo obrade. Odeljak~\ref{sec:raycount} pokazuje koliko malo
-donose dodatni zraci kada filter radi.
+se šum prepolovio. U realnom vremenu dostupno je svega nekoliko zraka po pikselu, pa je sirova procena veoma bučna i uklanjanje šuma obavezan deo obrade.
 
 Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
 filtering, SVGF) \cite{schied2017svgf}. Postupak prvo spaja trenutnu sliku sa prethodnim slikama, koje su
@@ -400,8 +400,8 @@ koji je deo NVIDIA biblioteke Real-Time Denoisers (NRD), ne prati varijansu, ve�
 prema broju sakupljenih slika \cite{zhdan2020recurrent}. Biblioteka NRD sadrži i filter RELAX, kao i filter
 SIGMA za senke \cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image
 Denoise \cite{intel_oidn}. Novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
-\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF na više vrsta scena i na bolje refleksije
-\cite{voorhuis2018beyond}.
+\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF tako da preslikava i filtrira i geometriju
+koja se vidi u odrazu, kako bi refleksije bile stabilnije kroz vreme \cite{voorhuis2018beyond}.
 
 Objavljena vremena filtara data su u Tabeli~\ref{tab:denoise-lit}. Ona pokazuju red veličine, a ne
 redosled, jer se kartice, rezolucije i ulazni signali razlikuju.
@@ -429,21 +429,23 @@ Neuronska mreža, uz uvećanje $2\times$ \cite{thomas2022joint} & 5{,}19 & RTX 3
 
 Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
 TAA) \cite{karis2014taa}. Ono u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
-slike, čime ublažava i preostali šum. Njegovo slaganje sa filtrima pojedinih efekata opisano je u
-Glavi~\ref{ch:implementacija}.
+slike, čime ublažava i preostali šum. U ovom radu taj korak dolazi posle filtera pojedinih efekata
+(Odeljak~\ref{sec:taa}).
 
 \section{Srodne studije i praznina u literaturi}
 \label{sec:srodni}
 
 Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridni sistem. Granja je u master
 radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
-obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio metrikom SSIM u odnosu na referentnu sliku, na kartici RTX 2080, sa ciljem od bar 30 slika u sekundi. Indirektno difuzno osvetljenje ostavio je za dalji rad. SSIM meri koliko se lokalna struktura slike
+obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio metrikom SSIM u odnosu na referentnu sliku, na kartici RTX 2080, sa ciljem od bar 30 slika u sekundi. Indirektno difuzno osvetljenje ostavio je za dalji rad.
+
+Mere kvaliteta iz Tabele~\ref{tab:srodni} porede dobijenu sliku sa referentnom. SSIM meri koliko se lokalna struktura slike
 slaže sa referentnom, a PSNR se računa iz prosečne greške po pikselu, pa manja greška daje veću vrednost. Kod obe mere veća vrednost je bolja. Metrika FLIP procenjuje
 razliku koju bi primetio posmatrač, pa je kod nje bolja manja vrednost.
 
 Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni
-pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}. Poslednja dva koriste
-ReSTIR. Ovde je pregledan samo sažetak tog rada, koji ne pominje poređenje proizvođača ni razlaganje cene po
+pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}. Hibridni pristup i potpuno praćenje zraka
+koriste ReSTIR. Ovde je pregledan samo sažetak tog rada, koji ne pominje poređenje proizvođača ni razlaganje cene po
 efektima.
 
 Ta dva rada i dva primera iz prakse upoređena su u Tabeli~\ref{tab:srodni}.
