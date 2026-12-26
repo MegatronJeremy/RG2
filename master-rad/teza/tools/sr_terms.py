@@ -1,4 +1,4 @@
-"""Serbian headers and row names for the generated tables (terms: ../glossary.md).
+"""Serbian headers, row names and figure labels for the generated tables and figures (terms: ../glossary.md).
 
 A generator builds its output once per language. Only the files whose text differs go to
 latex-sr/data/, where they shadow latex/data/ because latex-sr builds with TEXINPUTS=.:../latex:.
@@ -56,6 +56,10 @@ SR = {
     "difference": r"razlika",
     "Total GPU (ms)": r"GPU ukupno (ms)",
     "pass": r"prolaz",
+    # opacity micromap figure (plain text: matplotlib, not TeX)
+    "opaque: hardware": "neprozirno: hardver",
+    "transparent: hardware": "prozirno: hardver",
+    "unknown: any-hit test": "nepoznato: any-hit test",
     # shader occupancy
     "Shader": r"\v{S}ejder",
     "waves/SIMD": r"talasa/SIMD",
