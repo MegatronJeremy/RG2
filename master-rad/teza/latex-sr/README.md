@@ -20,7 +20,7 @@ Putanja `../latex` je nerekurzivna namerno: `main.tex` i `chapters/` postoje u o
 
 ## Provere
 
-Iz `master-rad/teza/`: `py tools/check_thesis.py` pokreće sve provere nad oba izdanja (`--fast` preskače pdflatex). Pojedinačno: `py tools/<alat> --sr` za `check_refs.py`, `check_float_refs.py`, `check_abbrev_order.py` i `scan_control_chars.py`. Svako izdanje se proverava samo za sebe: labela ili citat iz drugog se ne računa.
+Iz `master-rad/teza/`: `py tools/check_thesis.py` pokreće sve provere nad oba izdanja (`--fast` preskače pdflatex). Pojedinačno: `py tools/<alat> --sr` za `check_refs.py`, `check_float_refs.py`, `check_abbrev_order.py` i `scan_control_chars.py`. Svako izdanje se proverava samo za sebe: labela ili citat iz drugog se ne računa. `check_translation_parity.py` poredi EN i SR: pokreće se ručno, nije deo `check_thesis.py`, i razlika sama po sebi nije greška u srpskom izdanju.
 
 ## Poznata ograničenja
 
