@@ -114,10 +114,14 @@ trougao umesto \v{c}etiri. Prave hijerarhije su dublje i \v{s}ire, \v{s}to taj o
 logaritamsku umesto linearne cene, a dva GPU-a se razlikuju po tome ko obilazi stablo, a ne po njegovom
 obliku (Slika~\ref{fig:traversal}).}
 \label{fig:bvh}
-\end{figure} Koliko dobro dato stablo radi zavisi od toga gde su postavljene podele, koje se biraju
+\end{figure}
+
+Koliko dobro dato stablo radi zavisi od toga gde su postavljene podele, koje se biraju
 heuristikom cene (naj\v{c}e\v{s}\'ce heuristikom povr\v{s}ine, koja favorizuje podele nakon kojih je malo verovatno da zrak
-ude u oba deteta). Na ovom hardveru stablo gradi drajver i on bira heuristiku, pa to nije parametar koji ovaj rad
-postavlja. Na dana\v{s}njim GPU testovi zrak-kutija i zrak-trougao rade u fiksnoj hardverskoj funkciji, \v{s}to
+u\dj e u oba deteta). Na ovom hardveru stablo gradi drajver i on bira heuristiku, pa to nije parametar koji ovaj rad
+postavlja.
+
+Na dana\v{s}njim GPU testovi zrak-kutija i zrak-trougao rade u fiksnoj hardverskoj funkciji, \v{s}to
 \v{c}ini zrak po pikselu pristupa\v{c}nim u realnom vremenu. Koliki je deo \emph{obilaska} oko tih testova tako\dj e
 fiksna funkcija, razlikuje se po proizvo\dj a\v{c}u, a dva GPU-a ocenjena u glavi~\ref{ch:analiza} nalaze se na
 suprotnim stranama te granice (Slika~\ref{fig:traversal}): NVIDIA RT jezgra obilaze hijerarhiju u hardveru
@@ -198,9 +202,9 @@ svoju. BLAS \v{c}uva geometriju u lokalnom prostoru.}
 Pra\'cenje zraka u Vulkanu po\v{c}iva na tri ekstenzije: \texttt{VK_KHR_acceleration_structure} za izgradnju
 i upravljanje BVH-om, i dva na\v{c}ina da se protiv njega trasira, \texttt{VK_KHR_ray_tracing_pipeline} i
 \texttt{VK_KHR_ray_query} \cite{khronos_rayquery}. Ray tracing pipeline je prirodna struktura za pun path tracer:
-hardversko raspore\dj ivanje zraka i rekurzija, po ceni namenskih stupnjeva (ray generation, closest-hit,
-any-hit, miss, intersection) i tabele vezivanja \v{s}ejdera (shader binding table), pretrage na strani GPU-a koja
-govori hardveru koji hit \v{s}ejder da izvr\v{s}i za svaki komad geometrije, i koja mora da se gradi i usagla\v{s}ava
+on daje hardversko raspore\dj ivanje zraka i rekurziju, po ceni namenskih stupnjeva (ray generation, closest-hit,
+any-hit, miss, intersection) i tabele vezivanja \v{s}ejdera (shader binding table). Ta tabela je pretraga na strani GPU-a koja
+govori hardveru koji hit \v{s}ejder da izvr\v{s}i za svaki komad geometrije, i mora da se gradi i usagla\v{s}ava
 sa scenom. Inline ray query umesto toga izla\v{z}e objekat \texttt{RayQuery} upotrebljiv iz bilo kog postoje\'ceg
 stupnja \v{s}ejdera: \v{s}ejder sam izvr\v{s}ava petlju obilaska, bez tabele vezivanja i bez rekurzije
 (Tabela~\ref{tab:pipeline-vs-rayquery}). Ovaj rad koristi ray query jer su efekti ograni\v{c}ena dopuna
@@ -238,8 +242,8 @@ jednog talasa rade tempom najsporijeg.
 
 Efekti implementirani ovde imaju dugu lozu aproksimacija u realnom vremenu
 (Tabela~\ref{tab:postojeca}), u dva nivoa. Porodica u prostoru ekrana implementirana je u ovom engine-u i
-mereno uporedo sa putanjom pra\'cenja zraka u glavi~\ref{ch:analiza}, dok se voksel, probe i reservoir metode
-pregledaju samo radi pozicioniranja, nisu ni implementirane ni mere se ovde, pa o njima nema kvantitativne
+merena uporedo sa putanjom pra\'cenja zraka u glavi~\ref{ch:analiza}, dok se voksel, probe i reservoir metode
+pregledaju samo radi pozicioniranja: nisu ni implementirane ni mere se ovde, pa o njima nema kvantitativne
 tvrdnje.
 
 Nivoi otkazuju na razli\v{c}ite na\v{c}ine. Metode u prostoru ekrana otkazuju zbog \emph{nedostaju\'ce informacije}:
@@ -305,13 +309,17 @@ L_o \approx L_e + \frac{1}{N}\sum_{k=1}^{N}
 Procenitelj je nepristrasan, ali mu varijansa opada samo kao $1/N$, pa gre\v{s}ka opada kao $1/\sqrt{N}$:
 \v{c}etiri puta vi\v{s}e zraka prepolovi \v{s}um. Pri jednom do nekoliko zraka po pikselu koje dozvoljava bud\v{z}et
 realnog vremena sirova procena je veoma bu\v{c}na, pa je uklanjanje \v{s}uma obavezan deo pipeline-a, a ne
-opcioni post-efekat (odeljak~\ref{sec:raycount} meri koliko malo dodatni zraci donose kad denoiser radi). Ovaj
+opcioni post-efekat (odeljak~\ref{sec:raycount} meri koliko malo dodatni zraci donose kad denoiser radi).
+
+Ovaj
 rad implementira prostorno-vremensko filtriranje vo\dj eno varijansom (Spatiotemporal Variance-Guided
 Filtering, SVGF) \cite{schied2017svgf}, koje kombinuje temporalnu reprojekciju i akumulaciju sa
-prostornim \`a-trous filterom vo\dj enim varijansom, \v{c}ija ja\v{c}ina zamu\'cenja prati procenjenu varijansu
+prostornim \`a-trous filterom vo\dj enim varijansom. Ja\v{c}ina zamu\'cenja tog filtera prati procenjenu varijansu
 po pikselu, pa zagla\dj uje bu\v{c}ne oblasti a \v{c}uva konvergirani detalj. Glavne alternative su njegov adaptivni
 naslednik A-SVGF \cite{schied2018asvgf}, NVIDIA-ini produkcioni Real-Time Denoisers (ReBLUR i ReLAX)
-\cite{nvidia_nrd} i denoiseri ma\v{s}inskog u\v{c}enja kao Intel Open Image Denoise \cite{intel_oidn}. Nad
+\cite{nvidia_nrd} i denoiseri ma\v{s}inskog u\v{c}enja kao Intel Open Image Denoise \cite{intel_oidn}.
+
+Nad
 uklonjenim \v{s}umom, temporalni anti-aliasing akumulira frejmove sa pomerajem (jitter) da ukloni
 aliasing i da konvergira preostali \v{s}um \cite{karis2014taa}. Njegova interakcija sa denoiserima po efektu
 deo je implementacije u glavi~\ref{ch:implementacija}.
