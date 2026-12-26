@@ -619,8 +619,9 @@ rezultate efekata, pre spajanja sa slikom.
 \includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
 \caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
 gledišta atrijuma, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
-Tamno je ono što je zaklonjeno, kao na Slici~\ref{fig:effect-gallery}. SSAO nalazi samo uzak rub na spoju površina koje vidi, a praćenje zraka
-zaklanja i zavese, svodove i lišće, jer geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
+Tamno je ono što je zaklonjeno, kao na Slici~\ref{fig:effect-gallery}. Oba postupka nalaze zaklonjenost na
+spojevima površina i u lišću. Praćenje zraka je u lišću i na naborima zavesa izrazitije, verovatno zato što
+geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
 ne pojedinačni pikseli: dva snimka iste konfiguracije razlikuju se u proseku za 3{,}8 nivoa od 255, a dva
 postupka za 8{,}8.}
 \label{fig:ssvsrt-ao}
@@ -745,7 +746,7 @@ veća ocena je bolja.
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
 (RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjeni su u tekstu. ,,sve RT (all-RT)'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
-postupak sa isključenim zasebnim filtrom za spekularni deo svetlosti
+postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu vidljivost kao difuzna
 (\texttt{render.shadows.specular.demodulated}, Odeljak~\ref{sec:analiza-shadow-strategy}).}
 \label{tab:motion}
 \centering

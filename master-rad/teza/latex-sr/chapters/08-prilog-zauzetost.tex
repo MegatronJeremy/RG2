@@ -37,8 +37,8 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
 \texttt{DefaultLit.frag} u varijanti sa senkama u glavnom prolazu, sa 130 registara i 10 od 16 talasa. Upit
 zraka za senku zato smanjuje najveći mogući broj talasa sa 16 na 10, jer bez upita isti program ima 87
 registara i punu zauzetost. To je gornja granica broja talasa, a ne izmereno vreme. U Odeljku~\ref{sec:cena}
-glavni prolaz sa senkama raste za \perfFwdGrowAMD{}~ms. Najveći deo tog rasta potiče od samog praćenja do
-deset zraka po pikselu, a koliki deo potiče od manje zauzetosti nije mereno. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
+glavni prolaz sa senkama raste za \perfFwdGrowAMD{}~ms. Taj rast obuhvata praćenje do
+deset zraka po pikselu i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
 warp-ova. Nijedan program u tabeli ne preliva registre u memoriju.
 
 \paragraph{Diskusija.} Slika~\ref{fig:occupancy-cliff} pokazuje zašto mala razlika od 43 registra ima veliku
