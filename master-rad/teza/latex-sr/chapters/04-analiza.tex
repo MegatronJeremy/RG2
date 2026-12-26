@@ -124,8 +124,8 @@ pretvaraju periodom timestampa svakog ure\dj{}aja, pa su vremena po prolazu upor
 konvergirane path-traced reference iz Odeljka~\ref{sec:pathtracer}. Tonemapirani prikaz svake tehnike u realnom vremenu
 ocenjuje se naspram nje merom \textbf{FLIP} (perceptivna) \cite{andersson2020flip},
 \textbf{PSNR} i \textbf{SSIM} \cite{wang2004ssim}. FLIP je primarna jer modeluje ono \v{s}to posmatra\v{c}
-primećuje, a ne sirovu gre\v{s}ku po pikselu. PSNR strukturno favorizuje zamu\'cenu sliku, a SSIM poredi lokalnu strukturu, a ne
-apsolutne vrednosti, pa se prijavljuju sve tri i nijedna pristrasnost jedne metrike ne odlu\v{c}uje o zaklju\v{c}ku.
+primećuje, a ne sirovu gre\v{s}ku po pikselu. PSNR strukturno favorizuje zamu\'cenu sliku, a SSIM poredi lokalnu osvetljenost, kontrast i strukturu,
+a ne pojedina\v{c}ne vrednosti piksela, pa se prijavljuju sve tri i nijedna pristrasnost jedne metrike ne odlu\v{c}uje o zaklju\v{c}ku.
 Ocene se usrednjuju preko tri fiksne orijentacije iz jedne unutra\v{s}nje pozicije (niz glavni brod, nagnuto
 ka podu, nagnuto ka gornjoj galeriji), izabrane tako da razli\v{c}ito optere\'cuju ambijentalnu okluziju, globalno osvetljenje
 i refleksije, pa jedno kadriranje ne mo\v{z}e da pristrasno utiče na rezultat. Svaki snimak se prvo bilinearno

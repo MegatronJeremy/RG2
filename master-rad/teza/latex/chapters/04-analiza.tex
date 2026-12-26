@@ -137,8 +137,8 @@ converted with each device's timestamp period, so per-pass times are comparable 
 the converged path-traced reference of Section~\ref{sec:pathtracer}. Each real-time technique's
 tonemapped present is scored against it by \textbf{FLIP} (perceptual) \cite{andersson2020flip},
 \textbf{PSNR} and \textbf{SSIM} \cite{wang2004ssim}. FLIP is primary because it models what a human
-observer notices rather than raw per-pixel error. PSNR structurally favours a blurrier image and SSIM compares local structure rather
-than absolute values, so all three are reported and no single metric's bias decides a conclusion.
+observer notices rather than raw per-pixel error. PSNR structurally favours a blurrier image and SSIM compares local luminance, contrast
+and structure rather than individual pixel values, so all three are reported and no single metric's bias decides a conclusion.
 Scores are averaged over three fixed orientations from one interior position (down the nave, tilted
 to the floor, tilted to the upper gallery), chosen to stress ambient occlusion, global illumination
 and reflections differently, so a single framing cannot bias the result. Each capture is bilinearly
