@@ -291,7 +291,7 @@ for (uint k = 0; k < RayCount; ++k)
 occlusion = 1.0 - occlusion / RayCount;
 \end{lstlisting}
 
-Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera ReBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje je previ\v{s}e \v{s}umovito, a pogre\v{s}no usmeren filter je gori od neusmerenog. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
+Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje je previ\v{s}e \v{s}umovito, a pogre\v{s}no usmeren filter je gori od neusmerenog. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
 
 \begin{figure}[tbp]
 \centering
