@@ -191,6 +191,7 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff, lang):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.colors import ListedColormap
     from matplotlib.patches import Polygon
 
     fig, (axL, axR) = plt.subplots(1, 2, figsize=(10.2, 4.4))
@@ -204,21 +205,29 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff, lang):
     # No in-image titles: the caption names both panels in the edition's language.
     # Both panels are the SAME crop in texture space with the SAME triangle, so the classification on
     # the right can be read directly against the alpha boundary on the left.
+    # Serbian edition is read in print: dark = opaque and light = transparent in the background and in
+    # the microtriangles alike, and unknown is hatched so it survives without colour.
+    sr = lang == "sr"
+    dark = "#555555"
+    cmap = ListedColormap(["#ffffff", dark]) if sr else "Greys_r"
     for ax in (axL, axR):
-        ax.imshow(alpha[y0:y1, x0:x1] >= cutoff, cmap="Greys_r", interpolation="nearest",
+        ax.imshow(alpha[y0:y1, x0:x1] >= cutoff, cmap=cmap, vmin=0, vmax=1, interpolation="nearest",
                   extent=[x0, x1, y1, y0])
         ax.set_xlim(x0, x1); ax.set_ylim(y1, y0)
         ax.set_xticks([]); ax.set_yticks([])
     axL.add_patch(Polygon(verts, closed=True, fill=False, edgecolor="#d62728", lw=2.0))
-    col = {1: "#3a3a3a", 0: "#ffffff", 3: "#e8a33d"}
+    col = {1: dark if sr else "#3a3a3a", 0: "#ffffff", 3: "#b8b8b8" if sr else "#e8a33d"}
+    hatch = {1: None, 0: None, 3: "////" if sr else None}
     for (iu, iv, inv), st in states.items():
         bary = ([(iu, iv), (iu + 1, iv), (iu, iv + 1)] if not inv
                 else [(iu + 1, iv), (iu + 1, iv + 1), (iu, iv + 1)])
         pts = [verts[0] * (1 - a / n - b / n) + verts[1] * (a / n) + verts[2] * (b / n)
                for a, b in bary]
-        axR.add_patch(Polygon(pts, closed=True, facecolor=col[st], edgecolor="#8c8c8c", lw=0.35,
-                              alpha=0.95))
-    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=col[k], edgecolor="#8c8c8c")
+        axR.add_patch(Polygon(pts, closed=True, facecolor=col[st], edgecolor="#000000" if sr else "#8c8c8c",
+                              lw=0.35, alpha=1.0 if sr else 0.95, hatch=hatch[st]))
+    if sr:
+        axR.add_patch(Polygon(verts, closed=True, fill=False, edgecolor="#d62728", lw=2.0))
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=col[k], edgecolor="#8c8c8c", hatch=hatch[k])
                for k in (1, 0, 3)]
     labels = ["opaque: hardware", "transparent: hardware", "unknown: any-hit test"]
     axR.legend(handles, [tr(lang, label) for label in labels],
