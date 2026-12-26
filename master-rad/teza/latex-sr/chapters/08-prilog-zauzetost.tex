@@ -8,10 +8,11 @@ Grafički procesor izvršava niti u grupama, koje AMD naziva talas (eng. wave), 
 jedinica (SIMD kod AMD, SM kod NVIDIA) drži više grupa istovremeno, pa dok jedna čeka memoriju, druga
 radi. Skup registara je zajednički, pa program koji traži više registara po niti ostavlja mesta za manje
 grupa. To je \emph{zauzetost} (eng. occupancy). Warp ima 32 niti, a AMD drajver za sve programe za
-računanje (eng. compute shader) ove mašine bira talas od 64 niti. Tabela~\ref{tab:occupancy} broji talase
-od 32 niti. Izbor ne menja značenje kolone, jer talas od 64 niti koristi dvostruko veći skup registara i
-ima dvostruko više niti. Na primer, pri 87 i 130 registara talasi od 32 niti daju 16 i 10 talasa, a od 64 niti 8 i 5.
-U oba slučaja to je 512 i 320 aktivnih niti, odnosno isti odnos 0{,}625.
+računanje (eng. compute shader) ove mašine bira talas od 64 niti. Tabela~\ref{tab:occupancy} ipak i kod AMD-a broji
+talase od 32 niti. To ne menja zaključke, jer talas od 64 niti koristi dvostruko veći skup registara i ima
+dvostruko više niti. Na primer, pri 87 i 130 registara talasi od 32 niti daju 16 i 10 talasa, a od 64 niti 8 i 5.
+U oba slučaja to je 512 i 320 aktivnih niti, odnosno isti odnos 0{,}625. Zato nalazi važe i za program za
+senčenje piksela (eng. fragment shader), čiju širinu talasa ovaj rad ne utvrđuje.
 
 Zauzetost se ovde dobija iz koda, ne iz merenja u radu. Za AMD program za analizu (eng. offline
 analyzer) prevodi svaki program i sve njegove varijante, pa je pokrivenost potpuna i ponovljiva. Na njemu se
@@ -34,13 +35,11 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
 
 \paragraph{Rezultat.} Na RX 9070 XT samo je jedan program na putanji iscrtavanja ograničen zauzetošću:
 \texttt{DefaultLit.frag} u varijanti sa senkama u glavnom prolazu, sa 130 registara i 10 od 16 talasa. Upit
-zraka za senku zato košta šest od šesnaest talasa, više od trećine posla koji bi mogao da pokrije čekanje na
-memoriju. Bez upita isti program ima 87 registara i punu zauzetost. To pokazuje gde nastaje cena: praćenje
-zraka za senke unutar glavnog programa gura ga preko granice, što se u Odeljku~\ref{sec:cena} vidi kao rast
-glavnog prolaza od \perfFwdGrowAMD{}~ms. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
-warp-ova. Nijedan program u tabeli ne preliva registre u memoriju. Od svih \rgaShaderCount{} prevedenih
-programa samo jedan koristi takvu pomoćnu memoriju (\texttt{NeuralConv.comp}, \rgaScratchBytes{}~bajtova),
-i nije na putanji iscrtavanja.
+zraka za senku zato smanjuje najveći mogući broj talasa sa 16 na 10, jer bez upita isti program ima 87
+registara i punu zauzetost. To je gornja granica broja talasa, a ne izmereno vreme. U Odeljku~\ref{sec:cena}
+glavni prolaz sa senkama raste za \perfFwdGrowAMD{}~ms. Taj rast obuhvata praćenje do
+deset zraka po pikselu i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
+warp-ova. Nijedan program u tabeli ne preliva registre u memoriju.
 
 \paragraph{Diskusija.} Slika~\ref{fig:occupancy-cliff} pokazuje zašto mala razlika od 43 registra ima veliku
 posledicu. Registri se dodeljuju u koracima od 24, a broj talasa je skup registara podeljen dodelom. Između
