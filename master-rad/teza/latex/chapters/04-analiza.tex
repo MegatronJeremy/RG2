@@ -1029,13 +1029,14 @@ Generated from the committed baselines by \texttt{tools/gen\_shader\_tables.py}.
 \input{data/shader-occupancy.tex}
 \end{table}
 
-Only one shader on the render path is occupancy-limited on either card, and it is the same one:
+Only one shader on the render path is occupancy-limited on the 9070 XT:
 \texttt{DefaultLit.frag} in its inline-shadow permutation, at 130 VGPRs and 10 of 16 waves on the
 9070 XT, so the shadow query costs six of the sixteen waves the SIMD could otherwise keep resident,
 better than a third of the pool of work available to cover memory latency. Compiled without the
 inline shadow query it drops to 87 VGPRs and full occupancy, which
 locates the cost precisely: tracing shadow rays inside the forward shader is what pushes it over a
 wave boundary, the same effect Section~\ref{sec:cena} sees as a Forward pass that grows by \perfFwdGrowAMD{} ms.
+On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
 Nothing in the table spills registers, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.
 
