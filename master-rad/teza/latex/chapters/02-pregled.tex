@@ -25,8 +25,8 @@ f_r(\mathbf{x}, \omega_i, \omega_o)\, L_i(\mathbf{x}, \omega_i)\, (\omega_i \cdo
 \label{eq:rendering}
 \end{equation}
 where $f_r$ is the BRDF, $L_i$ the incident radiance, and $\mathbf{n}$ the surface normal.
-Rasterization resolves the emitted and direct terms efficiently through projection, but the integral
-needs incident radiance from every direction and therefore scene-wide visibility, which is exactly
+Rasterization resolves emission and unshadowed direct light efficiently through projection, but
+shadows and indirect light depend on what is visible from the shaded point, which is exactly
 what it cannot express and what ray tracing evaluates by sampling. A hybrid renderer uses each where
 it is strong (Figure~\ref{fig:rastervsrt}) \cite{akenine2018rtr}.
 
@@ -117,8 +117,9 @@ tree rather than in the shape of it (Figure~\ref{fig:traversal}).}
 \end{figure}
 
 How well a given tree performs depends on where the splits are placed, chosen by a cost heuristic
-(most commonly the surface area heuristic, which favours splits that leave a ray unlikely to enter
-both children). On this hardware the driver builds the tree and picks that heuristic, so it is not a
+(most commonly the surface area heuristic, which estimates the expected number of tests for a split
+from the surface areas of the two child boxes and their triangle counts, and takes the cheapest
+candidate \cite{wald2007sah}). On this hardware the driver builds the tree and picks that heuristic, so it is not a
 parameter this work sets.
 
 On current GPUs the ray-box and ray-triangle
@@ -141,7 +142,7 @@ than from clocks, cache, or driver.
   unit/.style={draw, rounded corners, align=center, minimum width=2.6cm, minimum height=9mm},
   fixed/.style={unit, fill=black!8}]
   \begin{scope}
-    \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA (RT cores)};
+    \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA: loop in hardware};
     \node[unit] (sm) at (1.9,2.5) {SM / shader};
     \node[fixed, below=12mm of sm, minimum height=14mm, text width=2.4cm] (rtc)
       {RT core:\\traversal \emph{and} intersections};
@@ -149,7 +150,7 @@ than from clocks, cache, or driver.
     \draw[<-] ([xshift=9mm]sm.south) -- node[right, font=\scriptsize] {hit} ([xshift=9mm]rtc.north);
   \end{scope}
   \begin{scope}[xshift=6.6cm]
-    \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA (ray query)};
+    \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA: loop in shader};
     \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU / shader:\\traversal loop};
     \node[fixed, below=12mm of cu, text width=2.4cm] (isect) {intersection unit};
     \draw[->] ([xshift=-9mm]cu.south) -- node[left, font=\scriptsize] {per node} ([xshift=-9mm]isect.north);

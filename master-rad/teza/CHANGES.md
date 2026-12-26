@@ -230,3 +230,10 @@ Englesko izdanje menjano je samo u redu listinga.
 - Dodato: uslov zaustavljanja referentnog path tracera (najmanje 400 slika, provera na 16 slika, prag 0,0005, najviše 3000; `quality-bench.py`, `QualityCapturePass`).
 - Uklonjeno: „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora). Dodate reference za specifikacije kartica i model Sponza.
 - Slika referentnog path tracera posvetljena za štampu (gama 0,5, `gen_print_variants.py`).
+
+## Glava 2: rasterizacija, SAH i Slika 2.3 (oba jezika)
+
+- Rasterizacija lako računa emitovanu svetlost i direktnu svetlost **bez senki**; ranije „emitovanu i direktnu”.
+- Heuristika površine: iz površine kutija potomaka i broja trouglova procenjuje očekivani broj testova i bira najjeftiniju podelu (Wald 2007, nova stavka literature); ranije „retko ulazi u obe kutije”.
+- Slika 2.3: naslovi kolona kažu ko vodi petlju obilaska; ranije je „upit zraka” stajao samo uz AMD, a koriste ga obe kartice.
+- Samo srpsko izdanje: kod Voorhuisa navedeno šta je urađeno za refleksije (preslikavanje i filtriranje geometrije iz odraza, prema sažetku rada).
