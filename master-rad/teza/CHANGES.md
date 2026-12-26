@@ -256,3 +256,10 @@ Engleski i odbranjeni tekst nisu menjani. Brojevi nisu menjani.
 - Heuristika površine: iz površine kutija potomaka i broja trouglova procenjuje očekivani broj testova i bira najjeftiniju podelu (Wald 2007, nova stavka literature); ranije „retko ulazi u obe kutije”.
 - Slika 2.3: naslovi kolona kažu ko vodi petlju obilaska; ranije je „upit zraka” stajao samo uz AMD, a koriste ga obe kartice.
 - Samo srpsko izdanje: kod Voorhuisa navedeno šta je urađeno za refleksije (preslikavanje i filtriranje geometrije iz odraza, prema sažetku rada).
+
+## Srpsko izdanje: slika poređenja sa referencom (5.6)
+
+Engleski i odbranjeni tekst nisu menjani. Brojevi iz tabela nisu menjani.
+
+- Nova slika: rasterizacija, sva četiri efekta i referenca, ispod prve dve mape greške FLIP (`tools/gen_flip_compare.py`, `--check` u `check_thesis.py`). FLIP prikazanih slika (atrijum): 0,383 i 0,082; u tabeli (tri gledišta) 0,435 i 0,086.
+- Uklonjene: slika zamena u prostoru ekrana naspram praćenja zraka (glava 5) i posebna slika reference (glava 3, sada deo nove slike). Sastavljena slika zamena u prostoru ekrana više nije prikazana; njene ocene su u tabeli kvaliteta, a okluzija i refleksije u prilogu A. Posvetljena kopija reference i `gen_print_variants.py` uklonjeni.

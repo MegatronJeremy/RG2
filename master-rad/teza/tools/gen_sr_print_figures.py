@@ -16,7 +16,7 @@ SRC, DST = THESIS / "latex" / "figures", THESIS / "latex-sr" / "figures"
 CROP = (40, 40, 488, 292)  # of 1024x576: left arches, same in every noise figure
 NOISE = ("spp_sweep_1", "spp_sweep_8", "denoise_compare_noisy", "denoise_compare_denoised",
          "denoise_compare_reference")
-BRIGHTEN = ("ss_all", "rt_all", "sponza_motion", "gi_halfres", "gi_fullres", "dbg_gi_raw", "dbg_gi_denoised")
+BRIGHTEN = ("sponza_motion", "gi_halfres", "gi_fullres", "dbg_gi_raw", "dbg_gi_denoised")
 INVERT = ("ssvsrt_ssao", "ssvsrt_rtao")
 
 
