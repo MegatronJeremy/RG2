@@ -123,7 +123,7 @@ refleksija sa \perfEffReflNV{} ms) jedini je koji ona podr\v{z}ava.
 
 Sva \v{c}etiri zajedno ko\v{s}taju \perfFourEffectsAMD{} i
 \perfFourEffectsNV{} ms, za ukupno \perfTotalAMD{} i \perfTotalNV{} ms, \v{s}to je na obe unutar
-16.7 ms frejma od 60 Hz i \v{c}ini tvrdnju o realnom vremenu merenjem, a ne oznakom.
+16{,}7 ms frejma od 60 Hz i \v{c}ini tvrdnju o realnom vremenu merenjem, a ne oznakom.
 Slika~\ref{fig:ladder} crta lestvicu, a Slika~\ref{fig:effect-gallery} pokazuje \v{s}ta svaki efekat
 doprinosi slici.
 
@@ -169,7 +169,7 @@ a ne gotova slika.}
 
 Globalno osvetljenje je jedini od \v{c}etiri efekta koji znatno menja sliku.
 Pojedina\v{c}no uklju\v{c}ivanje senki, ambijentalne okluzije ili refleksija pomera kona\v{c}nu sliku za prosek od
-2.1 do 2.5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 24.4, faktor
+2{,}1 do 2{,}5 nivoa od 255 sa ovog gledi\v{s}ta, dok je globalno osvetljenje pomera za 24{,}4, faktor
 deset. Bafer
 ambijentalne okluzije je skoro beo preko ve\'ceg dela frejma jer je atrijum Sponze otvoren, pa je
 okluzija ograni\v{c}ena na useke: li\v{s}\'ce, nabore zavesa i ivice na kojima se povr\v{s}ine spajaju. Sirovi GI \v{c}lan je u apsolutnom iznosu taman,
@@ -186,10 +186,10 @@ ne otkrivaju za\v{s}to.
 sve \v{s}irim korakom uzorkovanja, a odnos pada preko njih sa \perfAtrousGIFirst{} na \perfAtrousGILast{} na GI lancu (\perfAtrousAOFirst{} na \perfAtrousAOLast{} na AO).
 
 Kontrolisani eksperiment na lancu denoisa senki, koji izvr\v{s}ava isti \v{s}ejder, razdvaja dve stvari
-koje se razlikuju izme\dj{}u tih redova. Kad se jezgro dr\v{z}i uniformnim, a menja samo unutra\v{s}nja rezolucija, odnos izme\dj{}u prve i tre\'ce iteracije je \(1.02\) u punoj rezoluciji i \(0.47\) u polovini, a
-sa jezgrom veli\v{c}ine penumbre je \(1.20\) i \(0.65\). Obe grane u punoj rezoluciji su ravne, a
+koje se razlikuju izme\dj{}u tih redova. Kad se jezgro dr\v{z}i uniformnim, a menja samo unutra\v{s}nja rezolucija, odnos izme\dj{}u prve i tre\'ce iteracije je \(1{,}02\) u punoj rezoluciji i \(0{,}47\) u polovini, a
+sa jezgrom veli\v{c}ine penumbre je \(1{,}20\) i \(0{,}65\). Obe grane u punoj rezoluciji su ravne, a
 obe grane u polovini rezolucije se invertuju, pa ga pokre\'ce rezolucija na kojoj lanac radi, a ne
-jezgro. Uz to, uniformna grana u polovini rezolucije reprodukuje GI i AO lance (\(0.47\) naspram
+jezgro. Uz to, uniformna grana u polovini rezolucije reprodukuje GI i AO lance (\(0{,}47\) naspram
 \perfAtrousGIDrop{} i \perfAtrousAODrop{}, isti pad od prve do tre\'ce \v{c}itan iz baznih linija \texttt{+gi}).
 
 Za\v{s}to bi manji radni skup trebalo da obrne redosled proizvo\dj a\v{c}a ovde nije izolovano i
@@ -301,9 +301,9 @@ prevazilaze pragove iz Tabele~\ref{tab:metrics}, pa je dobitak stvaran i ovo
 nije nulti rezultat.
 
 Radnu ta\v{c}ku na jednom zraku odre\dj{}uje odnos razmene:
-osam puta ve\'ci bud\v{z}et zraka kupuje 0.2 dB, otprilike tri puta prag merenja,
+osam puta ve\'ci bud\v{z}et zraka kupuje 0{,}2 dB, otprilike tri puta prag merenja,
 za \rcGpuPct\% frejma. FLIP se tako\dj e ne pobolj\v{s}ava monotono du\v{z} merenja, rastu\'ci sa
-0.1449 pri dva zraka na 0.1458 pri \v{c}etiri pre nego \v{s}to ponovo padne, pa redosled izme\dj{}u susednih
+0{,}1449 pri dva zraka na 0{,}1458 pri \v{c}etiri pre nego \v{s}to ponovo padne, pa redosled izme\dj{}u susednih
 pode\v{s}avanja nije razre\v{s}en ni tamo gde su krajnje ta\v{c}ke.
 
 Denoiser i temporalna akumulacija ve\'c vra\'caju ve\'cinu dostupnog kvaliteta
@@ -321,7 +321,7 @@ Za kvantifikaciju je potrebna mera hrapavosti po pikselu. \emph{Visokofrekventna
 srednja apsolutna razlika izme\dj{}u vertikalno susednih piksela njenog kanala sivih tonova,
 $\frac{1}{(H-1)W}\sum_{y,x} |g_{y+1,x} - g_{y,x}|$, ra\v{c}unata na 8-bitnom tonemapiranom snimku. \v{S}um
 je podi\v{z}e, zamu\'cenje spu\v{s}ta, a mo\v{z}e se ponovo izra\v{c}unati iz commitovanih slika. Sa uklju\v{c}enim TAA, jedan
-zrak po pikselu i potpuno denoisirana slika daju istu vrednost, 5.9, \v{s}to je merenje koje ka\v{z}e da
+zrak po pikselu i potpuno denoisirana slika daju istu vrednost, 5{,}9, \v{s}to je merenje koje ka\v{z}e da
 slika ne bi pokazala ni\v{s}ta. Sa isklju\v{c}enim TAA broj zraka se \v{c}isto razdvaja: \hfSppOne{}, \hfSppTwo{}, \hfSppFour{} i \hfSppEight{} za
 jedan, dva, \v{c}etiri i osam zraka po pikselu, monotono se pribli\v{z}avaju\'ci referenci kako broj uzoraka
 raste.
@@ -340,7 +340,7 @@ srazmerno vi\v{s}u cenu (Tabela~\ref{tab:raycount}).}
 \label{sec:halfres}
 
 Pra\'cenje dva hemisferna efekta prikupljanja u polovini rezolucije je najve\'ca pojedina\v{c}na odluka o ceni u
-rendereru (Odeljak~\ref{sec:rendergraph}). Pode\v{s}avanje \texttt{render.gi.scale} i \texttt{render.ao.scale} na 1.0 isklju\v{c}uje je, ne menjaju\'ci ni\v{s}ta drugo, pa
+rendereru (Odeljak~\ref{sec:rendergraph}). Pode\v{s}avanje \texttt{render.gi.scale} i \texttt{render.ao.scale} na 1{,}0 isklju\v{c}uje je, ne menjaju\'ci ni\v{s}ta drugo, pa
 se dve konfiguracije razlikuju u ta\v{c}no jednoj promenljivoj.
 
 \begin{table}[tbp]
@@ -354,7 +354,7 @@ konvergirane path-traced reference.}
 
 Pra\'cenje u punoj rezoluciji ko\v{s}ta \hrDeltaMs{} ms vi\v{s}e po frejmu, pove\'canje od \hrDeltaPct\% na
 bud\v{z}et od \hrHalfTotal{} ms, i vra\'ca \hrPsnrGain{} dB PSNR-a: dve konfiguracije su identi\v{c}ne
-na drugoj decimali. SSIM i FLIP se pomeraju za 0.0008 i 0.0002, oba daleko unutar rasipanja
+na drugoj decimali. SSIM i FLIP se pomeraju za 0{,}0008 i 0{,}0002, oba daleko unutar rasipanja
 izme\dj{}u pokretanja. \v{C}itanje nije \rqt{puna rezolucija je malo bolja}, ve\'c \rqt{merenje ih ne
 mo\v{z}e uop\v{s}te da razlikuje}.
 
@@ -366,11 +366,11 @@ skoro besplatan, a ne kompromis kvaliteta prihva\'cen radi brzine.
 
 Slika~\ref{fig:halfres-buffer} prikazuje sirovu GI iradijansu pod oba pode\v{s}avanja, snimljenu kroz
 debug prikaz koji zaobilazi upsample, denoiser i kompoziciju. Bafer u polovini rezolucije nosi
-44\% vi\v{s}e visokofrekventne energije po meri hrapavosti iz Odeljka~\ref{sec:raycount} (41.68
-naspram 28.91). Ta mera je ponovljiva tamo gde razlika po pikselu nije: drugi
-snimak u punoj rezoluciji sa identi\v{c}nim pode\v{s}avanjima daje 28.85, u okviru 0.2\%, a od
-prvog se razlikuje za 18.3 nivoa sivog po pikselu samo zato \v{s}to su dva pra\'cenja izvukla razli\v{c}ite slu\v{c}ajne uzorke. Dakle
-razlika od 35.4 po pikselu izme\dj{}u bafera u polovini i punoj rezoluciji je samo oko dvostruko ve\'ca od
+44\% vi\v{s}e visokofrekventne energije po meri hrapavosti iz Odeljka~\ref{sec:raycount} (41{,}68
+naspram 28{,}91). Ta mera je ponovljiva tamo gde razlika po pikselu nije: drugi
+snimak u punoj rezoluciji sa identi\v{c}nim pode\v{s}avanjima daje 28{,}85, u okviru 0{,}2\%, a od
+prvog se razlikuje za 18{,}3 nivoa sivog po pikselu samo zato \v{s}to su dva pra\'cenja izvukla razli\v{c}ite slu\v{c}ajne uzorke. Dakle
+razlika od 35{,}4 po pikselu izme\dj{}u bafera u polovini i punoj rezoluciji je samo oko dvostruko ve\'ca od
 praga izme\dj{}u pokretanja i nosi malo informacije, dok je razlika u hrapavosti daleko izvan njega. \v{C}etiri
 puta vi\v{s}e zraka zaista daje merljivo \v{c}i\v{s}\'ci bafer, iako Tabela~\ref{tab:halfres} pokazuje da
 ni\v{s}ta nizvodno od filtera to ne \v{c}uva.
@@ -378,13 +378,13 @@ ni\v{s}ta nizvodno od filtera to ne \v{c}uva.
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small pola (0.5)}
+\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small pola (0{,}5)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_fullres.png}\\{\small puna (1.0)}
+\includegraphics[width=\linewidth]{figures/gi_fullres.png}\\{\small puna (1{,}0)}
 \end{minipage}
 \caption[Sirovi GI bafer: polovina naspram pune rezolucije]{Sirovi GI bafer pre upsample-a i
-denoisera, pri \texttt{render.gi.scale} 0.5 i 1.0 (\texttt{render.debugview} 6). Puna rezolucija daje sitnije zrno: 28.91 naspram 41.68 po meri visokofrekventne energije. U kona\v{c}noj slici ta
+denoisera, pri \texttt{render.gi.scale} 0{,}5 i 1{,}0 (\texttt{render.debugview} 6). Puna rezolucija daje sitnije zrno: 28{,}91 naspram 41{,}68 po meri visokofrekventne energije. U kona\v{c}noj slici ta
 razlika se ne meri (Tabela~\ref{tab:halfres}).}
 \label{fig:halfres-buffer}
 \end{figure}
@@ -437,7 +437,7 @@ Tri
 \texttt{GIDenoise} à-trous iteracije ukupno ko\v{s}taju \perfDenoiseAMD{} ms na 9070 XT i
 \perfDenoiseNV{} ms na 5070 (Tabela~\ref{tab:pass-cost}), naspram bud\v{z}eta celog frejma blizu devet
 milisekundi. Jeftine su delom jer rade u polovini rezolucije. Uklju\v{c}ivanje i isklju\v{c}ivanje denoisera
-u sweep-u broja zraka pomera ukupno vreme celog frejma za 0.16 ms (3.69 na 3.85 ms). To je jedan par
+u sweep-u broja zraka pomera ukupno vreme celog frejma za 0{,}16 ms (3{,}69 na 3{,}85 ms). To je jedan par
 pokretanja sa ranije revizije engine-a od vremena po opsezima, pa se navode opsezi.
 
 Debug prikazi 6 i 7 izoluju filter od svega ostalog na slici, prikazuju\'ci bafer GI iradijanse u polovini rezolucije kakav ostaje posle pra\'cenja i posle temporalne akumulacije plus à-trous, pre nego \v{s}to se
@@ -457,8 +457,8 @@ bud\v{z}et rekonstrukcije prvo tro\v{s}i na temporalnoj, pa tek onda na prostorn
 
 \paragraph{Isti filter \v{s}teti refleksijama.} Isti à-trous radi na signalu refleksija
 i tamo se pokazao neto negativnim, zbog \v{c}ega je sada podrazumevano isklju\v{c}en. Njegovo isklju\v{c}ivanje
-pobolj\v{s}alo je svaku prostornu metriku odjednom, FLIP 0.1742 naspram 0.1746, PSNR 21.75 naspram 21.70, SSIM
-0.6473 naspram 0.6419. To \v{s}to se sve tri pomeraju u istom smeru razlikuje ovo od name\v{s}tanja metrika,
+pobolj\v{s}alo je svaku prostornu metriku odjednom, FLIP 0{,}1742 naspram 0{,}1746, PSNR 21{,}75 naspram 21{,}70, SSIM
+0{,}6473 naspram 0{,}6419. To \v{s}to se sve tri pomeraju u istom smeru razlikuje ovo od name\v{s}tanja metrika,
 jer je potpis puko uklanjanja zamu\'cenja to da se FLIP i PSNR pobolj\v{s}avaju dok SSIM pada.
 
 Strukturni razlog je to \v{s}to filter vode normala i dubina povr\v{s}ine koja prima, \v{s}to je ispravno
@@ -566,7 +566,7 @@ atrijum, pod, galerija; RX 9070 XT). Ni\v{z}i FLIP i vi\v{s}i PSNR/SSIM su bolji
 Tabela~\ref{tab:quality}, sa opsegom preko tri gledi\v{s}ta umesto samog proseka.
 Trake su varijacija sadr\v{z}aja, a ne gre\v{s}ka merenja: govore da kadriranje pomera ocenu vi\v{s}e nego
 ve\'cina ovih tehnika, pa dve preklopljene trake nisu dve nerazlu\v{c}ive
-tehnike. Ponovljivost je otprilike 0.0024 FLIP, daleko u\v{z}a od bilo koje ovde nacrtane trake, pa su
+tehnike. Ponovljivost je otprilike 0{,}0024 FLIP, daleko u\v{z}a od bilo koje ovde nacrtane trake, pa su
 razlike izme\dj{}u grupisanih ta\v{c}aka stvarne \v{c}ak i kad im se opsezi skoro potpuno preklapaju.
 Rasipanje je i samo deo rezultata: raster ide od \qRasterFlipLo{} do \qRasterFlipHi{}
 zavisno od kadriranja, dok RT GI ostaje u \qRtGiFlipLo{}--\qRtGiFlipHi{}. RT GI i all-RT su
@@ -604,10 +604,10 @@ svojstvo ove ekspozicije koliko i tehnika, a svetlija scena bi prijavila manji.
 
 Na ovim
 metrikama celog frejma screen-space i ray-traced AO i refleksije su skoro izjedna\v{c}eni (SSAO naspram RT AO,
-i SSR naspram RT refleksija, razlikuju se za manje od 0.01 u FLIP-u), jer su doprinosi okluzije i refleksije
+i SSR naspram RT refleksija, razlikuju se za manje od 0{,}01 u FLIP-u), jer su doprinosi okluzije i refleksije
 mali na nivou celog frejma. Snimljen kroz debug prikaz koji izoluje samo
 AO \v{c}lan, gledi\v{s}te atrijuma ima medijanu AO
-od 254 (SSAO) i 255 (RT AO) od 255, tj. gotovo nikakvu okluziju, a samo 14.1\% (SSAO) i 17.6\% (RT AO) piksela pada
+od 254 (SSAO) i 255 (RT AO) od 255, tj. gotovo nikakvu okluziju, a samo 14{,}1\% (SSAO) i 17{,}6\% (RT AO) piksela pada
 ispod 240. Efekat koji ostavlja pet \v{s}estina frejma netaknutim ne mo\v{z}e mnogo da pomeri prosek celog frejma,
 kako god da se ra\v{c}una. Prednost pra\'cenja zraka je ta\v{c}nost van ekrana, koju prosek celog frejma
 ne izoluje. Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} je izoluju
@@ -615,8 +615,8 @@ za AO i za refleksije prikazuju\'ci same te bafere umesto kompozitovanog frejma.
 
 \v{C}itana naspram cena, tri efekta se \v{c}isto razdvajaju, a razdvajanje je u dobitku,
 a ne u ceni (Slika~\ref{fig:tradeoff}). Svaki od njih zaista pobolj\v{s}ava frejm u odnosu na \v{c}istu
-rasterizaciju, za 0.0205 FLIP kod RT AO i 0.0122 kod RT refleksija naspram praga merenja od
-0.0024, pa nijedan nije bez u\v{c}inka. Ali pitanje s kojim se renderer zaista suo\v{c}ava je da li
+rasterizaciju, za 0{,}0205 FLIP kod RT AO i 0{,}0122 kod RT refleksija naspram praga merenja od
+0{,}0024, pa nijedan nije bez u\v{c}inka. Ali pitanje s kojim se renderer zaista suo\v{c}ava je da li
 ray-traced verzija zaslu\v{z}uje svoj multiplikator nad screen-space verzijom, a tu se odgovori razlikuju za
 red veli\v{c}ine dok se cene ne razlikuju.
 
@@ -638,7 +638,7 @@ osvetljenje, a ne pokazuje je za okluziju.
   ylabel={FLIP dobijen preko nje}, ymode=log,
   ymin=0.0018, ymax=0.55, xmin=1.35, xmax=3.7,
   ytick={0.002,0.005,0.01,0.02,0.05,0.1,0.2},
-  yticklabels={0.002,0.005,0.01,0.02,0.05,0.10,0.20},
+  yticklabels={0{,}002,0{,}005,0{,}01,0{,}02,0{,}05,0{,}10,0{,}20},
   grid=major, grid style={black!12},
   tick label style={font=\small}, label style={font=\small}]
 \draw[dashed, black!55] (axis cs:1.35,0.0024) -- (axis cs:3.7,0.0024);
@@ -675,7 +675,7 @@ atrijuma, SSAO (levo) naspram ray-traced AO (desno). Oba panela prikazuju $1-\ma
 mo\v{z}e da vidi, dok pra\'ceni \v{c}lan daje zavesama, svodovima i li\v{s}\'cu okluziju sa telom,
 jer okludiraju\'ca geometrija ne mora biti na ekranu. \v{C}itati strukturno, a ne po pikselu: sirovi
 stohasti\v{c}ki bafer se ne reprodukuje bit po bit, a dva snimka jedne konfiguracije razlikuju se za
-prosek od 3.8 od 255 naspram 8.8 izme\dj{}u tehnika.}
+prosek od 3{,}8 od 255 naspram 8{,}8 izme\dj{}u tehnika.}
 \label{fig:ssvsrt-ao}
 \end{figure} Dve putanje senki su ovde tako\dj e skoro izjedna\v{c}ene, \qRtShadowFlip{} za inline putanju naspram
 \qMegalightsFlip{} za stohasti\v{c}ku, \v{s}to uti\v{c}e na to kako treba \v{c}itati Odeljak~\ref{sec:analiza-shadow-strategy}:
@@ -696,8 +696,8 @@ svetlost samo iz geometrije na ekranu, dok RT GI dopire i do povr\v{s}ina van ek
 \caption[Sirovi bafer refleksija: SSR naspram RT]{Sirovi bafer refleksija (\texttt{render.debugview}
 3), isto gledi\v{s}te i iste podrazumevane vrednosti. SSR i RT pi\v{s}u u isti bafer, pa je izvor
 refleksije jedina promenljiva. Kad marš kroz bafer dubine ne na\dj e ni\v{s}ta, SSR se vra\'ca na prefiltriranu
-mapu okoline: 9.0\% piksela je zbog toga skoro belo, naspram 0.0\% desno, a
-srednja vrednost bafera je 169.4 naspram 65.99. U kompozitovanom frejmu ta razlika se gubi pod direktnim
+mapu okoline: 9{,}0\% piksela je zbog toga skoro belo, naspram 0{,}0\% desno, a
+srednja vrednost bafera je 169{,}4 naspram 65{,}99. U kompozitovanom frejmu ta razlika se gubi pod direktnim
 osvetljenjem, zbog \v{c}ega dve tehnike imaju skoro isti FLIP.}
 \label{fig:ssvsrt-refl}
 \end{figure}
@@ -733,7 +733,7 @@ Prelet fiksne rute, snimanje frejmova du\v{z} nje i ocenjivanje svakog naspram k
 istog trenutka je protokol koji BMFR koristi za animirane sekvence
 \cite{koskela2019bmfr}. On proizvodi upozorenje o metodi pre ikakve \v{c}injenice o rendereru: preko
 jedanaest tehnika, FLIP po frejmu meren na ovaj na\v{c}in korelira sa stati\v{c}kim FLIP-om iz
-Odeljka~\ref{sec:poredjenje} sa $r = +0.99$, skoro isto merenje uzeto dvaput. Konvergirani
+Odeljka~\ref{sec:poredjenje} sa $r = +0{,}99$, skoro isto merenje uzeto dvaput. Konvergirani
 path trace po frejmu je niz nezavisnih mirnih slika bez temporalne strukture,
 jer ni\v{s}ta u njegovoj konstrukciji ne povezuje jedan frejm sa slede\'cim, pa gre\v{s}ka merena naspram njega nema
 temporalnu komponentu koju bi nosila koliko god se kamera pomerala.
@@ -748,7 +748,7 @@ Dve veli\v{c}ine u pokretnom snimku nose informaciju koju stati\v{c}ka kapija ne
 koliko se tehnika menja izme\dj{}u uzastopnih frejmova naspram toga koliko se \emph{referenca}
 menja u istom intervalu, pa se kretanje svojstveno sceni oduzima i ostaje samo vi\v{s}ak
 nestabilnosti. Oduzimanje je bitno: na ovoj ruti se sama referenca pomera za FLIP od oko
-0.09 izme\dj{}u susednih frejmova, \v{s}to bi naivna razlika frejmova prijavila kao nestabilnost. Rangirane po
+0{,}09 izme\dj{}u susednih frejmova, \v{s}to bi naivna razlika frejmova prijavila kao nestabilnost. Rangirane po
 njoj (Tabela~\ref{tab:motion}), tehnike se poredaju ta\v{c}no kako je proksi treperenja predvideo,
 potpuno rekonstruisane konfiguracije najstabilnije, a \v{c}ista rasterizacija najmanje, \v{s}to je
 zaklju\v{c}ak Odeljka~\ref{sec:denoise-eval} dostignut pod kretanjem umesto preko proksija: prostorni

@@ -4,6 +4,7 @@ A generator builds its output once per language. Only the files whose text diffe
 latex-sr/data/, where they shadow latex/data/ because latex-sr builds with TEXINPUTS=.:../latex:.
 Numbers come from the same code path, so the editions cannot disagree.
 """
+import re
 
 SR = {
     # performance
@@ -75,9 +76,22 @@ def tr(lang, text):
     return text if lang == "en" else SR[text]
 
 
+def decimal_comma(text):
+    """Decimal points become Serbian decimal commas; {,} adds no spacing in text or math mode."""
+    return re.sub(r"(?<=\d)\.(?=\d)", "{,}", text)
+
+
+def _serbian(build):
+    return [(n, decimal_comma(t) if n.endswith(".tex") else t) for n, t in build("sr").items()]
+
+
 def with_serbian(build):
-    """build("en") plus the Serbian files that differ, keyed relative to latex/data/."""
+    """build("en") plus the Serbian files that differ, keyed relative to latex/data/.
+
+    Serbian .tex files get decimal commas. .dat files keep points because pgfplots parses them; latex-sr
+    sets the comma for printing in its preamble.
+    """
     out = build("en")
     out.update({f"../../latex-sr/data/{name}": text
-                for name, text in build("sr").items() if text != out[name]})
+                for name, text in _serbian(build) if text != out[name]})
     return out
