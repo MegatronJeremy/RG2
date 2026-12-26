@@ -239,3 +239,10 @@ Engleski i odbranjeni tekst nisu menjani. Brojevi nisu menjani.
 - Izostavljene slike: lestvica, galerija međurezultata, odnos AMD / NVIDIA po prolazu, grafik dva postupka za senke, šum sa 1 i 8 zraka, sirovo GI u dve rezolucije, sirov signal/rekonstrukcija/referenca, FLIP sa rasponom po gledištima, cena naspram dobitka, scena sa kretanjem.
 - Izostavljena tabela: kašnjenje i tFLIP po tački rute (ostaje zaključak o obrtanju i mirovanju).
 - Izostavljeno iz teksta: spisak glavnih nalaza na početku glave; ostatak razlike po prolazima kod senki; nestabilnost prolaza TemporalResolve; detalji ogleda sa jezgrom i korakom filtra (ostaje zaključak o rezoluciji); mera hrapavosti po broju zraka; procena stohastičkog postupka bez spekularnog lanca i uloga takta; ponovljivost mere hrapavosti i razlike sirovih slika po pikselu; poređenje cene filtra sa SVGF i NRD; rasipanje susednih prečki; medijane izolovane okluzije i raspon FLIP po gledištima; tFLIP po tačkama rute.
+
+## Srpsko izdanje: slika poređenja sa referencom (5.6)
+
+Engleski i odbranjeni tekst nisu menjani. Brojevi iz tabela nisu menjani.
+
+- Nova slika: rasterizacija, sva četiri efekta i referenca, ispod prve dve mape greške FLIP (`tools/gen_flip_compare.py`, `--check` u `check_thesis.py`). FLIP prikazanih slika (atrijum): 0,383 i 0,082; u tabeli (tri gledišta) 0,435 i 0,086.
+- Uklonjene: slika zamena u prostoru ekrana naspram praćenja zraka (glava 5) i posebna slika reference (glava 3, sada deo nove slike). Sastavljena slika zamena u prostoru ekrana više nije prikazana; njene ocene su u tabeli kvaliteta, a okluzija i refleksije u prilogu A. Posvetljena kopija reference i `gen_print_variants.py` uklonjeni.
