@@ -16,7 +16,7 @@ PAIRS = [
     (("shadow_map", "shadow_rt"), (1640, 520, 2160, 960), 0.8, 1, Image.LANCZOS),
     # NEAREST: the raw signal's per-pixel noise is the point of the figure
     (("dbg_shadow_raw", "dbg_shadow_denoised"), (0, 100, 320, 340), 1.0, 3, Image.NEAREST),
-    (("ao_off", "ao_on"), (120, 100, 500, 342), 0.6, 2, Image.LANCZOS),
+    (("ao_off", "ao_on"), (120, 20, 500, 342), 0.6, 2, Image.LANCZOS),
     (("refl_off", "refl_rt"), (300, 40, 540, 240), 0.55, 3, Image.LANCZOS),
 ]
 

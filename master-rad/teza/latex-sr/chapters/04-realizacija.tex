@@ -242,7 +242,7 @@ Meko\'ca se pode\v{s}ava preko ugla sunca, a ne preko \texttt{render.shadow.sour
 \centering
 \includegraphics[width=0.48\textwidth]{figures/shadow_hard.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/shadow_soft.png}
-\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda. Senku baca ivica otvora na krovu, oko 10{,}4 jedinica iznad poda, a jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je na $3^\circ$, oko \v{s}est puta vi\v{s}e od stvarnih $0{,}53^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza. Tvrda ivica pokazuje i sitne detalje ivice otvora, koje polusenka ubla\v{z}i. Dve tanke tamne linije preko poda na levoj slici su tako\dj{}e senke: baca ih neki uzan zaklon visoko iznad poda. Na desnoj ih nema, jer je zaklon u\v{z}i od polusenke. Polusenka je stalne \v{s}irine jer je baca jedan zaklon na jednoj visini. Sunce je na $80^\circ$ iznad horizonta, pa u ovoj sceni nema senke koja se \v{s}iri sa udaljeno\v{s}\'cu.}
+\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda. Senku baca ivica otvora na krovu, oko 10{,}4 jedinica iznad poda, a jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je na $3^\circ$, oko \v{s}est puta vi\v{s}e od stvarnih $0{,}53^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza. Tvrda ivica pokazuje i sitne detalje ivice otvora, koje polusenka ubla\v{z}i. Dve tanke tamne linije preko poda na levoj slici su tako\dj{}e senke: baca ih neki uzan zaklon. Na desnoj ih nema, jer je zaklon u\v{z}i od polusenke. Polusenka je stalne \v{s}irine jer je baca jedan zaklon na jednoj visini. Sunce je na $80^\circ$ iznad horizonta, pa u ovoj sceni nema senke koja se \v{s}iri sa udaljeno\v{s}\'cu.}
 \label{fig:shadow-hs}
 \end{figure}
 
@@ -260,7 +260,7 @@ Merenja ovu manu ne pokazuju. Merena je podrazumevana postavka, sa isklju\v{c}en
 \centering
 \includegraphics[width=0.48\textwidth]{figures/print_dbg_shadow_raw.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/print_dbg_shadow_denoised.png}
-\caption[Signal stohasti\v{c}kih senki pre i posle filtriranja]{Signal stohasti\v{c}kih senki pre (levo) i posle (desno) temporalne akumulacije i filtera (\texttt{render.debugview} 8 i 9), uve\'can deo leve strane kadra. Svetlo zna\v{c}i da direktno svetlo sti\v{z}e, crno da ne sti\v{z}e. Levo su susedni pikseli skoro samo crni ili beli, a desno se vide glatki prelazi.}
+\caption[Signal stohasti\v{c}kih senki pre i posle filtriranja]{Signal stohasti\v{c}kih senki pre (levo) i posle (desno) temporalne akumulacije i filtera (\texttt{render.debugview} 8 i 9), uve\'can deo leve strane kadra. Svetlo zna\v{c}i da direktno svetlo sti\v{z}e, crno da ne sti\v{z}e. Levo se susedni pikseli naglo razlikuju, pa je slika zrnasta, a desno su prelazi glatki.}
 \label{fig:shadow-denoise-ab}
 \end{figure}
 
@@ -292,7 +292,7 @@ for (uint k = 0; k < RayCount; ++k)
 occlusion = 1.0 - occlusion / RayCount;
 \end{lstlisting}
 
-Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera ReBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje se previ\v{s}e razlikuje od piksela do piksela, pa bi filter odbacio skoro sve susedne uzorke. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
+Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje se previ\v{s}e razlikuje od piksela do piksela, pa bi filter odbacio skoro sve susedne uzorke. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
 
 \begin{figure}[tbp]
 \centering
@@ -489,6 +489,6 @@ Problem nastaje kod novootkrivenih delova (eng. disocclusion). Piksel koji je up
 \centering
 \includegraphics[width=0.48\textwidth]{figures/print_motion_x.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/print_motion_y.png}
-\caption[Vektori kretanja]{Vektori kretanja (\texttt{render.debugview} 1) na putanji kamere unapred, na sceni sa predmetima koji se okre\'cu. Levo je pomeraj po horizontali, a desno po vertikali, bez smera, pomno\v{z}en sa 40 i posvetljen. Svetlije zna\v{c}i ve\'ci pomeraj. Tamna sredina je ta\v{c}ka ka kojoj se kamera kre\'ce, gde se povr\v{s}ine jedva pomeraju. Pravougaone mrlje su predmeti koji se okre\'cu, a nagli prekid prema zidu iza njih je mesto novootkrivenih piksela. Srednji pomeraj je $0{,}24\%$ dijagonale ekrana, najve\'ci $0{,}75\%$.}
+\caption[Vektori kretanja]{Vektori kretanja (\texttt{render.debugview} 1) na putanji kamere unapred, na sceni sa predmetima koji se okre\'cu. Levo je pomeraj po horizontali, a desno po vertikali, bez smera, pomno\v{z}en sa 40 i posvetljen. Svetlije zna\v{c}i ve\'ci pomeraj. Tamna uspravna traka levo je mesto bez pomeraja po horizontali, a tamna vodoravna desno mesto bez pomeraja po vertikali. Tamo gde bi se dve trake ukrstile, blizu ta\v{c}ke ka kojoj se kamera kre\'ce, povr\v{s}ine se jedva pomeraju. Pravougaone mrlje su predmeti koji se okre\'cu, a nagli prekid prema zidu iza njih je mesto novootkrivenih piksela. Srednji pomeraj je $0{,}24\%$ dijagonale ekrana, najve\'ci $0{,}75\%$.}
 \label{fig:motion}
 \end{figure}

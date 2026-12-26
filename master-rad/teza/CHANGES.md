@@ -58,6 +58,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - 3.7, `tab:tooling`: zaštitnih alata sa baseline-om 4 → 5 (`shader-stats` sada jeste); novi `speed-tune` i `pt-convergence`; dopunjeni opisi; LPIPS i HDR-FLIP se ne gejtuju.
 - 3.8: path tracer radi NEE ka suncu, tačkastim i spot svetlima i, uz MIS, ka nebu (ranije samo sunce). Uzorkovanje je beli šum, opciono Owen-scrambled Sobol (`render.pathtrace.sampler`).
 - Jasnoća: 3.1, 3.2 do 3.4, 3.5 (SVGF više nije „standardni” filter), 3.6, 3.9.
+- Ispravljen broj zraka (3.9): stohastičke senke prate četiri zraka po pikselu, ne jedan („jedno svetlo po pikselu”), a senke ukupno do deset.
+- Senke (3.1, 3.4.1): inline zrak se prati za svako uključeno svetlo u svakom pikselu, podrazumevano po dva zraka po svetlu (ne „jednom po svetlu po pikselu”).
+- 3.4.1: stohastički lanac radi podrazumevano u punoj rezoluciji (ne pola); 4.3 poredi dva postupka na pet svetala ove scene, ne meri tačku preseka.
+- 3.9: prostorni SVGF filter rade GI, AO i stohastičke senke; inline senke nemaju denoiser, samo temporalni resolve. Dijagram `fig:svgf` i natpis usklađeni (stohastičke senke: puna rezolucija, 3 iteracije).
 
 ## 4 Analiza
 
@@ -139,9 +143,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - **Ograničenje zauzetošću:** `DefaultLit.frag` je jedini takav na 9070 XT; na RTX 5070 su svi šejderi iz tabele ispod 48 warp-ova (ranije: isti jedini šejder na obe kartice).
 - Kuvanih šejdera 47 → 48; donja granica VGPR u ravnom delu 59 → 58 (baseline zauzetosti).
+- Ispravljene netačne tvrdnje o broju zraka (4.2 i 4.3): AO ne prati najviše zraka po pikselu nego pola zraka po pikselu slike (senke do deset); stohastički postupak prati četiri zraka, ne jedan.
+- Diskusija o dva postupka za senke prepisana prema vremenima po prolazima, kao u srpskom izdanju. Odnosi 1.02 / 0.47 / 1.20 / 0.65 opisani su kao količnik treće i prve iteracije.
 
 ## 5 Zaključak
 
+- Ograničenja: uz brojeve zraka navedena su i četiri zraka po pikselu za stohastičke senke.
 - 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena po efektu, ukupno i bez RT kao u `tab:cena`, sva četiri efekta kao u 4.2, strategije za senke i denoiser kao u 4.3 i 4.6.
 - 5.3, **budući rad prepisan:** ReSTIR ostaje za direktno svetlo; ReSTIR GI postoji kao eksperiment koji po beleškama engine-a meri lošije; naučeni upscaler postoji bez istreniranog modela, naučeni denoiser ne postoji; deljeni denoiser već skalira jezgro senki prema udaljenosti zaklona.
 - Jasnoća: 5.1, 5.2.
@@ -193,3 +200,10 @@ Englesko izdanje menjano je samo u redu listinga.
 
 - Uklonjeno 1,1%: poruka engine commit-a 44a85e2d kaže "of frame", a opis CVar-a `render.async_compute` iz istog commit-a "of raster work"; sama analiza nije sačuvana. Umesto toga: 91% proračuna i 1,46 ms rasterizacije (engine 9a336660).
 - 0,2% od novog redosleda izmereno je na RX 9070 XT (RG2 3c36f32), a +0,675 ms asinhronog reda na RX 9060 XT (engine 44a85e2d); obe kartice su sada imenovane.
+
+## Sažetak, uvod i spisak skraćenica posle prvog čitanja (samo srpsko izdanje)
+
+- Poređenje senki navodi šta se poredi: 5 svetala, po 2 zraka ka svakom (10 po pikselu) naspram 4. Obe kartice sada u ms (1,737 / 2,292 i 3,340 / 1,526), ranije jedna u ms, druga kao odnos.
+- Sažetak navodi i cenu i dobit filtriranja šuma i pune rezolucije (6,7% i 54%, iz glave 5).
+- Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
+- Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
