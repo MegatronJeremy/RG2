@@ -1,0 +1,129 @@
+# Šta revidirano izdanje menja u odnosu na odbranjeno
+
+Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](latex-sr/) prati iste izmene; brojevi su mu isti (zajednički `latex/data/` makroi). Brojevi odeljaka su isti u oba izdanja. Nijedna slika, tabela ni oznaka nije dodata ni uklonjena.
+
+`staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
+
+## Izvor novih brojeva
+
+- **Vremena GPU** (`tools/gen_perf_tables.py`): osnovne vrednosti iz engine revizije `7e63037`, snimljene na `b253f916`.
+- **Registri** (`tools/gen_shader_tables.py`): NVIDIA `202d77d2`, AMD `463f7028`.
+- **Kvalitet slike, kretanje, sweep-ovi i renderovane slike:** iz odbranjenog izdanja, osim gde piše drugačije.
+
+## Naslovna, sažetak, skraćenice
+
+- Naslovna: „revidirano izdanje, uz doprinos AI agenata”.
+- Sažetak (oba jezika): odbranjeno kaže da se kartice ne slažu oko najskupljeg efekta (senke / globalno osvetljenje); sada su na obe senke, na RTX 5070 izjednačene sa globalnim osvetljenjem. Razilaženje ostaje kod izbora strategije za senke. „Podrazumevana putanja” senki je sada „inline putanja”, ovde i u glavama 3 do 5.
+- Skraćenice: SSIM poredi lokalnu osvetljenost, kontrast i strukturu.
+
+## 1 Uvod
+
+- Samo jasnoća (1.1, 1.2, 1.3, 1.4).
+
+## 2 Pregled
+
+- 2.4: ReSTIR postoji u engine-u kao eksperimentalna GI opcija, isključena i van merenja (tabela `tab:postojeca`, ranije samo budući rad). Lumen je kompletan sistem, ReSTIR način ponovne upotrebe uzoraka.
+- Jasnoća: 2.1, 2.2, 2.3, 2.5.
+
+## 3 Implementacija
+
+- 3.2: trošak asinhronog reda (+0.675 ms, +4.1%) vezan za RX 9060 XT. Uz FXAA i TAA postoji i DLAA; `tab:framegraph` ga navodi pod `Upscale`. Broj prolaza (22) dolazi iz makroa.
+- 3.3: preuređena strelica na slici `fig:hitresolve`; slika `fig:omm` regenerisana.
+- 3.4.1: senke se prate za svako uključeno svetlo, do četiri direkciona. Raster mapa je jedina opcija bez RT (ranije „fallback”). Novo: `render.shadow.directionals` (podrazumevano 1, još do tri u atlasu), `ShadowMasked` za cutout materijale, sekundarna direkciona svetla ne ulaze u GI, refleksije, path tracer, disk sunca ni ambijent. Precrtan ugao θ/2 na `fig:shadow`.
+- 3.4.3: pikseli sa hrapavošću od `render.reflections.max_roughness` (0.8) naviše se ne prate; BC5 normal mape, Z se rekonstruiše. Nov opis `fig:refl-onoff`: tamnije, toplije zlato umesto „metalnog sjaja”; prepoznatljiv odraz čistog ogledalskog zraka stiže u konačnu sliku samo kao slab spekular. Precrtan konus na `fig:refl`.
+- 3.4.4: uklonjena tvrdnja da je GI najskuplji efekat. Nov opis `fig:gi-onoff`: bez GI ambijentalni član puni senke, sa GI zatvoreni delovi su tamniji (ranije „color bleeding i fill”).
+- 3.7, `tab:tooling`: zaštitnih alata sa baseline-om 4 → 5 (`shader-stats` sada jeste); novi `speed-tune` i `pt-convergence`; dopunjeni opisi; LPIPS i HDR-FLIP se ne gejtuju.
+- 3.8: path tracer radi NEE ka suncu, tačkastim i spot svetlima i, uz MIS, ka nebu (ranije samo sunce). Uzorkovanje je beli šum, opciono Owen-scrambled Sobol (`render.pathtrace.sampler`).
+- Jasnoća: 3.1, 3.2 do 3.4, 3.5 (SVGF više nije „standardni” filter), 3.6, 3.9.
+
+## 4 Analiza
+
+### 4.1 Metodologija
+
+- Novi pasus o revizijama engine-a: poređenje vremena sa ocenom kvaliteta spaja različite revizije.
+- Rezolucija merenja vremena 1915×1064 → 1920×1080.
+- Doprinos tehnike senki 0.65 → 0.66 dB (baseline kvaliteta).
+- Jasnoća: ostatak 4.1 (SSIM opisan kao u skraćenicama).
+
+### 4.2 Cena po efektu
+
+- **Zaključak obrnut:** kartice se slažu da su senke najskuplje i AO najjeftiniji. Na RTX 5070 senke i GI su nerazdvojive (ranije: GI najskuplji, a nerazdvojive senke i refleksije). Na 9070 XT u šumu su refleksije i GI (razlika 0.032 ms).
+- Refleksije više nisu jedini efekat u punoj rezoluciji: to su i senke. Uklonjena procena „oko 1.1 ms” za ukinuti à-trous refleksija (ovde i u 4.6).
+
+| Tabela `tab:cena`, ms | 9070 XT | RTX 5070 |
+|---|---|---|
+| bez RT | 2.254 → 2.375 | 1.325 → 1.319 |
+| senke | 2.247 → 2.292 | 1.300 → 1.526 |
+| AO | 0.716 → 0.859 | 0.716 → 0.775 |
+| refleksije | 1.553 → 1.749 | 1.203 → 1.121 |
+| GI | 1.851 → 1.717 | 1.467 → 1.413 |
+| ceo frejm `+gi` | 8.620 → 8.991 | 6.010 → 6.155 |
+| SSAO | 0.440 → 0.505 | 0.418 → 0.336 |
+| SSR | 0.584 → 0.513 | 0.593 → 0.462 |
+| SSGI | 0.743 → 0.763 | 0.626 → 0.920 |
+
+| Tabela `tab:pass-cost`, ms | 9070 XT | RTX 5070 |
+|---|---|---|
+| `Forward` | 4.415 → 4.534 | 2.436 → 2.553 |
+| `Reflection` | 1.495 → 1.475 | 1.129 → 1.116 |
+| `GI` | 1.077 → 1.069 | 0.740 → 0.721 |
+| `GIDenoise*` | 0.329 → 0.333 | 0.318 → 0.313 |
+| `AODenoise*` | 0.329 → 0.333 | 0.309 → 0.308 |
+| `AO` | 0.169 → 0.172 | 0.198 → 0.203 |
+| `DepthNormal` | 0.141 → 0.146 | 0.211 → 0.251 |
+| `TemporalResolve` | 0.102 → 0.203 | 0.091 → 0.092 |
+
+| Brojevi u tekstu | staro → novo |
+|---|---|
+| screen-space je jeftiniji, puta | „dva do tri” → 1.5 do 3.4 |
+| rast `Forward` sa senkama (i u 4.10), ms | 3.551 → 3.522 |
+| povraćaj raster senki, ms | 1.179 → 1.027 |
+| neto po prolazima, ms | 2.372 → 2.494 |
+| ostatak, ms | 0.125 → 0.203 |
+| odnos AMD/NVIDIA na `shadows`, `+gi` | 1.71 → 1.64, 1.43 → 1.46 |
+| isti odnos, samo RT deo i frejm bez RT | 1.36 → 1.37, 1.70 → 1.80 |
+| prosečan odnos, prolazi koji prate i ostali | 1.36 i 1.04 → 1.36 i 1.03 |
+| pad odnosa kroz à-trous prolaze | 1.40→0.71 → 1.48→0.70 (GI), 1.48→0.72 (AO) |
+| pad od prvog do trećeg prolaza, GI i AO | 0.51 → 0.48 |
+| rasipanje `rt-off`, AMD i NVIDIA | 12.7% i 2.1% → 14.5% i 0.5% |
+| rasipanje susednih stepenika | ispod 3.5% → najviše 3.4% |
+| `GIDenoise0` i `GIDenoise2`, AMD | 0.133 i 0.089 → 0.134 i 0.090 |
+| isto, NVIDIA | 0.095 i 0.127 → 0.091 i 0.129 |
+
+- Slike `fig:ladder` i `fig:vendor-ratio`: novi podaci; `fig:vendor-ratio` ima dva prolaza više (`CameraDepthPrepass`, `AOTemporal`).
+- GI menja sliku za 23.9 → 24.4 nivoa (`tools/image_diffs.py`). Novi opis gde se vide AO (šupljine: lišće, nabori zastava, spojevi) i GI (svetlo pod lukovima i na podu uz rubove zastava, ranije bojenje kamena od zastava).
+
+### 4.3 do 4.6
+
+- 4.3, `tab:shadow-strategy` i `fig:shadow-strategy`: inline 2.247 / 1.300 → 2.292 / 1.526 ms; stohastička 1.657 / 3.259 → 1.737 / 3.340 ms; prednost stohastičke na AMD-u 1.4 → 1.3 puta, inline na NVIDIA-i 2.5 → 2.2 puta.
+- 4.6: prolazi `GIDenoise` 0.329 / 0.318 → 0.333 / 0.313 ms. Razlika celog frejma sa i bez denoisera 0.07 → 0.16 ms (3.69 → 3.85 ms, `tools/raycount_denoise_results.json`, starija revizija; ranije opisana kao šum).
+- 4.6, `fig:gi-denoise-ab`: ulaz je signal sa dva zraka (ranije „jedan”).
+- Jasnoća: 4.3, 4.4, 4.5, 4.6.
+
+### 4.7 do 4.9
+
+- 4.7: screen-space promašuje ono što je van ekrana ili zaklonjeno (ranije „disocclusion”). Slika `fig:rt-vs-ss` pomerena bliže prvom pominjanju.
+- 4.7: SSGI je tačniji od rastera, ali ima veće rasipanje po pogledima (ranije: tehnike sa indirektnim svetlom su i ujednačenije).
+- 4.7: medijana SSAO 255 → 254; RT AO ostaje 255 (merenje sa `fig:ssvsrt-ao` slika).
+- 4.7, `fig:tradeoff`: svaki efekat ima po tačku za obe kartice iz novih vremena. Cena RT prema screen-space metodu 1.6 do 2.7 → 1.5 do 3.4 puta: AO 1.63 / 1.71 → 1.70 / 2.31, refleksije 2.66 / 2.03 → 3.41 / 2.42, GI 2.49 / 2.34 → 2.25 / 1.54. Dobitak FLIP isti.
+- 4.8: u `fig:sponza-motion` vide se tri od četiri rotirajuća objekta; BMFR protokol se „koristi” (ranije „uspostavljen”).
+- 4.9: razlike među karticama iste, ali sada piše da potiču iz dve revizije (`188818ee` i `f92e4e56`), sa različitim podrazumevanim filterom stohastičkih senki i prozorom snimanja.
+
+### 4.10 Zauzetost šejdera
+
+- **Ograničenje zauzetošću:** `DefaultLit.frag` je jedini takav na 9070 XT; na RTX 5070 su svi šejderi iz tabele ispod 48 warp-ova (ranije: isti jedini šejder na obe kartice).
+- Kuvanih šejdera 47 → 48; donja granica VGPR u ravnom delu 59 → 58 (baseline zauzetosti).
+
+## 5 Zaključak
+
+- 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena strategija za senke i denoisera kao u 4.3 i 4.6.
+- 5.3, **budući rad prepisan:** ReSTIR ostaje za direktno svetlo; ReSTIR GI postoji kao eksperiment koji po beleškama engine-a meri lošije; naučeni upscaler postoji bez istreniranog modela, naučeni denoiser ne postoji; deljeni denoiser već skalira jezgro senki prema udaljenosti zaklona.
+- Jasnoća: 5.1, 5.2.
+
+## Literatura
+
+31 stavka kao i ranije, redosled usklađen sa redosledom citiranja. Ispravljene: `ikkala2024kdop` (autori i naslov), `nvidia_ada` (V2.01, 2022 → V2.02, 2023), `schied2018asvgf` (naziv zbornika), URL-ovi za `nvidia_rtxgi`, `epic_lumen`, `nvidia_nrd`.
+
+## Prelom
+
+Natpisi tabela imaju razmak iznad tabele.
