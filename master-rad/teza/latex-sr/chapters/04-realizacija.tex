@@ -19,7 +19,7 @@ Graf mo\v{z}e i sam da promeni redosled, tako da prolaze sa pra\'cenjem zraka sp
 
 Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}. Cene efekata u Tabeli~\ref{tab:cena} dobijene su kao razlika trajanja cele slike sa efektom i bez njega, jer senke nemaju sopstveni prolaz.
 
-Tok slike prikazuje Slika~\ref{fig:overview}, a sve prolaze Tabela~\ref{tab:framegraph}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer): za svaki piksel dubina i normala vidljive povr\v{s}ine. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata, sli\v{c}no kao sistem Lumen u ma\v{s}ini Unreal Engine.
+Tok slike prikazuje Slika~\ref{fig:overview}, a sve prolaze Tabela~\ref{tab:framegraph}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer): za svaki piksel dubina i normala vidljive povr\v{s}ine. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
 \begin{figure}[tbp]
 \centering
@@ -95,7 +95,7 @@ TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.8\textwidth]{figures/omm_classify.png}
-\caption[Mapa neprozirnosti jednog ise\v{c}enog trougla]{Mapa neprozirnosti za jedan trougao ise\v{c}enog materijala iz scene Sponza. Levo je providnost teksture (belo: zrak poga\dj{}a, crno: prolazi), a desno trougao podeljen na \ommTotal{} mikrotrouglova. Samo \ommUnknown{} njih se\v{c}e ivicu rupe, pa se za \ommHwPct\% trougla odlu\v{c}uje bez alfa testa. U legendi \emph{hardver} zna\v{c}i da odlu\v{c}uje grafi\v{c}ka kartica, a \emph{any-hit test} je alfa test.}
+\caption[Mapa neprozirnosti jednog ise\v{c}enog trougla]{Mapa neprozirnosti za jedan trougao ise\v{c}enog materijala iz scene Sponza. Levo je providnost teksture (belo: zrak poga\dj{}a, crno: prolazi), a desno trougao podeljen na \ommTotal{} mikrotrouglova, na kome je neprozirno prikazano tamno. Samo \ommUnknown{} njih se\v{c}e ivicu rupe, pa se za \ommHwPct\% trougla odlu\v{c}uje bez alfa testa. U legendi \emph{hardver} zna\v{c}i da odlu\v{c}uje grafi\v{c}ka kartica, a \emph{any-hit test} je alfa test.}
 \label{fig:omm}
 \end{figure}
 
@@ -213,13 +213,13 @@ Isklju\v{c}ena je jer jo\v{s} ima vidljiv nedostatak. U jednoj slici piksel dobi
 
 Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Svaki piksel u polovini rezolucije iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2) po polulopti oko normale, gu\v{s}\'ce prema normali. Pogodak zatamnjuje to vi\v{s}e \v{s}to je bli\v{z}i. Po\v{s}to zrak staje kod prvog na\dj{}enog preseka, koji ne mora biti najbli\v{z}i, ovo slabljenje sa rastojanjem je pribli\v{z}no. Rezultat se filtrira, uve\'cava i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom. Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
 
-Prolaz upisuje i srednje rastojanje do zaklona, koje mo\v{z}e da usmerava filter, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je isklju\v{c}ena kod svih efekata: sa dva zraka po pikselu rastojanje se previ\v{s}e razlikuje od piksela do piksela, pa bi filter odbacio skoro sve susedne uzorke.
+Prolaz upisuje i srednje rastojanje do zaklona, koje filter mo\v{z}e da koristi za te\v{z}inu uzorka, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta te\v{z}ina je isklju\v{c}ena kod svih efekata: sa dva zraka po pikselu rastojanje se previ\v{s}e razlikuje od piksela do piksela, pa bi filter odbacio skoro sve susedne uzorke.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.42\textwidth]{figures/print_ao_off.png}\hfill
 \includegraphics[width=0.42\textwidth]{figures/print_ao_on.png}
-\caption[Gotova slika bez ambijentalne okluzije i sa njom]{AO isklju\v{c}en (levo) i uklju\v{c}en (desno), posvetljen ise\v{c}ak oko urne: postolje le\v{z}i na podu umesto da lebdi, a vidi se i dubina me\dj{}u listovima. Na celoj slici razlika je samo 2{,}4 od 255 nivoa, a na ise\v{c}ku 6{,}2.}
+\caption[Gotova slika bez ambijentalne okluzije i sa njom]{AO isklju\v{c}en (levo) i uklju\v{c}en (desno), posvetljen ise\v{c}ak oko urne: postolje le\v{z}i na podu umesto da lebdi, a vidi se i dubina me\dj{}u listovima. Na celoj slici razlika je samo 2{,}4 od 255 nivoa, a na \v{s}irem ise\v{c}ku oko urne 6{,}2.}
 \label{fig:ao-composited}
 \end{figure}
 
@@ -227,13 +227,13 @@ Prolaz upisuje i srednje rastojanje do zaklona, koje mo\v{z}e da usmerava filter
 
 Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Zrak ide u pravcu ogledalskog odraza, prema normali sa mapom normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost (eng. roughness) bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. Zrak koji proma\v{s}i scenu uzima boju neba.
 
-U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, ko\v{s}talo je dvostruko vi\v{s}e nego tamo, a kvalitet slike nije merljivo popravilo. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija. Odraz je mali dodatak direktnom osvetljenju: promena \v{s}irine konusa od 0 do 3 menja me\dj{}urezultat refleksija za 43{,}7 od 255 nivoa, a gotovu sliku samo za 0{,}16.
+U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, ko\v{s}talo je dvostruko vi\v{s}e nego tamo, a kvalitet slike nije merljivo popravilo. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija. Odraz je mali dodatak direktnom osvetljenju: kada se mno\v{z}ilac \v{s}irine konusa \texttt{render.reflections.cone\_scale} promeni sa 0 na 3, me\dj{}urezultat refleksija se promeni za 43{,}7 od 255 nivoa, a gotova slika u proseku samo za 0{,}16, na \v{s}est polo\v{z}aja kamere.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.42\textwidth]{figures/print_refl_off.png}\hfill%
 \includegraphics[width=0.42\textwidth]{figures/print_refl_rt.png}
-\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa je zlato tamnije i toplije. Na celoj slici razlika je 3{,}3 od 255 nivoa, a na ise\v{c}ku oko konca 11{,}8.}
+\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa je zlato tamnije i toplije. Na celoj slici razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8.}
 \label{fig:refl-onoff}
 \end{figure}
 
@@ -260,7 +260,7 @@ Prolaz upisuje samo primljenu svetlost (eng. irradiance), a boja povr\v{s}ine se
 
 Sa jednim ili dva zraka po pikselu rezultat je \v{s}umovit, a \v{s}um opada tek sa korenom broja uzoraka. Uzorci koji nedostaju ipak postoje: susedni pikseli obi\v{c}no vide gotovo istu povr\v{s}inu, a prethodna slika sadr\v{z}i istu povr\v{s}inu, malo pomerenu. Filter za uklanjanje \v{s}uma (eng. denoiser) zato uzima uzorke od suseda i iz pro\v{s}lih slika, ali ne preko ivice, gde bi razmazao sliku. Zbog toga mu uz boju trebaju dubina i normala. Slika~\ref{fig:gi-denoise-ab} u Glavi~\ref{ch:analiza} pokazuje sirov i filtriran rezultat GI.
 
-Ma\v{s}ina koristi varijantu filtera SVGF (eng. spatiotemporal variance-guided filtering) \cite{schied2017svgf}. Isti kod slu\v{z}i za senke, GI, AO i refleksije, a svaki efekat ima svoja pode\v{s}avanja i istoriju (Slika~\ref{fig:svgf}). Stohasti\v{c}ke senke \v{s}irinu filtera odre\dj{}uju prema rastojanju do zaklona, po uzoru na NVIDIA filter SIGMA. Refleksije koriste temporalni program napravljen za GI, \v{s}to je ograni\v{c}enje, jer se odraz pomera druga\v{c}ije od povr\v{s}ine na kojoj le\v{z}i.
+Ma\v{s}ina koristi varijantu filtera SVGF (eng. spatiotemporal variance-guided filtering) \cite{schied2017svgf}. Isti kod slu\v{z}i za senke, GI, AO i refleksije, a svaki efekat ima svoja pode\v{s}avanja i istoriju (Slika~\ref{fig:svgf}). Kod stohasti\v{c}kih senki rastojanje do zaklona ne ulazi u te\v{z}inu uzorka, nego odre\dj{}uje razmak uzoraka filtera (\texttt{render.shadows.denoise.penumbra}, podrazumevano 0{,}1), po uzoru na NVIDIA filter SIGMA. Refleksije koriste temporalni program napravljen za GI, \v{s}to je ograni\v{c}enje, jer se odraz pomera druga\v{c}ije od povr\v{s}ine na kojoj le\v{z}i.
 
 \begin{figure}[tbp]
 \centering
