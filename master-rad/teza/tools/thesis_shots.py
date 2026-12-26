@@ -169,11 +169,11 @@ SHOTS = [
                              "SS_RENDER_DEBUGVIEW": "3"}, False),
     ("ssvsrt_rtrefl", GRAZING, {**BASE_ENV, "SS_RENDER_REFLECTIONS_MODE": "2",
                                 "SS_RENDER_DEBUGVIEW": "3"}, False),
-    # These two back a statistic rather than a figure. The isolated AO term is median 255 of 255 over
-    # this view with only 14.1% (SSAO) and 17.6% (RT AO) of pixels below 240, which is what makes the
-    # near-parity FLIP result unsurprising. As an image the pair is near-white and unreadable in print,
-    # so section sec:poredjenje quotes the numbers and shows nothing; they are captured so the numbers
-    # can be recomputed rather than taken on trust.
+    # These two back both a statistic and a figure. The isolated AO term is median 254 (SSAO) and
+    # 255 (RT AO) of 255, with only 14.1% and 17.6% of pixels below 240, which is what makes the
+    # near-parity FLIP result unsurprising. As captured the pair is near-white and unreadable in print,
+    # so fig:ssvsrt-ao shows it through occlusion_view (1-AO at gain 4), while section sec:poredjenje
+    # quotes the numbers from the raw capture.
     ("ssvsrt_ssao", ATRIUM, {**BASE_ENV, "SS_RENDER_AO_MODE": "1", "SS_RENDER_DEBUGVIEW": "2"}, False),
     ("ssvsrt_rtao", ATRIUM, {**BASE_ENV, "SS_RENDER_AO_MODE": "2", "SS_RENDER_DEBUGVIEW": "2"}, False),
 
