@@ -10,7 +10,7 @@ for cost and quality, is met. All four share one hit-shading routine over a bind
 the three that produce a noisy buffer share one reusable SVGF denoiser, and all of them sit inside an
 existing rasterizing forward renderer rather than a standalone tracer
 (Chapter~\ref{ch:implementacija}). Shadows are the exception that shows the design works: on the
-default path two rays per light resolve visibility inline during shading, cheaply enough to need no
+inline path two rays per light resolve visibility inline during shading, cheaply enough to need no
 reconstruction pass at all. Table~\ref{tab:summary} collects the headline
 numbers from Chapter~\ref{ch:analiza}. The two cards agree that \perfTopEffectAMD{} cost most, but only the
 RX 9070 XT separates it from the other effects by more than the run-to-run spread; on the RTX 5070 it

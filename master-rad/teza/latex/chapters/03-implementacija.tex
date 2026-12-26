@@ -49,8 +49,7 @@ visible rather than latent.
 Each pass is wrapped in a named GPU timestamp scope (\texttt{BeginGpuScope}), and those names are the
 rows of Table~\ref{tab:pass-cost} in Chapter~\ref{ch:analiza}, so the graph structure and the finest
 available measurement granularity are one and the same. The per-effect costs in Table~\ref{tab:cena}
-are deliberately coarser, whole-frame differences rather than scope readings, since the default shadow
-path has no scope of its own.
+are deliberately coarser, whole-frame differences rather than scope readings, since the inline shadow path has no scope of its own.
 
 Figure~\ref{fig:overview} shows the frame in outline and Table~\ref{tab:framegraph} gives the
 declared per-viewport order.
@@ -749,8 +748,7 @@ content that a diffuse-tuned reprojection does not perfectly handle.
 \caption[The shared SVGF denoiser]{SVGF denoiser: temporal accumulation with variance estimation,
 then a variance-guided \`a-trous spatial filter. One implementation serves GI, AO, reflections and
 the stochastic shadow path. GI and AO run three \`a-trous iterations by default and reflections none,
-for the reason measured in Section~\ref{sec:denoise-eval}. The default inline shadow path does not
-enter this chain at all.}
+for the reason measured in Section~\ref{sec:denoise-eval}. The inline shadow path does not enter this chain at all.}
 \label{fig:svgf}
 \end{figure}
 
@@ -900,28 +898,30 @@ The measurements in Chapter~\ref{ch:analiza} come from instrumentation built int
 is what makes them reproducible rather than one-off captures. Every effect is toggled and tuned
 through a console-variable registry, so a benchmark configuration is a set of CVar values rather than
 a code change, settable from the command line for headless runs, and each render-graph pass is
-bracketed by a GPU timestamp scope. Four of the harnesses built on top (Table~\ref{tab:tooling})
+bracketed by a GPU timestamp scope. Five of the harnesses built on top (Table~\ref{tab:tooling})
 compare against a committed baseline and fail the run on a regression, which is what separates a gate
 from a report: a number nobody checks drifts.
 
 \begin{table}[tbp]
 \caption[Measurement tooling]{The tools that produce the numbers in Chapter~\ref{ch:analiza}.
 ``Gate'' means the tool compares against a committed baseline and fails the run on a regression,
-while the ungated tools only report. All except \texttt{rga-occupancy} need a real GPU, so they run
+while the ungated tools only report. LPIPS and HDR-FLIP are reported but not gated. All except \texttt{rga-occupancy} need a real GPU, so they run
 locally, not on CI.}
 \label{tab:tooling}
 \centering
-\begin{tabular}{lll}
+\begin{tabular}{lp{0.55\textwidth}l}
 \toprule
 Tool & What it measures & Gate \\
 \midrule
 \texttt{perf-bench}     & GPU ms per pass, config matrix; optional clock pinning, paired A/B verdict & yes \\
-\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS when available) against the path trace, static camera, fixed \texttt{render.resolution} & yes \\
-\texttt{quality-motion} & FLIP, tFLIP, lag and JOD along the route & yes \\
+\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS, HDR-FLIP when available) against the path trace, static camera, fixed \texttt{render.resolution} & yes \\
+\texttt{quality-motion} & FLIP, HDR-FLIP, tFLIP, lag and JOD along the route & yes \\
 \texttt{rga-occupancy}  & register pressure and occupancy, offline & yes \\
+\texttt{shader-stats}   & driver-reported registers, both vendors; spills on AMD only & yes \\
 \texttt{quality-tune}   & CVar search against the reference & no \\
 \texttt{smoke-test}     & crash, hang, Vulkan validation & pass/fail \\
-\texttt{shader-stats}   & driver-reported registers, both vendors & no \\
+\texttt{speed-tune}     & CVar search for the lowest GPU time at the default quality & no \\
+\texttt{pt-convergence} & path-tracer error at a fixed sample count, per sample generator & no \\
 Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 \bottomrule
 \end{tabular}
@@ -931,8 +931,8 @@ Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 \label{sec:pathtracer}
 
 The reference is a brute-force unidirectional path tracer built into the
-engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}): next-event estimation to the sun, the
-same metallic-roughness
+engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}): next-event estimation to the sun, to the
+point and spot lights and, with multiple importance sampling, to the sky, the same metallic-roughness
 microfacet BSDF as the forward shading, multi-bounce indirect with Russian-roulette termination, and
 progressive accumulation into a persistent HDR buffer while the camera is static. The sun is sampled
 as a finite disk through the same \texttt{SampleCone} routine and the same
@@ -943,7 +943,10 @@ occlusion, reflections, and indirect light all emerge from the same multi-bounce
 converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}). It
 accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
 at a maximum path length of 8 with Russian-roulette termination, and the capture is held until a
-convergence test passes rather than stopped at a fixed count. The gate runs it \emph{unbiased}, with
+convergence test passes rather than stopped at a fixed count. Its random numbers are white noise by
+default. An Owen-scrambled Sobol sequence can be selected instead (\texttt{render.pathtrace.sampler}),
+which changes the error at low sample counts and not the image it converges to, so the reference does
+not depend on the choice. The gate runs it \emph{unbiased}, with
 both the firefly clamp and the path-regularization weight clamp disabled, since a clamped reference
 would bias the very energy the real-time techniques are being scored against. It exists only as the
 correctness anchor. Both sides of every comparison pass through the same tonemap
@@ -973,7 +976,7 @@ Chapter~\ref{ch:analiza}.
   \item \textbf{Low sample counts with reconstruction.} Effects use one or two rays per pixel and
     depend on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
     image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
-  \item \textbf{Approximate soft shadows.} In the default path ray-traced shadows use one hard or two
+  \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
     soft rays per light, traced inline and applied directly with no denoiser, so the penumbra is a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
     converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility

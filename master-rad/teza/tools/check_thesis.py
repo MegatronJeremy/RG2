@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import io
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -105,9 +106,21 @@ def check_subscript(name: str, script: str, args: list[str] | None = None) -> No
     record(name, code == 0, out.strip().splitlines()[-1] if out.strip() else f"exit {code}")
 
 
+def modern_python() -> str:
+    """The engine's rga-occupancy.py, which gen_shader_tables imports, needs Python 3.10+."""
+    if sys.version_info >= (3, 10):
+        return sys.executable
+    for minor in (13, 12, 11, 10):
+        found = shutil.which(f"python3.{minor}")
+        if found:
+            return found
+    return sys.executable
+
+
 def check_generators() -> None:
     for g in GENERATORS:
-        code, _ = run([sys.executable, f"{g}.py", "--check"], TOOLS)
+        python = modern_python() if g == "gen_shader_tables" else sys.executable
+        code, _ = run([python, f"{g}.py", "--check"], TOOLS)
         record(f"{g} in sync", code == 0, "" if code == 0 else "STALE: regenerate")
 
 
