@@ -37,6 +37,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 |---|---|---|
 | `thesis_shots.py` | da | 33 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, screen-space naspram RT parovi i `Sponza-Motion` scena. Pise i `image_diff_results.json` (dva snimka se ponavljaju radi razlike izmedju pokretanja). Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
 | `gen_teaser_print.py` | ne | `figures/teaser_print.png` i `teaser_raster_print.png`: Slika 1.1 srpskog izdanja, iste dve slike isecene i jednako posvetljene radi crno-bele stampe. `thesis_shots.py` ga poziva posle snimanja |
+| `gen_print_variants.py` | ne | posvetljene kopije tamnih snimaka za stampu u `latex-sr/figures/` (samo gama; `--check`) |
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
 | `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
