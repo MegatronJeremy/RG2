@@ -590,7 +590,7 @@ scene's material mix. Each remaining pixel reconstructs world
 position and reflects the view vector about the normal-mapped shading normal (read from a separate
 shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly). Cooked
 normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and
-the path tracer decodes through the same function. It needs
+the path tracer decodes through the same function. The reflection pass needs
 the closest hit, so unlike the visibility queries it uses a plain \texttt{RayQuery<RAY_FLAG_NONE>}
 and runs traversal to completion.
 
@@ -870,8 +870,7 @@ remove aliasing and to converge the residual noise the per-effect denoisers leav
 is sub-pixel jittered each frame on a 16-phase low-discrepancy sequence, so successive frames
 sample different points inside the pixel. The resolve reprojects the previous output by the motion
 vectors and clips it against the current pixel's local neighbourhood, loosely for a static pixel and
-more
-tightly under motion. Specifically, the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
+more tightly under motion. Specifically, the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
 so thin features fetch the right velocity and a Catmull-Rom history reconstruction to reduce
 reprojection blur, and the clip is a Karis rounded-box bound over the $3\times3$ neighborhood in
 YCoCg space.
