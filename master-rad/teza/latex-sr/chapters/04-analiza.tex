@@ -81,8 +81,8 @@ geometriju, i ova evaluacija ga dalje ne izoluje.
 
 \paragraph{Scena i kontrole.} Test scena je Sponza, standardni enterijer sa jakim indirektnim
 odbijanjem, osvetljen sa pet uklju\v{c}enih svetala: \v{c}etiri ta\v{c}kasta (baklje) i jedno usmereno (sunce). Tri reflektorska svetla i
-dva dodatna ta\v{c}kasta su definisana ali isklju\v{c}ena, a razlika je bitna jer podrazumevana
-putanja senki ko\v{s}ta dva zraka po svetlu po pikselu.
+dva dodatna ta\v{c}kasta su definisana ali isklju\v{c}ena, a razlika je bitna jer inline
+putanja senki sa pra\'cenjem zraka ko\v{s}ta dva zraka po svetlu po pikselu.
 
 Jedno svojstvo rasterske putanje ograni\v{c}ava svaku tehniku koja je koristi: engine alocira najvi\v{s}e dve
 omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), pa dva od \v{c}etiri uklju\v{c}ena
@@ -101,6 +101,13 @@ me\dj{}usobno. Za svako A/B kamera je statična,
 jer pokretna kamera desinhronizuje niz frejmova izme\dj{}u dva pokretanja i izmi\v{s}lja razlike koje su
 artefakti vremena. Ke\v{s} \v{s}ejdera se bri\v{s}e pre nego \v{s}to se poveruje bilo kojoj GPU metrici, jer
 zastareo ke\v{s} daje nedeterministi\v{c}ke rezultate, a sa\v{c}uvane konzolne promenljive se tokom benchmark pokretanja ignori\v{s}u, pa preostalo pode\v{s}avanje ne mo\v{z}e neprimetno da promeni konfiguraciju.
+
+\paragraph{Revizije engine-a.} GPU vremena i podaci o registrima \v{s}ejdera generi\v{s}u se iz
+baseline-a prisutnih u reviziji \texttt{7e63037} engine-a, a svi su snimljeni ranije: vremena na
+\texttt{b253f916}, NVIDIA registri na \texttt{202d77d2}, a AMD registri na \texttt{463f7028}. Ocene kvaliteta slike i kretanja,
+sweep-ovi broja zraka, polovine rezolucije i denoisera, kao i renderovane slike, poti\v{c}u iz
+odbranjenog izdanja i opisuju engine kakav je tada bio. Pore\dj{}enje koje vreme stavlja naspram ocene
+kvaliteta zato obuhvata razli\v{c}ite revizije engine-a.
 
 \paragraph{Merenje performansi.} GPU vreme dolazi iz timestamp opsega po prolazu i
 \texttt{perf-bench} alata iz Odeljka~\ref{sec:alati}, usrednjeno preko fiksnog bud\v{z}eta frejmova kad se
@@ -337,7 +344,7 @@ pre\v{c}ke sa obe njene strane rasipaju najvi\v{s}e \perfSpreadNeighbourMax{}\% 
 \section{Dve strategije senki: inline naspram stohasti\v{c}ke}
 \label{sec:analiza-shadow-strategy}
 
-Dve strategije senki iz Odeljka~\ref{sec:senke} imaju razli\v{c}ito oblikovane krive cene: podrazumevana
+Dve strategije senki iz Odeljka~\ref{sec:senke} imaju razli\v{c}ito oblikovane krive cene:
 inline putanja prati dva zraka po svetlu po pikselu unutar forward \v{s}ejdera, dok stohasti\v{c}ka
 bira jedno svetlo po pikselu resampliranim uzorkovanjem po zna\v{c}aju i rekonstrui\v{s}e rezultat zajedni\v{c}kim
 denoiserom. Tabela~\ref{tab:shadow-strategy} meri obe na istoj sceni.

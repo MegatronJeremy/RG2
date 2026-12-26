@@ -78,20 +78,23 @@ ordered by citation order.
 
 ## Status
 
-Source of truth is now the LaTeX project (`latex/`); the markdown chapters remain as English
-scratch. "Expanded" below tracks the LaTeX chapter content.
+Source of truth is the LaTeX project: `latex/` (English) and `latex-sr/` (Serbian). Both are the
+revised edition; `defended/` is the frozen defended text.
 
-| Part | Skeleton | Expanded (EN) | Translated (SR) |
-|---|---|---|---|
-| Naslovna | ☑ | ☑ | ☐ |
-| Sažetak | ☑ | ☑ | ☐ |
-| 1 Uvod | ☑ | ☑ | ☐ |
-| 2 Pregled | ☑ | ☑ | ☐ |
-| 3 Implementacija | ☑ | ☑ | ☐ |
-| 4 Analiza | ☑ | ◐ | ☐ |
-| 5 Zaključak | ☑ | ☑ | ☐ |
+| Part | Written (EN) | Translated (SR) |
+|---|---|---|
+| Naslovna, sažetak | ☑ | ☑ |
+| Skraćenice | ☑ | ☑ |
+| 1 Uvod | ☑ | ☑ |
+| 2 Pregled | ☑ | ☑ |
+| 3 Implementacija | ☑ | ☑ |
+| 4 Analiza | ◐ | ◐ |
+| 5 Zaključak | ☑ | ☑ |
 
-(◐ Ch4: methodology written; result tables/plots pending real GPU measurement.)
+(◐ Ch4: perf and register numbers come from the baselines present in the pinned engine
+revision, captured earlier (revisions listed in the chapter); quality scores, sweeps and figures are
+those of the defended edition until a GPU run. The Serbian text awaits the author's
+reading.)
 
 ## Open logistics (from Đukić's email)
 
