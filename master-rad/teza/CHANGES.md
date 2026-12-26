@@ -223,6 +223,12 @@ Englesko izdanje menjano je samo u redu listinga.
 - Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
 - Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
 
+## Sažetak, uvod i spisak skraćenica posle drugog čitanja (samo srpsko izdanje)
+
+- Sažetak navodi cenu filtra globalnog osvetljenja (0,333 / 0,313 ms, `perf-macros.tex`) i da kod refleksija SVGF spaja samo prethodne slike.
+- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja i DAG; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
+- Uvod scenu više ne zove „zatvorenom” (atrijum je otvoren ka nebu, Slika 1.1).
+
 ## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
 
 - 5.7: postupak merenja kretanja opisan u celini (ruta 27,82 m, 2 m/s, 835 slika; četiri tačke po dve slike; kašnjenje je FLIP prema mirnoj slici istog postupka; skala JOD). Izvor: `Scripts/quality-motion.py` i `sponza-bench.json`, engine `638503a3`.
@@ -273,3 +279,14 @@ Brojevi merenja nisu menjani.
 - Uklonjeno: pasus o rastojanju do zaklona kao težini filtera (isključena mogućnost), rečenica o širini konusa refleksija, prag od 0,10 ms.
 - Rečeno šta nije mereno: ubrzanje od mapa neprozirnosti, cena ponovne izgradnje TLAS-a. Bez tvrdnje da RDNA4 hardver podržava mape.
 - Literatura (oba izdanja): Cook i Torrance, Walter i dr. (GGX), Smith, Schlick.
+
+## Srpsko izdanje: skraćene glave 2 i 3 i spisak skraćenica
+
+Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.
+
+- Izostavljene slike: dvonivoska struktura TLAS/BLAS (ostaju brojevi 29 instanci i 26 BLAS u rečenici), tok merenja cene i kvaliteta (ostaje u tekstu odeljka 3.4).
+- Izostavljene tabele: objavljena vremena filtara (ostaju SVGF oko 10 ms i NRD REBLUR 2,55 ms), srodne studije (ostaje u tekstu), alati (ostaje pasus), revizije (ostaju četiri revizije u pasusu).
+- Izostavljena vremena iz literature: PICA PICA na predserijskoj Turing kartici, njene senke sa dva i četiri uzorka (2,98 i 5,89 ms) i refleksije na toj kartici (1,45 ms); Lumen refleksije (1,76 i 1,79 ms); ostala vremena filtara iz izostavljene tabele; broj trouglova i zraka uz ReSTIR.
+- Glava 3: spisak mera spojen sa tabelom mera; iz pragova ponovljivosti izostavljeno od koje konfiguracije potiče koji prag; pojednostavljenja sažeta.
+- Ograničenja zaključaka su na jednom mestu, u 6.2: uklonjen drugi spisak iz 3.8, „Pretnje valjanosti” iz 5.8 i ponovljene rečenice iz 5.1 i 5.6.
+- Spisak skraćenica: samo skraćenice koje tekst koristi, po jedan red. Izostavljeni pojmovi (à-trous, bindless, blue noise, disokluzija, G-bafer, kašnjenje, penumbra, radijansa, reprojekcija, visokofrekventna energija, Vulkan, wave, zauzetost) i nekorišćene LDS, RIS, spp; dodate CU, SM, PCF, SAH.
