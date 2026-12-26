@@ -66,9 +66,9 @@ Cena senki je razlika celih frejmova, jer se njihovi zraci prate u glavnom prola
 nemaju sopstveno vreme. Od \texttt{rt-off} do \texttt{+shadows} na RX 9070 XT taj prolaz raste za
 \perfFwdGrowAMD{}~ms, a prolazi koji crtaju mape senki nestaju i vraćaju \perfShadowMapsAMD{}~ms.
 
-Objavljena merenja potiču iz drugih scena i kartica, pa se ne porede po milisekundama. U igri Control, na
-kartici RTX 3090 u rezoluciji $2560 \times 1440$, efekti sa praćenjem zraka traju manje od polovine frejma
-\cite{sjoholm2021control}. Ovde čine oko tri četvrtine, verovatno zato što testna scena traži malo posla za
+Objavljena merenja potiču iz drugih scena i kartica, pa se ne porede po milisekundama. Na dve objavljene slike iz igre
+Control, sa kartice RTX 3090 u rezoluciji $2560 \times 1440$, efekti sa praćenjem zraka traju manje od
+polovine frejma \cite{sjoholm2021control}. Ovde čine oko tri četvrtine, verovatno zato što testna scena traži malo posla za
 rasterizaciju. Demonstracija PICA PICA prati refleksije u polovini rezolucije i zatim ih rekonstruiše
 \cite{barrebrisebois2019hybrid}, što je i ovde mogući pravac uštede.
 
@@ -80,7 +80,8 @@ frejm ipak ne govori da je praćenje razlog što je AMD kartica sporija. Ona je 
 milisekundama raste sa \perfGapBase{} na \perfGapGi{}~ms, ali sporije od samih vremena. Odnos po prolazu
 zavisi i od rezolucije, pa se mora navoditi zajedno sa njom. Na filtru senki sa jednakim jezgrom u punoj
 rezoluciji brža je AMD kartica (odnos od \(0{,}66\) do \(0{,}68\)), a u polovini NVIDIA (od \(1{,}26\) do
-\(2{,}66\)). Uzrok nije ispitan.
+\(2{,}66\)). Uzrok nije ispitan. Među prolazima dužim od \perfRatioFloor{}~ms odnos vremena po prolazu kreće se od
+\perfRatioMin{} do \perfRatioMax{}; vremena najskupljih daje Tabela~\ref{tab:pass-cost}.
 
 \paragraph{Ograničenja.} Cene važe za jednu scenu, jedan položaj kamere i jednu verziju drajvera po kartici,
 i odnose se samo na grafički procesor. Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
@@ -178,7 +179,8 @@ manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne raz
 
 \paragraph{Diskusija.} Filter za uklanjanje šuma svaki piksel uprosečava sa okolinom koja je veća od razmaka
 uzoraka u polovini rezolucije, pa se dodatni uzorci u tom proseku izgube. Na sirovom rezultatu, pre filtra,
-razlika postoji: polovina rezolucije ima 44\% više energije šuma.
+razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
+rezolucije je 44\% veća (41{,}68 prema 28{,}91).
 
 \paragraph{Ograničenja.} Kvalitet je meren sa jednog gledišta. Zaključak važi za difuzne efekte, koji se
 sporo menjaju preko površine. Senke i refleksije bi uvećavanjem verovatno izgubile oštre detalje.
@@ -315,7 +317,7 @@ znači da se slika ne razlikuje od reference.
 (RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjeni su u tekstu. ,,sve RT (all-RT)'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
 postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu vidljivost kao difuzna
-(\texttt{render.shadows.specular.demodulated}, Odeljak~\ref{sec:analiza-shadow-strategy}).}
+(\texttt{render.shadows.specular.demodulated}, Odeljak~\ref{sec:senke}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -338,11 +340,13 @@ ponovljivosti za mere kretanja nisu mereni, jer je svaka snimljena jednom (Tabel
 \label{sec:odgovori}
 
 \begin{enumerate}
-\item \textbf{Vreme po efektu.} Sva četiri efekta staju u vreme jedne slike pri 60 slika u sekundi na obe
-kartice. Najskuplje su senke, a najjeftinija ambijentalna okluzija (Odeljak~\ref{sec:cena}).
+\item \textbf{Vreme po efektu.} Ceo frejm sa sva četiri efekta staje u vreme jedne slike pri 60 slika u
+sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070. Najskuplje su senke, a najjeftinija ambijentalna okluzija (Odeljak~\ref{sec:cena}).
 \item \textbf{Broj zraka.} Po merenju je isplativ jedan zrak po pikselu, a mašina podrazumevano prati dva
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} Prostorni filter smanjuje treperenje, a mirnu sliku ne menja merljivo. Na
+\item \textbf{Uklanjanje šuma.} U jednom merenju prostorni filter je smanjio treperenje, a mirnu sliku ne
+menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
+RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija produžava frejm za \hrDeltaPct\% bez merljive razlike u
 krajnjoj slici (Odeljak~\ref{sec:halfres}).
