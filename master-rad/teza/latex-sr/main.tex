@@ -141,7 +141,7 @@
 % --- Sa\v{z}etak + klju\v{c}ne re\v{c}i (PPK) ---
 \begin{abstract}
 Računarske igre i slične aplikacije sliku najčešće iscrtavaju rasterizacijom. Ona brzo određuje šta
-kamera vidi, ali ne i šta vidi neka tačka na površini, pa senke, odsjaje i odbijenu svetlost dočarava
+kamera vidi, ali ne i šta vidi neka tačka na površini, pa senke, refleksije i odbijenu svetlost dočarava
 samo približno. Praćenje zraka (eng. ray tracing) na to pitanje odgovara neposredno, a novije grafičke
 kartice ga podržavaju u hardveru.
 
@@ -149,8 +149,9 @@ U ovom radu su u sopstvenu mašinu za iscrtavanje (eng. rendering engine), napis
 interfejsom Vulkan, ugrađena četiri efekta zasnovana na praćenju zraka. To su senke, ambijentalna
 okluzija (zatamnjenje uglova i spojeva), refleksije i difuzno globalno osvetljenje (svetlost odbijena od
 drugih površina). Zraci se šalju upitom zraka (eng. ray query) iz programa za senčenje (eng. shader), kao
-dopuna rasterizaciji. Pošto se po pikselu prati mali broj zraka, rezultat sadrži šum, koji uklanja
-zajednički filtar SVGF.
+dopuna rasterizaciji. Pošto se po pikselu prati mali broj zraka, ambijentalna okluzija, refleksije i
+globalno osvetljenje sadrže šum, koji uklanja zajednički filtar SVGF. Senkama taj filtar u osnovnom
+postupku nije potreban.
 
 Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
 dobijenom praćenjem putanja (eng. path tracing). Isti kod i ista scena mereni su na karticama AMD Radeon
@@ -165,7 +166,8 @@ na \qAllRtFlip{}. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \
 osvetljenjem.
 
 Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Prvi prati zrake
-ka svakom svetlu, a drugi za svaki piksel nasumično bira jedno svetlo, pa zatim uklanja šum. Drugi,
+ka svakom svetlu, a drugi za svaki piksel prati samo četiri zraka, svaki ka jednom nasumično izabranom svetlu, pa zatim
+uklanja šum. Drugi,
 eksperimentalni postupak jeftiniji je na AMD kartici, dok je na NVIDIA kartici \perfShadowRatioNV{} puta
 skuplji. Zbog toga program koji unapred izabere jedan postupak greši na jednoj od ove dve kartice, što
 merenje na samo jednoj ne bi otkrilo.

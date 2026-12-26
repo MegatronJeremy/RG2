@@ -27,18 +27,6 @@ kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vid
 dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied2017svgf}
 (Slika~\ref{fig:teaser}).
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.49\textwidth]{figures/teaser_raster.png}\hfill
-\includegraphics[width=0.49\textwidth]{figures/teaser.png}
-\caption[Ista scena bez praćenja zraka i sa njim]{Ista scena, kamera i ekspozicija. \textbf{Levo:} samo
-rasterizacija, u kojoj svu odbijenu svetlost zamenjuje ista konstantna vrednost na svakoj površini.
-\textbf{Desno:} sa senkama, ambijentalnom okluzijom, refleksijama i globalnim osvetljenjem zasnovanim na
-praćenju zraka. Leva slika je svetlija jer konstantna vrednost osvetljava i mesta do kojih svetlost ne
-dopire.}
-\label{fig:teaser}
-\end{figure}
-
 \section{Cilj i istraživačka pitanja}
 
 Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
@@ -60,20 +48,34 @@ Obim je namerno ograničen na jednu zatvorenu scenu (Sponza), dve kartice sličn
 (Tabela~\ref{tab:gpus}) i difuzno globalno osvetljenje. Kvalitet se meri prema slici koju daje praćenje
 putanja.
 
+\begin{figure}[bp]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/teaser_raster.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/teaser.png}
+\caption[Ista scena bez praćenja zraka i sa njim]{Ista scena, kamera i ekspozicija. \textbf{Levo:} samo
+rasterizacija, u kojoj svu odbijenu svetlost zamenjuje ista konstantna vrednost na svakoj površini.
+\textbf{Desno:} sa senkama, ambijentalnom okluzijom, refleksijama i globalnim osvetljenjem zasnovanim na
+praćenju zraka. Leva slika je svetlija jer konstantna vrednost osvetljava i mesta do kojih svetlost ne
+dopire.}
+\label{fig:teaser}
+\end{figure}
+
 \section{Doprinosi}
 
 Ključni doprinosi rada su sledeći.
 
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
-\item \textbf{Implementacija četiri efekta.} Efekti dele isti postupak za senčenje tačke koju zrak
-pogodi, a oni čiji rezultat sadrži šum dele i filtar za njegovo uklanjanje. Kod je dostupan pod otvorenom
+\item \textbf{Implementacija četiri efekta.} Refleksije i globalno osvetljenje dele isti postupak
+za senčenje tačke koju zrak pogodi, a efekti čiji rezultat sadrži šum dele i filtar za njegovo
+uklanjanje. Kod je dostupan pod otvorenom
 licencom.
 \item \textbf{Ponovljiv postupak vrednovanja.} Cena efekta dobija se kao razlika vremena dve
 konfiguracije koje se razlikuju samo po tom efektu. Razlika manja od praga ponovljivosti ne tumači se
 kao razlika.
 \item \textbf{Poređenje dva proizvođača.} Izbor jeftinijeg postupka za senke zavisi od kartice.
-Stohastički (eksperimentalni) postupak, koji za svaki piksel bira jedno svetlo, na RX 9070 XT je za \perfShadowGapAMD{} ms
+Stohastički (eksperimentalni) postupak, koji po pikselu prati četiri zraka, svaki
+ka jednom nasumično izabranom svetlu, na RX 9070 XT je za \perfShadowGapAMD{} ms
 jeftiniji od praćenja zraka ka svim svetlima. Na RTX 5070 je \perfShadowRatioNV{} puta skuplji
 (Odeljak~\ref{sec:analiza-shadow-strategy}, Tabela~\ref{tab:shadow-strategy}).
 \end{enumerate}
