@@ -149,3 +149,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
+
+## Glava 4 srpskog izdanja, 4.4 do 4.6
+
+Ispravljene tvrdnje (engine 638503a3, čitano iz koda, bez pokretanja):
+- Stohastičke senke: 4 uzorka po pikselu (`render.shadows.rays`), svaki bira jedno svetlo, u punoj rezoluciji (`render.shadows.scale` 1,0), ne pola. Filtriraju se difuzna direktna svetlost bez albeda i udeo vidljivog odsjaja, ne jedan odnos vidljivosti. Dijagram filtera usklađen.
+- Disokluzija: temporalni korak filtera proverava samo dubinu (ne i normalu); TAA ima proveru dubine, ali je podrazumevano isključena (`render.taa.depth_reject` 0) i oslanja se na odsecanje prema susedima.
+- Piksel sa manje od 4 slike istorije uzima veću od temporalne i prostorne varijanse, ne samo prostornu.
+
+Englesko izdanje nije menjano.
