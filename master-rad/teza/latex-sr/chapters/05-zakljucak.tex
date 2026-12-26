@@ -44,7 +44,7 @@ SSIM: raster $\rightarrow$ ceo RT  & \multicolumn{2}{c}{\qRasterSsim{} $\rightar
 \end{tabular}
 \end{table}
 
-Koleno po broju zrakova nalazi se na jednom zraku po pikselu: prelazak sa jednog na osam zrakova
+Koleno po broju zraka nalazi se na jednom zraku po pikselu: prelazak sa jednog na osam zraka
 ko\v{s}ta \rcGpuPct\% vi\v{s}e GPU vremena za dobitak od \rcPsnrGain{} dB PSNR-a, koji je stvaran
 (oko tri puta ve\'ci od praga merenja), ali daleko premali da opravda cenu, jer filter za uklanjanje
 \v{s}uma i temporalna akumulacija ve\'c vra\'caju ve\'cinu dostizivog kvaliteta iz jednog uzorka
@@ -74,14 +74,14 @@ tra\v{z}i najmanje \v{c}etiri izvorne sekvence koje obuhvataju raspon prostorne 
 slo\v{z}enosti, a ovde su kori\v{s}\'cene jedna scena i dve putanje, pa artefakt specifi\v{c}an za drugi
 sadr\v{z}aj ovaj protokol ne bi prona\v{s}ao. Globalno osvetljenje ograni\v{c}eno je na jedan difuzni
 odskok, a senke su o\v{s}tre ili blago omek\v{s}ane, a ne fizi\v{c}ki ta\v{c}ne senke od povr\v{s}inskih
-izvora. Da bi se ostalo u okviru bud\v{z}eta za rad u realnom vremenu, broj zrakova je veoma mali (jedan
+izvora. Da bi se ostalo u okviru bud\v{z}eta za rad u realnom vremenu, broj zraka je veoma mali (jedan
 ili dva po pikselu po efektu, i dva po svetlu za inline senke), \v{s}to name\'ce veliki zahtev filteru
 za uklanjanje \v{s}uma i otkriva njegove na\v{c}ine otkazivanja: temporalni duh (ghosting) i
 ka\v{s}njenje pri brzom kretanju, naro\v{c}ito kod refleksija, koje ponovo koriste reprojekciju
 pode\v{s}enu za difuzni signal. Akceleraciona struktura najvi\v{s}eg nivoa u potpunosti se
 ponovo gradi u svakom dinami\v{c}kom frejmu umesto da se osve\v{z}ava, \v{s}to je za male promene
 transformacija te\v{z}e nego \v{s}to je potrebno. Inline ray query-ji se odri\v{c}u hardverskog
-raspore\dj ivanja zrakova i rekurzije koje bi pru\v{z}io ray tracing pipeline, \v{s}to je svesna
+raspore\dj ivanja zraka i rekurzije koje bi pru\v{z}io ray tracing pipeline, \v{s}to je svesna
 razmena radi jednostavnosti integracije i bila bi bitna za dublje ili brojnije odskoke.
 
 \section{Budu\'ci rad}
@@ -89,7 +89,7 @@ razmena radi jednostavnosti integracije i bila bi bitna za dublje ili brojnije o
 Uzorkovanje je najneposredniji pravac. Stohasti\v{c}ka putanja senki ve\'c ponovo uzorkuje unutar
 frejma, pa nedostaje ponovna upotreba rezervoara me\dj u susednim pikselima i izme\dj u frejmova
 (ReSTIR, a za indirektne putanje ReSTIR GI), \v{s}to pri velikom broju svetala donosi kvalitet pri
-istom broju zrakova \cite{bitterli2020restir, ouyang2021restirgi}. Uzorkovanje hemisfere sa
+istom broju zraka \cite{bitterli2020restir, ouyang2021restirgi}. Uzorkovanje hemisfere sa
 kosinusnom te\v{z}inom u osnovi GI i AO tim radom ostaje netaknuto i naivno. Kod rekonstrukcije,
 nau\v{c}eni filter za uklanjanje \v{s}uma ili skaliranje koji zamenjuje ili dopunjuje SVGF prirodan
 je slede\'ci korak. Sama stohasti\v{c}ka strategija senki prototip je, a ne zavr\v{s}ena tehnika:

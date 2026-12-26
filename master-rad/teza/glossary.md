@@ -36,7 +36,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | render pass | prolaz (renderovanja) | |
 | compute shader | compute šejder (`keep` compute) | |
 | samples per pixel (spp) | uzoraka po pikselu | |
-| frame time | vreme frejma / vreme kadra | |
+| frame time | vreme frejma | |
 | variance | varijansa | |
 | irradiance / radiance | iradijansa / radijansa | |
 | path tracing | path tracing (`keep`) | referentni put |

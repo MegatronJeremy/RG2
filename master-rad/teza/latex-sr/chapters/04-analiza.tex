@@ -672,8 +672,7 @@ ra\v{s}iruje vi\v{s}e, \v{s}to sam prosek ne pokazuje.}
 \end{figure}
 
 Naspram path-traced reference (Tabela~\ref{tab:quality}, sa rasipanjem po gledi\v{s}tu na
-Slici~\ref{fig:quality-spread}) globalno osvetljenje je dominantna
-poluga kvaliteta: sam RT GI podi\v{z}e
+Slici~\ref{fig:quality-spread}) globalno osvetljenje najvi\v{s}e doprinosi kvalitetu: sam RT GI podi\v{z}e
 PSNR sa \qRasterPsnr{} (raster) na \qRtGiPsnr{} i smanjuje FLIP za vi\v{s}e od dve tre\'cine, a uklju\v{c}ivanje
 svih efekata dosti\v{z}e FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}, SSIM \qAllRtSsim{}, daleko najbli\v{z}e
 referenci.
@@ -1012,8 +1011,8 @@ blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen 
 alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
 delu razlikuje u upotrebi registara za faktor 1.5 (58 do 87) bez cene u paralelizmu. Preko 96
 broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
-ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda je kapija postavljena na zauzetost, a ne direktno na broju registara, i delovanje na pove\'canje registara samo kad
-prelazi stepenik.
+ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda je kapija postavljena na zauzetost, a ne direktno na broj registara, pa se na pove\'canje broja registara reaguje samo kad
+pre\dj{}e stepenik.
 
 \begin{figure}[tbp]
 \centering

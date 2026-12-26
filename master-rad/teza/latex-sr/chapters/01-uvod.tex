@@ -21,7 +21,7 @@ zrak prema celoj sceni dovoljno jeftin da se baca po pikselu interaktivnom brzin
 postaju fizi\v{c}ki zasnovani prolazi koji uzorkuju stvarnu scenu umesto proksija u prostoru ekrana.
 Problem je cena. Direktno re\v{s}avanje jedna\v{c}ine renderovanja \cite{kajiya1986rendering} path tracing-om,
 koji integri\v{s}e svetlost koja sti\v{z}e u ta\v{c}ku povr\v{s}i iz svih pravaca, ostaje daleko izvan bud\v{z}eta
-realnog vremena pri rezoluciji ekrana. Prihvatljiv bud\v{z}et je jedan ili nekoliko zrakova po pikselu, \v{s}to
+realnog vremena pri rezoluciji ekrana. Prihvatljiv bud\v{z}et je jedan ili nekoliko zraka po pikselu, \v{s}to
 uzorkuje samo mali deo putanja svetlosti koje sti\v{z}u u piksel, pa je procena ta\v{c}na u proseku, ali ne i po
 pikselu. Ta gre\v{s}ka je \v{s}um. Prakti\v{c}an put, kojim ide i ovaj rad, zato je hibridan: primarna
 vidljivost se rasterizuje, sekundarni efekti se dodaju kao prolazi sa pra\'cenjem zraka pri malom broju
@@ -67,7 +67,7 @@ razli\v{c}itih proizvo\dj{}a\v{c}a (AMD RDNA4 prema NVIDIA Blackwell). Obim je n
 zatvorena scena (Sponza), dva GPU-a aktuelne generacije sli\v{c}nog ranga (Tabela~\ref{tab:gpus}), difuzno
 globalno osvetljenje i konvergirana path-traced referenca za metrike kvaliteta.
 
-Tri odgovora protivre\v{c}e intuiciji. Osam puta ve\'ci bud\v{z}et zrakova donosi samo \rcPsnrGain{} dB PSNR-a.
+Tri odgovora protivre\v{c}e intuiciji. Osam puta ve\'ci bud\v{z}et zraka donosi samo \rcPsnrGain{} dB PSNR-a.
 Dobitak je stvaran, jer pribli\v{z}no tri puta prema\v{s}uje prag merenja, ali ko\v{s}ta \rcGpuPct\% vi\v{s}e GPU
 vremena, pa radnu ta\v{c}ku postavlja na jedan zrak po pikselu (Odeljak~\ref{sec:raycount}). Uklanjanje
 \v{s}uma se isplati u temporalnoj stabilnosti, a ne u stati\v{c}koj vernosti (Odeljak~\ref{sec:motion}). I
