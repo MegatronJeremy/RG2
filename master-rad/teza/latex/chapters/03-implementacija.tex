@@ -846,11 +846,9 @@ wSum += w;
 
 \subsection{Departures from SVGF, and their cost}
 
-The implementation departs from the paper in four places, all noted so Chapter~\ref{ch:analiza}'s
+The implementation departs from the paper in three places, all noted so Chapter~\ref{ch:analiza}'s
 quality numbers are read correctly:
 \begin{itemize}
-\item the denoiser filters raw irradiance and remultiplies albedo after upsampling, where SVGF
-      demodulates inside the filter,
 \item the extra temporal color clamp above is not in SVGF,
 \item GI and AO are filtered at half resolution, where SVGF is full-resolution,
 \item the variance edge-stop is optional.
