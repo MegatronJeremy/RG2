@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Captures every rendered figure in the thesis into latex/figures/. Reuses the engine's
+"""Captures the rendered figures of the thesis into latex/figures/ (all but those of
+raycount_denoise_sweep.py and gen_omm_figure.py) and writes the image-difference numbers the prose
+quotes (image_diffs.py) to image_diff_results.json. Reuses the engine's
 quality-bench.py run_capture/camera_env (headless Snowstorm-Runtime.exe, env-var CVar overrides,
 .npy readback), so a figure is reproduced by the same path the quality gate measures.
 
@@ -7,10 +9,13 @@ Lives in the thesis rather than in the engine because which shots the thesis nee
 knowledge: the engine submodule is standalone and must not reach up into its parent.
 """
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
+
+import image_diffs
 
 THESIS_DIR = Path(__file__).resolve().parents[1]           # master-rad/teza
 REPO_ROOT = THESIS_DIR.parent / "Snowstorm-Engine"          # the engine submodule
@@ -194,7 +199,17 @@ SHOTS = [
     ("rt_all", ATRIUM, {**BASE_ENV, "SS_RENDER_SHADOWS_MODE": "2", "SS_RENDER_AO_MODE": "2",
                         "SS_RENDER_REFLECTIONS_MODE": "2", "SS_RENDER_GI_MODE": "2"}, False),
 
+    # The animated scene the motion section measures on, seen as the teaser is. The original capture was
+    # taken by hand; 94% of its pixels are within 2 of 255 of the teaser committed beside it, the rest
+    # being the props and their shadows, which is what identifies the pose and settings.
+    ("sponza_motion", ATRIUM, ALL_RT, False),
 ]
+
+# Shots of a scene other than SCENE.
+SCENES = {"sponza_motion": _qm.MOTION_SCENE}
+
+# Second captures of one configuration, for the run-to-run numbers in the prose. Not figures.
+REPEATS = ("gi_fullres", "ssvsrt_rtao")
 
 # Shots whose capture must be cut off at a chosen frame rather than allowed to settle. A moving camera
 # never converges, so without a cap the run burns to the engine's 3000-frame safety limit and lands on
@@ -228,6 +243,23 @@ def occlusion_view(img: np.ndarray) -> np.ndarray:
 
 
 # Post-transforms applied to a shot before it is written. A shot absent here is written as captured.
+# Crop windows are given in pixels of a REF_W x REF_H frame and mapped onto whatever frame comes in. The
+# camera fixes the vertical field of view (CameraRuntimeUpdateSystem.cpp, glm::perspectiveRH_ZO), so
+# content scales with height and stays centred horizontally; scaling x with width would shift the framing
+# whenever the aspect ratio differs.
+REF_W, REF_H = 2560, 1369
+
+
+def crop_window(img: np.ndarray, x: int, y: int, w: int, h: int) -> np.ndarray:
+    height, width = img.shape[:2]
+    s = height / REF_H
+    left = round(width / 2 + (x - REF_W / 2) * s)
+    top, cw, ch = round(y * s), round(w * s), round(h * s)
+    if left < 0 or top < 0 or left + cw > width or top + ch > height:
+        raise ValueError(f"crop window ({x}, {y}, {w}, {h}) does not fit a {width}x{height} frame")
+    return img[top:top + ch, left:left + cw, :3]
+
+
 def urn_crop(img: np.ndarray) -> np.ndarray:
     """Crop to the urn and column base, where composited AO actually does something.
 
@@ -238,8 +270,7 @@ def urn_crop(img: np.ndarray) -> np.ndarray:
     difference for the largest mean darkening: it darkens 6.2 of 255, 2.8x the whole frame. The
     caption says it is a crop and says why.
     """
-    x, y, w, h = 1600, 513, 640, 342
-    return img[y:y + h, x:x + w, :3]
+    return crop_window(img, 1600, 513, 640, 342)
 
 
 def drape_crop(img: np.ndarray) -> np.ndarray:
@@ -256,8 +287,7 @@ def drape_crop(img: np.ndarray) -> np.ndarray:
     a reader can see is a metallic thread going from flat to glossy, not a recognisable reflection.
     That is a property of Sponza's materials, not of the technique.
     """
-    x, y, w, h = 1600, 935, 640, 342
-    return img[y:y + h, x:x + w, :3]
+    return crop_window(img, 1600, 935, 640, 342)
 
 
 POST = {
@@ -268,6 +298,11 @@ POST = {
     "refl_off": drape_crop,
     "refl_rt": drape_crop,
 }
+
+# Shots saved from the engine's own render (_qb.CAPTURE_RESOLUTION) instead of the metric-sized image
+# run_capture returns: the crops need the pixels, and the shadow pair is read for contact-edge detail.
+# Every other figure stays at the metric size, which gen_quality_tables' high-frequency energies assume.
+NATIVE = {"shadow_map", "shadow_rt", *(n for n, f in POST.items() if f in (urn_crop, drape_crop))}
 
 
 def save_png(img: np.ndarray, path: Path):
@@ -283,7 +318,10 @@ def main() -> int:
     tmp = THESIS_DIR / "tools" / ".capture-cache"
     tmp.mkdir(parents=True, exist_ok=True)
     ok = True
-    for name, pose, env, is_ref in SHOTS:
+    frames_by_name = {}  # what image_diffs.compute reads
+    by_name = {s[0]: s for s in SHOTS}
+    shots = SHOTS + [(f"{n}_repeat", *by_name[n][1:]) for n in REPEATS]
+    for name, pose, env, is_ref in shots:
         print(f"capturing {name} ...")
         env_full = {**env, **camera_env(pose)}
         frames = REF_FRAMES if is_ref else TECH_FRAMES
@@ -291,13 +329,20 @@ def main() -> int:
         if name in MAXFRAMES_OVERRIDE:
             frames, max_frames = 2, MAXFRAMES_OVERRIDE[name]
         img, device = run_capture(env_full, tmp / name, frames, EXE, REPO_ROOT,
-                                   180, LAYER_PATH, SCENE, max_frames=max_frames)
+                                   180, LAYER_PATH, SCENES.get(name, SCENE), max_frames=max_frames)
         if img is None:
             print(f"  FAIL: {name} capture failed")
             ok = False
             continue
+        frames_by_name[f"raw:{name}"] = img
+        if name.endswith("_repeat"):
+            continue
+        if name in NATIVE:
+            img = np.load(tmp / f"{name}_ldr.npy")
         out_png = FIG_DIR / f"{name}.png"
-        save_png(POST[name](img) if name in POST else img, out_png)
+        shown = POST[name](img) if name in POST else img
+        frames_by_name[f"figure:{name}"] = shown
+        save_png(shown, out_png)
         print(f"  OK -> {out_png} (device={device})")
 
     for name, route_frame, env in ROUTE_SHOTS:
@@ -312,6 +357,11 @@ def main() -> int:
         out_png = FIG_DIR / f"{name}.png"
         save_png(imgs[route_frame], out_png)
         print(f"  OK -> {out_png} (device={device})")
+
+    results = image_diffs.compute(frames_by_name)
+    out_json = THESIS_DIR / "tools" / "image_diff_results.json"
+    out_json.write_text(json.dumps({"device": device, **results}, indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {out_json.name}: {len(results['values'])} numbers, missing: {results['missing'] or 'none'}")
 
     return 0 if ok else 1
 

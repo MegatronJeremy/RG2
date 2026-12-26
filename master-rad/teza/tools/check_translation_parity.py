@@ -45,7 +45,8 @@ def signature(text):
     return {
         "labels": sorted(LABEL.findall(text)),
         "keyed refs": keyed,
-        "macros": Counter("\\" + m for m in MACRO.findall(text)),
+        # latex-sr/main.tex keeps the English form of a translated word macro as \...En: same number.
+        "macros": Counter("\\" + re.sub(r"En$", "", m) for m in MACRO.findall(text)),
         "environments": [e.rstrip("*") for e in ENV.findall(text)],
         "sections": Counter(SECTION.findall(text)),
     }
