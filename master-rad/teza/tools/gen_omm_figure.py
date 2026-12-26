@@ -195,6 +195,7 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff):
     x0, x1 = int(max(0, verts[:, 0].min() - pad)), int(min(tw, verts[:, 0].max() + pad))
     y0, y1 = int(max(0, verts[:, 1].min() - pad)), int(min(th, verts[:, 1].max() + pad))
 
+    # No in-image titles: the caption names both panels in the edition's language.
     # Both panels are the SAME crop in texture space with the SAME triangle, so the classification on
     # the right can be read directly against the alpha boundary on the left.
     for ax in (axL, axR):
@@ -203,8 +204,6 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff):
         ax.set_xlim(x0, x1); ax.set_ylim(y1, y0)
         ax.set_xticks([]); ax.set_yticks([])
     axL.add_patch(Polygon(verts, closed=True, fill=False, edgecolor="#d62728", lw=2.0))
-    axL.set_title("cutout alpha, thresholded, with one mesh triangle", fontsize=9)
-
     col = {1: "#3a3a3a", 0: "#ffffff", 3: "#e8a33d"}
     for (iu, iv, inv), st in states.items():
         bary = ([(iu, iv), (iu + 1, iv), (iu, iv + 1)] if not inv
@@ -213,11 +212,10 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff):
                for a, b in bary]
         axR.add_patch(Polygon(pts, closed=True, facecolor=col[st], edgecolor="#8c8c8c", lw=0.35,
                               alpha=0.95))
-    axR.set_title(f"its {len(states)} microtriangles, classified", fontsize=9)
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor=col[k], edgecolor="#8c8c8c")
                for k in (1, 0, 3)]
     axR.legend(handles, ["opaque: hardware", "transparent: hardware", "unknown: any-hit test"],
-               loc="lower left", fontsize=8, framealpha=0.9)
+               loc="lower left", fontsize=13, framealpha=0.9)
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=170, bbox_inches="tight")
