@@ -18,27 +18,31 @@
     odbija iz jednog smera u drugi
   \item[BVH] Bounding Volume Hierarchy: stablo ugnje\v{z}denih kutija koje omogu\'cava zraku da
     presko\v{c}i ve\'cinu trouglova
-  \item[CVar] Console Variable
-  \item[DDGI] Dynamic Diffuse Global Illumination
-  \item[disokluzija] piksel koji u prethodnoj slici nije bio vidljiv, pa ne postoji istorija koju
-    temporalni filter mo\v{z}e da iskoristi
-  \item[ECS] Entity-Component-System
+  \item[CVar] Console Variable (konzolna promenljiva): pode\v{s}avanje ma\v{s}ine koje se menja iz
+    konzole, bez izmene koda
+  \item[DAG] Directed Acyclic Graph (usmereni graf bez ciklusa)
+  \item[DDGI] Dynamic Diffuse Global Illumination: globalno osvetljenje iz mre\v{z}e proba, koje se
+    zracima osve\v{z}avaju tokom rada
+  \item[ECS] Entity-Component-System: organizacija scene u kojoj je svaki objekat (entitet) skup
+    komponenti sa podacima
   \item[FLIP] perceptivna mera razlike izme\dj u slika (NVIDIA), ni\v{z}a vrednost je bolja
   \item[G-bafer] me\dj ubafer sa geometrijskim podacima po pikselu (dubina, normala), popunjen pre
     sen\v{c}enja
   \item[GI] Global Illumination (globalno osvetljenje): svetlost koja stigne do povr\v{s}i posle
     najmanje jednog odbijanja
-  \item[HBAO] Horizon-Based Ambient Occlusion
-  \item[HLSL] High-Level Shading Language
+  \item[HBAO] Horizon-Based Ambient Occlusion: ambijentalna okluzija u prostoru ekrana, procenjena iz
+    ugla horizonta oko piksela
+  \item[HLSL] High-Level Shading Language: jezik u kome su pisani programi za sen\v{c}enje
   \item[JOD] Just-Objectionable-Difference: jedinica mere ColorVideoVDP, gde razlika od oko 1 JOD
     odgovara otprilike 75\% preferencije populacije izme\dj u dve slike
   \item[ka\v{s}njenje (lag)] koliko slika u pokretu zaostaje za sopstvenom konvergiranom mirnom slikom
     sa istom pozicijom kamere, mera temporalnog razmazivanja a ne ta\v{c}nosti
   \item[LDS] Local Data Share: deljena memorija radne grupe na AMD grafi\v{c}kim procesorima
-  \item[MIS] Multiple Importance Sampling
+  \item[MIS] Multiple Importance Sampling: kombinovanje vi\v{s}e na\v{c}ina uzorkovanja, pri \v{c}emu
+    svaki ima ve\'cu te\v{z}inu tamo gde je pouzdaniji
   \item[NEE] Next-Event Estimation: pri pra\'cenju putanja, uzorkovanje izvora svetlosti direktno iz
     svakog temena putanje umesto \v{c}ekanja da ga zrak slu\v{c}ajno pogodi
-  \item[NRD] NVIDIA Real-Time Denoisers
+  \item[NRD] NVIDIA Real-Time Denoisers: biblioteka filtera za uklanjanje \v{s}uma
   \item[OMM] Opacity Micromap: mapa neprozirnosti po mikro-trouglu koja omogu\'cava obilasku da
     presko\v{c}i alfa test
   \item[penumbra] meki prelaz izme\dj u osvetljenog dela i pune senke (umbre), \v{s}iri \v{s}to je
@@ -51,27 +55,31 @@
   \item[RDNA] Radeon DNA (arhitektura AMD grafi\v{c}kih procesora)
   \item[reprojekcija] preslikavanje piksela iz teku\'ce slike u prethodnu preko vektora kretanja,
     radi ponovne upotrebe ranije izra\v{c}unatog rezultata
-  \item[ReSTIR] Reservoir Spatiotemporal Importance Resampling
-  \item[RIS] Resampled Importance Sampling
-  \item[RT] Ray Tracing
-  \item[RTXGI] RTX Global Illumination
+  \item[ReSTIR] Reservoir Spatiotemporal Importance Resampling: piksel ponovo koristi uzorke koje su
+    izabrali susedni pikseli i prethodne slike
+  \item[RIS] Resampled Importance Sampling: od vi\v{s}e jeftinih kandidata bira se jedan, sa
+    verovatno\'com prema njegovom zna\v{c}aju
+  \item[RT] Ray Tracing (pra\'cenje zraka)
+  \item[RTXGI] RTX Global Illumination: NVIDIA biblioteka za globalno osvetljenje pomo\'cu proba
   \item[SIMD / SM] jedinica raspore\dj iva\v{c}a koja dr\v{z}i vi\v{s}e talasa (AMD) ili warp-ova
     (NVIDIA) rezidentnih istovremeno i izdaje instrukcije iz njih
-  \item[SPIR-V] Standard Portable Intermediate Representation (Vulkan)
+  \item[SPIR-V] Standard Portable Intermediate Representation: me\dj ukod programa za sen\v{c}enje koji
+    Vulkan izvr\v{s}ava
   \item[spp] uzoraka po pikselu
-  \item[SSAO] Screen-Space Ambient Occlusion
-  \item[SSGI] Screen-Space Global Illumination
+  \item[SSAO] Screen-Space Ambient Occlusion: ambijentalna okluzija izra\v{c}unata samo iz onoga \v{s}to je
+    na slici
+  \item[SSGI] Screen-Space Global Illumination: globalno osvetljenje izra\v{c}unato samo iz onoga \v{s}to je
+    na slici
   \item[SSIM] Structural Similarity Index Measure: poredi lokalnu osvetljenost, kontrast i strukturu,
     ve\'ca vrednost je bolja
-  \item[SSR] Screen-Space Reflections
+  \item[SSR] Screen-Space Reflections: refleksije izra\v{c}unate samo iz onoga \v{s}to je na slici
   \item[SVGF] Spatiotemporal Variance-Guided Filtering: filter za uklanjanje \v{s}uma koji kombinuje
     temporalnu akumulaciju sa prostornim filterom vo\dj enim procenjenom varijansom
-  \item[TAA] Temporal Anti-Aliasing
+  \item[TAA] Temporal Anti-Aliasing: ujedna\v{c}avanje nazubljenih ivica sabiranjem uzastopnih slika
   \item[tFLIP] temporalni FLIP: koliko se tehnika menja izme\dj u susednih slika preko onoga koliko
     se referenca menja u istom intervalu, pa stabilan rezultat dobija nisku vrednost
   \item[TLAS] Top-Level Acceleration Structure: BVH nad instancama, gde svaka instanca nosi
     transformaciju i pokaziva\v{c} na BLAS
-  \item[tonemap] preslikavanje HDR vrednosti u opseg ekrana
   \item[VGPR] Vector General-Purpose Register: registri po niti \v{c}ija brojnost odre\dj uje koliko
     talasa mo\v{z}e istovremeno da bude u letu (zauzetost)
   \item[visokofrekventna energija] udeo signala bafera u finom detalju a ne u \v{s}irokim

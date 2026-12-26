@@ -19,14 +19,16 @@ sceni, pa ne prate objekte koji se pomeraju. Postupci koji scenu dele na male ko
 pokrivaju celu scenu, ali su grubi i propuštaju svetlost kroz zidove \cite{crassin2011vxgi}.
 
 Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je polupravac koji iz izabrane
-tačke ide u izabranom smeru. Upit za zrak vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
+tačke ide u izabranom smeru. Upit zraka (eng. ray query) vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
 podatak da na tom putu nema ničega. Noviji grafički procesori (NVIDIA od serije RTX, AMD od arhitekture
 RDNA2) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće pratiti bar jedan zrak za
 svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja
-\cite{kajiya1986rendering}, koji se radi praćenjem putanja (eng. path tracing), i dalje je preskup. Osvetljenje jedne
+\cite{kajiya1986rendering} radi se praćenjem putanja (eng. path tracing). Tada se za svaki piksel prati
+mnogo nasumičnih putanja svetlosti, koje se više puta odbijaju po sceni, i uzima se njihov prosek. To je za
+realno vreme i dalje preskupo. Osvetljenje jedne
 tačke zavisi od svetlosti iz mnogo smerova, a sa jednim ili nekoliko zraka po pikselu ispita se samo
 nekoliko njih. Dobijena vrednost je zato samo procena osvetljenja: u proseku je tačna, ali od piksela do
-piksela odstupa, što se na slici vidi kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi se rasterizuje, efekti se
+piksela odstupa, što se na slici vidi kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi dobija se rasterizacijom, efekti se
 dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied2017svgf}
 (Slika~\ref{fig:teaser}).
 
@@ -34,7 +36,7 @@ dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied
 
 Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
 rendering engine), napisanoj nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
-prate upitom zraka (eng. ray query), kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
+prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
 odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istraživačka pitanja.
 
 \begin{enumerate}
@@ -47,10 +49,11 @@ odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istra
 (arhitektura Blackwell)?
 \end{enumerate}
 
-Obim je namerno ograničen na jednu zatvorenu scenu (Sponza, javno dostupan model atrijuma sa arkadama\footnote{Prvu verziju modela izradio je Marko
+Obim je namerno ograničen na jednu scenu, dve kartice sličnog ranga (Tabela~\ref{tab:gpus}) i difuzno
+globalno osvetljenje. Scena je Sponza, javno dostupan model unutrašnjeg dvorišta (atrijuma) sa
+arkadama.\footnote{Prvu verziju modela izradio je Marko
 Dabrović, a kasnije su ga preradili drugi autori, među njima kompanija Crytek:
-\url{https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Sponza}.}), dve kartice sličnog ranga
-(Tabela~\ref{tab:gpus}) i difuzno globalno osvetljenje. Kvalitet se meri prema slici koju daje praćenje
+\url{https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Sponza}.} Kvalitet se meri prema slici koju daje praćenje
 putanja.
 
 \begin{figure}[bp]
