@@ -19,7 +19,7 @@ na kraju (Odeljak~\ref{sec:odgovori}).
       \rcPsnrGain{}~dB, a produžava vreme za \rcGpuPct\% (Odeljak~\ref{sec:raycount}). Praćenje u polovini
       rezolucije daje gotovo istu sliku za znatno manje vremena (Odeljak~\ref{sec:halfres}).
 \item Prostorni filtar za uklanjanje šuma ne popravlja mirnu sliku merljivo, ali smanjuje treperenje
-      između uzastopnih slika za \flickerPct\% (Odeljci~\ref{sec:denoise-eval} i \ref{sec:motion}).
+      između uzastopnih slika za \flickerPct\% u jednom merenju (Odeljak~\ref{sec:denoise-eval}).
 \item Praćenje zraka najviše popravlja sliku preko globalnog osvetljenja. Mera greške FLIP sa sva četiri
       efekta pada sa \qRasterFlip{} na \qAllRtFlip{} (Odeljak~\ref{sec:poredjenje}).
 \item Upit zraka u programu za senčenje povećava broj zauzetih registara sa 87 na 130, pa se umesto
@@ -277,7 +277,7 @@ RX 9070 XT jeftiniji je stohastički (isprekidana linija), a na RTX 5070 inline,
 \perfShadowInlineNV{}~ms (Tabela~\ref{tab:shadow-strategy}, Slika~\ref{fig:shadow-strategy}).
 
 \paragraph{Diskusija.} Stohastički postupak zamenjuje do deset zraka sa četiri, ali dodaje filtriranje.
-Vremena po prolazima pokazuju da se kartice ne razilaze u praćenju, nego u filtriranju. Prolaz
+Vremena po prolazima pokazuju da se kartice jedva razlikuju u praćenju. Prolaz
 \texttt{RTShadow}, koji bira svetla i prati zrake, traje \perfStochTraceAMD{}~ms na RX 9070 XT i
 \perfStochTraceNV{}~ms na RTX 5070, dakle praktično isto. Svi prolazi koji zatim uklanjaju šum i uvećavaju
 rezultat traju \perfStochFilterAMD{}~ms i \perfStochFilterNV{}~ms. Na RTX 5070 je samo filtriranje skuplje
@@ -285,9 +285,17 @@ od celog inline postupka (\perfShadowInlineNV{}~ms). Deo te cene nosi drugi, spe
 \perfStochSpecAMD{}~ms i \perfStochSpecNV{}~ms. I bez njega bi stohastički postupak na RTX 5070 trajao oko
 \perfStochNoSpecNV{}~ms (procena oduzimanjem, nije izmereno), pa bi inline i tada bio jeftiniji.
 
-Druga polovina objašnjenja je sam inline postupak, koji na RX 9070 XT traje
-\perfShadowInlineAMD{}~ms, a na RTX 5070 \perfShadowInlineNV{}~ms. Na AMD kartici je dakle postupak koji se
-zamenjuje skuplji, a filtriranje koje se dodaje jeftinije, pa se zamena isplati. Sporiji obilazak na
+Praćenje i filtriranje zajedno ipak traju više nego što postupak košta, jer on uz to uklanja deo posla iz
+\texttt{rt-off}. Prolazi koji crtaju mape senki nestaju i vraćaju \perfStochMapsAMD{}~ms na RX 9070 XT i
+\perfStochMapsNV{}~ms na RTX 5070, a \texttt{Forward} se skraćuje za \perfStochFwdSavedAMD{} i
+\perfStochFwdSavedNV{}~ms. Od \perfStochCardGap{}~ms kojima se cene stohastičkog postupka razlikuju po
+karticama, filtriranje objašnjava \perfStochGapFilter{}~ms, a veća ušteda na AMD kartici
+\perfStochGapRemoved{}~ms. Ostatak su praćenje i manje promene drugih prolaza.
+
+Koji postupak pobeđuje na jednoj kartici zavisi i od cene samog inline postupka,
+\perfShadowInlineAMD{}~ms na RX 9070 XT i \perfShadowInlineNV{}~ms na RTX 5070. Mape senki na to ne utiču,
+jer ih uklanjaju oba postupka. Na AMD kartici je postupak koji se zamenjuje skuplji, a filtriranje koje se
+dodaje jeftinije, pa se zamena isplati. Sporiji obilazak na
 AMD kartici (Odeljak~\ref{sec:accel-pregled}) mogao bi da doprinese skupljem inline postupku, ali to nije
 izmereno: \texttt{Forward} meša praćenje sa senčenjem, a \texttt{RTShadow} praćenje sa izborom svetla.
 Praktična posledica je da mašina koja ima samo jedan od dva postupka na jednoj od ove dve kartice ne koristi
@@ -425,7 +433,7 @@ Tabele~\ref{tab:metrics}, pa tabela pokazuje da filtar na mirnoj slici ne pravi 
 \paragraph{Rezultat.} Na mirnoj slici prostorni filtar menja PSNR, SSIM i FLIP manje nego što iznosi
 ponovljivost merenja (Tabela~\ref{tab:denoise-eval}). Razlika se vidi kroz vreme. Na istom mirnom pogledu
 uzastopne slike se bez filtra razlikuju za \flickerOff{}, a sa filtrom za \flickerOn{} (koren srednje
-kvadratne razlike). To je \flickerPct\% manje treperenja.
+kvadratne razlike, u nivoima od 255). To je \flickerPct\% manje treperenja.
 
 Taj broj zavisi od jednog detalja postupka. Ako se temporalna istorija ne obriše pre snimanja, u slučaju
 bez filtra ostaje šum nakupljen dok su se resursi učitavali. Prividno smanjenje tada raste na blizu 40\%,
@@ -469,7 +477,7 @@ vremenu sa sva tri uključena. Dole je referenca dobijena praćenjem putanja.}
 
 Praktična posledica je redosled ulaganja. Kada je temporalna akumulacija već uključena, novo vreme za
 rekonstrukciju prvo treba dati njoj, a tek onda prostornom filtru. Prostorni filtar se ipak zadržava za
-globalno osvetljenje, jer smanjuje treperenje.
+globalno osvetljenje, jer je u tom merenju smanjio treperenje.
 
 \paragraph{Cena.} Tri iteracije filtra za globalno osvetljenje (\texttt{GIDenoise}) traju \perfDenoiseAMD{}~ms
 na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070 (Tabela~\ref{tab:pass-cost}), od frejma koji traje
@@ -506,8 +514,9 @@ uzroka. Za to su potrebni hardverski brojači koje ovaj rad ne meri. Praktičan 
 opravdana brojem registara nije sama po sebi ubrzanje i da se mora izmeriti na svakoj kartici.
 
 \paragraph{Ograničenja.} Mereno je jedno gledište, jedna kartica i dva zraka po pikselu. Mera treperenja
-beleži samo šum nepomične kamere. Kretanje meri Odeljak~\ref{sec:motion}, ali on menja efekat, a ne
-filtar, pa pokazuje šta postiže ceo postupak rekonstrukcije, a ne šta mu dodaje prostorni filtar.
+beleži samo šum nepomične kamere, i to iz jednog para slika sa filtrom i jednog bez njega, bez praga
+ponovljivosti. Kretanje meri Odeljak~\ref{sec:motion}, ali on menja efekat, a ne filtar, pa ne pokazuje šta
+dodaje prostorni filtar.
 
 \section{Praćenje zraka naspram postupaka u prostoru ekrana}
 \label{sec:poredjenje}
@@ -578,8 +587,9 @@ baklje, a tri reflektora kroz prozore su isključena. Poređenje je pošteno, je
 ekspoziciju, ali veličina dobitka zavisi od nje. Na gledištu atrijuma dobitak od rasterizacije do sva
 četiri efekta iznosi \exLiftAll{}~dB preko celog frejma, a \exLiftLit{}~dB na najsvetlijih
 \exLitShare\% piksela (izbor piksela pravi se na referenci, ne na postupku koji se ocenjuje).
-Rasterizacija se pri tome menja sa \exRasterAll{} na \exRasterLit{}~dB, a rezultat praćenja zraka jedva se
-menja. Rasterizacija je skoro tačna tamo gde svetlost stiže direktno i zaostaje tamo gde ne stiže. Upravo u
+Dobitak se smanjuje sa obe strane, najviše zato što se rasterizacija popravlja: ona raste sa
+\exRasterAll{} na \exRasterLit{}~dB, a slika sa sva četiri efekta pada sa \exAllRtAll{} na
+\exAllRtLit{}~dB. Rasterizacija je skoro tačna tamo gde svetlost stiže direktno i zaostaje tamo gde ne stiže. Upravo u
 tom delu slike četiri efekta treba da pomognu. Zbog toga bi svetlija scena dala manji broj u decibelima.
 
 \paragraph{Ambijentalna okluzija i refleksije.} Preko celog frejma SSAO i praćena ambijentalna okluzija,
@@ -700,9 +710,10 @@ nezavisnih mirnih slika, bez veze jedne sa drugom, pa greška prema njoj nema vr
 manu takvih poređenja navode i autori postupka k-DOP Clipping \cite{ikkala2024kdop}. Radovi o filtrima
 zato tačnost i vremensko ponašanje navode odvojeno.
 
-Ovde se zato koriste dve mere za vremensko ponašanje. \emph{tFLIP} meri koliko se postupak menja između
-uzastopnih slika, umanjeno za ono koliko se sama referenca menja u istom intervalu. Umanjenje je važno,
-jer se na ovoj ruti referenca menja za oko 0{,}09 FLIP između susednih slika. To je ista zamisao kao tLP
+Ovde se zato koriste dve mere za vremensko ponašanje. \emph{tFLIP} je apsolutna razlika dve promene: koliko
+se (po FLIP) slika postupka menja između uzastopnih slika i koliko se sama referenca menja u istom
+intervalu. Poređenje sa referencom je važno, jer se ona na ovoj ruti menja za oko 0{,}09 FLIP između
+susednih slika. To je ista zamisao kao tLP
 kod mreže TecoGAN \cite{chu2020tecogan}, sa FLIP umesto druge mere. \emph{Kašnjenje} poredi sliku u
 kretanju sa mirnom konvergiranom slikom istog renderera iz iste pozicije. Uz njih se navodi JOD mera
 ColorVideoVDP \cite{mantiuk2024cvvdp}, koja uzima u obzir osetljivost oka na kontrast kroz vreme.
@@ -716,15 +727,21 @@ ColorVideoVDP \cite{mantiuk2024cvvdp}, koja uzima u obzir osetljivost oka na kon
 \input{data/motion.tex}
 \end{table}
 
-\paragraph{Rezultat.} Potpuno rekonstruisane konfiguracije najstabilnije su, a sama rasterizacija najmanje
-(Tabela~\ref{tab:motion}). Najmanji tFLIP ima konfiguracija samo sa globalnim osvetljenjem (RT GI), a
-najbolju ocenu JOD konfiguracija sa sva četiri efekta, koja je i daleko tačnija u prostoru. Zajedno sa
-Odeljkom~\ref{sec:denoise-eval}, to govori da rekonstrukcija donosi stabilnost, a ne tačnost mirne slike.
+\paragraph{Rezultat.} Najmanji tFLIP imaju konfiguracija samo sa globalnim osvetljenjem (RT GI) i
+konfiguracija sa sva četiri efekta, koje su izjednačene, a najveći sama rasterizacija
+(Tabela~\ref{tab:motion}). Konfiguracija sa sva četiri efekta uz to ima najbolju ocenu JOD i daleko je
+najtačnija u prostoru.
 
 Kašnjenje duž rute prikazuje Tabela~\ref{tab:motion-probes} za prvi i poslednji postupak sa rang liste.
-Obrtanje smera je najteže kretanje. Brzina je na ruti skoro stalna, pa razlog nije brzina, nego promena
-znaka vektora brzine, poznat težak slučaj za odbacivanje stare slike. Tačka u kojoj kamera miruje ima
-vrednosti za red veličine manje i služi kao kontrola.
+Po kašnjenju je obrtanje smera najteže kretanje. Brzina je na ruti skoro stalna, pa razlog nije brzina,
+nego promena znaka vektora brzine, poznat težak slučaj za odbacivanje stare slike. Tačka u kojoj kamera
+miruje služi kao kontrola: kašnjenje je u njoj od četiri do dvanaest puta manje.
+
+Za tFLIP to ne važi. Rasterizacija ima najveći tFLIP pri bočnom kretanju, a konfiguracija sa sva četiri
+efekta na obrtanju ima manji tFLIP (\mAllRtRevTflip{}) nego u mirovanju (\mAllRtStillTflip{}). Na toj tački
+se promena njene slike i promena reference gotovo poklapaju, iako je tu njen FLIP najgori na ruti
+(\mAllRtRevFlip{}), a JOD samo \mAllRtRevJod{}. Poređenje između tačaka je uslovno, jer svaka gleda drugi
+sadržaj, ali dobro pokazuje da se tFLIP ne sme čitati sam.
 
 \begin{table}[tbp]
 \caption[Stabilnost i kašnjenje po tački rute]{Iste dve vremenske mere po tački rute, za prvi i poslednji
@@ -735,8 +752,6 @@ postupak sa rang liste. Vrednosti se ne porede po kolonama, jer svaka tačka gle
 \end{table}
 
 \paragraph{Ograničenja.} Brojevi različitih tačaka rute ne porede se, jer svaka gleda drugi deo scene.
-Od tri tačke u kojima se kamera kreće, sama rasterizacija ima najbolji FLIP po slici baš na tački
-obrtanja, gde je i kašnjenje najveće.
 Kašnjenje se može svesti na nulu tako što se pokvari mirna slika, pa se ne sme koristiti kao cilj
 optimizacije. Njegova skala zavisi od postupka snimanja, koji je tokom rada ispravljan, pa se navode samo
 vrednosti iz sadašnjih merenja. Pragovi ponovljivosti za mere kretanja nisu mereni
@@ -744,12 +759,14 @@ vrednosti iz sadašnjih merenja. Pragovi ponovljivosti za mere kretanja nisu mer
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Svaka mera koja ocenjuje koliko se slika malo menja daje
 prednost zamućenom rezultatu, jer je zamućenje najjeftiniji način da uzastopne slike liče. tFLIP to
-ublažava, ali ne uklanja: oduzima kretanje scene, a ne zamućenje postupka. To se ovde i desilo. Dva
+ublažava, ali ne uklanja. Zamućenje ga smanjuje samo dok se slika postupka menja više od reference; potpuno
+zamrznuta slika dobila bi oko 0{,}09, mnogo gore od rasterizacije (0{,}0205). Dva
 postupka za senke (Odeljak~\ref{sec:analiza-shadow-strategy}) imaju na ovoj ruti isti FLIP,
 \mRtShadowFlip{} (inline) i \mMegalightsFlip{} (stohastički), a tFLIP ih jasno razdvaja,
 \mRtShadowTflip{} prema \mMegalightsTflip{}, u korist stohastičkog. Upravo stohastički postupak razmazuje
-sliku pri kretanju kamere, što je deo razloga zašto nije podrazumevan (Odeljak~\ref{sec:senke}). Čitan
-sam, tFLIP bi ga preporučio. Zato se svaka vremenska mera ovde navodi uz prostornu i nijedna nije cilj
+sliku pri kretanju kamere, što je deo razloga zašto nije podrazumevan (Odeljak~\ref{sec:senke}). Sačuvani
+podaci nemaju znak razlike, pa se ne može reći da li mu je nizak tFLIP doneo upravo to. Čitan sam, tFLIP bi
+ga ipak preporučio. Zato se svaka vremenska mera ovde navodi uz prostornu i nijedna nije cilj
 optimizacije.
 
 \section{Odgovori na istraživačka pitanja i preporuke}
@@ -764,8 +781,8 @@ Ovde su na jednom mestu sakupljeni odgovori na pitanja iz uvodne glave.
 \item \textbf{Broj zraka.} Osam zraka umesto jednog popravlja PSNR za \rcPsnrGain{}~dB i produžava vreme
 za \rcGpuPct\%. Po kvalitetu i vremenu dovoljan je jedan do dva zraka po pikselu
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} Prostorni filtar smanjuje treperenje za \flickerPct\%, a mirnu sliku ne
-menja merljivo. Filtar globalnog osvetljenja traje oko trećine milisekunde. Na refleksijama ne pomaže i isključen je
+\item \textbf{Uklanjanje šuma.} U jednom merenju prostorni filtar je smanjio treperenje za
+\flickerPct\%, a mirnu sliku ne menja merljivo. Filtar globalnog osvetljenja traje oko trećine milisekunde. Na refleksijama ne pomaže i isključen je
 (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija produžava frejm za \hrDeltaPct\%, a razlika u kvalitetu
 krajnje slike manja je od praga. Gubi se deo detalja samo u sirovom signalu (Odeljak~\ref{sec:halfres}).
@@ -793,8 +810,9 @@ registara.
 \item Uz svaku meru stabilnosti navesti i meru tačnosti, da zamućenje ne prođe kao poboljšanje.
 \end{itemize}
 
-\paragraph{Pretnje valjanosti.} Zaključci se oslanjaju na jednu zatvorenu scenu (Sponza) sa slabim
-indirektnim osvetljenjem, dve kartice sličnog ranga, po jednu verziju drajvera i jednu mašinu za
+\paragraph{Pretnje valjanosti.} Zaključci se oslanjaju na jednu zatvorenu scenu (Sponza) sa mnogo površina
+do kojih direktno svetlo ne stiže, što dobitak od globalnog osvetljenja čini većim nego u svetlijoj sceni,
+zatim na dve kartice sličnog ranga, po jednu verziju drajvera i jednu mašinu za
 iscrtavanje. Referentne slike daje sopstveni program za praćenje putanja. Broj zraka, filtar i polovina
 rezolucije mereni su na jednom gledištu i jednoj kartici, a vremena po broju zraka i po rezoluciji po jednim
 pokretanjem. Druga scena, drugi hardver ili posebna protočna obrada za praćenje zraka umesto upita
