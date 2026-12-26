@@ -1,9 +1,10 @@
 # Master rad: outline and working notes
 
-**Working title (EN):** Real-Time Hybrid Ray Tracing in a Custom Vulkan Engine:
-Inline Ray-Query Shadows, Ambient Occlusion, Reflections and Global Illumination with SVGF Denoising
+**Title (EN):** Real-Time Hybrid Lighting Using Ray Tracing
 
-**Radni naslov (SR):** *(prevod na kraju; vidi [glossary.md](glossary.md))*
+**Naslov (SR):** Hibridno osvetljenje u realnom vremenu primenom praćenja zraka
+
+(both from `\title` in [latex/main.tex](latex/main.tex), matching the topic-application form)
 
 **Candidate:** Vuk Đorđević, 2024/3102 · Master, ETF, Univerzitet u Beogradu
 **Mentor:** prof. dr Dražen Drašković
@@ -34,13 +35,13 @@ Inline Ray-Query Shadows, Ambient Occlusion, Reflections and Global Illumination
 
 | # | Chapter (mandated) | Absorbs (Vuk's sections) | File |
 |---|---|---|---|
-| 1 | **Uvod** (problem + why it matters) | §1 Uvod i motivacija | [01-uvod.md](01-uvod.md) |
-| 2 | **Pregled postojećih rešenja/tehnologija** | §2 Teorijska osnova + related work | [02-pregled.md](02-pregled.md) |
-| 3 | **Opis implementacije** | §3 Arhitektura + §4 Četiri efekta + §5 Denoising | [03-implementacija.md](03-implementacija.md) |
-| 4 | **Analiza** (compare vs existing) | §6 Evaluacija | [04-analiza.md](04-analiza.md) |
-| 5 | **Zaključak** (done + future) | §7 Zaključak i budući rad | [05-zakljucak.md](05-zakljucak.md) |
+| 1 | **Uvod** (problem + why it matters) | §1 Uvod i motivacija | [01-uvod.tex](latex/chapters/01-uvod.tex) |
+| 2 | **Pregled postojećih rešenja/tehnologija** | §2 Teorijska osnova + related work | [02-pregled.tex](latex/chapters/02-pregled.tex) |
+| 3 | **Opis implementacije** | §3 Arhitektura + §4 Četiri efekta + §5 Denoising | [03-implementacija.tex](latex/chapters/03-implementacija.tex) |
+| 4 | **Analiza** (compare vs existing) | §6 Evaluacija | [04-analiza.tex](latex/chapters/04-analiza.tex) |
+| 5 | **Zaključak** (done + future) | §7 Zaključak i budući rad | [05-zakljucak.tex](latex/chapters/05-zakljucak.tex) |
 
-References: [literatura.md](literatura.md).
+References: [99-literatura.tex](latex/chapters/99-literatura.tex); working notes in [literatura.md](literatura.md).
 
 ## PPK vodič (applied, from `PPK_kako_napisati_diplomski_rad`)
 
@@ -50,19 +51,19 @@ rešenja / dobijenih rezultata), so the frame is compliant as-is.
 
 Full document order (PPK slide 8), front + back matter around the 5 chapters:
 
-1. Naslovna strana ([00-naslovna.md](00-naslovna.md)), sans-serif, prescribed sizes
+1. Naslovna strana ([main.tex](latex/main.tex), [etf.cls](latex/etf.cls)), sans-serif, prescribed sizes
 2. Izjava zahvalnosti (optional, 1 page)
-3. Sažetak + ključne reči ([00-sazetak.md](00-sazetak.md))
+3. Sažetak + ključne reči ([main.tex](latex/main.tex))
 4. Sadržaj (auto-generated, heading depth ≤ 3)
 5. Spiskovi: slika / tabela / skraćenica
 6. Ch1-5
-7. Literatura ([literatura.md](literatura.md))
+7. Literatura ([99-literatura.tex](latex/chapters/99-literatura.tex))
 8. Prilozi (optional)
 
 **Length targets (PPK):** Uvod 1-1.5 str; centralni deo (Ch2-4) 30-50 str; Zaključak 1-1.5 str.
 Uvod ends with the chapter-roadmap paragraph; Zaključak opens with a recap of the zadatak goals.
 
-**Final-document formatting** (applies to the LaTeX/Word output, not this markdown): A4; margins
+**Final-document formatting** (applies to the LaTeX output): A4; margins
 20 mm (or 30 mm top/bottom); body serif (antikva) 12 pt, justified, 1.0 spacing; chapter titles and
 subtitles bold; every chapter starts on a new page and opens with a paragraph describing it;
 paragraphs 3+ sentences; pages numbered arabic bottom-right from Uvod (front matter roman or
@@ -72,9 +73,10 @@ unnumbered); title page is the sole sans-serif page.
 referenced and explained in text; literature-sourced ones carry a reference. Keep the Spiskovi lists
 in sync.
 
-**References:** reformat [literatura.md](literatura.md) to the ETF style (Prezime Ime, "Naslov:
-podnaslov," izdanje, izdavač, mesto, godina; journals add vol/issue/pp; web adds URL + access date),
-ordered by citation order.
+**References:** [99-literatura.tex](latex/chapters/99-literatura.tex) is the only bibliography
+(hand-formatted `thebibliography`, no BibTeX), in the ETF style (Prezime Ime, "Naslov: podnaslov,"
+izdanje, izdavač, mesto, godina; journals add vol/issue/pp; web adds URL + access date), ordered by
+citation order.
 
 ## Status
 
