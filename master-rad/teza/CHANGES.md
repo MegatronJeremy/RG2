@@ -161,3 +161,11 @@ Natpisi tabela imaju razmak iznad tabele.
 - Ispravljeno: stohastičke senke prate četiri zraka po pikselu, ne jedan (engine `b253f916`, `render.shadows.rays`).
 - Dodato: poređenje sa objavljenim merenjima (Control, PICA PICA), pretnja validnosti za upit zraka na AMD (Evolve, AMD), ograničenja po pitanju.
 - Engleski original ove dve tvrdnje nije menjan.
+
+## Glava 5, odeljci 5.5 do 5.8 i prilozi (samo srpsko izdanje)
+
+- Napisani iznova sa rezultatom, diskusijom i ograničenjima. Novi odeljak 5.8: odgovori na pet istraživačkih pitanja, preporuke i pretnje valjanosti.
+- Ispravljeno: odmotavanje petlje à-trous. Mašina petlju ostavlja neodmotanu da bi trošila manje registara (tekst je tvrdio suprotno).
+- Ublaženo: kod filtra na refleksijama samo je promena SSIM veća od praga ponovljivosti; FLIP i PSNR su unutar njega.
+- Uklonjena tvrdnja da je redosled tFLIP po postupcima predvideo proksi treperenja (proksi je meren samo sa filtrom i bez njega).
+- Dodato poređenje cene filtra sa objavljenim (SVGF, NRD).

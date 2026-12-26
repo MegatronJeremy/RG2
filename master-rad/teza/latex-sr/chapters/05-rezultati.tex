@@ -6,7 +6,8 @@ diskusija i na kraju ograničenja, odnosno šta merenje ne pokazuje. Svi brojevi
 pokretanja. Kvalitet slike na dve kartice praktično je isti (Prilog~\ref{sec:cross-vendor-quality}), pa se
 poređenje kartica uglavnom odnosi na vreme.
 
-Glava je duga, pa su glavni nalazi prvo sakupljeni ovde.
+Glava je duga, pa su glavni nalazi prvo sakupljeni ovde. Odgovori na istraživačka pitanja i preporuke su
+na kraju (Odeljak~\ref{sec:odgovori}).
 
 \begin{itemize}
 \item Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
@@ -70,7 +71,7 @@ isključen (Odeljak~\ref{sec:denoise-eval}).}
 \begin{axis}[width=0.88\textwidth, height=6.4cm,
   xlabel={konfiguracija}, ylabel={ukupno vreme (ms)},
   xtick={0,1,2,3,4},
-  xticklabels={\texttt{rt-off},\texttt{shadows},\texttt{+ao},\texttt{+refl},\texttt{+gi}},
+  xticklabels={\texttt{rt-off},\texttt{+shadows},\texttt{+ao},\texttt{+refl},\texttt{+gi}},
   ymin=0, grid=major, grid style={black!12},
   tick label style={font=\small}, label style={font=\small},
   legend style={at={(0.02,0.98)}, anchor=north west, font=\small, draw=black!30}]
@@ -136,7 +137,7 @@ razlog je to što testna scena traži malo posla za rasterizaciju, dok igra ima 
 efekata. Demonstracija PICA PICA prati refleksije u polovini rezolucije i zatim ih rekonstruiše
 \cite{barrebrisebois2019hybrid}. Ova mašina ih prati u punoj rezoluciji, pa je to mogući pravac uštede.
 
-Cenu senki daju samo cele konfiguracije. Od \texttt{rt-off} do \texttt{shadows} na RX 9070 XT prolaz
+Cenu senki daju samo cele konfiguracije. Od \texttt{rt-off} do \texttt{+shadows} na RX 9070 XT prolaz
 \texttt{Forward} raste za \perfFwdGrowAMD{}~ms, a prolazi koji crtaju mape senki nestaju i vraćaju
 \perfShadowMapsAMD{}~ms. Ostaje \perfPassNetAMD{}~ms, dok je razlika celih frejmova
 \perfEffShadowsAMD{}~ms. Preostalih \perfPassResidAMD{}~ms potiče od manjih promena ostalih prolaza i od
@@ -386,152 +387,136 @@ mestima. Zaključak važi za difuzne efekte, koji se sporo menjaju preko površi
 polovina rezolucije bi uništila upravo oštre detalje zbog kojih ti efekti postoje, pa se oni ne prate u
 polovini rezolucije (Odeljak~\ref{sec:rendergraph}).
 
-\section{Evaluacija denoisera (SVGF)}
+\section{Šta donosi uklanjanje šuma}
 \label{sec:denoise-eval}
 
-Sopstveni doprinos SVGF prostornog denoisera izoluje se dr\v{z}anjem temporalne akumulacije konstantnom
-(uklju\v{c}ene u oba stanja, stabilizovano preko 90 frejmova) i ocenjivanjem ulaza sa \v{s}umom naspram denoisiranog
-rezultata naspram path-traced reference, pri fiksna 2 zraka po pikselu, RX 9070 XT.
+Ovaj odeljak odgovara na pitanje šta filtar za uklanjanje šuma \mbox{(eng. denoiser)} donosi i koliko
+košta. Ovde se meri njegov prostorni deo, filtar SVGF sa tri iteracije à-trous \cite{schied2017svgf}.
+Temporalna akumulacija, to jest spajanje sa prethodnim slikama, uključena je u oba slučaja. Slika se
+beleži posle 90 frejmova, sa dva zraka po pikselu, na kartici RX 9070 XT, i poredi sa slikom koju daje
+praćenje putanja.
 
 \begin{table}[htb]
 \centering
-\caption[Doprinos SVGF denoisera na mirnom frejmu]{Doprinos SVGF denoisera naspram
-path-traced reference (2 zraka/piksel, temporalno razre\v{s}avanje uklju\v{c}eno u oba slu\v{c}aja). Dva reda se razlikuju
-za manje od rasipanja ovih metrika izme\dj{}u pokretanja, pa ova tabela pokazuje da filter ne pravi \emph{nikakvu
-merljivu razliku} na stabilizovanom mirnom frejmu, a ne da ga pogor\v{s}ava.}
+\caption[Doprinos filtra SVGF na mirnoj slici]{Doprinos prostornog filtra SVGF na mirnoj slici (2 zraka po
+pikselu, temporalna akumulacija uključena u oba slučaja). Razlike među redovima manje su od pragova iz
+Tabele~\ref{tab:metrics}, pa tabela pokazuje da filtar na mirnoj slici ne pravi merljivu razliku.}
 \label{tab:denoise-eval}
 \input{data/denoise-eval.tex}
 \end{table}
 
-Sa ve\'c aktivnom temporalnom akumulacijom, prostorni SVGF prolaz menja stati\v{c}ke metrike iz
-Tabele~\ref{tab:denoise-eval}
-(PSNR, SSIM, FLIP) za manje od \v{s}uma merenja, daleko unutar pragova iz
-Tabele~\ref{tab:metrics}. Slika~\ref{fig:denoise-compare} pokazuje \v{s}ta ceo lanac rekonstrukcije
-radi istom frejmu. Temporalna istorija radi u su\v{s}tini svu
-vidljivu konvergenciju na ovom stabilizovanom frejmu, a doprinos samog filtera pokazuje se u temporalnoj stabilnosti.
+\paragraph{Rezultat.} Na mirnoj slici prostorni filtar menja PSNR, SSIM i FLIP manje nego što iznosi
+ponovljivost merenja (Tabela~\ref{tab:denoise-eval}). Razlika se vidi kroz vreme. Na istom mirnom pogledu
+uzastopne slike se bez filtra razlikuju za \flickerOff{}, a sa filtrom za \flickerOn{} (koren srednje
+kvadratne razlike). To je \flickerPct\% manje treperenja.
 
-RMS delta izme\dj{}u frejmova na istom mirnom pogledu (frejm $N$ naspram $N{+}1$ u
-stabilnom stanju, proksi treperenja pri statičnoj kameri, a ne kretanje) pada sa \flickerOff{} sa
-isklju\v{c}enim denoiserom na \flickerOn{} sa uklju\v{c}enim, smanjenje od \flickerPct\%. Taj proksi je jedini
-broj stabilnosti specifi\v{c}an za denoiser ovde, i verovatno potcenjuje filter, jer stati\v{c}na kamera
-ne mo\v{z}e da optereti temporalni. Odeljak~\ref{sec:motion} meri stabilnost kako treba pod kretanjem,
-ali varira tehniku, a ne filter, pa ograni\v{c}ava ono \v{s}to ceo lanac rekonstrukcije
-posti\v{z}e, a ne ono \v{s}to ovaj prolaz doprinosi.
-
-Smanjenje treperenja je osetljivo na
-jedan detalj protokola. Ako se temporalna istorija ne o\v{c}isti pre uzorkovanja, slu\v{c}aju bez filtera
-se pripisuje \v{s}um nakupljen dok su se resursi jo\v{s} u\v{c}itavali, \v{s}to napuhuje prividno
-smanjenje na blizu 40\%, pa snimci sa tim \v{c}i\v{s}\'cenjem i bez njega nisu uporedivi.
-
-GPU cena denoisera \v{c}ita se iz njegovih sopstvenih timestamp opsega, a ne iz A/B celog frejma.
-Tri
-\texttt{GIDenoise} à-trous iteracije ukupno ko\v{s}taju \perfDenoiseAMD{} ms na 9070 XT i
-\perfDenoiseNV{} ms na 5070 (Tabela~\ref{tab:pass-cost}), naspram bud\v{z}eta celog frejma blizu devet
-milisekundi. Jeftine su delom jer rade u polovini rezolucije. Uklju\v{c}ivanje i isklju\v{c}ivanje denoisera
-u sweep-u broja zraka pomera ukupno vreme celog frejma za 0{,}16 ms (3{,}69 na 3{,}85 ms). To je jedan par
-pokretanja sa ranije revizije engine-a od vremena po opsezima, pa se navode opsezi.
-
-Debug prikazi 6 i 7 izoluju filter od svega ostalog na slici, prikazuju\'ci bafer GI iradijanse u polovini rezolucije kakav ostaje posle pra\'cenja i posle temporalne akumulacije plus à-trous, pre nego \v{s}to se
-bilo koji upsample-uje ili kompozituje (Slika~\ref{fig:gi-denoise-ab}). Visokofrekventna energija definisana
-u Odeljku~\ref{sec:raycount} pada sa \hfGiRaw{} na \hfGiDenoised{} izme\dj{}u ta dva, oko 96\% od
-nje, dok srednji nivo raste jer filter popunjava piksele gde je svaki zrak slu\v{c}ajno
-promašio.
-
-Dakle filter skoro potpuno transformi\v{s}e me\dj{}ubafer, a ipak je kona\v{c}na slika
-nepromenjena u okviru \v{s}uma merenja. Pipeline nizvodno upija taj posao: bafer se
-upsample-uje iz polovine rezolucije, mno\v{z}i albedom povr\v{s}ine, dodaje direktnom osvetljenju koje mu dominira,
-pa prolazi kroz temporalno razre\v{s}avanje koje je samo jak niskopropusni filter u vremenu. Pri dva zraka po pikselu sa
-ve\'c aktivnom temporalnom akumulacijom, prostorni à-trous je skoro suvi\v{s}an za globalno
-osvetljenje i gori nego suvi\v{s}an za refleksije. Zbog toga se za prvo zadr\v{z}ava na tri iteracije,
-a za drugo isklju\v{c}uje, umesto da se primeni uniformno. Rezultat tako\dj e govori u prilog tome da se
-bud\v{z}et rekonstrukcije prvo tro\v{s}i na temporalnoj, pa tek onda na prostornoj strani.
-
-\paragraph{Isti filter \v{s}teti refleksijama.} Isti à-trous radi na signalu refleksija
-i tamo se pokazao neto negativnim, zbog \v{c}ega je sada podrazumevano isklju\v{c}en. Njegovo isklju\v{c}ivanje
-pobolj\v{s}alo je svaku prostornu metriku odjednom, FLIP 0{,}1742 naspram 0{,}1746, PSNR 21{,}75 naspram 21{,}70, SSIM
-0{,}6473 naspram 0{,}6419. To \v{s}to se sve tri pomeraju u istom smeru razlikuje ovo od name\v{s}tanja metrika,
-jer je potpis puko uklanjanja zamu\'cenja to da se FLIP i PSNR pobolj\v{s}avaju dok SSIM pada.
-
-Strukturni razlog je to \v{s}to filter vode normala i dubina povr\v{s}ine koja prima, \v{s}to je ispravno
-za difuzno prikupljanje, a pogre\v{s}no za refleksije. Reflektovana radijansa zavisi od pogleda, pa su na
-ravnoj reflektuju\'coj povr\v{s}ini ti vodi\v{c}i konstantni i jezgro se \v{s}iroko otvara upravo tamo gde reflektovani
-detalj \v{z}ivi.
-
-Lanac je radio u punoj rezoluciji bez upsample-a posle sebe, pa njegovo uklanjanje izbacuje
-lanac prolaza u punoj rezoluciji iz cene refleksija u
-Tabeli~\ref{tab:cena}. Jezgro vo\dj eno hrapavo\v{s}\'cu ostaje strukturno ispravno re\v{s}enje, iako sada
-mora da pobedi isklju\v{c}eno filtriranje, a ne tri iteracije.
-
-\paragraph{Cena filtera nije ista kod oba proizvo\dj a\v{c}a.} Odmotavanje spoljne petlje à-trous, u\v{c}injeno da bi se
-smanjio pritisak na registre \v{s}ejdera (Prilog~\ref{sec:occupancy}), isplatilo se asimetri\v{c}no. Na RTX
-5070 je svaki korak postao br\v{z}i, dok je na RX 9070 XT bilo pribli\v{z}no nule na lancima GI i AO u polovini rezolucije
-(prva iteracija sporija, poslednja br\v{z}a), a isplatilo se samo na lancima u punoj rezoluciji.
-Tabela po prolazima pokazuje ostatak: AMD lanac denoisa je optere\'cen na po\v{c}etku (\texttt{GIDenoise0}
-\perfGiDenoiseFirstAMD{} ms pada na \perfGiDenoiseLastAMD{} ms pri \texttt{GIDenoise2}), dok se NVIDIA obr\'ce (\perfGiDenoiseFirstNV{} ms raste na
-\perfGiDenoiseLastNV{} ms).
-
-To je ista asimetrija zavisna od rezolucije izolovana u Odeljku~\ref{sec:cena}, vi\dj ena
-s druge strane, a lokalnost naspram zauzetosti pri u\v{z}em koraku o\v{c}igledan je pravac za ispitivanje. Kao
-tamo, timestampovi je ne mogu razdvojiti od alternativa, a za to su potrebni brojači memorije
-koje ovaj rad ne meri. Ono \v{s}to brojevi utvr\dj uju je prakti\v{c}na poenta: optimizacija \v{s}ejdera
-opravdana brojem registara nije automatski dobitak i mora se meriti po proizvo\dj a\v{c}u kao sve ostalo u ovoj glavi.
+Taj broj zavisi od jednog detalja postupka. Ako se temporalna istorija ne obriše pre snimanja, u slučaju
+bez filtra ostaje šum nakupljen dok su se resursi učitavali. Prividno smanjenje tada raste na blizu 40\%,
+pa se merenja sa brisanjem istorije i bez njega ne mogu porediti.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
-\caption[GI iradijansa pre i posle rekonstrukcije]{GI iradijansa u polovini rezolucije pre (levo) i posle (desno) temporalne akumulacije i
-a-trous filtera, pre upsample-a i kompozicije (\texttt{render.debugview} 6 i 7). Levo je
-zrnasti signal od dva zraka, desno isti bafer posle rekonstrukcije.}
+\caption[Globalno osvetljenje pre i posle filtriranja]{Indirektno osvetljenje u polovini rezolucije posle
+praćenja zraka (levo) i posle temporalne akumulacije i filtra à-trous (desno), pre uvećanja i spajanja sa
+ostatkom slike (\texttt{render.debugview} 6 i 7). Levo je zrnast signal od dva zraka, a desno isti
+sadržaj posle filtriranja.}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
+\paragraph{Diskusija.} Filtar ipak radi mnogo na samom signalu (Slika~\ref{fig:gi-denoise-ab}). Mera
+hrapavosti iz Odeljka~\ref{sec:raycount} pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%, a srednja
+vrednost raste jer filtar popunjava piksele u kojima je svaki zrak slučajno promašio. Na krajnjoj slici to
+se ipak ne vidi. Signal se uveća na punu rezoluciju, pomnoži bojom površine i doda direktnom osvetljenju,
+koje je mnogo jače. Zatim prolazi kroz temporalnu akumulaciju, koja sama umekšava šum kroz vreme.
+Slika~\ref{fig:denoise-compare} pokazuje šta ceo postupak rekonstrukcije radi na istoj slici: gornja i
+srednja slika razlikuju se jasno, a doprinos samog prostornog filtra u toj razlici je mali.
+
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_noisy.png}
+\includegraphics[width=0.56\textwidth]{figures/denoise_compare_noisy.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_denoised.png}
+\includegraphics[width=0.56\textwidth]{figures/denoise_compare_denoised.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_reference.png}
-\caption[Sirovi signal, rekonstrukcija i referenca]{Rekonstrukcija pri 2 zraka po pikselu: sirovi signal sa isklju\v{c}enim denoiserom, temporalnim razre\v{s}avanjem i TAA
-(gore), pun rezultat u realnom vremenu sa sva tri uklju\v{c}ena (sredina) i path-traced
-referenca (dole). Razlika od gornje do srednje je doprinos cele rekonstrukcije, dok je
-sopstveni doprinos denoisera izolovan metrikama u tekstu, gde se pokazuje prvenstveno u temporalnoj
-stabilnosti.}
+\includegraphics[width=0.56\textwidth]{figures/denoise_compare_reference.png}
+\caption[Sirov signal, rekonstrukcija i referenca]{Rekonstrukcija sa 2 zraka po pikselu. Gore je sirov
+signal, bez filtra, temporalne akumulacije i umekšavanja ivica (TAA). U sredini je rezultat u realnom
+vremenu sa sva tri uključena. Dole je referenca dobijena praćenjem putanja.}
 \label{fig:denoise-compare}
 \end{figure}
 
-\section{Poređenje sa postoje\'cim re\v{s}enjima}
+Praktična posledica je redosled ulaganja. Kada je temporalna akumulacija već uključena, novo vreme za
+rekonstrukciju prvo treba dati njoj, a tek onda prostornom filtru. Prostorni filtar se ipak zadržava za
+globalno osvetljenje, jer smanjuje treperenje.
+
+\paragraph{Cena.} Tri iteracije filtra za globalno osvetljenje (\texttt{GIDenoise}) traju \perfDenoiseAMD{}~ms
+na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070 (Tabela~\ref{tab:pass-cost}), od frejma koji traje
+nekoliko milisekundi. Jeftine su delom zato što rade u polovini rezolucije. Kada se filtar uključi ili
+isključi u merenju po broju zraka, vreme celog frejma se pomera za 0{,}16~ms (sa 3{,}69 na 3{,}85~ms). To je
+jedan par pokretanja sa starije verzije mašine nego vremena po prolazima, pa se navode vremena po
+prolazima. Poređenja radi, autori filtra SVGF navode 10~ms u rezoluciji $1920 \times 1080$ na starijoj
+kartici TITAN X \cite{schied2017svgf}. Biblioteka NRD kompanije NVIDIA za filtriranje difuznog i
+odraženog signala navodi 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
+Ti brojevi važe za druge scene i rezolucije i ne porede se neposredno. Pokazuju samo da je ovde
+upotrebljen mali filtar.
+
+\paragraph{Isti filtar ne pomaže refleksijama.} Isti filtar je probno radio i na refleksijama i tamo se
+pokazao štetnim, pa je sada podrazumevano isključen. Njegovim isključivanjem sve tri mere pomerile su se
+nabolje: FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419. Samo je
+promena SSIM veća od praga ponovljivosti, pa je zaključak da filtar na refleksijama ne donosi dobitak i
+da blago kvari strukturu slike. Razlog je u tome što filtar određuje koje susedne piksele sme da uprosečava
+na osnovu normale i dubine površine. Za difuzno osvetljenje to je ispravno. Odraz međutim zavisi od smera
+gledanja, pa na ravnoj sjajnoj površini normala i dubina ostaju iste, a filtar uprosečava upravo tamo gde
+odraz ima detalje. Filtar koji bi širinu prilagođavao hrapavosti površine bio bi ispravno rešenje, ali bi
+morao da bude bolji od potpunog isključivanja. Pošto je filtar radio u punoj rezoluciji, njegovo
+uklanjanje uklonilo je tri prolaza iz cene refleksija u Tabeli~\ref{tab:cena}.
+
+\paragraph{Cena filtra nije ista na obe kartice.} Filtar se sastoji od petlje po redovima jezgra, to jest
+skupa suseda koji se uprosečavaju. Ta petlja je ostavljena neodmotana, da bi program za senčenje tražio
+manje registara (Prilog~\ref{sec:occupancy}). Na RTX 5070 ta izmena ubrzala je svaku iteraciju. Na
+RX 9070 XT, u lancima globalnog osvetljenja i AO u polovini rezolucije, ukupan efekat bio je približno
+nula (prva iteracija sporija, poslednja brža), a dobitak je vidljiv samo na lancima u punoj rezoluciji.
+Na AMD kartici najskuplja je prva iteracija (\perfGiDenoiseFirstAMD{}~ms), a najjeftinija poslednja
+(\perfGiDenoiseLastAMD{}~ms). Na NVIDIA kartici je obrnuto (\perfGiDenoiseFirstNV{}~ms prema
+\perfGiDenoiseLastNV{}~ms). To je ista razlika zavisna od rezolucije kao u Odeljku~\ref{sec:cena}.
+Razlog bi mogao biti lokalnost pristupa memoriji, ali vremenske oznake to ne mogu da razdvoje od drugih
+uzroka. Za to su potrebni hardverski brojači koje ovaj rad ne meri. Praktičan zaključak je da izmena
+opravdana brojem registara nije sama po sebi ubrzanje i da se mora izmeriti na svakoj kartici.
+
+\paragraph{Ograničenja.} Mereno je jedno gledište, jedna kartica i dva zraka po pikselu. Mera treperenja
+beleži samo šum nepomične kamere. Kretanje meri Odeljak~\ref{sec:motion}, ali on menja efekat, a ne
+filtar, pa pokazuje šta postiže ceo postupak rekonstrukcije, a ne šta mu dodaje prostorni filtar.
+
+\section{Praćenje zraka naspram postupaka u prostoru ekrana}
 \label{sec:poredjenje}
 
-Engine implementira rasterske screen-space bazne linije za ambijentalnu okluziju i refleksije (SSAO, SSR;
-Odeljak~\ref{sec:efekti}), pa je poređenje sa re\v{s}enjima prikazanim u
-Glavi~\ref{ch:pregled} A/B na istoj sceni sa istom kamerom. Ono izla\v{z}e slu\v{c}ajeve s kojima screen-space metoda
-strukturno ne mo\v{z}e da izađe na kraj: okludere i reflektore koji su van ekrana ili
-skriveni iza bli\v{z}e geometrije (Slika~\ref{fig:rt-vs-ss}). Pozicioniranje naspram produkcijskih sistema (Lumen, RTXGI, ReSTIR) je
-kvalitativno: doprinos je integrisana, izmerena, otvoreno licencirana implementacija sa ray query-jem,
-a ne sistem koji nadma\v{s}uje produkcijsko re\v{s}enje za globalno osvetljenje.
+Ovaj odeljak odgovara na pitanje koliko praćenje zraka popravlja sliku u odnosu na jeftinije zamene.
+Mašina ima zamene u prostoru ekrana (eng. screen space) za ambijentalnu okluziju (SSAO), refleksije (SSR)
+i globalno osvetljenje (SSGI) (Odeljak~\ref{sec:efekti}). One koriste samo ono što je već na slici.
+Poređenje se radi na istoj sceni i sa istom kamerom. Sve ocene se računaju prema slici dobijenoj praćenjem
+putanja (Tabela~\ref{tab:quality}). Slika~\ref{fig:rt-vs-ss} pokazuje dve potpune konfiguracije jednu pored druge.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/rt_all.png}
-\caption[Screen-space naspram ray-traced konfiguracije]{Ista scena i kamera u dve kompletne
-konfiguracije: screen-space (levo: mapa senki, SSAO, SSR, SSGI) naspram ray-traced (desno: pra\'cene
-senke, RTAO, RT refleksije, RT GI). Senke prate ostatak jer screen-space nema parnjaka
-pra\'cenoj senci, pa je mapa ono \v{s}to ta porodica zaista koristi. To je ista podela koju koristi red
-\rqt{all-RT} Tabele~\ref{tab:quality}. Screen-space varijanta je svetlija jer ne
-mo\v{z}e da oduzme svetlost koja stiže iz geometrije van ekrana.}
+\caption[Sve zamene u prostoru ekrana naspram praćenja zraka]{Ista scena i kamera u dve potpune
+konfiguracije. Levo su zamene u prostoru ekrana (mapa senki, SSAO, SSR i SSGI), a desno praćenje zraka
+(senke, ambijentalna okluzija, refleksije i globalno osvetljenje). Senke nemaju pravu zamenu u prostoru
+ekrana, pa se levo koristi mapa senki. Leva slika je svetlija, jer ne može da oduzme svetlost koja dolazi
+od geometrije izvan slike.}
 \label{fig:rt-vs-ss}
 \end{figure}
 
 \begin{table}[tbp]
-\caption[Kvalitet svake tehnike naspram reference]{Kvalitet svake tehnike naspram path-traced reference (usrednjeno preko tri gledi\v{s}ta:
-atrijum, pod, galerija; RX 9070 XT). Ni\v{z}i FLIP i vi\v{s}i PSNR/SSIM su bolji.}
+\caption[Kvalitet svakog postupka naspram reference]{Kvalitet svakog postupka prema referenci dobijenoj
+praćenjem putanja, prosek tri gledišta (atrijum, pod, galerija; RX 9070 XT). Niži FLIP i viši PSNR i SSIM
+su bolji.}
 \label{tab:quality}
 \centering
 \input{data/quality.tex}
@@ -553,70 +538,77 @@ atrijum, pod, galerija; RX 9070 XT). Ni\v{z}i FLIP i vi\v{s}i PSNR/SSIM su bolji
         y error minus expr=\thisrow{flip}-\thisrow{lo}] {data/quality-spread.dat};
 \end{axis}
 \end{tikzpicture}
-\caption[FLIP po tehnici sa rasipanjem preko gledi\v{s}ta]{Isti podaci kao
-Tabela~\ref{tab:quality}, sa opsegom preko tri gledi\v{s}ta umesto samog proseka.
-Trake su varijacija sadr\v{z}aja, a ne gre\v{s}ka merenja: govore da kadriranje pomera ocenu vi\v{s}e nego
-ve\'cina ovih tehnika, pa dve preklopljene trake nisu dve nerazlu\v{c}ive
-tehnike. Ponovljivost je otprilike 0{,}0024 FLIP, daleko u\v{z}a od bilo koje ovde nacrtane trake, pa su
-razlike izme\dj{}u grupisanih ta\v{c}aka stvarne \v{c}ak i kad im se opsezi skoro potpuno preklapaju.
-Rasipanje je i samo deo rezultata: raster ide od \qRasterFlipLo{} do \qRasterFlipHi{}
-zavisno od kadriranja, dok RT GI ostaje u \qRtGiFlipLo{}--\qRtGiFlipHi{}. RT GI i all-RT su
-ta\v{c}niji u proseku i ujedna\v{c}eniji preko gledi\v{s}ta, dok je SSGI ta\v{c}niji od rastera a ipak se
-ra\v{s}iruje vi\v{s}e, \v{s}to sam prosek ne pokazuje.}
+\caption[FLIP po postupku sa rasponom preko gledišta]{Isti podaci kao u Tabeli~\ref{tab:quality}. Tačka je
+prosek, a traka raspon preko tri gledišta.}
 \label{fig:quality-spread}
 \end{figure}
 
-Naspram path-traced reference (Tabela~\ref{tab:quality}, sa rasipanjem po gledi\v{s}tu na
-Slici~\ref{fig:quality-spread}) globalno osvetljenje najvi\v{s}e doprinosi kvalitetu. Sam RT GI podi\v{z}e
-PSNR sa \qRasterPsnr{} (raster) na \qRtGiPsnr{} i smanjuje FLIP za vi\v{s}e od dve tre\'cine, a uklju\v{c}ivanje
-svih efekata dosti\v{z}e FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}, SSIM \qAllRtSsim{}, daleko najbli\v{z}e
-referenci.
+\paragraph{Rezultat.} Globalno osvetljenje zasnovano na praćenju zraka popravlja sliku najviše. Samo ono
+podiže PSNR sa \qRasterPsnr{}~dB (samo rasterizacija) na \qRtGiPsnr{}~dB i smanjuje FLIP za više od dve
+trećine. Sva četiri efekta zajedno daju FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}~dB i SSIM \qAllRtSsim{},
+daleko najbliže referenci. SSGI je između: njegov FLIP (\qSsgiFlip{}) mnogo je bolji nego kod parova za
+okluziju i refleksije, ali daleko od praćenja zraka (\qRtGiFlip{}). SSGI prikuplja odbijenu svetlost samo
+od geometrije na slici, a praćenje zraka i od one iza kamere i van slike.
 
-\paragraph{Gde je dobitak i \v{s}ta ekspozicija ima s tim.} Scena je tamna, po\v{s}to je
-\exDarkShare\% piksela reference ispod desetine pune luminanse, sa medijanom od
-\exMedianLuma{}. Razlog je to \v{s}to su sunce i \v{c}etiri baklje jedina uklju\v{c}ena svetla, a tri
-definisana reflektora kroz prozore Sponze su isklju\v{c}ena. To name\'ce prigovor da je dobitak dva renderovanja
-koja se sla\v{z}u oko tame. Referenca je path trace iste scene sa istom ekspozicijom, pa
-samo poređenje nije zahva\'ceno, ali \emph{veli\v{c}ina} dobitka jeste.
+Ocene zavise i od kadra. Na Slici~\ref{fig:quality-spread} rasterizacija ima FLIP od \qRasterFlipLo{} do
+\qRasterFlipHi{} zavisno od gledišta, a globalno osvetljenje praćenjem zraka samo od \qRtGiFlipLo{} do
+\qRtGiFlipHi{}. Preklopljene trake zato ne znače da se dva postupka ne mogu razlikovati. Traka pokazuje
+razliku sadržaja, a ne grešku merenja, koja je oko 0{,}0024 FLIP i mnogo je uža.
 
-Ponovno ocenjivanje gledi\v{s}ta atrijuma
-na sve svetlijim podskupovima reference menja dobitak od rastera do all-RT
-sa \exLiftAll{} dB preko celog frejma na \exLiftLit{} dB preko najsvetlijih \exLitShare\%. Maskiranje je na referenci, nikad na tehnici,
-\v{s}to bi dozvolilo tehnici da bira sebi povoljne piksele. Raster je
-ono \v{s}to se pomera: ide sa \exRasterAll{} dB na \exRasterLit{} dB kako se tamni pikseli odbacuju, dok
-se rezultat sa pra\'cenjem zraka jedva menja.
+\paragraph{Koliko dobitak zavisi od osvetljenosti.} Scena je tamna: \exDarkShare\% piksela reference ima
+luminansu ispod desetine pune vrednosti, sa medijanom \exMedianLuma{}. Uključeni su samo sunce i četiri
+baklje, a tri reflektora kroz prozore su isključena. Poređenje je pošteno, jer referenca ima istu
+ekspoziciju, ali veličina dobitka zavisi od nje. Na gledištu atrijuma dobitak od rasterizacije do sva
+četiri efekta iznosi \exLiftAll{}~dB preko celog frejma, a \exLiftLit{}~dB na najsvetlijih
+\exLitShare\% piksela (izbor piksela pravi se na referenci, ne na postupku koji se ocenjuje).
+Rasterizacija se pri tome menja sa \exRasterAll{} na \exRasterLit{}~dB, a rezultat praćenja zraka jedva se
+menja. Rasterizacija je skoro tačna tamo gde svetlost stiže direktno i zaostaje tamo gde ne stiže. Upravo u
+tom delu slike četiri efekta treba da pomognu. Zbog toga bi svetlija scena dala manji broj u decibelima.
 
-Rasterizacija je skoro ta\v{c}na svuda gde svetlost stiže
-direktno i zaostaje svuda gde ne stiže, pa se prednost koncentri\v{s}e u indirektno osvetljenom
-delu frejma. Upravo tu ova \v{c}etiri efekta i treba da budu va\v{z}na, a koncentracija je
-o\v{c}ekivani potpis, a ne artefakt.
-To ipak zna\v{c}i da je glavni iznos u decibelima
-svojstvo ove ekspozicije koliko i tehnika, a svetlija scena bi prijavila manji.
+\paragraph{Ambijentalna okluzija i refleksije.} Preko celog frejma SSAO i praćena ambijentalna okluzija,
+kao i SSR i praćene refleksije, razlikuju se za manje od 0{,}01 u FLIP. Razlog je što oba efekta menjaju
+mali deo slike. Medijana izolovanog rezultata okluzije sa gledišta atrijuma iznosi 254 (SSAO) i 255
+(praćenje zraka) od 255, a samo 14{,}1\% i 17{,}6\% piksela ima vrednost ispod 240. Efekat koji ne menja
+pet šestina slike ne može mnogo da pomeri prosek. Prednost praćenja zraka je tačnost za geometriju izvan
+slike, koju prosek ne izdvaja. Zato Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju same
+rezultate efekata, pre spajanja sa slikom.
 
-Na ovim
-metrikama celog frejma screen-space i ray-traced AO i refleksije su skoro izjedna\v{c}eni (SSAO naspram RT AO,
-i SSR naspram RT refleksija, razlikuju se za manje od 0{,}01 u FLIP-u), jer su doprinosi okluzije i refleksije
-mali na nivou celog frejma. Snimljen kroz debug prikaz koji izoluje samo
-AO \v{c}lan, gledi\v{s}te atrijuma ima medijanu AO
-od 254 (SSAO) i 255 (RT AO) od 255, tj. gotovo nikakvu okluziju, a samo 14{,}1\% (SSAO) i 17{,}6\% (RT AO) piksela pada
-ispod 240. Efekat koji ostavlja pet \v{s}estina frejma netaknutim ne mo\v{z}e mnogo da pomeri prosek celog frejma,
-kako god da se ra\v{c}una. Prednost pra\'cenja zraka je ta\v{c}nost van ekrana, koju prosek celog frejma
-ne izoluje. Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} je izoluju
-za AO i za refleksije prikazuju\'ci same te bafere umesto kompozitovanog frejma.
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
+\includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
+\caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
+gledišta atrijuma, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta,
+pa je svetlo ono što je zaklonjeno. SSAO nalazi samo uzak rub na spoju površina koje vidi, a praćenje zraka
+zaklanja i zavese, svodove i lišće, jer geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
+ne pojedinačni pikseli: dva snimka iste konfiguracije razlikuju se u proseku za 3{,}8 nivoa od 255, a dva
+postupka za 8{,}8.}
+\label{fig:ssvsrt-ao}
+\end{figure}
 
-\v{C}itana naspram cena, tri efekta se \v{c}isto razdvajaju, a razdvajanje je u dobitku,
-a ne u ceni (Slika~\ref{fig:tradeoff}). Svaki od njih zaista pobolj\v{s}ava frejm u odnosu na \v{c}istu
-rasterizaciju, za 0{,}0205 FLIP kod RT AO i 0{,}0122 kod RT refleksija naspram praga merenja od
-0{,}0024, pa nijedan nije bez u\v{c}inka. Ali pitanje s kojim se renderer zaista suo\v{c}ava je da li
-ray-traced verzija zaslu\v{z}uje svoj multiplikator nad screen-space verzijom, a tu se odgovori razlikuju za
-red veli\v{c}ine dok se cene ne razlikuju.
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
+\end{minipage}
+\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
+istog gledišta i sa istim podešavanjima. Kada SSR ne nađe ništa u dubini slike, uzima boju iz mape
+okruženja. Zbog toga je 9{,}0\% piksela levo skoro belo, a desno 0{,}0\%. Srednja vrednost je 169{,}4
+prema 65{,}99. Na krajnjoj slici razlika se gubi pod direktnim osvetljenjem.}
+\label{fig:ssvsrt-refl}
+\end{figure}
 
-Na metrikama celog frejma prednost pra\'cenja zraka je stoga odlu\v{c}uju\'ca za globalno osvetljenje,
-marginalna za refleksije i nerazre\v{s}ena za ambijentalnu okluziju. Taj redosled je svojstvo
-metrike koliko i tehnika, iz gore datog razloga, a izolovani baferi ispod pokazuju
-razlike koje kompozitovani prosek ne mo\v{z}e. Ali pravac vredi navesti jasno, umesto da se
-prepusti \v{c}itaocu: ova evaluacija pokazuje vrednost pra\'cenja zraka za indirektno difuzno
-osvetljenje, a ne pokazuje je za okluziju.
+\paragraph{Šta se dobija za novac.} Odnos cene i dobitka jasno razdvaja tri efekta
+(Slika~\ref{fig:tradeoff}). Svaki popravlja sliku u odnosu na samu rasterizaciju: praćena okluzija za
+0{,}0205 FLIP, a praćene refleksije za 0{,}0122, što je više od praga od 0{,}0024. Ali pitanje za onoga ko
+pravi mašinu glasi drugačije: da li praćenje zraka opravdava veću cenu od zamene u prostoru ekrana. Cena je
+od \perfSsFactorMin{} do \perfSsFactorMax{} puta veća kod sva tri efekta, a dobitak se razlikuje za red
+veličine. Za globalno osvetljenje dobitak je veliki, za refleksije mali, a za okluziju na nivou praga. To
+važi za mere preko celog frejma i za ovu scenu. Za okluziju rad zato ne pokazuje vrednost praćenja zraka,
+a za indirektno difuzno osvetljenje pokazuje.
 
 \begin{figure}[tbp]
 \centering
@@ -644,158 +636,149 @@ osvetljenje, a ne pokazuje je za okluziju.
   table[col sep=tab, x=mid, y=flipGain, meta=effect] {data/tradeoff.dat};
 \end{axis}
 \end{tikzpicture}
-\caption[\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta vra\'ca]{\v{S}ta pra\'cenje zraka ko\v{s}ta naspram \v{s}ta
-vra\'ca, po efektu. Svaki segment obuhvata umno\v{s}ke cene dva adaptera pri dobitku
-kvaliteta tog efekta, koji je meren samo na RX 9070 XT, a isprekidana linija je prag merenja iz
-Odeljka~\ref{sec:metodologija}. Cene su izme\dj{}u \perfSsFactorMin{} i \perfSsFactorMax{} puta screen-space
-metode, \v{s}to je mnogo u\v{z}i raspon od raspona dobitaka: globalno osvetljenje je za red veli\v{c}ine iznad druga dva,
-a ambijentalna okluzija pada na prag. Obe ose se ra\v{c}unaju
-unutar jednog para screen-space/ray-traced, odnos i razlika, pa nijedna ne zavisi od toga na kojoj
-konfiguraciji par le\v{z}i i razli\v{c}ite bazne linije dve kapije ne moraju da se sla\v{z}u.}
+\caption[Cena praćenja zraka naspram dobitka]{Cena i dobitak praćenja zraka po efektu, u odnosu na zamenu u
+prostoru ekrana. Vodoravna osa je cena kao umnožak cene zamene, a segment povezuje dve kartice. Uspravna
+osa (logaritamska) je poboljšanje FLIP, mereno na RX 9070 XT. Isprekidana linija je prag merenja.}
 \label{fig:tradeoff}
 \end{figure}
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
-\includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
-\caption[Screen-space naspram ray-traced ambijentalne okluzije]{Izolovani \v{c}lan okluzije sa gledi\v{s}ta
-atrijuma, SSAO (levo) naspram ray-traced AO (desno). Oba panela prikazuju $1-\mathrm{AO}$ sa pojačanjem
-4, ista transformacija na obe strane, pa je svetlo okludirano i skoro beli sirovi baferi postaju
-\v{c}itljivi. SSAO razre\v{s}ava samo tanak obod gde se dve povr\v{s}ine sastaju u baferu dubine, \v{s}to je sve \v{s}to
-mo\v{z}e da vidi, dok pra\'ceni \v{c}lan daje zavesama, svodovima i li\v{s}\'cu okluziju sa telom,
-jer okludiraju\'ca geometrija ne mora biti na ekranu. \v{C}itati strukturno, a ne po pikselu: sirovi
-stohasti\v{c}ki bafer se ne reprodukuje bit po bit, a dva snimka jedne konfiguracije razlikuju se za
-prosek od 3{,}8 od 255 naspram 8{,}8 izme\dj{}u tehnika.}
-\label{fig:ssvsrt-ao}
-\end{figure} Dve putanje senki su ovde tako\dj e skoro izjedna\v{c}ene, \qRtShadowFlip{} za inline putanju naspram
-\qMegalightsFlip{} za stohasti\v{c}ku, \v{s}to uti\v{c}e na to kako treba \v{c}itati Odeljak~\ref{sec:analiza-shadow-strategy}:
-strategije se u terminima slike ne razlikuju statisti\v{c}ki, pa je inverzija proizvo\dj a\v{c}a
-prona\dj ena tamo \v{c}ist rezultat cene, a ne kompromis kvaliteta.
-Screen-space GI le\v{z}i izme\dj{}u ta dva nivoa: njegov FLIP (\qSsgiFlip{}) je znatno bolji od
-AO/refleksijskih parova, ali daleko od RT GI (\qRtGiFlip{}), u skladu sa tim da SSGI prikuplja odbijenu
-svetlost samo iz geometrije na ekranu, dok RT GI dopire i do povr\v{s}ina van ekrana i iza kamere.
+Dva postupka za senke daju gotovo isti kvalitet, FLIP \qRtShadowFlip{} (inline) i \qMegalightsFlip{}
+(stohastički). Zato je razlika između kartica iz Odeljka~\ref{sec:analiza-shadow-strategy} čista razlika
+cene, a ne zamena kvaliteta za vreme.
 
-\begin{figure}[tbp]
-\centering
-\begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small RT refleksije}
-\end{minipage}
-\caption[Sirovi bafer refleksija: SSR naspram RT]{Sirovi bafer refleksija (\texttt{render.debugview}
-3), isto gledi\v{s}te i iste podrazumevane vrednosti. SSR i RT pi\v{s}u u isti bafer, pa je izvor
-refleksije jedina promenljiva. Kad marš kroz bafer dubine ne na\dj e ni\v{s}ta, SSR se vra\'ca na prefiltriranu
-mapu okoline: 9{,}0\% piksela je zbog toga skoro belo, naspram 0{,}0\% desno, a
-srednja vrednost bafera je 169{,}4 naspram 65{,}99. U kompozitovanom frejmu ta razlika se gubi pod direktnim
-osvetljenjem, zbog \v{c}ega dve tehnike imaju skoro isti FLIP.}
-\label{fig:ssvsrt-refl}
-\end{figure}
+\paragraph{U odnosu na druga rešenja.} Sistemi Lumen \cite{epic_lumen,wright2022lumen}, RTXGI
+\cite{nvidia_rtxgi} i ReSTIR \cite{bitterli2020restir,ouyang2021restirgi} rade na drugim scenama i sa
+drugim ciljevima, pa se sa njima ne poredi po brojevima. Njihovi autori mere drugačije veličine na drugom
+hardveru. Doprinos ovog rada je implementacija sa upitom zraka koja je objedinjena, izmerena i dostupna
+pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
+
+\paragraph{Ograničenja.} Mere preko celog frejma potcenjuju efekte koji menjaju mali deo slike. Poređenje
+je urađeno na jednoj sceni i na RX 9070 XT, a referenca je program za praćenje putanja iste mašine, pa
+njegove greške dele svi postupci. Perceptivna ocena sa posmatračima nije rađena.
 
 \section{Stabilnost pod kretanjem}
 \label{sec:motion}
 
-Svaka vrednost kvaliteta do sada dolazi sa stati\v{c}ke kamere, za \v{s}ta je Odeljak~\ref{sec:denoise-eval} utvrdio da
-sakriva ve\'cinu onoga \v{s}to prostorni denoiser radi: smanjuje treperenje izme\dj{}u frejmova za \flickerPct\%, a
-stati\v{c}ke metrike pomera za manje od \v{s}uma merenja, argument iznet tamo samo preko proksija. Ovaj
-odeljak pomera kameru.
-
-Menja i scenu. Stati\v{c}ke kapije rade na \texttt{Sponza.world}, koja miruje, pa pokretna
-kamera tamo ispituje reprojekciju, ali nikad disokluziju od pokretnog objekta. Ovaj odeljak koristi
-\texttt{Sponza-Motion.world} (Slika~\ref{fig:sponza-motion}), isti enterijer sa \v{c}etiri objekta
-koji se rotiraju u visini o\v{c}iju izme\dj{}u rute kamere i kolonade, \v{s}to stavlja pokretne
-okludere ispred pokretne geometrije. Dve scene su namerno odvojene: animiranje objekata
-u \texttt{Sponza.world} poni\v{s}tilo bi svaku commitovanu baznu liniju kvaliteta i performansi izmerenu
-na njoj.
+Sve dosadašnje ocene kvaliteta dobijene su sa nepomičnom kamerom. Takva merenja ne pokazuju veći deo onoga
+što filtar radi (Odeljak~\ref{sec:denoise-eval}). U ovom odeljku kamera se kreće. Menja se i scena. U
+\texttt{Sponza.world} ništa se ne pomera, pa kretanje kamere proverava preuzimanje prethodne slike, ali ne
+i otkrivanje površina iza pokretnog objekta. Zato se koristi \texttt{Sponza-Motion.world}
+(Slika~\ref{fig:sponza-motion}), isti prostor sa četiri objekta koji se okreću u visini očiju. Scene su
+odvojene, jer bi animacija u \texttt{Sponza.world} poništila sva sačuvana merenja kvaliteta i vremena.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
-\caption[Scena kori\v{s}\'cena za merenja kretanja]{\texttt{Sponza-Motion.world}: test scena
-sa \v{c}etiri rotiraju\'ca objekta dodata u visini o\v{c}iju du\v{z} glavnog broda, od kojih se tri ovde vide kao bledi kubovi, uz
-senke koje bacaju na pod. Postoje da bi se kretali objekti, a ne samo kamera:
-filter sa reprojekcijom mo\v{z}e da prati stati\v{c}nu scenu pod kretanjem kamere samo preko dubine, dok
-okluder koji se nezavisno kre\'ce prisiljava filter da odbaci istoriju.}
+\caption[Scena za merenja sa kretanjem]{Scena \texttt{Sponza-Motion.world} sa četiri okretna objekta u
+glavnom brodu. Ovde se vide tri, kao bledi kubovi sa senkama na podu. Kretanje samo kamere filtar može da
+prati pomoću dubine, a objekat koji se kreće sam za sebe primorava ga da odbaci staru sliku.}
 \label{fig:sponza-motion}
 \end{figure}
 
-Prelet fiksne rute, snimanje frejmova du\v{z} nje i ocenjivanje svakog naspram konvergiranog path trace-a
-istog trenutka je protokol koji BMFR koristi za animirane sekvence
-\cite{koskela2019bmfr}. On proizvodi upozorenje o metodi pre ikakve \v{c}injenice o rendereru: preko
-jedanaest tehnika, FLIP po frejmu meren na ovaj na\v{c}in korelira sa stati\v{c}kim FLIP-om iz
-Odeljka~\ref{sec:poredjenje} sa $r = +0{,}99$, skoro isto merenje uzeto dvaput. Konvergirani
-path trace po frejmu je niz nezavisnih mirnih slika bez temporalne strukture,
-jer ni\v{s}ta u njegovoj konstrukciji ne povezuje jedan frejm sa slede\'cim, pa gre\v{s}ka merena naspram njega nema
-temporalnu komponentu koju bi nosila koliko god se kamera pomerala.
+\paragraph{Postupak.} Kamera prelazi stalnu rutu, svaka slika se snima i poredi sa konvergiranim
+praćenjem putanja za isti trenutak. Tako radi i BMFR za animirane sekvence \cite{koskela2019bmfr}. Sam za
+sebe taj postupak ne govori mnogo: preko jedanaest postupaka FLIP po slici u kretanju ima koeficijent
+korelacije $r = +0{,}99$ sa FLIP na nepomičnoj kameri iz Odeljka~\ref{sec:poredjenje}. Referenca je niz
+nezavisnih mirnih slika, bez veze jedne sa drugom, pa greška prema njoj nema vremensku komponentu. Sličnu
+manu takvih poređenja navode i autori postupka k-DOP Clipping \cite{ikkala2024kdop}. Radovi o filtrima
+zato tačnost i vremensko ponašanje navode odvojeno.
 
-Mana je u tom eksperimentalnom dizajnu,
-a ne u implementaciji, i to je poznato me\v{s}anje dva uticaja: k-DOP Clipping
-\cite{ikkala2024kdop} otvoreno navodi da supersamplirana referenca uvodi konstantnu gre\v{s}ku, jer poredi i op\v{s}ti kvalitet temporalnog antialiasinga sa supersamplingom. Kanonski radovi o denoiserima
-to izbegavaju prijavljuju\'ci ta\v{c}nost naspram reference i temporalno pona\v{s}anje odvojeno,
-potonje merom bez reference.
-
-Dve veli\v{c}ine u pokretnom snimku nose informaciju koju stati\v{c}ka kapija ne mo\v{z}e. Prva poredi
-koliko se tehnika menja izme\dj{}u uzastopnih frejmova naspram toga koliko se \emph{referenca}
-menja u istom intervalu, pa se kretanje svojstveno sceni oduzima i ostaje samo vi\v{s}ak
-nestabilnosti. Oduzimanje je bitno: na ovoj ruti se sama referenca pomera za FLIP od oko
-0{,}09 izme\dj{}u susednih frejmova, \v{s}to bi naivna razlika frejmova prijavila kao nestabilnost. Rangirane po
-njoj (Tabela~\ref{tab:motion}), tehnike se poredaju ta\v{c}no kako je proksi treperenja predvideo,
-potpuno rekonstruisane konfiguracije najstabilnije, a \v{c}ista rasterizacija najmanje, \v{s}to je
-zaklju\v{c}ak Odeljka~\ref{sec:denoise-eval} dostignut pod kretanjem umesto preko proksija: prostorni
-filter kupuje stabilnost, a ne stati\v{c}ku vernost. Dve temporalne metrike se korisno ne sla\v{z}u:
-\texttt{rtgi} ima najbolji tFLIP dok \texttt{all-rt} ima najbolji JOD, jer tFLIP izoluje
-samo temporalni vi\v{s}ak, a ColorVideoVDP je prostorno-temporalan i \texttt{all-rt} je daleko ta\v{c}niji
-prostorno.
+Ovde se zato koriste dve mere za vremensko ponašanje. \emph{tFLIP} meri koliko se postupak menja između
+uzastopnih slika, umanjeno za ono koliko se sama referenca menja u istom intervalu. Umanjenje je važno,
+jer se na ovoj ruti referenca menja za oko 0{,}09 FLIP između susednih slika. To je ista zamisao kao tLP
+kod mreže TecoGAN \cite{chu2020tecogan}, sa FLIP umesto druge mere. \emph{Kašnjenje} poredi sliku u
+kretanju sa mirnom konvergiranom slikom istog renderera iz iste pozicije. Uz njih se navodi JOD mera
+ColorVideoVDP \cite{mantiuk2024cvvdp}, koja uzima u obzir osetljivost oka na kontrast kroz vreme.
 
 \begin{table}[tbp]
-\caption[Stabilnost pod kretanjem po tehnici]{Stabilnost pod kretanjem, usrednjena preko \v{c}etiri
-ta\v{c}ke sonde rute (RX 9070 XT), rangirano po FLIP-u. tFLIP meri koliko se tehnika menja izme\dj{}u
-susednih frejmova preko onoga koliko se sama referenca menja, \v{s}to je konstrukcija tLP iz TecoGAN-a
-\cite{chu2020tecogan} sa FLIP-om umesto LPIPS-a, a kašnjenje je pokretni frejm
-naspram sopstvenog konvergiranog mirnog frejma u istoj pozi. JOD je ColorVideoVDP
-\cite{mantiuk2024cvvdp}, jedina mera ovde koja direktno modeluje temporalnu osetljivost na kontrast.}
+\caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
+(RX 9070 XT), poređano po FLIP. tFLIP i kašnjenje definisani su u tekstu. JOD meri ColorVideoVDP
+\cite{mantiuk2024cvvdp}.}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
 \end{table}
 
-Druga je kašnjenje: pokretni frejm ocenjen naspram renderer-ovog sopstvenog konvergiranog mirnog frejma u istoj
-pozi, \v{s}to meri koliko rekonstrukcija zaostaje za kamerom, i \v{c}ita se du\v{z} rute u
-Tabeli~\ref{tab:motion-probes} za dva kraja rang-liste. Obrtanje brzine je najskuplje
-kretanje, i to ne zbog brzine, jer ruta dr\v{z}i translaciju u su\v{s}tini konstantnom: posebno kod obrtanja je to
-\v{s}to vektor brzine menja znak, dokumentovan patolo\v{s}ki slu\v{c}aj za odbacivanje istorije.
-Mirujuća sonda je za red veli\v{c}ine ispod pokretnih i slu\v{z}i kao
-kontrola koja ih \v{c}ini \v{c}itljivim.
+\paragraph{Rezultat.} Potpuno rekonstruisane konfiguracije najstabilnije su, a sama rasterizacija najmanje
+(Tabela~\ref{tab:motion}). Najmanji tFLIP ima konfiguracija samo sa globalnim osvetljenjem (RT GI), a
+najbolju ocenu JOD konfiguracija sa sva četiri efekta, koja je i daleko tačnija u prostoru. Zajedno sa
+Odeljkom~\ref{sec:denoise-eval}, to govori da rekonstrukcija donosi stabilnost, a ne tačnost mirne slike.
+
+Kašnjenje duž rute prikazuje Tabela~\ref{tab:motion-probes} za prvi i poslednji postupak sa rang liste.
+Obrtanje smera je najteže kretanje. Brzina je na ruti skoro stalna, pa razlog nije brzina, nego promena
+znaka vektora brzine, poznat težak slučaj za odbacivanje stare slike. Tačka u kojoj kamera miruje ima
+vrednosti za red veličine manje i služi kao kontrola.
 
 \begin{table}[tbp]
-\caption[Stabilnost i kašnjenje po sondi rute]{Iste dve temporalne mere razlo\v{z}ene po ta\v{c}ki sonde,
-za krajeve rang-liste. Vrednosti se ne porede preko kolona: svaka sonda gleda razli\v{c}it
-sadr\v{z}aj, pa je razlika izme\dj{}u njih uglavnom razlika u onome \v{s}to je na ekranu.}
+\caption[Stabilnost i kašnjenje po tački rute]{Iste dve vremenske mere po tački rute, za prvi i poslednji
+postupak sa rang liste. Vrednosti se ne porede po kolonama, jer svaka tačka gleda drugi sadržaj.}
 \label{tab:motion-probes}
 \centering
 \input{data/motion-probes.tex}
 \end{table}
 
-Tri upozorenja idu uz ove brojeve. Ne smeju se porediti preko sondi kao da su sonde
-jednako te\v{s}ke, jer svaka gleda drugi sadr\v{z}aj scene: me\dj{}u tri pokretne sonde \v{c}ista
-rasterizacija ima svoj \emph{najbolji} FLIP po frejmu na sondi obrtanja, dok tamo pokazuje najgore kašnjenje. Mera kašnjenja je
-renderer naspram sopstvenog mirnog frejma, pa se mo\v{z}e svesti na nulu degradiranjem mirnog frejma i nikad se ne sme
-koristiti kao cilj optimizacije. A njena apsolutna skala zavisi od protokola snimanja, koji je
-ispravljen tokom ovog rada, pa se smeju navoditi samo vrednosti iz trenutnih baznih linija i nikad mešati
-sa ranijim.
+\paragraph{Ograničenja.} Brojevi različitih tačaka rute ne porede se, jer svaka gleda drugi deo scene.
+Od tri tačke u kojima se kamera kreće, sama rasterizacija ima najbolji FLIP po slici baš na tački
+obrtanja, gde je i kašnjenje najveće.
+Kašnjenje se može svesti na nulu tako što se pokvari mirna slika, pa se ne sme koristiti kao cilj
+optimizacije. Njegova skala zavisi od postupka snimanja, koji je tokom rada ispravljan, pa se navode samo
+vrednosti iz sadašnjih merenja. Pragovi ponovljivosti za mere kretanja nisu mereni
+(Tabela~\ref{tab:metrics}), jer je svaka snimljena jednom.
 
-\paragraph{Mere stabilnosti nagra\dj uju zamu\'cenje, a tFLIP nije izuzet.} Svaka mera koja ocenjuje rezultat
-po tome koliko se malo menja izme\dj{}u uzastopnih frejmova daje prednost onom koji je izglađen, jer
-je izgla\dj ivanje najjeftiniji na\v{c}in da uzastopni frejmovi li\v{c}e jedan na drugi. TecoGAN je naišao na isti
-problem i zamenio razliku frejmova po pikselu perceptivnom \cite{chu2020tecogan}, \v{s}to je
-konstrukcija koju tFLIP pozajmljuje. Perceptivna zamena poma\v{z}e, iako ne uklanja
-sklonost: oduzimanje me\dj{}ufrejmske promene reference uklanja iz ocene kretanje same scene,
-a ne zamu\'cenje tehnike, pa i stabilan rezultat i razmazan rezultat dobijaju dobru ocenu.
+\paragraph{Mere stabilnosti nagrađuju zamućenje.} Svaka mera koja ocenjuje koliko se slika malo menja daje
+prednost zamućenom rezultatu, jer je zamućenje najjeftiniji način da uzastopne slike liče. tFLIP to
+ublažava, ali ne uklanja: oduzima kretanje scene, a ne zamućenje postupka. To se ovde i desilo. Dva
+postupka za senke (Odeljak~\ref{sec:analiza-shadow-strategy}) imaju na ovoj ruti isti FLIP,
+\mRtShadowFlip{} (inline) i \mMegalightsFlip{} (stohastički), a tFLIP ih jasno razdvaja,
+\mRtShadowTflip{} prema \mMegalightsTflip{}, u korist stohastičkog. Upravo stohastički postupak razmazuje
+sliku pri kretanju kamere, što je deo razloga zašto nije podrazumevan (Odeljak~\ref{sec:senke}). Čitan
+sam, tFLIP bi ga preporučio. Zato se svaka vremenska mera ovde navodi uz prostornu i nijedna nije cilj
+optimizacije.
 
-Ovo ovde nije hipotetičko. Dve putanje senki iz Odeljka~\ref{sec:analiza-shadow-strategy} prostorno su nerazlu\v{c}ive na ovoj ruti, FLIP \mRtShadowFlip{} za inline putanju naspram
-\mMegalightsFlip{} za stohasti\v{c}ku, a ipak ih tFLIP jasno razdvaja, \mRtShadowTflip{}
-naspram \mMegalightsTflip{}, u korist stohasti\v{c}ke putanje. Upravo ta putanja se razmazuje pod kretanjem kamere,
-\v{s}to je deo razloga zbog kog nije podrazumevana (Odeljak~\ref{sec:senke}). \v{C}itan sam, tFLIP bi je
-preporu\v{c}io. Zato se svaki temporalni broj u ovom odeljku prijavljuje uz prostorni, i
-nijedan od njih nije cilj optimizacije.
+\section{Odgovori na istraživačka pitanja i preporuke}
+\label{sec:odgovori}
+
+Ovde su na jednom mestu sakupljeni odgovori na pitanja iz uvodne glave.
+
+\begin{enumerate}
+\item \textbf{Vreme po efektu.} Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i
+\perfFourEffectsNV{}~ms na RTX 5070. Najskuplje su senke, a najjeftinija ambijentalna okluzija
+(Odeljak~\ref{sec:cena}).
+\item \textbf{Broj zraka.} Osam zraka umesto jednog popravlja PSNR za \rcPsnrGain{}~dB i produžava vreme
+za \rcGpuPct\%. Po kvalitetu i vremenu dovoljan je jedan do dva zraka po pikselu
+(Odeljak~\ref{sec:raycount}).
+\item \textbf{Uklanjanje šuma.} Prostorni filtar smanjuje treperenje za \flickerPct\%, a mirnu sliku ne
+menja merljivo. Filtar globalnog osvetljenja traje oko trećine milisekunde. Na refleksijama ne pomaže i isključen je
+(Odeljak~\ref{sec:denoise-eval}).
+\item \textbf{Polovina rezolucije.} Puna rezolucija produžava frejm za \hrDeltaPct\%, a razlika u kvalitetu
+krajnje slike manja je od praga. Gubi se deo detalja samo u sirovom signalu (Odeljak~\ref{sec:halfres}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti
+(Prilog~\ref{sec:cross-vendor-quality}), a vreme nije. Jeftiniji postupak za senke na jednoj kartici
+skuplji je na drugoj (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\end{enumerate}
+
+Za praktičara koji dodaje praćenje zraka u postojeću mašinu iz merenja slede ove preporuke. Važe za scenu
+i kartice ovog rada.
+
+\begin{itemize}
+\item Ako postoji vreme samo za jedan efekat, to treba da bude globalno osvetljenje, jer ono najviše
+popravlja sliku (Odeljak~\ref{sec:poredjenje}).
+\item Difuzne efekte pratiti u polovini rezolucije, sa jednim ili dva zraka po pikselu. Više zraka i punu
+rezoluciju plaća samo vreme.
+\item Za ambijentalnu okluziju zamena u prostoru ekrana dovoljna je ako se gleda prosek frejma. Praćenje
+zraka se isplati kada zaklanja geometrija izvan slike.
+\item Ne uključivati prostorni filtar na svim efektima podrazumevano. Izmeriti ga posebno, kao i
+refleksije ovde.
+\item Postupak za senke birati merenjem na ciljnoj kartici, a mašina koja radi na oba proizvođača treba da
+ima oba postupka.
+\item Svaku optimizaciju programa za senčenje proveriti merenjem na svakoj kartici, a ne po broju
+registara.
+\item Uz svaku meru stabilnosti navesti i meru tačnosti, da zamućenje ne prođe kao poboljšanje.
+\end{itemize}
+
+\paragraph{Pretnje valjanosti.} Zaključci se oslanjaju na jednu zatvorenu scenu (Sponza) sa slabim
+indirektnim osvetljenjem, dve kartice sličnog ranga, po jednu verziju drajvera i jednu mašinu za
+iscrtavanje. Referentne slike daje sopstveni program za praćenje putanja. Broj zraka, filtar i polovina
+rezolucije mereni su na jednom gledištu i jednoj kartici, a vremena po broju zraka i po rezoluciji po jednim
+pokretanjem. Druga scena, drugi hardver ili posebna protočna obrada za praćenje zraka umesto upita
+zraka mogli bi da daju drugačije brojeve i drugačiji redosled.
