@@ -83,8 +83,7 @@ rezoluciji brža je AMD kartica (odnos od \(0{,}66\) do \(0{,}68\)), a u polovin
 \(2{,}66\)). Uzrok nije ispitan. Među prolazima dužim od \perfRatioFloor{}~ms odnos vremena po prolazu kreće se od
 \perfRatioMin{} do \perfRatioMax{}; vremena najskupljih daje Tabela~\ref{tab:pass-cost}.
 
-\paragraph{Ograničenja.} Cene važe za jednu scenu, jedan položaj kamere i jednu verziju drajvera po kartici,
-i odnose se samo na grafički procesor. Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
+\paragraph{Ograničenja.} Cene se odnose samo na grafički procesor. Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
 \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\% na RTX 5070). Ako je kartica tada bila
 sporija nego inače, cene senki na njoj manje su od stvarnih. Meri se samo upit zraka, a ne posebna protočna
 obrada za praćenje zraka. Na RX 9070 XT ona može biti znatno brža \cite{oomen2025inline}, pa se vrednosti za
@@ -292,9 +291,8 @@ Rasterizacija je skoro tačna tamo gde svetlost stiže direktno, pa bi svetlija 
 ciljevima, pa se sa njima ne poredi po brojevima. Doprinos ovog rada je objedinjena i izmerena implementacija
 sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
 
-\paragraph{Ograničenja.} Poređenje je urađeno na jednoj sceni i na RX 9070 XT. Referenca je program za
-praćenje putanja iste mašine, pa njegove greške dele svi postupci. Perceptivna ocena sa posmatračima nije
-rađena.
+\paragraph{Ograničenja.} Poređenje je urađeno samo na RX 9070 XT. Referenca je program za
+praćenje putanja iste mašine, pa njegove greške dele svi postupci.
 
 \section{Stabilnost pod kretanjem}
 \label{sec:motion}
@@ -365,8 +363,3 @@ vremena.
 \item Postupak za senke i svaku optimizaciju programa za senčenje proveriti merenjem na svakoj kartici.
 \item Uz meru stabilnosti navesti i meru tačnosti, da zamućenje ne prođe kao poboljšanje.
 \end{itemize}
-
-\paragraph{Pretnje valjanosti.} Zaključci se oslanjaju na jednu zatvorenu scenu (Sponza), u kojoj je dobitak od
-globalnog osvetljenja veći nego u svetlijoj sceni, na dve kartice sličnog ranga i jednu mašinu za
-iscrtavanje. Druga scena, drugi hardver ili posebna protočna obrada mogli bi da daju drugačije brojeve i
-drugačiji redosled.

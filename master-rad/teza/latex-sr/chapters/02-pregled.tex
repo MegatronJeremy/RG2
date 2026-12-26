@@ -178,36 +178,10 @@ su osnovne računske jedinice grafičkog procesora.}
 Vulkan izlaže BVH u dva nivoa. Struktura donjeg nivoa (eng. bottom-level acceleration structure, BLAS)
 sadrži trouglove jednog objekta, u njegovim sopstvenim koordinatama. Struktura gornjeg nivoa (eng. top-level
 acceleration structure, TLAS) sadrži instance, to jest položaje objekata u sceni. Zahvaljujući ovoj podeli
-više instanci može da deli jedan BLAS (Slika~\ref{fig:tlasblas}). Kada se objekti pomeraju, ponovo se gradi
+više instanci može da deli jedan BLAS. U sceni sa pokretnim objektima iz ovog rada TLAS tako ima 29 instanci, a BLAS struktura je 26, jer četiri rotirajuća objekta dele jednu. Kada se objekti pomeraju, ponovo se gradi
 samo mali TLAS, a veliki BLAS ostaje isti. Struktura se može izgraditi iznova, što daje najbolje stablo, ili
 samo osvežiti (eng. refit). Osvežavanje samo menja granice postojećih kutija, pa je jeftinije, ali stablo
 postepeno gubi na kvalitetu, zbog čega dinamičke scene u svakoj slici biraju između ta dva postupka. Mašina u ovom radu pri svakoj izmeni scene gradi TLAS iznova (Odeljak~\ref{sec:accel}).
-
-\begin{figure}[tbp]
-\centering
-\begin{tikzpicture}[>={Stealth[]},
-  inst/.style={draw, rounded corners, font=\small, align=center, minimum width=2.9cm, minimum height=9mm},
-  blas/.style={draw, rounded corners, font=\small, align=center, minimum width=3.2cm, minimum height=10mm, fill=black!5}]
-  \node[inst] (i0) {Instance 0--24\\\footnotesize stati\v{c}ka geometrija Sponze};
-  \node[inst, right=10mm of i0] (i1) {Instance 25--28\\\footnotesize \v{c}etiri rotiraju\'ca objekta};
-  \begin{scope}[on background layer]
-    \node[draw, dashed, rounded corners, fit=(i0)(i1), inner sep=7pt,
-          label=above:{\small TLAS: 29 instanci (gradi se ponovo kada se nešto pomeri)}] (tlas) {};
-  \end{scope}
-  \node[blas, below=17mm of i0] (bA) {25 struktura BLAS\\\footnotesize po jedna za svaku mre\v{z}u};
-  \node[blas, below=17mm of i1] (bB) {1 BLAS\\\footnotesize deli se 4 puta};
-  \draw[->] (i0) -- (bA);
-  \draw[->] ([xshift=-9mm]i1.south) -- (bB);
-  \draw[->] ([xshift=-3mm]i1.south) -- (bB);
-  \draw[->] ([xshift=3mm]i1.south) -- (bB);
-  \draw[->] ([xshift=9mm]i1.south) -- (bB);
-\end{tikzpicture}
-\caption[Dvonivoska struktura ubrzanja (TLAS/BLAS)]{Dvonivoska struktura ubrzanja za scenu
-\texttt{Sponza-Motion.world}. Gornji nivo (TLAS) sadrži 29 instanci, od kojih svaka ima transformaciju i
-pokazivač na jedan BLAS. Donji nivo ima 26 struktura. Svaka od 25 nepomičnih mreža ima svoju, a četiri
-rotirajuća objekta dele jednu.}
-\label{fig:tlasblas}
-\end{figure}
 
 \section{Praćenje zraka u Vulkanu: protočna obrada i upit zraka}
 \label{sec:vulkanrt}
@@ -347,31 +321,23 @@ mreža različite gustine za velike svetove, i ušla su u NVIDIA biblioteku za g
 
 Sistem Lumen u mašini Unreal Engine 5 prati zrake softverski ili hardverski i kešira osvetljenje površina
 \cite{wright2022lumen}. Softverska putanja postoji zbog kartica bez hardverske podrške i zbog scena sa mnogo
-preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$ praćenje zraka za indirektnu svetlost
-traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a praćenje zraka za refleksije 1{,}76~ms i 1{,}79~ms.
+preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$, praćenje zraka za indirektnu svetlost
+traje 1{,}83~ms softverski i 1{,}72~ms hardverski.
 
 Za direktnu svetlost sa mnogo izvora ReSTIR ponovo koristi uzorke susednih piksela i prethodnih slika
-\cite{bitterli2020restir}. Njihov nepristrasni procenitelj (eng. unbiased estimator), to jest onaj koji u proseku daje tačnu
-vrednost, postiže istu grešku
-6 do 60 puta brže od ranijih postupaka, u scenama sa najviše 3{,}4 miliona svetlećih trouglova, uz najviše 8 zraka po pikselu. Ista ideja
+\cite{bitterli2020restir}. Njegov nepristrasni procenitelj (eng. unbiased estimator), to jest onaj koji u proseku daje tačnu
+vrednost, postiže istu grešku 6 do 60 puta brže od ranijih postupaka. Ista ideja
 primenjena je i na indirektne putanje \cite{ouyang2021restirgi}.
 
 \subsection{Hibridno renderovanje u praksi}
 
-Demonstracija PICA PICA najbliža je ovom radu po skupu efekata \cite{barrebrisebois2019hybrid}. Ona spaja
-rasterizaciju sa praćenjem senki, refleksija, ambijentalne okluzije i globalnog osvetljenja, na interfejsu
-DirectX. Refleksije se prate u polovini rezolucije, to jest jedan zrak na četiri piksela, a zatim se
-rekonstruišu. Na predserijskoj kartici arhitekture Turing i na kartici Titan V (arhitektura Volta) senke sa jednim uzorkom po pikselu traju redom 0{,}44~ms i 1{,}48~ms, a refleksije 1{,}45~ms i 2{,}97~ms. Demonstracija je radila u rezoluciji
-$1920 \times 1080$. Cena senki na kartici Titan V raste približno linearno sa brojem uzoraka: 1{,}48~ms,
-2{,}98~ms i 5{,}89~ms za jedan, dva i četiri uzorka.
+Demonstracija PICA PICA najbliža je ovom radu po skupu efekata \cite{barrebrisebois2019hybrid}. Ona na interfejsu DirectX spaja
+rasterizaciju sa praćenjem senki, refleksija, ambijentalne okluzije i globalnog osvetljenja. Na kartici Titan V (arhitektura Volta), u rezoluciji
+$1920 \times 1080$, senke sa jednim uzorkom po pikselu traju 1{,}48~ms, a refleksije 2{,}97~ms.
 
 Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
-rezoluciji $2560 \times 1440$ autori za dve slike iz igre navode koliko traju svi efekti praćenja zraka zajedno: u prvoj 8{,}9~ms od ukupno 19~ms, a u drugoj 7{,}1~ms od ukupno 16~ms. Vreme je razloženo na praćenje, senčenje i uklanjanje šuma po efektu, a izgradnja struktura ubrzanja
-nije uračunata. Autori rada o igri Control navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
-doprinos kvalitetu. I merenja iz Odeljka~\ref{sec:raycount} pokazuju da dodatni zraci malo popravljaju kvalitet.
-
-Vremena iz ovih radova potiču sa različitih scena, kartica i rezolucija. Zato se ne porede neposredno sa
-vremenima ovog rada i ne koriste se za rangiranje.
+rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms od ukupno 19~ms u jednoj, a 7{,}1~ms od ukupno 16~ms u drugoj slici iz igre, bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
+doprinos kvalitetu, što potvrđuju i merenja iz Odeljka~\ref{sec:raycount}. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede.
 
 \section{Uklanjanje šuma}
 \label{sec:denoise-pregled}
@@ -396,36 +362,16 @@ jače zaglađuju, a smirene zadržavaju detalje.
 
 SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptivni naslednik A-SVGF
 prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. REBLUR,
-koji je deo NVIDIA biblioteke Real-Time Denoisers (NRD), ne prati varijansu, već širinu zaglađivanja bira
-prema broju sakupljenih slika \cite{zhdan2020recurrent}. Biblioteka NRD sadrži i filter RELAX, kao i filter
-SIGMA za senke \cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image
-Denoise \cite{intel_oidn}. Novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
-\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF tako da preslikava i filtrira i geometriju
-koja se vidi u odrazu, kako bi refleksije bile stabilnije kroz vreme \cite{voorhuis2018beyond}.
+deo biblioteke NVIDIA Real-Time Denoisers (NRD 4.18.1), širinu zaglađivanja bira
+prema broju sakupljenih slika \cite{zhdan2020recurrent}, a ista biblioteka sadrži i filtere RELAX i SIGMA (za senke)
+\cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image
+Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
+\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
+koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
 
-Objavljena vremena filtara data su u Tabeli~\ref{tab:denoise-lit}. Ona pokazuju red veličine, a ne
-redosled, jer se kartice, rezolucije i ulazni signali razlikuju.
-
-\begin{table}[tbp]
-\caption[Objavljena vremena filtara za uklanjanje šuma]{Vremena filtara za uklanjanje šuma koja navode
-njihovi autori. Vremena se ne porede međusobno jer su merena pod različitim uslovima.}
-\label{tab:denoise-lit}
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xrll@{}}
-\toprule
-Filter i ulaz & Vreme [ms] & Kartica & Rezolucija \\
-\midrule
-SVGF, praćenje putanja \cite{schied2017svgf} & oko 10 & Titan X (Pascal) & $1920 \times 1080$ \\
-A-SVGF, samo vremenski filter \cite{schied2018asvgf} & manje od 2 & Titan Xp & $1920 \times 1080$ \\
-REBLUR, preliminarno: difuzno, spekularno i senka sunca zajedno \cite{zhdan2020recurrent} & oko 3{,}0 & RTX 2080 & $1920 \times 1080$ \\
-NRD 4.18.1 REBLUR, difuzno i spekularno \cite{nvidia_nrd} & 2{,}55 & RTX 4080 & $2560 \times 1440$ \\
-NRD 4.18.1 RELAX, difuzno i spekularno \cite{nvidia_nrd} & 3{,}25 & RTX 4080 & $2560 \times 1440$ \\
-NRD 4.18.1 SIGMA, senke \cite{nvidia_nrd} & 0{,}40 & RTX 4080 & $2560 \times 1440$ \\
-Neuronska mreža, uz uvećanje $2\times$ \cite{thomas2022joint} & 5{,}19 & RTX 3070 & ulaz $1280 \times 720$ \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Objavljena vremena pokazuju red veličine: SVGF uz praćenje putanja traje oko 10~ms na kartici Titan X
+(Pascal) u rezoluciji $1920 \times 1080$ \cite{schied2017svgf}, a REBLUR za difuzni i spekularni signal
+2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 
 Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
 TAA) \cite{karis2014taa}. Ono u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
@@ -437,37 +383,13 @@ slike, čime ublažava i preostali šum. U ovom radu taj korak dolazi posle filt
 
 Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridni sistem. Granja je u master
 radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
-obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio metrikom SSIM u odnosu na referentnu sliku, na kartici RTX 2080, sa ciljem od bar 30 slika u sekundi. Indirektno difuzno osvetljenje ostavio je za dalji rad.
-
-Mere kvaliteta iz Tabele~\ref{tab:srodni} porede dobijenu sliku sa referentnom. SSIM meri koliko se lokalna struktura slike
-slaže sa referentnom, a PSNR se računa iz prosečne greške po pikselu, pa manja greška daje veću vrednost. Kod obe mere veća vrednost je bolja. Metrika FLIP procenjuje
-razliku koju bi primetio posmatrač, pa je kod nje bolja manja vrednost.
+obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio na kartici RTX 2080 metrikom SSIM, koja ocenjuje koliko se struktura slike
+slaže sa referentnom slikom, a indirektno difuzno osvetljenje ostavio je za dalji rad.
 
 Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni
-pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}. Hibridni pristup i potpuno praćenje zraka
+pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}, pri čemu poslednja dva
 koriste ReSTIR. Ovde je pregledan samo sažetak tog rada, koji ne pominje poređenje proizvođača ni razlaganje cene po
 efektima.
-
-Ta dva rada i dva primera iz prakse upoređena su u Tabeli~\ref{tab:srodni}.
-
-\begin{table}[tbp]
-\caption[Srodne studije i ovaj rad]{Srodne studije i ovaj rad. Kod rada Souza podaci potiču samo iz
-sažetka.}
-\label{tab:srodni}
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Rad & Šta se meri & Kartice & Mera kvaliteta \\
-\midrule
-PICA PICA \cite{barrebrisebois2019hybrid} & vreme po efektu & dve NVIDIA & nije navedena uz vremena \\
-Control \cite{sjoholm2021control} & vreme po efektu u igri & RTX 3090 & nije navedena uz vremena \\
-Granja \cite{granja2021hybrid} & senke i refleksije & RTX 2080 & SSIM \\
-Souza \cite{souza2021analysis} & tri načina prikaza & nije navedeno & kvalitet slike \\
-Ovaj rad & cena i kvalitet četiri efekta & RX 9070 XT i RTX 5070 & FLIP, PSNR, SSIM \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 Pregledani radovi najčešće opisuju jednu tehniku ili jedan sistem. Vremena koja navode potiču sa različitih
 scena i kartica, pa se ne mogu porediti. Među pregledanim izvorima nije nađen rad koji za četiri hibridna
