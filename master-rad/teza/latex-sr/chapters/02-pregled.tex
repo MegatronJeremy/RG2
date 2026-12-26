@@ -242,9 +242,11 @@ jednog talasa rade tempom najsporijeg.
 
 Efekti implementirani ovde imaju dugu lozu aproksimacija u realnom vremenu
 (Tabela~\ref{tab:postojeca}), u dva nivoa. Porodica u prostoru ekrana implementirana je u ovom engine-u i
-merena uporedo sa putanjom pra\'cenja zraka u glavi~\ref{ch:analiza}, dok se voksel, probe i reservoir metode
-pregledaju samo radi pozicioniranja: nisu ni implementirane ni mere se ovde, pa o njima nema kvantitativne
-tvrdnje.
+merena uporedo sa putanjom pra\'cenja zraka u glavi~\ref{ch:analiza}, dok se voksel i probe metode
+pregledaju samo radi pozicioniranja: nisu ni implementirane ni mere se ovde. Prostorno-vremensko
+ponovno uzorkovanje rezervoara postoji u engine-u samo kao eksperimentalna opcija za globalno
+osvetljenje, podrazumevano isklju\v{c}ena i van merenja ovog rada. Ni o jednoj od ove tri porodice
+nema kvantitativne tvrdnje.
 
 Nivoi otkazuju na razli\v{c}ite na\v{c}ine. Metode u prostoru ekrana otkazuju zbog \emph{nedostaju\'ce informacije}:
 vide samo ono \v{s}to je trenutno na ekranu, pa je okluder ili reflektor van ekrana jednostavno odsutan, \v{s}to
@@ -257,7 +259,7 @@ cenu, ubla\v{z}ava drugo.
 \begin{table}[tbp]
 \caption[Postoje\'ci pristupi i njihova ograni\v{c}enja]{Porodice postoje\'cih re\v{s}enja za iste efekte.
 Prva tri reda ne vide scenu van ekrana, naredna dva je vide, ali grublje nego \v{s}to efekat zahteva.
-Poslednja dva su kompletni sistemi, a ne pojedina\v{c}ne tehnike.}
+Od poslednja dva, Lumen je kompletan sistem, a ReSTIR na\v{c}in ponovne upotrebe uzoraka.}
 \label{tab:postojeca}
 \centering
 \small
@@ -291,7 +293,7 @@ Lumen \cite{epic_lumen}
 \addlinespace[2pt]
 ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
   & prostorno-vremensko ponovno uzorkovanje rezervoara
-  & najnovije dostignu\'ce, ovde budu\'ci rad (glava~\ref{ch:zakljucak}) \\
+  & najnovije dostignu\'ce; ovde samo eksperimentalna GI opcija, ina\v{c}e budu\'ci rad (glava~\ref{ch:zakljucak}) \\
 \bottomrule
 \end{tabularx}
 \end{table}

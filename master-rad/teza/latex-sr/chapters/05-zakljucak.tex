@@ -56,8 +56,8 @@ a ne u polovinskoj rezoluciji ko\v{s}ta \hrDeltaMs{} ms, odnosno \hrDeltaPct\% v
 
 Doprinos prostornog filtera
 za uklanjanje \v{s}uma tako\dj e nije tamo gde ga stati\v{c}ka metrika mo\v{z}e videti: PSNR, SSIM i FLIP
-menja za manje od \v{s}uma izme\dj u pokretanja. RMS razlike izme\dj u uzastopnih frejmova na
-stati\v{c}kom pogledu smanjuje sa \flickerOff{} na \flickerOn{}, odnosno za \flickerPct\%, uz cenu od
+menja za manje od \v{s}uma izme\dj u pokretanja. Na stati\v{c}kom pogledu taj filter smanjuje RMS razlike izme\dj u uzastopnih
+frejmova sa \flickerOff{} na \flickerOn{}, odnosno za \flickerPct\%, uz cenu od
 \perfDenoiseAMD{} ms (Odeljak~\ref{sec:denoise-eval}). Pri ovom broju uzoraka rekonstrukciju radi
 temporalna istorija, a prostorni filter kupuje stabilnost, a ne stati\v{c}ku vernost.
 
@@ -97,11 +97,14 @@ razmena radi jednostavnosti integracije i bila bi bitna za dublje ili brojnije o
 \section{Budu\'ci rad}
 
 Uzorkovanje je najneposredniji pravac. Stohasti\v{c}ka putanja senki ve\'c ponovo uzorkuje unutar
-frejma, pa nedostaje ponovna upotreba rezervoara me\dj u susednim pikselima i izme\dj u frejmova
-(ReSTIR \cite{bitterli2020restir}, a za indirektne putanje ReSTIR GI \cite{ouyang2021restirgi}).
-Objavljeni rezultati pokazuju bolji kvalitet pri istoj ceni, za ReSTIR u scenama sa veoma mnogo
-svetala. Uzorkovanje hemisfere sa
-kosinusnom te\v{z}inom u osnovi GI i AO tim radom ostaje netaknuto i naivno. Kod rekonstrukcije,
+frejma, ali rezervoar ne prenosi na susedne piksele ni na naredne frejmove, pa direktnom osvetljenju
+upravo ta ponovna upotreba nedostaje (ReSTIR \cite{bitterli2020restir}). Objavljeni rezultati
+pokazuju bolji kvalitet pri istoj ceni, za ReSTIR u scenama sa veoma mnogo svetala. Za globalno
+osvetljenje engine takvu putanju ve\'c ima (ReSTIR GI \cite{ouyang2021restirgi}, sa vremenskom i
+prostornom ponovnom upotrebom), ali je ona eksperimentalna i podrazumevano isklju\v{c}ena: po
+bele\v{s}kama samog engine-a meri se lo\v{s}ije od proseka koji zamenjuje. Ovaj rad je nije merio, a
+ostaje otvoreno da se u\v{c}ini isplativom. Zraci po hemisferi za GI i AO i dalje se biraju samo
+kosinusnom te\v{z}inom. Kod rekonstrukcije,
 nau\v{c}eni filter za uklanjanje \v{s}uma ili skaliranje koji zamenjuje ili dopunjuje SVGF prirodan
 je slede\'ci korak.
 

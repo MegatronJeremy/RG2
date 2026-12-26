@@ -245,9 +245,11 @@ the pace of the slowest.
 
 The effects implemented here have a long line of real-time approximations
 (Table~\ref{tab:postojeca}), in two tiers. The screen-space family is implemented in this engine and
-measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel,
-probe, and reservoir methods are surveyed for positioning only: they are neither implemented nor
-measured here, so no quantitative claim is made about them.
+measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
+and probe methods are surveyed for positioning only: they are neither implemented nor
+measured here. Spatiotemporal reservoir resampling exists in the engine only as an experimental
+option for global illumination, off by default and outside this thesis's measurements. No
+quantitative claim is made about any of these three families.
 
 The tiers fail differently. Screen-space methods fail on \emph{missing information}: they see only
 what is currently on screen, so an off-screen occluder or reflector is simply absent, which
@@ -261,7 +263,7 @@ second.
 \begin{table}[tbp]
 \caption[Existing approaches and their limits]{Families of existing solutions for the same effects.
 The first three rows do not see the scene off screen, the next two see it but more coarsely than the
-effect requires. The last two are complete systems rather than individual techniques.}
+effect requires. Of the last two, Lumen is a complete system and ReSTIR a way of reusing samples.}
 \label{tab:postojeca}
 \centering
 \small
@@ -295,7 +297,7 @@ Lumen \cite{epic_lumen}
 \addlinespace[2pt]
 ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
   & spatiotemporal reservoir resampling
-  & state of the art, here future work (Chapter~\ref{ch:zakljucak}) \\
+  & state of the art; here only an experimental GI option, otherwise future work (Chapter~\ref{ch:zakljucak}) \\
 \bottomrule
 \end{tabularx}
 \end{table}
