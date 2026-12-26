@@ -21,6 +21,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
 - Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
+- Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
 
 ## Izvor novih brojeva
 
