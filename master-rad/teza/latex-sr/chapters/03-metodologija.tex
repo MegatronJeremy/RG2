@@ -144,7 +144,7 @@ Dva pokretanja istog programa ne daju potpuno iste brojeve. Zato se za vreme i z
 
 Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
 
-Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle izmene prostornog filtra za uklanjanje šuma. Izmena je ispravila proračun varijanse, od koje zavisi koliko filtar zamućuje sliku. Prag je najveća promena ocene među pet konfiguracija koje izmenjeni filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka (tri pogleda po konfiguraciji). Prag za FLIP potiče od SSAO, za PSNR od RT refleksija, a za SSIM od RT senki (inline). Među konfiguracijama koje filtar koriste, RT AO se promenio manje od praga. Stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, a sve RT do 0{,}0007 FLIP. Dva snimanja potiču iz dve verzije programa i samo su dva, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
+Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle ispravke proračuna varijanse u prostornom filtru. Prag je najveća promena ocene među pet konfiguracija koje taj filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka. Od konfiguracija koje ga koriste, stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, sve RT do 0{,}0007 FLIP, a RT AO manje od praga. Dva snimanja su iz dve verzije programa, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
 
 \section{Reproduktivnost i alati}
 \label{sec:alati}
@@ -165,17 +165,15 @@ U svakoj slici prate se dve putanje po pikselu. Snimanje traje najmanje 400 slik
 \section{Pojednostavljenja implementacije}
 \label{sec:uslovi}
 
-Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavljuje pun proračun osvetljenja.
+Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavljuje proračun osvetljenja.
 
 \begin{itemize}
 \setlength{\itemsep}{0pt}
-  \item \textbf{Jedan odskok globalnog osvetljenja.} Računa se jedno difuzno odbijanje. Više odbijanja i sjajna indirektna svetlost nisu obuhvaćeni.
-  \item \textbf{Polovina rezolucije.} Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, a zatim se uvećavaju uz očuvanje ivica. Refleksije se računaju u punoj rezoluciji.
-  \item \textbf{Malo zraka.} Ambijentalna okluzija i globalno osvetljenje koriste po dva zraka po pikselu svoje (polovične) rezolucije, a refleksije jedan. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, dakle sa pet svetala do deset po pikselu, a stohastički postupak četiri. Svi se oslanjaju na usrednjavanje kroz vreme. Globalno osvetljenje i ambijentalna okluzija koriste i prostorni filtar SVGF, koji je za refleksije isključen (Odeljak~\ref{sec:denoise-eval}).
-  \item \textbf{Približne meke senke.} Senke prvog postupka ne prolaze kroz prostorni filtar.
-  \item \textbf{Samo upit zraka.} Ne koristi se zasebna protočna obrada za praćenje zraka (eng. ray tracing pipeline), pa zrak ne može da pokrene nove zrake rekurzivno. Osvetljenje pogođene tačke računa jedna zajednička funkcija.
-  \item \textbf{Lokalna svetla u odbijenoj svetlosti.} Za tačku koju pogodi zrak globalnog osvetljenja uzima se jedno nasumično izabrano tačkasto ili reflektorsko svetlo. Refleksije ta svetla ne uzimaju u obzir, jer pri merenju to nije popravilo kvalitet, a koštalo je dvostruko više nego isti dodatak kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
-  \item \textbf{Struktura ubrzanja.} Kada se scena menja, najviši nivo strukture ubrzanja (TLAS) gradi se iznova u svakoj slici.
+  \item Globalno osvetljenje računa jedno difuzno odbijanje, a sjajnu indirektnu svetlost ne obuhvata.
+  \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu.
+  \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije i senke prvog postupka ne.
+  \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
+  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno, jer to pri merenju nije popravilo kvalitet, a koštalo je dvostruko više nego kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
 \end{itemize}
 
 Granice do kojih zaključci važe navedene su u Odeljku~\ref{sec:ogranicenja}.

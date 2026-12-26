@@ -259,3 +259,14 @@ Engleski i odbranjeni tekst nisu menjani. Brojevi iz tabela nisu menjani.
 
 - Nova slika: rasterizacija, sva četiri efekta i referenca, ispod prve dve mape greške FLIP (`tools/gen_flip_compare.py`, `--check` u `check_thesis.py`). FLIP prikazanih slika (atrijum): 0,383 i 0,082; u tabeli (tri gledišta) 0,435 i 0,086.
 - Uklonjene: slika zamena u prostoru ekrana naspram praćenja zraka (glava 5) i posebna slika reference (glava 3, sada deo nove slike). Sastavljena slika zamena u prostoru ekrana više nije prikazana; njene ocene su u tabeli kvaliteta, a okluzija i refleksije u prilogu A. Posvetljena kopija reference i `gen_print_variants.py` uklonjeni.
+
+## Srpsko izdanje: skraćene glave 2 i 3 i spisak skraćenica
+
+Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.
+
+- Izostavljene slike: dvonivoska struktura TLAS/BLAS (ostaju brojevi 29 instanci i 26 BLAS u rečenici), tok merenja cene i kvaliteta (ostaje u tekstu odeljka 3.4).
+- Izostavljene tabele: objavljena vremena filtara (ostaju SVGF oko 10 ms i NRD REBLUR 2,55 ms), srodne studije (ostaje u tekstu), alati (ostaje pasus), revizije (ostaju četiri revizije u pasusu).
+- Izostavljena vremena iz literature: PICA PICA na predserijskoj Turing kartici, njene senke sa dva i četiri uzorka (2,98 i 5,89 ms) i refleksije na toj kartici (1,45 ms); Lumen refleksije (1,76 i 1,79 ms); ostala vremena filtara iz izostavljene tabele; broj trouglova i zraka uz ReSTIR.
+- Glava 3: spisak mera spojen sa tabelom mera; iz pragova ponovljivosti izostavljeno od koje konfiguracije potiče koji prag; pojednostavljenja sažeta.
+- Ograničenja zaključaka su na jednom mestu, u 6.2: uklonjen drugi spisak iz 3.8, „Pretnje valjanosti” iz 5.8 i ponovljene rečenice iz 5.1 i 5.6.
+- Spisak skraćenica: samo skraćenice koje tekst koristi, po jedan red. Izostavljeni pojmovi (à-trous, bindless, blue noise, disokluzija, G-bafer, kašnjenje, penumbra, radijansa, reprojekcija, visokofrekventna energija, Vulkan, wave, zauzetost) i nekorišćene LDS, RIS, spp; dodate CU, SM, PCF, SAH.
