@@ -1005,13 +1005,14 @@ Generi\v{s}e ih \texttt{tools/gen\_shader\_tables.py} iz commitovanih osnovnih l
 \input{data/shader-occupancy.tex}
 \end{table}
 
-Samo jedan \v{s}ejder na putanji renderovanja je ograni\v{c}en zauzeto\v{s}\'cu na bilo kojoj kartici, i to je isti:
+Na 9070 XT je samo jedan \v{s}ejder na putanji renderovanja ograni\v{c}en zauzeto\v{s}\'cu:
 \texttt{DefaultLit.frag} u permutaciji sa inline senkama, sa 130 VGPR-ova i 10 od 16 talasa na
 9070 XT, pa upit za senku ko\v{s}ta \v{s}est od \v{s}esnaest talasa koje bi SIMD inače mogao da dr\v{z}i rezidentnim,
 vi\v{s}e od tre\'cine skupa posla dostupnog za pokrivanje kašnjenja memorije. Kompajliran bez
 inline upita za senku pada na 87 VGPR-ova i punu zauzetost, \v{s}to
 precizno locira cenu: pra\'cenje zraka senke unutar forward \v{s}ejdera je ono \v{s}to ga gura preko
 granice talasa, isti efekat koji Odeljak~\ref{sec:cena} vidi kao Forward prolaz koji raste za \perfFwdGrowAMD{} ms.
+Na RTX 5070 je, nasuprot tome, svaki \v{s}ejder iz tabele ispod maksimuma od 48 warp-ova.
 Ni\v{s}ta u tabeli ne preliva registre, a preko svih \rgaShaderCount{} obra\dj{}enih (cooked) \v{s}ejdera ta\v{c}no jedan uop\v{s}te koristi scratch
 memoriju (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bajtova), van putanje renderovanja.
 
