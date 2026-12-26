@@ -166,14 +166,16 @@ na \qAllRtFlip{}. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \
 osvetljenjem.
 
 Prostorni deo filtera u jednom merenju smanjuje treperenje između uzastopnih slika za \flickerPct\%, dok
-mirnu sliku ne menja merljivo. Praćenje zraka u punoj umesto u polovini rezolucije produžava vreme slike
-za \hrDeltaPct\%, a razlika u kvalitetu krajnje slike manja je od onoga što merenje može da razlikuje.
+mirnu sliku ne menja merljivo. Kada se zraci za globalno
+osvetljenje i ambijentalnu okluziju prate u punoj umesto u polovini rezolucije, vreme slike na kartici
+RX 9070 XT raste za \hrDeltaPct\%, a razlika u kvalitetu krajnje slike manja je od onoga što merenje
+može da razlikuje.
 
 Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Scena ima pet
 uključenih svetala. Prvi postupak prati po dva zraka ka svakom od njih, dakle deset po pikselu, i ne
 traži filtriranje. Drugi prati samo četiri zraka po pikselu, svaki ka jednom nasumično izabranom svetlu,
-pa zatim uklanja šum. Drugi postupak je eksperimentalan: podrazumevano je isključen, jer ostavlja vidljiv
-šav tamo gde se dva svetla preklapaju. Na AMD kartici je jeftiniji od prvog, dok je na NVIDIA kartici
+pa zatim uklanja šum. Drugi postupak je eksperimentalan: podrazumevano je isključen, jer se senke
+razmazuju dok se kamera kreće. Na AMD kartici je jeftiniji od prvog, dok je na NVIDIA kartici
 \perfShadowRatioNV{} puta skuplji. Zbog toga program koji unapred izabere jedan postupak greši na jednoj
 od ove dve kartice, što merenje na samo jednoj ne bi otkrilo.
 \end{abstract}
