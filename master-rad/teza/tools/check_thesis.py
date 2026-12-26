@@ -81,12 +81,16 @@ def check_build(edition: str) -> None:
     record(f"no overfull boxes ({edition})", not over, f"{len(over)} found")
 
 
+def bibliography(edition: str) -> list[str]:
+    """latex-sr/ cites in its own chapter order, so it has its own list (same entries)."""
+    f = TOOLS.parent / edition / "chapters" / "99-literatura.tex"
+    return re.findall(r"\\bibitem\{([^}]+)\}", io.open(f, encoding="utf-8").read())
+
+
 def check_citations(edition: str) -> None:
     """Every \\bibitem cited and every \\cite defined. LaTeX warns about the second, never the first."""
     root = TOOLS.parent / edition
-    # Both editions print the one bibliography in latex/.
-    bib = set(re.findall(r"\\bibitem\{([^}]+)\}",
-                         io.open(CHAPTERS / "99-literatura.tex", encoding="utf-8").read()))
+    bib = set(bibliography(edition))
     cited: set[str] = set()
     for f in list((root / "chapters").glob("*.tex")) + [root / "main.tex"]:
         for group in re.findall(r"\\cite\{([^}]*)\}", io.open(f, encoding="utf-8").read()):
@@ -95,13 +99,21 @@ def check_citations(edition: str) -> None:
     record(f"no missing bibitems ({edition})", not (cited - bib), ", ".join(sorted(cited - bib)) or "clean")
 
 
+def check_same_entries() -> None:
+    """The two lists may differ in order only."""
+    f = "chapters/99-literatura.tex"
+    a, b = (sorted(x.strip() for x in re.split(r"(?=\\bibitem\{)|\\end\{thebibliography\}",
+            io.open(TOOLS.parent / e / f, encoding="utf-8").read()) if x.startswith("\\bibitem"))
+            for e in EDITIONS)
+    record("both bibliographies have the same entries", a == b, "clean" if a == b else "entries differ")
+
+
 def check_citation_order() -> None:
     """The ETF format numbers references by first citation. Nothing sorts the hand-written list, so
-    LaTeX prints whatever order it is in. Both editions share the list, so each must agree with it."""
-    bib = re.findall(r"\\bibitem\{([^}]+)\}",
-                     io.open(CHAPTERS / "99-literatura.tex", encoding="utf-8").read())
+    LaTeX prints whatever order it is in. Each edition is checked against its own list."""
     for edition in ("latex", "latex-sr"):
         root = TOOLS.parent / edition
+        bib = bibliography(edition)
         order: list[str] = []
         # Chapter files carry their number, so sorting by name is document order.
         for f in sorted((root / "chapters").glob("0*.tex")):
@@ -161,6 +173,7 @@ def main() -> int:
     args = ap.parse_args()
 
     check_citation_order()
+    check_same_entries()
     for edition in EDITIONS:
         if not args.fast:
             check_build(edition)

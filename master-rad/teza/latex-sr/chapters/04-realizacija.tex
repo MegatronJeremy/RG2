@@ -1,4 +1,4 @@
-\chapter{Implementacija}
+\chapter{Realizacija}
 \label{ch:implementacija}
 
 
@@ -492,63 +492,3 @@ Re\v{z}im otkaza koji ovo izla\v{z}e je disokluzija. Piksel otkriven iza okluder
 \caption[Debug prikaz vektora kretanja]{Bafer vektora kretanja (\texttt{render.debugview} 1) na \texttt{dolly} probi rute, na sceni sa animiranim rekvizitima. Crveno je horizontalni, a zeleno vertikalni pomak izme\dj{}u uzastopnih frejmova, u apsolutnoj vrednosti i skalirano sa 40, pa prikaz pokazuje intenzitet i osu, ali ne i smer. Kretanje napred daje radijalni uzorak: tamni centar je \v{z}ari\v{s}te \v{s}irenja, gde se povr\v{s}ine ka kojima se kamera kre\'ce jedva pomeraju. Pravougaone mrlje su rotiraju\'ci rekviziti, \v{c}iji se vektori prekidaju od zida iza njih, a taj prekid je gorenavedena disokluzija. Poni\v{s}tavanjem normalizacije po osi i sRGB kodiranja, srednji pomak je $0.24\%$ dijagonale ekrana, a najvi\v{s}e $0.75\%$, bez zasi\'cenog uzorka.}
 \label{fig:motion}
 \end{figure}
-
-\section{Reproduktivnost i alati}
-\label{sec:alati}
-
-Merenja u Glavi~\ref{ch:analiza} poti\v{c}u iz instrumentacije ugra\dj{}ene u engine, zbog \v{c}ega su reproduktivna, a ne jednokratni snimci. Svaki efekat se uklju\v{c}uje i pode\v{s}ava kroz registar console promenljivih, pa je benchmark konfiguracija skup vrednosti CVar-ova, a ne izmena koda, podesiva iz komandne linije za headless pokretanja, a svaki prolaz grafa renderovanja obavijen je GPU timestamp opsegom. Pet alata izgra\dj{}enih povrh toga (Tabela~\ref{tab:tooling}) poredi se sa committovanom baznom linijom i obara pokretanje pri regresiji, \v{s}to i razdvaja kapiju od izve\v{s}taja: broj koji niko ne proverava polako se razilazi sa stvarnim stanjem.
-
-\begin{table}[tbp]
-\caption[Alati za merenje]{Alati koji proizvode brojeve u Glavi~\ref{ch:analiza}. ``Kapija'' zna\v{c}i da alat poredi sa committovanom baznom linijom i obara pokretanje pri regresiji, dok alati bez kapije samo izve\v{s}tavaju. LPIPS i HDR-FLIP se prijavljuju, ali nisu deo kapije. Svima osim \texttt{rga-occupancy} treba pravi GPU, pa rade lokalno, a ne na CI-ju.}
-\label{tab:tooling}
-\centering
-\begin{tabular}{lp{0.55\textwidth}l}
-\toprule
-Alat & \v{S}ta meri & Kapija \\
-\midrule
-\texttt{perf-bench}     & GPU ms po prolazu, matrica konfiguracija; opciono pinovanje takta, uparena A/B presuda & da \\
-\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS, HDR-FLIP kad su dostupni) naspram path trace-a, stati\v{c}na kamera, fiksan \texttt{render.resolution} & da \\
-\texttt{quality-motion} & FLIP, HDR-FLIP, tFLIP, lag i JOD du\v{z} rute & da \\
-\texttt{rga-occupancy}  & pritisak na registre i zauzetost, offline & da \\
-\texttt{shader-stats}   & registri koje prijavljuje drajver, oba proizvo\dj{}a\v{c}a; spill samo na AMD-u & da \\
-\texttt{quality-tune}   & pretraga CVar-ova naspram reference & ne \\
-\texttt{smoke-test}     & pad, zamrzavanje, Vulkan validacija & prolazi/pada \\
-\texttt{speed-tune}     & pretraga CVar-ova za najkra\'ce GPU vreme uz podrazumevani kvalitet & ne \\
-\texttt{pt-convergence} & gre\v{s}ka path tracer-a pri fiksnom broju uzoraka, po generatoru uzoraka & ne \\
-Tracy + watchdog        & vremenska linija po sistemu, zastoji po frejmu & ne \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Referentni path tracer}
-\label{sec:pathtracer}
-
-Referenca je brute-force jednosmerni path tracer ugra\dj{}en u engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). On objedinjuje next-event estimation ka suncu, ka ta\v{c}kastim i reflektorskim svetlima i, uz multiple importance sampling, ka nebu, isti metallic-roughness mikrofasetni BSDF kao forward sen\v{c}enje, vi\v{s}eodsko\v{c}no indirektno osvetljenje sa prekidom ruskom ruletom i progresivna akumulacija u trajni HDR bafer dok je kamera stati\v{c}na.
-
-Sunce se uzorkuje kao kona\v{c}an disk kroz istu \texttt{SampleCone} rutinu i isti poluugao \texttt{render.shadow.sun\_angle\_deg} kao putanja mekih senki u realnom vremenu, pa se svaka razlika u penumbri mo\v{z}e pripisati uzorkovanju i rekonstrukciji, a ne druga\v{c}ijem modelu svetla. Nebo se pri proma\v{s}aju zraka dodaje bez diska sunca, da se izbegne dvostruko ra\v{c}unanje. Po\v{s}to senke, ambijentalna okluzija, refleksije i indirektno svetlo proizlaze iz istog vi\v{s}eodsko\v{c}nog transporta, jedan konvergirani path trace je ground truth za sve njih odjednom (Slika~\ref{fig:pt-ref}).
-
-Akumulira 2 putanje po pikselu po frejmu tokom najmanje 400 frejmova, dakle najmanje 800 putanja po pikselu, pri maksimalnoj du\v{z}ini putanje 8 sa prekidom ruskom ruletom. Snimak se dr\v{z}i dok ne pro\dj{}e test konvergencije, umesto da se zaustavi na fiksnom broju.
-
-Njegovi nasumi\v{c}ni brojevi su podrazumevano beli \v{s}um. Umesto njih mo\v{z}e se izabrati Owen-ovski sme\v{s}an Sobolov niz (\texttt{render.pathtrace.sampler}), \v{s}to menja gre\v{s}ku pri malom broju uzoraka, a ne sliku ka kojoj konvergira, pa referenca od tog izbora ne zavisi. Kapija ga pokre\'ce \emph{nepristrasno}, sa isklju\v{c}enim i clamp-om fireflies-a i clamp-om te\v{z}ine regularizacije putanje, jer bi clamp-ovana referenca pristrasila upravo energiju prema kojoj se tehnike u realnom vremenu ocenjuju. Postoji samo kao oslonac ispravnosti. Obe strane svakog pore\dj{}enja prolaze kroz isti tonemap lanac, pa je uklju\v{c}ivanje path tracer-a A/B pore\dj{}enje jabuka sa jabukama, a ne pore\dj{}enje HDR i LDR slike.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/pt_ref.png}
-\caption[Konvergirani referentni frejm path tracer-a]{Konvergirani referentni frejm ugra\dj{}enog path tracer-a, prema kome se svaka tehnika u realnom vremenu meri preko FLIP/PSNR/SSIM.}
-\label{fig:pt-ref}
-\end{figure}
-
-\section{Uslovi i pretpostavke}
-\label{sec:uslovi}
-
-Implementacija pravi nekoliko namernih aproksimacija da ostane u bud\v{z}etu realnog vremena, svaka je pojednostavljenje punog problema, a ne faktor koji iskrivljuje relativna merenja u Glavi~\ref{ch:analiza}.
-
-\begin{itemize}
-  \item \textbf{Difuzno GI sa jednim odskokom.} Globalno osvetljenje ra\v{c}una jedan difuzni indirektni odskok, dok su vi\v{s}eodsko\v{c}no i sjajno indirektno osvetljenje van opsega.
-  \item \textbf{GI i AO u polovini rezolucije.} GI i AO se prate u polovini rezolucije i bilateralno upsample-uju. Refleksije se prate u punoj rezoluciji.
-  \item \textbf{Mali broj uzoraka uz rekonstrukciju.} Efekti koriste jedan ili dva zraka po pikselu i za upotrebljivu sliku zavise od temporalne akumulacije, a za GI i AO i od prostornog SVGF filtera. Prostorni filter je za refleksije isklju\v{c}en (Odeljak~\ref{sec:denoise-eval}).
-  \item \textbf{Pribli\v{z}ne meke senke.} U inline putanji senke pra\'cenjem zraka koriste jedan tvrd ili dva meka zraka po svetlu, prate se inline i primenjuju direktno bez denoisera. Penumbra je zato dvouzorkovna aproksimacija povr\v{s}inskog svetla koju \v{c}isti samo temporalni resolve, a ne konvergirana meka senka. Opciona stohasti\v{c}ka putanja rekonstrui\v{s}e svoju agregatnu vidljivost kroz zajedni\v{c}ki denoiser, po ceni razre\v{s}avanja samo jednog svetla po pikselu po frejmu.
-  \item \textbf{Samo inline ray query-ji.} Nema ray tracing pipeline-a, shader binding table-a ni rekurzije. Svo osvetljenje pogotka je jedan odskok evaluiran u \texttt{ShadeSurfaceHit}.
-  \item \textbf{NEE lokalnih svetala sa jednim uzorkom, samo GI.} Sekundarni pogodak GI dodaje najvi\v{s}e jedno od ta\v{c}kastih i spot svetala scene, izabrano importance sampling-om po pogotku, a ne sumirano preko svih. Zato ostaje \v{s}umovit estimator sa jednim uzorkom pune next-event estimation, a ne ta\v{c}na suma. Pogoci refleksija uop\v{s}te nisu pro\v{s}ireni lokalnim svetlima (\texttt{render.rt.hit_lights} nije izmerio dobitak kvaliteta tu za dvostruku cenu na GI strani).
-  \item \textbf{Potpuna ponovna izgradnja TLAS-a po dinami\v{c}kom frejmu.} Struktura najvi\v{s}eg nivoa ponovo se gradi, a ne osve\v{z}ava, u svakom frejmu u kom se scena menja, iako potpuno stati\v{c}na scena preska\v{c}e ponovnu izgradnju.
-\end{itemize}

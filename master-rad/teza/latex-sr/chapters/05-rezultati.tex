@@ -1,7 +1,7 @@
-\chapter{Analiza}
+\chapter{Rezultati i diskusija}
 \label{ch:analiza}
 
-Svaki broj u ovoj glavi dolazi iz izmerenog pokretanja. Glava je duga, pa su njeni nalazi prvo sakupljeni ovde, svaki sa odeljkom koji ga utvr\dj{}uje.
+Svaki broj u ovoj glavi dolazi iz izmerenog pokretanja. Kvalitet slike na dve kartice je prakti\v{c}no isti (Prilog~\ref{sec:cross-vendor-quality}). Glava je duga, pa su njeni nalazi prvo sakupljeni ovde, svaki sa odeljkom koji ga utvr\dj{}uje.
 
 \begin{itemize}
 \item Sva \v{c}etiri efekta zajedno ko\v{s}taju \perfFourEffectsAMD{} ms na RX 9070 XT i
@@ -19,7 +19,7 @@ Svaki broj u ovoj glavi dolazi iz izmerenog pokretanja. Glava je duga, pa su nje
       radi, pa FLIP pada sa \qRasterFlip{} na \qAllRtFlip{}, uz globalno osvetljenje kao dominantan \v{c}lan
       (Odeljak~\ref{sec:poredjenje}).
 \item Inline ray query se pla\'ca zauzeto\v{s}\'cu: forward \v{s}ejder prelazi sa 87 na 130 registara, a sa
-      16 istovremeno rezidentnih talasa na 10 (Odeljak~\ref{sec:occupancy}).
+      16 istovremeno rezidentnih talasa na 10 (Prilog~\ref{sec:occupancy}).
 \end{itemize}
 
 Dve stvari se ponavljaju i ovde se navode jednom, umesto u svakom odeljku. Cene se \v{c}itaju sa \emph{lestvice} konfiguracija, gde svaka \emph{prečka} dodaje jedan efekat, pa je cena efekta
@@ -27,157 +27,6 @@ razlika izme\dj{}u susednih pre\v{c}ki. I svaka razlika se \v{c}ita naspram prag
 utvr\dj{}enog u Odeljku~\ref{sec:metodologija}, ispod kog ovaj protokol ne mo\v{z}e da razdvoji dve
 konfiguracije, zbog \v{c}ega je nekoliko rezultata ispod prijavljeno kao nepostojanje razlike, a ne kao
 mala razlika.
-
-\section{Metodologija}
-\label{sec:metodologija}
-
-\paragraph{Hardver: me\dj{}uvendorska postavka.} Centralna evaluacija poredi identi\v{c}an pipeline na
-dve grafi\v{c}ke kartice aktuelne generacije od razli\v{c}itih proizvo\dj a\v{c}a: AMD Radeon RX 9070 XT (RDNA4) i NVIDIA
-GeForce RTX 5070 (Blackwell), navedene u Tabeli~\ref{tab:gpus}. Obe pokre\'cu isti binarni fajl engine-a,
-iste SPIR-V \v{s}ejdere, isti graf renderovanja i istu scenu sa istim pode\v{s}avanjima. Jedina promenljiva je
-izabrani fizi\v{c}ki ure\dj{}aj, \v{s}to pore\dj{}enje \v{c}ini po\v{s}tenim: svaka razlika u vremenu poti\v{c}e od
-hardvera i drajvera, a ne od druge putanje koda, dok bi razilaženje kvaliteta ukazivalo na
-nedeterminizam vredan istrage, a ne na stvarnu razliku. Jedini dokumentovani izuzetak od tvrdnje o identi\v{c}noj putanji koda je podr\v{s}ka za opacity micromap.
-
-\begin{table}[tbp]
-\caption[Grafi\v{c}ke kartice u me\dj{}uvendorskom poređenju]{Grafi\v{c}ke kartice u me\dj{}uvendorskom poređenju, prema slu\v{z}benim specifikacijama proizvo\dj a\v{c}a
-(AMD, NVIDIA) i verzijama drajvera na ma\v{s}ini za testiranje.}
-\label{tab:gpus}
-\centering
-\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
-\toprule
- & AMD RX 9070 XT & NVIDIA RTX 5070 \\
-\midrule
-Arhitektura            & RDNA4 (Navi 48) & Blackwell (GB205) \\
-Compute jedinice / SM  & 64 CU, 4096 stream procesora & 48 SM, 6144 CUDA jezgra \\
-RT akceleratori        & 64 (3. generacija) & 48 \\
-Takt (boost)           & 2970 MHz & 2512 MHz \\
-Memorija / propusnost  & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
-TDP (TBP / TGP)        & 304 W & 250 W \\
-Drajver / OS           & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0.15.9186, Windows 11 Pro (build 26100) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Dva reda koja najvi\v{s}e li\v{c}e na rang-listu su ona koja se najmanje mogu porediti. Stream procesor
-i CUDA jezgro nisu ista jedinica posla, pa 4096 prema 6144 nije faktor 1.5 ni u \v{c}emu, a broj RT
-akceleratora ima razli\v{c}it smisao kod svakog proizvo\dj a\v{c}a upravo zato \v{s}to dva proizvo\dj a\v{c}a razli\v{c}ito dele
-obilazak (Odeljak~\ref{sec:accel-pregled}). Kartice su uparene po onome \v{s}to se mo\v{z}e porediti:
-propusnost memorije u okviru 5\%, ista generacija procesa i susedni polo\v{z}aji u linijama proizvoda. Gde se u merenjima koja slede razilaze,
-strukturni kandidat je ta podela obilaska, a ne bilo koji pojedinačni broj iz ove tabele, a
-Odeljak~\ref{sec:cena} pokazuje da odnos po prolazu obuhvata raspon od \perfRatioMin{} do \perfRatioMax{}, koji nijedna
-pojedina\v{c}na hardverska vrednost ne mo\v{z}e da proizvede.
-
-\paragraph{Nepodudaranje podr\v{s}ke za OMM.} Sponza ima tri MASK materijala (alfa-isecanje), koji se prate
-kroz opacity-micromap BLAS na ure\dj{}aju koji izla\v{z}e \texttt{VK\_EXT\_opacity\_micromap}, a inače
-kroz rezervni any-hit alfa-test (Odeljak~\ref{sec:accel}). Drajver RTX 5070 izla\v{z}e ekstenziju, a drajver 9070 XT ne, uprkos uporedivim hardverskim mogu\'cnostima, pa
-dva proizvo\dj a\v{c}a ovde razre\v{s}avaju maskiranu geometriju zaista razli\v{c}itim putanjama kroz strukturu ubrzanja. Ta
-razlika menja samo na\v{c}in na koji se maskirani mikrotrougao klasifikuje tokom obilaska, a ne pravac zraka,
-poziciju pogotka ni sen\v{c}enje. Zato je lo\v{s} kandidat za razliku u metrici kvaliteta.
-
-Razlog je to \v{s}to je pe\v{c}enje
-konzervativno. Ono svaki mikrotrougao \v{c}iji se barycentric uzorci ne sla\v{z}u \v{s}alje u stanje
-\texttt{UNKNOWN} koje i dalje izvr\v{s}ava ta\v{c}an any-hit alfa-test, pa do rezolucije te mre\v{z}e uzoraka
-ekstenzija menja koliko obilazak ko\v{s}ta, a ne \v{s}ta nalazi.
-
-To je mali jednosmeran doprinos razlici u GPU ms po efektu, zavisan od drajvera i prisutan gde god zrak pogodi isečenu geometriju, i ova evaluacija ga dalje ne izoluje.
-
-\paragraph{Scena i kontrole.} Test scena je Sponza, standardni enterijer sa jakim indirektnim
-odbijanjem, osvetljen sa pet uklju\v{c}enih svetala: \v{c}etiri ta\v{c}kasta (baklje) i jedno usmereno (sunce). Tri reflektorska svetla i
-dva dodatna ta\v{c}kasta su definisana ali isklju\v{c}ena, a razlika je bitna jer inline
-putanja senki sa pra\'cenjem zraka ko\v{s}ta dva zraka po svetlu po pikselu.
-
-Jedno svojstvo rasterske putanje ograni\v{c}ava svaku tehniku koja je koristi: engine alocira najvi\v{s}e dve
-omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), pa dva od \v{c}etiri uklju\v{c}ena
-ta\v{c}kasta svetla renderuju bez senke. Senke sa pra\'cenjem zraka nemaju takvo ograni\v{c}enje i prate svako svetlo, pa
-svaka tehnika u Tabeli~\ref{tab:quality} osim \texttt{all-RT} stoji na slabijoj osnovi senki
-nego renderer bez tog ograni\v{c}enja, \v{s}to ide u korist strane sa pra\'cenjem zraka. Efekat je ograni\v{c}en i
-mali: sama tehnika senki pomera PSNR za 0.66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
-a FLIP za 0.024 od 0.349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
-osvetljenje, a ne ovo ograni\v{c}enje.
-
-Dve porodice merenja u ovoj glavi ne dele rezoluciju, jer se izvode na razli\v{c}itim mestima. Vremena dolaze iz editora u
-$\perfWidth{} \times \perfHeight{}$, veli\v{c}ini koju svaka bazna linija bele\v{z}i kako bi se pokretanje u drugoj
-preskakalo umesto upore\dj ivalo, dok snimci kvaliteta koriste runtime bez editora i
-pre ocenjivanja se resampluju na kanonsku veli\v{c}inu. Zato se cene porede sa cenama, a ocene sa ocenama, nikad
-me\dj{}usobno. U svakom A/B pore\dj{}enju kamera je stati\v{c}na,
-jer pokretna kamera desinhronizuje niz frejmova izme\dj{}u dva pokretanja i izmi\v{s}lja razlike koje su
-artefakti vremena. Ke\v{s} \v{s}ejdera se bri\v{s}e pre nego \v{s}to se poveruje bilo kojoj GPU metrici, jer
-zastareo ke\v{s} daje nedeterministi\v{c}ke rezultate, a sa\v{c}uvane konzolne promenljive se tokom benchmark pokretanja ignori\v{s}u, pa preostalo pode\v{s}avanje ne mo\v{z}e neprimetno da promeni konfiguraciju.
-
-\paragraph{Revizije engine-a.} GPU vremena i podaci o registrima \v{s}ejdera generi\v{s}u se iz
-baseline-a prisutnih u reviziji \texttt{7e63037} engine-a, a svi su snimljeni ranije: vremena na
-\texttt{b253f916}, NVIDIA registri na \texttt{202d77d2}, a AMD registri na \texttt{463f7028}. Ocene kvaliteta slike i kretanja,
-sweep-ovi broja zraka, polovine rezolucije i denoisera, kao i renderovane slike, poti\v{c}u iz
-odbranjenog izdanja i opisuju engine kakav je tada bio. Pore\dj{}enje koje vreme stavlja naspram ocene
-kvaliteta zato obuhvata razli\v{c}ite revizije engine-a.
-
-\paragraph{Merenje performansi.} GPU vreme dolazi iz timestamp opsega po prolazu i
-\texttt{perf-bench} alata iz Odeljka~\ref{sec:alati}, usrednjeno preko fiksnog bud\v{z}eta frejmova kad se
-stabilno stanje detektuje, a ne pretpostavi. Detekcija je va\v{z}na jer se vreme frejma na ovoj sceni sti\v{s}ava tek posle oko pedeset frejmova.
-Zato bi fiksno kratko zagrevanje u rezultat usrednjilo deo rasta takta, u iznosu koji zavisi od toga koliko je ma\v{s}ina ve\'c bila topla, bez ikakvog traga u izlazu.
-
-Benchmark prolazi fiksnu matricu konfiguracija, uklju\v{c}uju\'ci po jedan efekat vi\v{s}e u svakom koraku, pa je
-cena efekta razlika izme\dj{}u susednih (Tabela~\ref{tab:cena}). Koristi se razlika, a ne izolovano merenje, jer
-efekti dele fiksni posao: struktura ubrzanja se gradi jednom, G-bafer se puni jednom, tonemap se izvr\v{s}ava jednom. Zato bi merenje jednog efekta samog njemu
-naplatilo sve to i \v{c}etiri vrednosti bi u zbiru daleko prelazile frejm.
-
-Razlika se uzima na \emph{ukupnom}
-GPU vremenu, a ne na opsegu jednog prolaza, jer se inline senke prate unutar Forward prolaza i
-nemaju sopstveni, a ostala tri se prijavljuju isto radi doslednosti. Timestampovi se
-pretvaraju periodom timestampa svakog ure\dj{}aja, pa su vremena po prolazu uporediva izme\dj{}u proizvo\dj a\v{c}a.
-
-\paragraph{Merenje kvaliteta.} Kvalitet rekonstrukcije meri \texttt{quality-bench} naspram
-konvergirane path-traced reference iz Odeljka~\ref{sec:pathtracer}. Tonemapirani prikaz svake tehnike u realnom vremenu
-ocenjuje se naspram nje merom \textbf{FLIP} (perceptivna) \cite{andersson2020flip},
-\textbf{PSNR} i \textbf{SSIM} \cite{wang2004ssim}. FLIP je primarna jer modeluje ono \v{s}to posmatra\v{c}
-primećuje, a ne sirovu gre\v{s}ku po pikselu. PSNR strukturno favorizuje zamu\'cenu sliku, a SSIM poredi lokalnu osvetljenost, kontrast i strukturu,
-a ne pojedina\v{c}ne vrednosti piksela, pa se prijavljuju sve tri i nijedna pristrasnost jedne metrike ne odlu\v{c}uje o zaklju\v{c}ku.
-
-Ocene se usrednjuju preko tri fiksne orijentacije iz jedne unutra\v{s}nje pozicije (niz glavni brod, nagnuto
-ka podu, nagnuto ka gornjoj galeriji), izabrane tako da razli\v{c}ito optere\'cuju ambijentalnu okluziju, globalno osvetljenje
-i refleksije, pa jedno kadriranje ne mo\v{z}e da pristrasno utiče na rezultat. Svaki snimak se prvo bilinearno
-resamplira na kanonsku $1024 \times 576$, pa razlika u veli\v{c}ini prozora izme\dj{}u pokretanja ne mo\v{z}e neprimetno da promeni ocenu. Vrednosti kvaliteta na drugim mestima u ovoj glavi
-su sa RX 9070 XT, iako Odeljak~\ref{sec:cross-vendor-quality} snima celu matricu i na
-RTX 5070.
-
-Ova glava koristi ukupno \v{s}est mera, tri za mirnu sliku i tri koje zahtevaju kretanje.
-Tabela~\ref{tab:metrics} ih sakuplja, sa smerom u kom se pobolj\v{s}avaju i najmanjom
-razlikom koju ovaj protokol mo\v{z}e da razre\v{s}i, da \v{c}italac koji na neku naiđe kasnije ne mora
-da je rekonstrui\v{s}e iz teksta u kom je uvedena.
-
-\begin{table}[tbp]
-\caption[Mere kori\v{s}\'cene u ovoj glavi]{Mere kori\v{s}\'cene u ovoj glavi i najmanja
-razlika koju svaka mo\v{z}e da razre\v{s}i. Tri praga su ponovljivost, izmerena ponovnim snimanjem cele
-matrice i o\v{c}itavanjem koliko su se pet tehnika koje nisu mogle da se promene ipak pomerile
-(petnaest snimaka), metodom iz pasusa ispod. Mere kretanja nemaju sopstveni prag
-ovde, jer su snimljene jednom, a ne ponovo.}
-\label{tab:metrics}
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X c r@{}}
-\toprule
-Mera & \v{S}ta poredi & Bolje & Prag \\
-\midrule
-FLIP  & frejm naspram path-traced reference, ponderisano onim \v{s}to posmatra\v{c} primeti\'ce & ni\v{z}e & 0.0024 \\
-PSNR  & isto, kao logaritam srednje kvadratne gre\v{s}ke, \v{s}to favorizuje zamu\'cenu sliku & vi\v{s}e & 0.06 dB \\
-SSIM  & isto, kao lokalna osvetljenost, kontrast i struktura & vi\v{s}e & 0.0022 \\
-\addlinespace[3pt]
-tFLIP & koliko se tehnika menja izme\dj{}u susednih frejmova, preko onoga koliko se referenca menja u istom intervalu & ni\v{z}e & -- \\
-kašnjenje & pokretni frejm naspram sopstvenog konvergiranog mirnog frejma ovog renderera u istoj pozi & ni\v{z}e & -- \\
-JOD   & ColorVideoVDP, jedina mera ovde koja direktno modeluje temporalnu osetljivost na kontrast, gde je 1 JOD otprilike 75\% preferencije populacije & vi\v{s}e & -- \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-Nekoliko rezultata ispod zavisi od razlike koja je premala da bi se pro\v{c}itala, pa ti pragovi moraju
-odnekud da dođu. Ponovno snimanje cele matrice posle promene denoisera daje ih bez posebnog
-eksperimenta: pet tehnika (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao},
-\texttt{rtrefl}) ne izvr\v{s}ava filter koji se promenio, pa je ono za \v{s}ta su se njihove ocene pomerile
-ponovljivost, a ne efekat. Tri koje ga izvr\v{s}avaju pomerile su se do 0.0096 FLIP, \v{c}etiri puta vi\v{s}e od
-praga, \v{s}to je razdvajanje koje metodu \v{c}ini vrednom. To je jedno ponovno snimanje, a ne
-studija ponovljenih merenja, pa vrednosti iz Tabele~\ref{tab:metrics} treba \v{c}itati kao pravi red
-veli\v{c}ine, a ne kao intervale poverenja.
 
 \section{Cena po efektu (GPU ms)}
 \label{sec:cena}
@@ -623,7 +472,7 @@ Tabeli~\ref{tab:cena}. Jezgro vo\dj eno hrapavo\v{s}\'cu ostaje strukturno ispra
 mora da pobedi isklju\v{c}eno filtriranje, a ne tri iteracije.
 
 \paragraph{Cena filtera nije ista kod oba proizvo\dj a\v{c}a.} Odmotavanje spoljne petlje à-trous, u\v{c}injeno da bi se
-smanjio pritisak na registre \v{s}ejdera (Odeljak~\ref{sec:occupancy}), isplatilo se asimetri\v{c}no. Na RTX
+smanjio pritisak na registre \v{s}ejdera (Prilog~\ref{sec:occupancy}), isplatilo se asimetri\v{c}no. Na RTX
 5070 je svaki korak postao br\v{z}i, dok je na RX 9070 XT bilo pribli\v{z}no nule na lancima GI i AO u polovini rezolucije
 (prva iteracija sporija, poslednja br\v{z}a), a isplatilo se samo na lancima u punoj rezoluciji.
 Tabela po prolazima pokazuje ostatak: AMD lanac denoisa je optere\'cen na po\v{c}etku (\texttt{GIDenoise0}
@@ -959,159 +808,3 @@ naspram \mMegalightsTflip{}, u korist stohasti\v{c}ke putanje. Upravo ta putanja
 \v{s}to je deo razloga zbog kog nije podrazumevana (Odeljak~\ref{sec:senke}). \v{C}itan sam, tFLIP bi je
 preporu\v{c}io. Zato se svaki temporalni broj u ovom odeljku prijavljuje uz prostorni, i
 nijedan od njih nije cilj optimizacije.
-
-\section{Kvalitet izme\dj{}u proizvo\dj a\v{c}a}
-\label{sec:cross-vendor-quality}
-
-Me\dj{}uvendorski argument po\v{c}iva na tome da dva adaptera izvr\v{s}avaju identi\v{c}an kod, \v{s}to va\v{z}i za poređenja trajanja
-i opravdava poređenje \emph{vremena}; snimljene slike koje se ovde porede poti\v{c}u iz dve revizije
-engine-a. Da se rekonstruisane slike tako\dj e nisu sla\v{z}ale, razlika u vremenu
-uvek bi mogla da se odbaci kao posledica toga \v{s}to su dve kartice radile razli\v{c}ite koli\v{c}ine posla.
-
-Cela matrica kvaliteta snimljena je drugi put na RTX 5070, \v{s}to daje 33 para gledi\v{s}ta i tehnike.
-Preko svih 33 najve\'ca apsolutna razlika u FLIP-u izme\dj{}u adaptera je \textbf{0.0037},
-medijana je \textbf{0.0007}, a 24 od 33 pada ispod 0.001. Sekundarne metrike se sla\v{z}u u
-istoj meri: PSNR se nikad ne razlikuje za vi\v{s}e od 0.10 dB, a SSIM nikad za vi\v{s}e od 0.0045.
-
-Ove uparene
-razlike nisu izra\v{c}unate iz Tabele~\ref{tab:quality}: porede bazne linije dva adaptera onako kako su
-commitovane u reviziji \texttt{188818ee} engine-a, gde je dodat skup za RTX 5070, dok je skup za
-RX 9070 XT snimljen ranije, u reviziji \texttt{f92e4e56}. Izme\dj{}u te dve revizije
-podrazumevani prostorni filter stohasti\v{c}kih senki promenjen je sa nula na tri iteracije, a prozor
-snimanja je postao egzaktan, pa razlike pored proizvo\dj a\v{c}a obuhvataju i te izmene. Radi razmere,
-razlika koja ovu glavu zaista zanima, izme\dj{}u rastera i svih uklju\v{c}enih efekata, je u
-toj tabeli FLIP od \qRasterFlip{} naspram \qAllRtFlip{}, dva reda veli\v{c}ine ve\'ca od neslaganja
-proizvo\dj a\v{c}a.
-
-Kvalitet tehnika je stoga ovde efektivno nezavisan od proizvo\dj a\v{c}a, pa je cela
-me\dj{}uvendorska pri\v{c}a ovog rada o ceni, a ne o kvalitetu slike:
-vremena po efektu iz Odeljka~\ref{sec:cena} i inverzija strategije senki iz
-Odeljka~\ref{sec:analiza-shadow-strategy} mogu se \v{c}itati kao \v{c}iste razlike u performansama, bez
-pratećeg upozorenja o kvalitetu.
-
-Oba adaptera se ocenjuju naspram \emph{iste} path-traced reference, a o\v{c}igledna alternativa
-bi poni\v{s}tila rezultat. Ke\v{s} reference je indeksiran scenom, pozom kamere, brojem frejmova i sadr\v{z}ajem
-path-tracing \v{s}ejdera, a namerno ne ure\dj{}ajem, pa drugi adapter ponovo koristi referencu
-koju je prvi proizveo umesto da prati sopstvenu. Da je svaki ocenjen naspram reference koju je sam proizveo,
-svako poređenje bi nosilo razliku izme\dj{}u dva nezavisno konvergirana path trace-a, a nema razloga
-pretpostaviti da je ta razlika mala naspram razlike tehnika koja se meri. Deljenje reference \v{c}ini
-gre\v{s}ku reference zajedni\v{c}kom za obe strane, gde se poni\v{s}tava.
-
-Dva ograni\v{c}enja uokviruju tvrdnju. Preostalo neslaganje nije nula, a najve\'ce je na
-redovima ambijentalne okluzije i senki. Nepodudaranje podr\v{s}ke za opacity micromap iz
-Odeljka~\ref{sec:metodologija} je primamljivo obja\v{s}njenje, jer su to efekti \v{c}iji zraci
-interaguju sa isecanom geometrijom, ali je malo verovatno.
-
-Pe\v{c}enje micromap-a je konzervativno:
-svaki mikrotrougao \v{c}iji se uzorci ne sla\v{z}u dodeljuje stanju \texttt{UNKNOWN} koje se vra\'ca na
-ta\v{c}an any-hit alfa-test. Zato se do rezolucije barycentric mre\v{z}e uzoraka pe\v{c}enja pogodak
-razre\v{s}ava identi\v{c}no sa ekstenzijom i bez nje i menja se samo cena obilaska. Alfa
-detalj u\v{z}i od te mre\v{z}e i dalje bi mogao da bude propu\v{s}ten, \v{s}to ograni\v{c}ava argument umesto da ga zatvara.
-Ostatak se ovde ne pripisuje.
-Referenca se ovde mo\v{z}e deliti zato \v{s}to su oba adaptera merena na jednoj ma\v{s}ini sa toplim ke\v{s}om.
-Na dve ma\v{s}ine svaka bi pratila sopstvenu, a poređenje bi zahtevalo prenos reference
-umesto njenog ponovnog ra\v{c}unanja.
-
-\section{Zauzetost i cena \v{s}ejdera}
-\label{sec:occupancy}
-
-GPU izvr\v{s}ava niti u grupama u koraku, koje se zovu wave na AMD i warp na NVIDIA, a svaka jedinica raspore\dj{}iva\v{c}a
-(SIMD na AMD, SM na NVIDIA) dr\v{z}i vi\v{s}e njih rezidentnim istovremeno. Warp je 32 niti, dok
-RDNA bira 32 ili 64 po \v{s}ejderu: drajver prijavljuje 64 za svaki compute \v{s}ejder u ovom engine-u, a
-ne prijavljuje veli\v{c}inu za grafi\v{c}ke faze. Tabela~\ref{tab:occupancy} broji wave32 talase, a
-koji od ta dva broji ne menja ono za \v{s}ta se kolona \v{c}ita, jer wave64 alocira
-dvostruko ve\'ci registarski fajl i popunjava ga sa dvostruko vi\v{s}e niti. Pri 87 i 130 registara
-modeli daju 16 i 10 talasa naspram 8 i 5, \v{s}to je u oba slu\v{c}aja 512 i 320 rezidentnih niti i isti
-odnos 0.625. O\v{c}itavanje postignute umesto teorijske zauzetosti zahteva hardverski profajler.
-
-Stati\v{c}ka \v{s}ejderska
-zauzetost pokazuje koliko registara svaki \v{s}ejder za pra\'cenje zraka i uklanjanje \v{s}uma tra\v{z}i i koliko
-talasa hardver stoga mo\v{z}e da dr\v{z}i u letu. To je jedino mesto gde se dva proizvo\dj a\v{c}a porede po
-ne\v{c}emu drugom osim vremenu, i obja\v{s}njava deo razlike u ceni koju ostatak glave
-meri.
-
-Hrane ga dva artefakta, namerno razli\v{c}ite te\v{z}ine. Za AMD offline analizator kompajlira
-svaki \v{s}ejder i permutaciju, pa je pokrivenost potpuna i deterministi\v{c}ka, i na njemu se zasniva kapija projekta. Za NVIDIA offline analizator ne postoji, jer se alokacija registara de\v{s}ava unutar
-just-in-time kompajlera drajvera, pa se te vrednosti \v{c}itaju iz drajvera preko
-\texttt{VK\_KHR\_pipeline\_executable\_properties} pošto se pipeline-i izgrade. Dva se sla\v{z}u na
-svakom AMD broju registara koji dele, \v{s}to daje pravo da se oznake offline permutacija prenesu
-na runtime brojeve: runtime snimak prijavljuje obe \texttt{DefaultLit} varijante pod jednim
-imenom pipeline-a i ne mo\v{z}e ih sam razlikovati.
-
-\begin{table}[tbp]
-\caption[\v{S}ejderski registri i teorijska zauzetost]{Registri i teorijska zauzetost klju\v{c}nih \v{s}ejdera na obe grafi\v{c}ke kartice. Za AMD: broj VGPR-ova i
-najve\'ci mogu\'ci broj wave32 talasa po SIMD-u (1536 VGPR-ova, granularnost 24, najvi\v{s}e 16). Za
-NVIDIA: registri po niti i najve\'ci broj warp-ova po SM-u (65536 registara, najvi\v{s}e 48).
-Obe vrednosti su izvedene iz broja registara, a ne izmerene profajlerom.
-Generi\v{s}e ih \texttt{tools/gen\_shader\_tables.py} iz commitovanih baznih linija.}
-\label{tab:occupancy}
-\centering
-\input{data/shader-occupancy.tex}
-\end{table}
-
-Na 9070 XT je samo jedan \v{s}ejder na putanji renderovanja ograni\v{c}en zauzeto\v{s}\'cu:
-\texttt{DefaultLit.frag} u permutaciji sa inline senkama, sa 130 VGPR-ova i 10 od 16 talasa.
-Zato upit za senku ko\v{s}ta \v{s}est od \v{s}esnaest talasa koje bi SIMD inače mogao da dr\v{z}i rezidentnim,
-vi\v{s}e od tre\'cine skupa posla dostupnog za pokrivanje kašnjenja memorije.
-
-Kompajliran bez
-inline upita za senku pada na 87 VGPR-ova i punu zauzetost.
-To precizno locira cenu: pra\'cenje zraka senke unutar forward \v{s}ejdera je ono \v{s}to ga gura preko
-granice talasa, isti efekat koji Odeljak~\ref{sec:cena} vidi kao Forward prolaz koji raste za \perfFwdGrowAMD{} ms.
-Na RTX 5070 je, nasuprot tome, svaki \v{s}ejder iz tabele ispod maksimuma od 48 warp-ova.
-Ni\v{s}ta u tabeli ne preliva registre, a preko svih \rgaShaderCount{} obra\dj{}enih (cooked) \v{s}ejdera ta\v{c}no jedan uop\v{s}te koristi scratch
-memoriju (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bajtova), van putanje renderovanja.
-
-Slika~\ref{fig:occupancy-cliff} crta za\v{s}to dve permutacije zavr\v{s}avaju tako daleko jedna od druge za razliku od
-43 registra. Zauzetost je stepenasta funkcija upotrebe registara, jer se registri alociraju u fiksnim
-blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen tom zaokru\v{z}enom naviše
-alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
-delu razlikuje u upotrebi registara za faktor 1.5 (58 do 87) bez cene u paralelizmu. Preko 96
-broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
-ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda je kapija postavljena na zauzetost, a ne direktno na broj registara, pa se na pove\'canje broja registara reaguje samo kad
-pre\dj{}e stepenik.
-
-\begin{figure}[tbp]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=0.86\textwidth, height=6.2cm,
-  xlabel={VGPR-ova po niti}, ylabel={talasa po SIMD-u (wave32)},
-  xmin=24, xmax=192, ymin=0, ymax=17.5,
-  ytick={0,4,8,12,16}, xtick={24,48,72,96,120,144,168,192},
-  grid=major, grid style={black!12}, tick label style={font=\small},
-  label style={font=\small}]
-  \addplot[const plot, thick, black] table[col sep=tab, x=vgpr, y=waves] {data/occupancy-curve.dat};
-  \addplot[only marks, mark=*, mark size=1.9pt, black]
-    table[col sep=tab, x=vgpr, y=waves] {data/occupancy-marks.dat};
-  \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (inline senke)};
-  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:80,13.6) {\texttt{DefaultLit} (bez)};
-  \draw[black!55, thin] (nobez.east) -- (axis cs:87,15.6);
-\end{axis}
-\end{tikzpicture}
-\caption[Zauzetost kao stepenasta funkcija broja VGPR-ova]{Teorijska zauzetost kao stepenasta funkcija broja
-VGPR-ova na RDNA4 (1536 VGPR-ova, granularnost 24, najvi\v{s}e 16 talasa). Ta\v{c}ke su \v{s}ejderi iz
-Tabele~\ref{tab:occupancy}. Do 96 VGPR-ova razlika u broju registara ne ko\v{s}ta ni\v{s}ta, dok
-\texttt{DefaultLit} sa inline senkama pada preko granice pri 130.}
-\label{fig:occupancy-cliff}
-\end{figure}
-
-Me\dj{}uvendorsko poređenje obr\'ce naivno \v{c}itanje. NVIDIA koristi znatno manje registara za
-isti \v{s}ejder, 80 naspram 130 za varijantu sa inline senkama, a ipak je njena relativna zauzetost \emph{ni\v{z}a},
-25 od 48 warp-ova naspram 10 od 16 talasa (52\% naspram 62\%), a uzrok je odnos koji svaka arhitektura
-pru\v{z}a. Blackwell SM ima 65536 registara za do 48 warp-ova od 32 niti, oko 42 registra po
-niti pri punoj zauzetosti, pa pritisak po\v{c}inje da se oseća ranije nego \v{s}to sirovi brojevi sugeri\v{s}u. Manje
-kori\v{s}\'cenih registara ne zna\v{c}i vi\v{s}e dostupnog paralelizma.
-
-Tri ograni\v{c}enja idu uz ove brojeve. Zauzetost je teorijska i izvedena iz registara, pa je
-gornja granica za oba proizvo\dj a\v{c}a i ne govori ni\v{s}ta o onome \v{s}to se posti\v{z}e kad se uklju\v{c}e zastoji memorije i druga
-ograni\v{c}enja. Za to je potreban runtime profajler. Granularnost alokacije registara RDNA4 uzeta je
-iz dokumentacije, a ne potvr\dj ena izve\v{s}tajem po kompajliranju.
-Zato je broj talasa blizu granice zavisan od modela: pri granularnosti 8 umesto 24
-permutacija sa inline senkama alocirala bi 136 registara umesto 144 i \v{c}itala 11 od 16 umesto
-10. A NVIDIA vrednost je izri\v{c}ito
-gornja granica, jer granularnost alokacije za tu compute sposobnost nije objavljena, a
-zaokru\v{z}ivanje naviše mo\v{z}e samo da smanji broj warp-ova.
-
-Prelivanje registara na NVIDIA namerno nije prijavljeno: drajver vra\'ca \texttt{Local Memory
-Size} \v{c}iji su gornjih 32 bita konstanta, pa se vrednosti razlikuju samo u donjoj polovini, i mada je ta
-donja polovina veoma verovatno stvarna vrednost, njeno maskiranje bi bilo zaklju\v{c}ivanje predstavljeno kao merenje.

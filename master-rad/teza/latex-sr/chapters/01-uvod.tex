@@ -1,6 +1,8 @@
 \chapter{Uvod}
 \label{ch:uvod}
 
+U ovoj glavi su opisani problem i motivacija, cilj rada sa istra\v{z}iva\v{c}kim pitanjima, doprinosi i struktura rada.
+
 \section{Problem i motivacija}
 
 Renderovanje u realnom vremenu dominantno se zasniva na rasterizaciji, koja veoma efikasno
@@ -40,20 +42,6 @@ osvetljenu ili ne, dok ga na donjoj zamenjuje svetlost koja je stvarno pre\v{s}l
 \label{fig:teaser}
 \end{figure}
 
-\section{Za\v{s}to hibridni pristup i za\v{s}to ray query (a ne RT pipeline)}
-
-Vulkan nudi dva na\v{c}ina za pra\'cenje zraka: namenski ray tracing pipeline i inline ray query
-(\texttt{VK_KHR_ray_query}). Odeljak~\ref{sec:vulkanrt} ih poredi.
-
-Ovaj rad koristi inline ray query iz razloga arhitektonske uklopljenosti: engine je rasterizacioni forward
-renderer, a inline upiti omogu\'cavaju da se svaki efekat ubaci kao obi\v{c}an compute ili fragment prolaz,
-bez preure\dj{}ivanja renderera oko ray tracing pipeline-a i njegove tabele vezivanja. Efekti se mogu
-dodavati jedan po jedan, \v{s}to odgovara hibridnom dizajnu u kome su zraci ciljani dodatak rasterizaciji, a
-ne primarna arhitektura. Cena je to \v{s}to se rad sa zracima ne mo\v{z}e preure\dj{}ivati izme\dj u invokacija
-\v{s}ejdera radi o\v{c}uvanja koherentnosti divergentnih putanja, i to \v{s}to rekurzija mora biti eksplicitna
-petlja, a ne \v{s}ejder koji pokre\'ce novi zrak. Efekti ovde su plitki (jedno odbijanje), pa je druga cena
-mala.
-
 \section{Cilj i istra\v{z}iva\v{c}ko pitanje}
 
 Cilj je da se implementiraju \v{c}etiri efekta osvetljenja zasnovana na pra\'cenju zraka: senke,
@@ -72,7 +60,7 @@ vremena, pa radnu ta\v{c}ku postavlja na jedan zrak po pikselu (Odeljak~\ref{sec
 \v{s}uma se isplati u temporalnoj stabilnosti, a ne u stati\v{c}koj vernosti (Odeljak~\ref{sec:motion}). I
 \v{s}ejder koji nosi inline upit za senke zauzima 130 registara prema 87 bez njega, \v{s}to prelazi granicu
 alokacije i spu\v{s}ta ga sa 16 istovremeno rezidentnih talasa na 10, a upravo tu se cena tog upita
-stati\v{c}ki vidi (Odeljak~\ref{sec:occupancy}).
+stati\v{c}ki vidi (Prilog~\ref{sec:occupancy}).
 
 \section{Doprinosi}
 
@@ -95,10 +83,4 @@ pobe\dj{}uje za \perfShadowGapAMD{} ms na RX 9070 XT, a gubi za faktor \perfShad
 
 \section{Struktura rada}
 
-Glava~\ref{ch:pregled} daje pregled teorijskih osnova (rasterizacija prema pra\'cenju zraka, strukture
-ubrzanja, Vulkan ekstenzije za pra\'cenje zraka) i postoje\'ca re\v{s}enja u realnom vremenu sa kojima se
-evaluacija poredi. Glava~\ref{ch:implementacija} opisuje implementaciju: engine i graf renderovanja,
-izgradnju struktura ubrzanja, \v{c}etiri efekta, SVGF filter, temporalni resolve i alate za merenje.
-Glava~\ref{ch:analiza} izoluje cenu svakog efekta i meri kvalitet rekonstrukcije u odnosu na referencu i na
-postoje\'ca re\v{s}enja iz Glave~\ref{ch:pregled}. Glava~\ref{ch:zakljucak} iznosi ograni\v{c}enja i
-pravce daljeg rada.
+Glava~\ref{ch:pregled} daje pregled literature i postoje\'cih re\v{s}enja: teorijske osnove, Vulkan ekstenzije za pra\'cenje zraka i razloge za hibridni pristup. Glava~\ref{ch:metodologija} opisuje metodologiju istra\v{z}ivanja: hardver, scenu, mere, alate, referentni path tracer i pretpostavke. Glava~\ref{ch:implementacija} opisuje realizaciju: engine i graf renderovanja, strukture ubrzanja, \v{c}etiri efekta, SVGF filter i temporalni resolve. Glava~\ref{ch:analiza} iznosi rezultate i diskusiju: cenu svakog efekta, kvalitet rekonstrukcije i poređenje sa postoje\'cim re\v{s}enjima. Glava~\ref{ch:zakljucak} daje zaklju\v{c}ak, ograni\v{c}enja i pravce daljeg rada. Prilozi sadr\v{z}e poređenje kvaliteta slike izme\dj{}u proizvo\dj{}a\v{c}a i analizu zauzetosti \v{s}ejdera.

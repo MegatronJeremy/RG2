@@ -1,5 +1,7 @@
-\chapter{Zaklju\v{c}ak}
+\chapter{Zaklju\v{c}ak i dalji pravci}
 \label{ch:zakljucak}
+
+U ovoj glavi su sa\v{z}eti rezultati u odnosu na cilj rada, a zatim su navedena ograni\v{c}enja i pravci daljeg rada.
 
 
 \section{Rezime u odnosu na ciljeve zadatka}
@@ -37,7 +39,7 @@ AO (ms)                   & \perfEffAoAMD{}       & \perfEffAoNV{} \\
 refleksije (ms)           & \perfEffReflAMD{}     & \perfEffReflNV{} \\
 GI (ms)                   & \perfEffGiAMD{}       & \perfEffGiNV{} \\
 \midrule
-ukupno, sva \v{c}etiri (ms) & \perfTotalAMD{}     & \perfTotalNV{} \\
+ceo frejm sa sva \v{c}etiri efekta (ms) & \perfTotalAMD{}     & \perfTotalNV{} \\
 \midrule
 FLIP: raster $\rightarrow$ ceo RT  & \multicolumn{2}{c}{\qRasterFlip{} $\rightarrow$ \qAllRtFlip{}} \\
 PSNR (dB): raster $\rightarrow$ ceo RT & \multicolumn{2}{c}{\qRasterPsnr{} $\rightarrow$ \qAllRtPsnr{}} \\
@@ -65,7 +67,7 @@ Cena
 ugradnje ray query-ja vidljiva je i stati\v{c}ki: na RX 9070 XT forward prolaz sen\v{c}enja sa inline
 upitom za senke raste sa 87 na 130 registara po niti, \v{s}to prelazi granicu alokacije i spu\v{s}ta broj
 istovremeno rezidentnih talasa sa 16 na 10. Na toj kartici je to jedini \v{s}ejder ograni\v{c}en zauzeto\v{s}\'cu na
-putanji renderovanja (Odeljak~\ref{sec:occupancy}).
+putanji renderovanja (Prilog~\ref{sec:occupancy}).
 
 Prakti\v{c}na vrednost je hibridni ray query pipeline koji osvetljenje razre\v{s}ava iz geometrije
 van vidnog polja kamere, \v{s}to nijedan postupak u prostoru ekrana ne mo\v{z}e, za \perfFourEffectsAMD{}

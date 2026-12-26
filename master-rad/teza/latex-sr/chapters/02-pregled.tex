@@ -1,5 +1,7 @@
-\chapter{Pregled postoje\'cih re\v{s}enja i tehnologija}
+\chapter{Pregled literature i postoje\'cih re\v{s}enja}
 \label{ch:pregled}
+
+U ovoj glavi su opisane teorijske osnove, Vulkan ekstenzije za pra\'cenje zraka, razlozi za hibridni pristup, postoje\'ca re\v{s}enja u realnom vremenu i postupci za uklanjanje \v{s}uma.
 
 
 \section{Rasterizacija naspram pra\'cenja zraka}
@@ -236,6 +238,20 @@ nadalje kao promenu redosleda izvr\v{s}avanja \v{s}ejdera (shader execution reor
 predaje rezultat obilaska drajveru i tra\v{z}i da se invokacije pregrupi\v{s}u po pogotku pre sen\v{c}enja.
 Inline upit nema nijedno: pozivalac vodi petlju i sen\v{c}i na licu mesta, pa zraci koji se razilaze unutar
 jednog talasa rade tempom najsporijeg.
+
+\section{Za\v{s}to hibridni pristup i za\v{s}to ray query (a ne RT pipeline)}
+
+Vulkan nudi dva na\v{c}ina za pra\'cenje zraka: namenski ray tracing pipeline i inline ray query
+(\texttt{VK_KHR_ray_query}). Odeljak~\ref{sec:vulkanrt} ih poredi.
+
+Ovaj rad koristi inline ray query iz razloga arhitektonske uklopljenosti: engine je rasterizacioni forward
+renderer, a inline upiti omogu\'cavaju da se svaki efekat ubaci kao obi\v{c}an compute ili fragment prolaz,
+bez preure\dj{}ivanja renderera oko ray tracing pipeline-a i njegove tabele vezivanja. Efekti se mogu
+dodavati jedan po jedan, \v{s}to odgovara hibridnom dizajnu u kome su zraci ciljani dodatak rasterizaciji, a
+ne primarna arhitektura. Cena je to \v{s}to se rad sa zracima ne mo\v{z}e preure\dj{}ivati izme\dj u invokacija
+\v{s}ejdera radi o\v{c}uvanja koherentnosti divergentnih putanja, i to \v{s}to rekurzija mora biti eksplicitna
+petlja, a ne \v{s}ejder koji pokre\'ce novi zrak. Efekti ovde su plitki (jedno odbijanje), pa je druga cena
+mala.
 
 \section{Postoje\'ca re\v{s}enja u realnom vremenu za GI i RT efekte}
 \label{sec:postojeca}

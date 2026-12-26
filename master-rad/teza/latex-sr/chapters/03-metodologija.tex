@@ -1,0 +1,215 @@
+\chapter{Metodologija istra\v{z}ivanja}
+\label{ch:metodologija}
+
+U ovoj glavi su opisani hardver, scena, konfiguracije i mere, alati za merenje, referentni path tracer i pretpostavke pod kojima va\v{z}e rezultati iz Glave~\ref{ch:analiza}.
+
+\section{Postavka merenja}
+\label{sec:metodologija}
+
+\paragraph{Hardver: me\dj{}uvendorska postavka.} Centralna evaluacija poredi identi\v{c}an pipeline na
+dve grafi\v{c}ke kartice aktuelne generacije od razli\v{c}itih proizvo\dj a\v{c}a: AMD Radeon RX 9070 XT (RDNA4) i NVIDIA
+GeForce RTX 5070 (Blackwell), navedene u Tabeli~\ref{tab:gpus}. Obe pokre\'cu isti binarni fajl engine-a,
+iste SPIR-V \v{s}ejdere, isti graf renderovanja i istu scenu sa istim pode\v{s}avanjima. Jedina promenljiva je
+izabrani fizi\v{c}ki ure\dj{}aj, \v{s}to pore\dj{}enje \v{c}ini po\v{s}tenim: svaka razlika u vremenu poti\v{c}e od
+hardvera i drajvera, a ne od druge putanje koda, dok bi razilaženje kvaliteta ukazivalo na
+nedeterminizam vredan istrage, a ne na stvarnu razliku. Jedini dokumentovani izuzetak od tvrdnje o identi\v{c}noj putanji koda je podr\v{s}ka za opacity micromap.
+
+\begin{table}[tbp]
+\caption[Grafi\v{c}ke kartice u me\dj{}uvendorskom poređenju]{Grafi\v{c}ke kartice u me\dj{}uvendorskom poređenju, prema slu\v{z}benim specifikacijama proizvo\dj a\v{c}a
+(AMD, NVIDIA) i verzijama drajvera na ma\v{s}ini za testiranje.}
+\label{tab:gpus}
+\centering
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+ & AMD RX 9070 XT & NVIDIA RTX 5070 \\
+\midrule
+Arhitektura            & RDNA4 (Navi 48) & Blackwell (GB205) \\
+Compute jedinice / SM  & 64 CU, 4096 stream procesora & 48 SM, 6144 CUDA jezgra \\
+RT akceleratori        & 64 (3. generacija) & 48 \\
+Takt (boost)           & 2970 MHz & 2512 MHz \\
+Memorija / propusnost  & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
+TDP (TBP / TGP)        & 304 W & 250 W \\
+Drajver / OS           & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0.15.9186, Windows 11 Pro (build 26100) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dva reda koja najvi\v{s}e li\v{c}e na rang-listu su ona koja se najmanje mogu porediti. Stream procesor
+i CUDA jezgro nisu ista jedinica posla, pa 4096 prema 6144 nije faktor 1.5 ni u \v{c}emu, a broj RT
+akceleratora ima razli\v{c}it smisao kod svakog proizvo\dj a\v{c}a upravo zato \v{s}to dva proizvo\dj a\v{c}a razli\v{c}ito dele
+obilazak (Odeljak~\ref{sec:accel-pregled}). Kartice su uparene po onome \v{s}to se mo\v{z}e porediti:
+propusnost memorije u okviru 5\%, ista generacija procesa i susedni polo\v{z}aji u linijama proizvoda. Gde se u merenjima koja slede razilaze,
+strukturni kandidat je ta podela obilaska, a ne bilo koji pojedinačni broj iz ove tabele, a
+Odeljak~\ref{sec:cena} pokazuje da odnos po prolazu obuhvata raspon od \perfRatioMin{} do \perfRatioMax{}, koji nijedna
+pojedina\v{c}na hardverska vrednost ne mo\v{z}e da proizvede.
+
+\paragraph{Nepodudaranje podr\v{s}ke za OMM.} Sponza ima tri MASK materijala (alfa-isecanje), koji se prate
+kroz opacity-micromap BLAS na ure\dj{}aju koji izla\v{z}e \texttt{VK\_EXT\_opacity\_micromap}, a inače
+kroz rezervni any-hit alfa-test (Odeljak~\ref{sec:accel}). Drajver RTX 5070 izla\v{z}e ekstenziju, a drajver 9070 XT ne, uprkos uporedivim hardverskim mogu\'cnostima, pa
+dva proizvo\dj a\v{c}a ovde razre\v{s}avaju maskiranu geometriju zaista razli\v{c}itim putanjama kroz strukturu ubrzanja. Ta
+razlika menja samo na\v{c}in na koji se maskirani mikrotrougao klasifikuje tokom obilaska, a ne pravac zraka,
+poziciju pogotka ni sen\v{c}enje. Zato je lo\v{s} kandidat za razliku u metrici kvaliteta.
+
+Razlog je to \v{s}to je pe\v{c}enje
+konzervativno. Ono svaki mikrotrougao \v{c}iji se barycentric uzorci ne sla\v{z}u \v{s}alje u stanje
+\texttt{UNKNOWN} koje i dalje izvr\v{s}ava ta\v{c}an any-hit alfa-test, pa do rezolucije te mre\v{z}e uzoraka
+ekstenzija menja koliko obilazak ko\v{s}ta, a ne \v{s}ta nalazi.
+
+To je mali jednosmeran doprinos razlici u GPU ms po efektu, zavisan od drajvera i prisutan gde god zrak pogodi isečenu geometriju, i ova evaluacija ga dalje ne izoluje.
+
+\paragraph{Scena i kontrole.} Test scena je Sponza, standardni enterijer sa jakim indirektnim
+odbijanjem, osvetljen sa pet uklju\v{c}enih svetala: \v{c}etiri ta\v{c}kasta (baklje) i jedno usmereno (sunce). Tri reflektorska svetla i
+dva dodatna ta\v{c}kasta su definisana ali isklju\v{c}ena, a razlika je bitna jer inline
+putanja senki sa pra\'cenjem zraka ko\v{s}ta dva zraka po svetlu po pikselu.
+
+Jedno svojstvo rasterske putanje ograni\v{c}ava svaku tehniku koja je koristi: engine alocira najvi\v{s}e dve
+omni mape senki (\texttt{MAX\_SHADOW\_POINTS}, \v{s}est prolaza dubine svaka), pa dva od \v{c}etiri uklju\v{c}ena
+ta\v{c}kasta svetla renderuju bez senke. Senke sa pra\'cenjem zraka nemaju takvo ograni\v{c}enje i prate svako svetlo, pa
+svaka tehnika u Tabeli~\ref{tab:quality} osim \texttt{all-RT} stoji na slabijoj osnovi senki
+nego renderer bez tog ograni\v{c}enja, \v{s}to ide u korist strane sa pra\'cenjem zraka. Efekat je ograni\v{c}en i
+mali: sama tehnika senki pomera PSNR za 0.66 dB od \qRtLiftPsnr{} dB izme\dj{}u rastera i svih efekata,
+a FLIP za 0.024 od 0.349, pa u pobolj\v{s}anju iz Odeljka~\ref{sec:poredjenje} dominira globalno
+osvetljenje, a ne ovo ograni\v{c}enje.
+
+Dve porodice merenja u Glavi~\ref{ch:analiza} ne dele rezoluciju, jer se izvode na razli\v{c}itim mestima. Vremena dolaze iz editora u
+$\perfWidth{} \times \perfHeight{}$, veli\v{c}ini koju svaka bazna linija bele\v{z}i kako bi se pokretanje u drugoj
+preskakalo umesto upore\dj ivalo, dok snimci kvaliteta koriste runtime bez editora i
+pre ocenjivanja se resampluju na kanonsku veli\v{c}inu. Zato se cene porede sa cenama, a ocene sa ocenama, nikad
+me\dj{}usobno. U svakom A/B pore\dj{}enju kamera je stati\v{c}na,
+jer pokretna kamera desinhronizuje niz frejmova izme\dj{}u dva pokretanja i izmi\v{s}lja razlike koje su
+artefakti vremena. Ke\v{s} \v{s}ejdera se bri\v{s}e pre nego \v{s}to se poveruje bilo kojoj GPU metrici, jer
+zastareo ke\v{s} daje nedeterministi\v{c}ke rezultate, a sa\v{c}uvane konzolne promenljive se tokom benchmark pokretanja ignori\v{s}u, pa preostalo pode\v{s}avanje ne mo\v{z}e neprimetno da promeni konfiguraciju.
+
+\paragraph{Revizije engine-a.} GPU vremena i podaci o registrima \v{s}ejdera generi\v{s}u se iz
+baseline-a prisutnih u reviziji \texttt{7e63037} engine-a, a svi su snimljeni ranije: vremena na
+\texttt{b253f916}, NVIDIA registri na \texttt{202d77d2}, a AMD registri na \texttt{463f7028}. Ocene kvaliteta slike i kretanja,
+sweep-ovi broja zraka, polovine rezolucije i denoisera, kao i renderovane slike, poti\v{c}u iz
+odbranjenog izdanja i opisuju engine kakav je tada bio. Pore\dj{}enje koje vreme stavlja naspram ocene
+kvaliteta zato obuhvata razli\v{c}ite revizije engine-a.
+
+\paragraph{Merenje performansi.} GPU vreme dolazi iz timestamp opsega po prolazu i
+\texttt{perf-bench} alata iz Odeljka~\ref{sec:alati}, usrednjeno preko fiksnog bud\v{z}eta frejmova kad se
+stabilno stanje detektuje, a ne pretpostavi. Detekcija je va\v{z}na jer se vreme frejma na ovoj sceni sti\v{s}ava tek posle oko pedeset frejmova.
+Zato bi fiksno kratko zagrevanje u rezultat usrednjilo deo rasta takta, u iznosu koji zavisi od toga koliko je ma\v{s}ina ve\'c bila topla, bez ikakvog traga u izlazu.
+
+Benchmark prolazi fiksnu matricu konfiguracija, uklju\v{c}uju\'ci po jedan efekat vi\v{s}e u svakom koraku, pa je
+cena efekta razlika izme\dj{}u susednih (Tabela~\ref{tab:cena}). Koristi se razlika, a ne izolovano merenje, jer
+efekti dele fiksni posao: struktura ubrzanja se gradi jednom, G-bafer se puni jednom, tonemap se izvr\v{s}ava jednom. Zato bi merenje jednog efekta samog njemu
+naplatilo sve to i \v{c}etiri vrednosti bi u zbiru daleko prelazile frejm.
+
+Razlika se uzima na \emph{ukupnom}
+GPU vremenu, a ne na opsegu jednog prolaza, jer se inline senke prate unutar Forward prolaza i
+nemaju sopstveni, a ostala tri se prijavljuju isto radi doslednosti. Timestampovi se
+pretvaraju periodom timestampa svakog ure\dj{}aja, pa su vremena po prolazu uporediva izme\dj{}u proizvo\dj a\v{c}a.
+
+\paragraph{Merenje kvaliteta.} Kvalitet rekonstrukcije meri \texttt{quality-bench} naspram
+konvergirane path-traced reference iz Odeljka~\ref{sec:pathtracer}. Tonemapirani prikaz svake tehnike u realnom vremenu
+ocenjuje se naspram nje merom \textbf{FLIP} (perceptivna) \cite{andersson2020flip},
+\textbf{PSNR} i \textbf{SSIM} \cite{wang2004ssim}. FLIP je primarna jer modeluje ono \v{s}to posmatra\v{c}
+primećuje, a ne sirovu gre\v{s}ku po pikselu. PSNR strukturno favorizuje zamu\'cenu sliku, a SSIM poredi lokalnu osvetljenost, kontrast i strukturu,
+a ne pojedina\v{c}ne vrednosti piksela, pa se prijavljuju sve tri i nijedna pristrasnost jedne metrike ne odlu\v{c}uje o zaklju\v{c}ku.
+
+Ocene se usrednjuju preko tri fiksne orijentacije iz jedne unutra\v{s}nje pozicije (niz glavni brod, nagnuto
+ka podu, nagnuto ka gornjoj galeriji), izabrane tako da razli\v{c}ito optere\'cuju ambijentalnu okluziju, globalno osvetljenje
+i refleksije, pa jedno kadriranje ne mo\v{z}e da pristrasno utiče na rezultat. Svaki snimak se prvo bilinearno
+resamplira na kanonsku $1024 \times 576$, pa razlika u veli\v{c}ini prozora izme\dj{}u pokretanja ne mo\v{z}e neprimetno da promeni ocenu. Vrednosti kvaliteta na drugim mestima
+su sa RX 9070 XT, iako Prilog~\ref{sec:cross-vendor-quality} snima celu matricu i na
+RTX 5070.
+
+Evaluacija koristi ukupno \v{s}est mera, tri za mirnu sliku i tri koje zahtevaju kretanje.
+Tabela~\ref{tab:metrics} ih sakuplja, sa smerom u kom se pobolj\v{s}avaju i najmanjom
+razlikom koju ovaj protokol mo\v{z}e da razre\v{s}i, da \v{c}italac koji na neku naiđe kasnije ne mora
+da je rekonstrui\v{s}e iz teksta u kom je uvedena.
+
+\begin{table}[tbp]
+\caption[Mere kori\v{s}\'cene u evaluaciji]{Mere kori\v{s}\'cene u evaluaciji i najmanja
+razlika koju svaka mo\v{z}e da razre\v{s}i. Tri praga su ponovljivost, izmerena ponovnim snimanjem cele
+matrice i o\v{c}itavanjem koliko su se pet tehnika koje nisu mogle da se promene ipak pomerile
+(petnaest snimaka), metodom iz pasusa ispod. Mere kretanja nemaju sopstveni prag
+ovde, jer su snimljene jednom, a ne ponovo.}
+\label{tab:metrics}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X c r@{}}
+\toprule
+Mera & \v{S}ta poredi & Bolje & Prag \\
+\midrule
+FLIP  & frejm naspram path-traced reference, ponderisano onim \v{s}to posmatra\v{c} primeti\'ce & ni\v{z}e & 0.0024 \\
+PSNR  & isto, kao logaritam srednje kvadratne gre\v{s}ke, \v{s}to favorizuje zamu\'cenu sliku & vi\v{s}e & 0.06 dB \\
+SSIM  & isto, kao lokalna osvetljenost, kontrast i struktura & vi\v{s}e & 0.0022 \\
+\addlinespace[3pt]
+tFLIP & koliko se tehnika menja izme\dj{}u susednih frejmova, preko onoga koliko se referenca menja u istom intervalu & ni\v{z}e & -- \\
+kašnjenje & pokretni frejm naspram sopstvenog konvergiranog mirnog frejma ovog renderera u istoj pozi & ni\v{z}e & -- \\
+JOD   & ColorVideoVDP, jedina mera ovde koja direktno modeluje temporalnu osetljivost na kontrast, gde je 1 JOD otprilike 75\% preferencije populacije & vi\v{s}e & -- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Nekoliko rezultata u Glavi~\ref{ch:analiza} zavisi od razlike koja je premala da bi se pro\v{c}itala, pa ti pragovi moraju
+odnekud da dođu. Ponovno snimanje cele matrice posle promene denoisera daje ih bez posebnog
+eksperimenta: pet tehnika (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao},
+\texttt{rtrefl}) ne izvr\v{s}ava filter koji se promenio, pa je ono za \v{s}ta su se njihove ocene pomerile
+ponovljivost, a ne efekat. Tri koje ga izvr\v{s}avaju pomerile su se do 0.0096 FLIP, \v{c}etiri puta vi\v{s}e od
+praga, \v{s}to je razdvajanje koje metodu \v{c}ini vrednom. To je jedno ponovno snimanje, a ne
+studija ponovljenih merenja, pa vrednosti iz Tabele~\ref{tab:metrics} treba \v{c}itati kao pravi red
+veli\v{c}ine, a ne kao intervale poverenja.
+
+\section{Reproduktivnost i alati}
+\label{sec:alati}
+
+Merenja u Glavi~\ref{ch:analiza} poti\v{c}u iz instrumentacije ugra\dj{}ene u engine, zbog \v{c}ega su reproduktivna, a ne jednokratni snimci. Svaki efekat se uklju\v{c}uje i pode\v{s}ava kroz registar console promenljivih, pa je benchmark konfiguracija skup vrednosti CVar-ova, a ne izmena koda, podesiva iz komandne linije za headless pokretanja, a svaki prolaz grafa renderovanja obavijen je GPU timestamp opsegom. Pet alata izgra\dj{}enih povrh toga (Tabela~\ref{tab:tooling}) poredi se sa committovanom baznom linijom i obara pokretanje pri regresiji, \v{s}to i razdvaja kapiju od izve\v{s}taja: broj koji niko ne proverava polako se razilazi sa stvarnim stanjem.
+
+\begin{table}[tbp]
+\caption[Alati za merenje]{Alati koji proizvode brojeve u Glavi~\ref{ch:analiza}. ``Kapija'' zna\v{c}i da alat poredi sa committovanom baznom linijom i obara pokretanje pri regresiji, dok alati bez kapije samo izve\v{s}tavaju. LPIPS i HDR-FLIP se prijavljuju, ali nisu deo kapije. Svima osim \texttt{rga-occupancy} treba pravi GPU, pa rade lokalno, a ne na CI-ju.}
+\label{tab:tooling}
+\centering
+\begin{tabular}{lp{0.55\textwidth}l}
+\toprule
+Alat & \v{S}ta meri & Kapija \\
+\midrule
+\texttt{perf-bench}     & GPU ms po prolazu, matrica konfiguracija; opciono pinovanje takta, uparena A/B presuda & da \\
+\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS, HDR-FLIP kad su dostupni) naspram path trace-a, stati\v{c}na kamera, fiksan \texttt{render.resolution} & da \\
+\texttt{quality-motion} & FLIP, HDR-FLIP, tFLIP, lag i JOD du\v{z} rute & da \\
+\texttt{rga-occupancy}  & pritisak na registre i zauzetost, offline & da \\
+\texttt{shader-stats}   & registri koje prijavljuje drajver, oba proizvo\dj{}a\v{c}a; spill samo na AMD-u & da \\
+\texttt{quality-tune}   & pretraga CVar-ova naspram reference & ne \\
+\texttt{smoke-test}     & pad, zamrzavanje, Vulkan validacija & prolazi/pada \\
+\texttt{speed-tune}     & pretraga CVar-ova za najkra\'ce GPU vreme uz podrazumevani kvalitet & ne \\
+\texttt{pt-convergence} & gre\v{s}ka path tracer-a pri fiksnom broju uzoraka, po generatoru uzoraka & ne \\
+Tracy + watchdog        & vremenska linija po sistemu, zastoji po frejmu & ne \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Referentni path tracer}
+\label{sec:pathtracer}
+
+Referenca je brute-force jednosmerni path tracer ugra\dj{}en u engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). On objedinjuje next-event estimation ka suncu, ka ta\v{c}kastim i reflektorskim svetlima i, uz multiple importance sampling, ka nebu, isti metallic-roughness mikrofasetni BSDF kao forward sen\v{c}enje, vi\v{s}eodsko\v{c}no indirektno osvetljenje sa prekidom ruskom ruletom i progresivna akumulacija u trajni HDR bafer dok je kamera stati\v{c}na.
+
+Sunce se uzorkuje kao kona\v{c}an disk kroz istu \texttt{SampleCone} rutinu i isti poluugao \texttt{render.shadow.sun\_angle\_deg} kao putanja mekih senki u realnom vremenu, pa se svaka razlika u penumbri mo\v{z}e pripisati uzorkovanju i rekonstrukciji, a ne druga\v{c}ijem modelu svetla. Nebo se pri proma\v{s}aju zraka dodaje bez diska sunca, da se izbegne dvostruko ra\v{c}unanje. Po\v{s}to senke, ambijentalna okluzija, refleksije i indirektno svetlo proizlaze iz istog vi\v{s}eodsko\v{c}nog transporta, jedan konvergirani path trace je ground truth za sve njih odjednom (Slika~\ref{fig:pt-ref}).
+
+Akumulira 2 putanje po pikselu po frejmu tokom najmanje 400 frejmova, dakle najmanje 800 putanja po pikselu, pri maksimalnoj du\v{z}ini putanje 8 sa prekidom ruskom ruletom. Snimak se dr\v{z}i dok ne pro\dj{}e test konvergencije, umesto da se zaustavi na fiksnom broju.
+
+Njegovi nasumi\v{c}ni brojevi su podrazumevano beli \v{s}um. Umesto njih mo\v{z}e se izabrati Owen-ovski sme\v{s}an Sobolov niz (\texttt{render.pathtrace.sampler}), \v{s}to menja gre\v{s}ku pri malom broju uzoraka, a ne sliku ka kojoj konvergira, pa referenca od tog izbora ne zavisi. Kapija ga pokre\'ce \emph{nepristrasno}, sa isklju\v{c}enim i clamp-om fireflies-a i clamp-om te\v{z}ine regularizacije putanje, jer bi clamp-ovana referenca pristrasila upravo energiju prema kojoj se tehnike u realnom vremenu ocenjuju. Postoji samo kao oslonac ispravnosti. Obe strane svakog pore\dj{}enja prolaze kroz isti tonemap lanac, pa je uklju\v{c}ivanje path tracer-a A/B pore\dj{}enje jabuka sa jabukama, a ne pore\dj{}enje HDR i LDR slike.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/pt_ref.png}
+\caption[Konvergirani referentni frejm path tracer-a]{Konvergirani referentni frejm ugra\dj{}enog path tracer-a, prema kome se svaka tehnika u realnom vremenu meri preko FLIP/PSNR/SSIM.}
+\label{fig:pt-ref}
+\end{figure}
+
+\section{Uslovi i pretpostavke}
+\label{sec:uslovi}
+
+Implementacija pravi nekoliko namernih aproksimacija da ostane u bud\v{z}etu realnog vremena, svaka je pojednostavljenje punog problema, a ne faktor koji iskrivljuje relativna merenja u Glavi~\ref{ch:analiza}.
+
+\begin{itemize}
+  \item \textbf{Difuzno GI sa jednim odskokom.} Globalno osvetljenje ra\v{c}una jedan difuzni indirektni odskok, dok su vi\v{s}eodsko\v{c}no i sjajno indirektno osvetljenje van opsega.
+  \item \textbf{GI i AO u polovini rezolucije.} GI i AO se prate u polovini rezolucije i bilateralno upsample-uju. Refleksije se prate u punoj rezoluciji.
+  \item \textbf{Mali broj uzoraka uz rekonstrukciju.} Efekti koriste jedan ili dva zraka po pikselu i za upotrebljivu sliku zavise od temporalne akumulacije, a za GI i AO i od prostornog SVGF filtera. Prostorni filter je za refleksije isklju\v{c}en (Odeljak~\ref{sec:denoise-eval}).
+  \item \textbf{Pribli\v{z}ne meke senke.} U inline putanji senke pra\'cenjem zraka koriste jedan tvrd ili dva meka zraka po svetlu, prate se inline i primenjuju direktno bez denoisera. Penumbra je zato dvouzorkovna aproksimacija povr\v{s}inskog svetla koju \v{c}isti samo temporalni resolve, a ne konvergirana meka senka. Opciona stohasti\v{c}ka putanja rekonstrui\v{s}e svoju agregatnu vidljivost kroz zajedni\v{c}ki denoiser, po ceni razre\v{s}avanja samo jednog svetla po pikselu po frejmu.
+  \item \textbf{Samo inline ray query-ji.} Nema ray tracing pipeline-a, shader binding table-a ni rekurzije. Svo osvetljenje pogotka je jedan odskok evaluiran u \texttt{ShadeSurfaceHit}.
+  \item \textbf{NEE lokalnih svetala sa jednim uzorkom, samo GI.} Sekundarni pogodak GI dodaje najvi\v{s}e jedno od ta\v{c}kastih i spot svetala scene, izabrano importance sampling-om po pogotku, a ne sumirano preko svih. Zato ostaje \v{s}umovit estimator sa jednim uzorkom pune next-event estimation, a ne ta\v{c}na suma. Pogoci refleksija uop\v{s}te nisu pro\v{s}ireni lokalnim svetlima (\texttt{render.rt.hit_lights} nije izmerio dobitak kvaliteta tu za dvostruku cenu na GI strani).
+  \item \textbf{Potpuna ponovna izgradnja TLAS-a po dinami\v{c}kom frejmu.} Struktura najvi\v{s}eg nivoa ponovo se gradi, a ne osve\v{z}ava, u svakom frejmu u kom se scena menja, iako potpuno stati\v{c}na scena preska\v{c}e ponovnu izgradnju.
+\end{itemize}

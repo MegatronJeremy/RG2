@@ -1,0 +1,53 @@
+\chapter{Kvalitet izme\dj{}u proizvo\dj a\v{c}a}
+\label{sec:cross-vendor-quality}
+
+U ovom prilogu se proverava da li dve grafi\v{c}ke kartice daju isti kvalitet slike, \v{s}to je uslov za poređenje vremena iz Glave~\ref{ch:analiza}.
+
+Me\dj{}uvendorski argument po\v{c}iva na tome da dva adaptera izvr\v{s}avaju identi\v{c}an kod, \v{s}to va\v{z}i za poređenja trajanja
+i opravdava poređenje \emph{vremena}; snimljene slike koje se ovde porede poti\v{c}u iz dve revizije
+engine-a. Da se rekonstruisane slike tako\dj e nisu sla\v{z}ale, razlika u vremenu
+uvek bi mogla da se odbaci kao posledica toga \v{s}to su dve kartice radile razli\v{c}ite koli\v{c}ine posla.
+
+Cela matrica kvaliteta snimljena je drugi put na RTX 5070, \v{s}to daje 33 para gledi\v{s}ta i tehnike.
+Preko svih 33 najve\'ca apsolutna razlika u FLIP-u izme\dj{}u adaptera je \textbf{0.0037},
+medijana je \textbf{0.0007}, a 24 od 33 pada ispod 0.001. Sekundarne metrike se sla\v{z}u u
+istoj meri: PSNR se nikad ne razlikuje za vi\v{s}e od 0.10 dB, a SSIM nikad za vi\v{s}e od 0.0045.
+
+Ove uparene
+razlike nisu izra\v{c}unate iz Tabele~\ref{tab:quality}: porede bazne linije dva adaptera onako kako su
+commitovane u reviziji \texttt{188818ee} engine-a, gde je dodat skup za RTX 5070, dok je skup za
+RX 9070 XT snimljen ranije, u reviziji \texttt{f92e4e56}. Izme\dj{}u te dve revizije
+podrazumevani prostorni filter stohasti\v{c}kih senki promenjen je sa nula na tri iteracije, a prozor
+snimanja je postao egzaktan, pa razlike pored proizvo\dj a\v{c}a obuhvataju i te izmene. Radi razmere,
+razlika koja ovaj rad zaista zanima, izme\dj{}u rastera i svih uklju\v{c}enih efekata, je u
+toj tabeli FLIP od \qRasterFlip{} naspram \qAllRtFlip{}, dva reda veli\v{c}ine ve\'ca od neslaganja
+proizvo\dj a\v{c}a.
+
+Kvalitet tehnika je stoga ovde efektivno nezavisan od proizvo\dj a\v{c}a, pa je cela
+me\dj{}uvendorska pri\v{c}a ovog rada o ceni, a ne o kvalitetu slike:
+vremena po efektu iz Odeljka~\ref{sec:cena} i inverzija strategije senki iz
+Odeljka~\ref{sec:analiza-shadow-strategy} mogu se \v{c}itati kao \v{c}iste razlike u performansama, bez
+pratećeg upozorenja o kvalitetu.
+
+Oba adaptera se ocenjuju naspram \emph{iste} path-traced reference, a o\v{c}igledna alternativa
+bi poni\v{s}tila rezultat. Ke\v{s} reference je indeksiran scenom, pozom kamere, brojem frejmova i sadr\v{z}ajem
+path-tracing \v{s}ejdera, a namerno ne ure\dj{}ajem, pa drugi adapter ponovo koristi referencu
+koju je prvi proizveo umesto da prati sopstvenu. Da je svaki ocenjen naspram reference koju je sam proizveo,
+svako poređenje bi nosilo razliku izme\dj{}u dva nezavisno konvergirana path trace-a, a nema razloga
+pretpostaviti da je ta razlika mala naspram razlike tehnika koja se meri. Deljenje reference \v{c}ini
+gre\v{s}ku reference zajedni\v{c}kom za obe strane, gde se poni\v{s}tava.
+
+Dva ograni\v{c}enja uokviruju tvrdnju. Preostalo neslaganje nije nula, a najve\'ce je na
+redovima ambijentalne okluzije i senki. Nepodudaranje podr\v{s}ke za opacity micromap iz
+Odeljka~\ref{sec:metodologija} je primamljivo obja\v{s}njenje, jer su to efekti \v{c}iji zraci
+interaguju sa isecanom geometrijom, ali je malo verovatno.
+
+Pe\v{c}enje micromap-a je konzervativno:
+svaki mikrotrougao \v{c}iji se uzorci ne sla\v{z}u dodeljuje stanju \texttt{UNKNOWN} koje se vra\'ca na
+ta\v{c}an any-hit alfa-test. Zato se do rezolucije barycentric mre\v{z}e uzoraka pe\v{c}enja pogodak
+razre\v{s}ava identi\v{c}no sa ekstenzijom i bez nje i menja se samo cena obilaska. Alfa
+detalj u\v{z}i od te mre\v{z}e i dalje bi mogao da bude propu\v{s}ten, \v{s}to ograni\v{c}ava argument umesto da ga zatvara.
+Ostatak se ovde ne pripisuje.
+Referenca se ovde mo\v{z}e deliti zato \v{s}to su oba adaptera merena na jednoj ma\v{s}ini sa toplim ke\v{s}om.
+Na dve ma\v{s}ine svaka bi pratila sopstvenu, a poređenje bi zahtevalo prenos reference
+umesto njenog ponovnog ra\v{c}unanja.
