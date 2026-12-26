@@ -25,6 +25,16 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Glava 4 posle prvog čitanja (engine `638503a3`): meke senke su podrazumevane, dva zraka po svetlu; tabela prolaza usklađena sa izmerenim frejmom (`CameraDepthPrepass`, `Sky`, `Editor`; `Compare` i `Metrics` nisu u njemu); slabljenje AO po rastojanju je približno, jer zrak staje kod prvog nađenog preseka; granica između dva postupka za senke nije merena (poređeni su samo sa pet svetala), a kod stohastičkog od broja svetala ne zavisi broj zraka, dok izbor svetla prolazi kroz sva; šav isključenog odsecanja ne postoji u merenoj postavci, mera stabilnosti ne vidi razmazivanje; asinhroni red je meren na trećoj kartici (RX 9060 XT). Demodulacija boje površine nije odstupanje od SVGF (rad to radi isto), pa su odstupanja tri, i u `latex/` 3.9.
 - Glava 4: slike 4.4, 4.7, 4.8, 4.11 i vektori kretanja imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
 
+## Srpsko izdanje: skraćena glava 4
+
+Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 strana, glave 1 do 6 41, prilozi 6. `latex/` nije menjan.
+
+- Novi prilog C: podešavanja `render.*` iz glave 4, sa početnim vrednostima u `638503a3`. Iz teksta su uklonjena ta imena, osim nekoliko potrebnih čitaocu.
+- Izbačene slike: konus meke senke, signal stohastičkih senki pre i posle filtra, polulopta AO, pravac odraza i konus, međurezultat refleksija sa dve širine konusa, polulopta GI, tri à-trous iteracije, vektori kretanja. Ostalih devet slika ima kraće potpise.
+- Izbačena dva listinga (AO, težine à-trous filtra); ostaje listing zraka senke.
+- Izbačeno iz teksta: biblioteke (EnTT, volk, Vulkan Memory Allocator, spirv-reflect, ImGui), slojevi izvornog koda, pomoćne ekstenzije, zašto se mekoća na slici podešava uglom sunca a ne poluprečnikom izvora (i zatamnjenje od širokog konusa), formula širine polusenke i njenih 36 piksela, imena prolaza stohastičkih senki, finoća detalja refleksija (srednja razlika susednih piksela), SSGI bez hardverske podrške, prozori varijanse 7×7, izbor najbliže dubine za vektore kretanja u TAA, iznosi srednjeg i najvećeg pomeraja.
+- Zauzeće registara prostornog filtra (58 naspram 191) premešteno u prilog B.
+
 ## Izvor novih brojeva
 
 - **Vremena GPU** (`tools/gen_perf_tables.py`): osnovne vrednosti iz engine revizije `7e63037`, snimljene na `b253f916`.
