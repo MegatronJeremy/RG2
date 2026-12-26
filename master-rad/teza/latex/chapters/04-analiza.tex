@@ -693,6 +693,19 @@ hidden behind nearer geometry (Figure~\ref{fig:rt-vs-ss}). The positioning again
 qualitative: the contribution is an integrated, measured, openly licensed ray-query implementation,
 not a system that beats a production global-illumination solution.
 
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
+\caption[Screen-space versus ray-traced configuration]{The same scene and camera in two complete
+configurations: screen-space (left: shadow map, SSAO, SSR, SSGI) against ray-traced (right: traced
+shadows, RTAO, RT reflections, RT GI). Shadows follow the rest since screen-space has no counterpart
+to a traced shadow, so the map is what that family actually uses. This is the same split the
+\rqt{all-RT} row of Table~\ref{tab:quality} uses. The screen-space variant is brighter because it
+cannot subtract light arriving from off-screen geometry.}
+\label{fig:rt-vs-ss}
+\end{figure}
+
 \begin{table}[tbp]
 \caption[Quality of each technique against the reference]{Each technique's quality against the path-traced reference (averaged over three viewpoints:
 atrium, floor, gallery; RX 9070 XT). Lower FLIP and higher PSNR/SSIM are better.}
@@ -840,19 +853,6 @@ inversion found there is a pure cost result and not a quality tradeoff.
 Screen-space GI sits between those two tiers: its FLIP (\qSsgiFlip{}) is markedly better than
 the AO/reflection pairs but well short of RT GI (\qRtGiFlip{}), consistent with SSGI only gathering bounce
 light from on-screen geometry, where RT GI also reaches off-screen and behind-camera surfaces.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
-\caption[Screen-space versus ray-traced configuration]{The same scene and camera in two complete
-configurations: screen-space (left: shadow map, SSAO, SSR, SSGI) against ray-traced (right: traced
-shadows, RTAO, RT reflections, RT GI). Shadows follow the rest since screen-space has no counterpart
-to a traced shadow, so the map is what that family actually uses. This is the same split the
-\rqt{all-RT} row of Table~\ref{tab:quality} uses. The screen-space variant is brighter because it
-cannot subtract light arriving from off-screen geometry.}
-\label{fig:rt-vs-ss}
-\end{figure}
 
 \begin{figure}[tbp]
 \centering
