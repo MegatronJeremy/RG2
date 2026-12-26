@@ -71,7 +71,7 @@ Three of the answers run against intuition. Eight times the ray budget buys only
 PSNR. The gain is real, clearing the measurement floor by roughly three times, but it costs
 \rcGpuPct\% more GPU time, which puts the operating point at one ray per pixel
 (Section~\ref{sec:raycount}). The denoiser earns its cost in temporal stability rather than in static
-fidelity (Section~\ref{sec:motion}). And the shader carrying the inline shadow query allocates 130
+fidelity (Section~\ref{sec:denoise-eval}). And the shader carrying the inline shadow query allocates 130
 registers against 87 without it, crossing an allocation boundary that drops it from 16 concurrently
 resident waves to 10, which is where that query's cost becomes visible statically
 (Section~\ref{sec:occupancy}).
