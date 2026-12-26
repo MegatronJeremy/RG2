@@ -329,3 +329,25 @@ Image Denoise \cite{intel_oidn}.
 Over the denoised result, temporal anti-aliasing accumulates jittered
 frames to remove aliasing and to converge the remaining noise \cite{karis2014taa}. Its interaction
 with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:implementacija}.
+
+\section{Related measurements and studies}
+\label{sec:related-studies}
+
+Traversal on RDNA4 has faster intersection tests and eight-wide box nodes, but a shader still drives it
+\cite{clamchowder2025rdna4}. Vendor guidance favours ray query for coherent shading and compute work, and
+the pipeline where several shading models meet \cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
+non-reviewed vendor benchmark reports the pipeline much faster than ray query on the RX 9070 XT
+\cite{oomen2025inline}, so the AMD timings here need not carry over to a pipeline implementation.
+
+Probe-based global illumination has been extended for production \cite{majercik2021scaling}, and Lumen
+documents its software and hardware tracing costs \cite{wright2022lumen}. Published per-effect timings
+exist for the PICA PICA demo \cite{barrebrisebois2019hybrid} and for Control \cite{sjoholm2021control}. They
+come from other scenes, GPUs and resolutions, so they are not ranked against the timings here.
+
+Alternative denoisers include recurrent blurs without variance tracking \cite{zhdan2020recurrent}, joint
+neural denoising and supersampling \cite{thomas2022joint} and an extension of SVGF for reflections
+\cite{voorhuis2018beyond}. Among evaluation studies, Granja measures ray-traced shadows and reflections with
+SSIM on one GPU \cite{granja2021hybrid}, and Souza's abstract describes a comparison of raster, hybrid and
+ray-traced rendering in a custom Vulkan engine \cite{souza2021analysis}. Among the sources reviewed, none
+measures the cost and quality of four ray-query effects with one repeatable method on GPUs of two vendors.
+

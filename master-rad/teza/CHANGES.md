@@ -145,6 +145,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 31 stavka kao i ranije, redosled usklađen sa redosledom citiranja. Ispravljene: `ikkala2024kdop` (autori i naslov), `nvidia_ada` (V2.01, 2022 → V2.02, 2023), `schied2018asvgf` (naziv zbornika), URL-ovi za `nvidia_rtxgi`, `epic_lumen`, `nvidia_nrd`.
 
+## Glava 2 i literatura: dopune srodnih radova
+
+- `latex-sr/`, glava 2: napisana iznova i proširena. Nova su poređenja proizvođačkih uputstava za upit zraka, jedino nađeno poređenje dva načina na RX 9070 XT (blog, nerecenziran, ukazuje da AMD vremena upita zraka ne moraju da važe za protočnu obradu), objavljena vremena po efektu i po filtru (Tabela filtara), srodne studije i iskazana praznina. Ponovljeni odeljak o izboru upita zraka spojen je sa odeljkom o Vulkanu.
+- `latex/`, glava 2: kratak odeljak „Related measurements and studies”.
+- 13 novih stavki literature u oba izdanja (ukupno 44).
+
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
