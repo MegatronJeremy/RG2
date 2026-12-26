@@ -60,7 +60,7 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 
 Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje najviše 5\%.
 
-\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, zatvorenom atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
+\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
 Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Sva četiri efekta zajedno daju \qRtLiftPsnr{}~dB i 0{,}349 (Tabela~\ref{tab:quality}).
 
