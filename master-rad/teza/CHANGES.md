@@ -213,6 +213,12 @@ Englesko izdanje menjano je samo u redu listinga.
 - Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
 - Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
 
+## Sažetak, uvod i spisak skraćenica posle drugog čitanja (samo srpsko izdanje)
+
+- Sažetak navodi cenu filtra globalnog osvetljenja (0,333 / 0,313 ms, `perf-macros.tex`) i da kod refleksija SVGF spaja samo prethodne slike.
+- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja i DAG; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
+- Uvod scenu više ne zove „zatvorenom” (atrijum je otvoren ka nebu, Slika 1.1).
+
 ## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
 
 - 5.7: postupak merenja kretanja opisan u celini (ruta 27,82 m, 2 m/s, 835 slika; četiri tačke po dve slike; kašnjenje je FLIP prema mirnoj slici istog postupka; skala JOD). Izvor: `Scripts/quality-motion.py` i `sponza-bench.json`, engine `638503a3`.
