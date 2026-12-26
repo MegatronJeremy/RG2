@@ -113,10 +113,14 @@ C, so it tests one triangle instead of four. Real hierarchies are deeper and wid
 turns this into roughly logarithmic rather than linear cost, and the two GPUs differ in who walks the
 tree rather than in the shape of it (Figure~\ref{fig:traversal}).}
 \label{fig:bvh}
-\end{figure} How well a given tree performs depends on where the splits are placed, chosen by a cost heuristic
+\end{figure}
+
+How well a given tree performs depends on where the splits are placed, chosen by a cost heuristic
 (most commonly the surface area heuristic, which favours splits that leave a ray unlikely to enter
 both children). On this hardware the driver builds the tree and picks that heuristic, so it is not a
-parameter this work sets. On current GPUs the ray-box and ray-triangle
+parameter this work sets.
+
+On current GPUs the ray-box and ray-triangle
 tests are fixed-function hardware, which is what makes a ray per pixel affordable in real time. How
 much of the \emph{traversal} around those tests is also fixed-function differs by vendor, and the two
 GPUs evaluated in Chapter~\ref{ch:analiza} sit on opposite sides of that line
@@ -200,9 +204,9 @@ pointer to a BLAS) over 26 BLASes, since four rotating objects share the same me
 Vulkan ray tracing rests on three extensions: \texttt{VK_KHR_acceleration_structure} to build and
 manage the BVH, and two ways to trace against it, \texttt{VK_KHR_ray_tracing_pipeline} and
 \texttt{VK_KHR_ray_query} \cite{khronos_rayquery}. The ray-tracing pipeline is the natural structure for a full path tracer:
-hardware ray scheduling and recursion, at the price of dedicated stages (ray generation, closest-hit,
-any-hit, miss, intersection) and a shader binding table, a GPU-side lookup that tells the hardware
-which hit shader to run for each piece of geometry, and which must be built and kept in sync with the
+it gives hardware ray scheduling and recursion, at the price of dedicated stages (ray generation, closest-hit,
+any-hit, miss, intersection) and a shader binding table. The table is a GPU-side lookup that tells the
+hardware which hit shader to run for each piece of geometry, and it must be built and kept in sync with the
 scene. Inline ray queries
 instead expose a \texttt{RayQuery} object usable from any
 existing shader stage: the shader runs the traversal loop itself, with no binding table and no
@@ -241,8 +245,8 @@ the pace of the slowest.
 The effects implemented here have a long line of real-time approximations
 (Table~\ref{tab:postojeca}), in two tiers. The screen-space family is implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel,
-probe, and reservoir methods are surveyed for positioning only, neither implemented nor measured here, so no
-quantitative claim is made about them.
+probe, and reservoir methods are surveyed for positioning only: they are neither implemented nor
+measured here, so no quantitative claim is made about them.
 
 The tiers fail differently. Screen-space methods fail on \emph{missing information}: they see only
 what is currently on screen, so an off-screen occluder or reflector is simply absent, which
@@ -309,12 +313,16 @@ The estimator is unbiased, but its variance falls only as $1/N$, so the error fa
 four times the rays halve the noise. At the one-to-few rays
 per pixel a real-time budget allows, the raw estimate is heavily noisy, so denoising is a mandatory
 part of the pipeline rather than an optional post-effect (Section~\ref{sec:raycount} measures how
-little the extra rays buy once the denoiser runs). This thesis implements Spatiotemporal
+little the extra rays buy once the denoiser runs).
+
+This thesis implements Spatiotemporal
 Variance-Guided Filtering (SVGF) \cite{schied2017svgf}, which combines temporal reprojection and
-accumulation with a variance-guided \`a-trous spatial filter whose blur strength adapts to the
+accumulation with a variance-guided \`a-trous spatial filter. The filter's blur strength adapts to the
 estimated per-pixel variance, so it smooths noisy regions while preserving converged detail. The main
 alternatives are its adaptive successor A-SVGF \cite{schied2018asvgf}, NVIDIA's production Real-Time
 Denoisers (ReBLUR and ReLAX) \cite{nvidia_nrd}, and machine-learning denoisers such as Intel's Open
-Image Denoise \cite{intel_oidn}. Over the denoised result, temporal anti-aliasing accumulates jittered
+Image Denoise \cite{intel_oidn}.
+
+Over the denoised result, temporal anti-aliasing accumulates jittered
 frames to remove aliasing and to converge the remaining noise \cite{karis2014taa}. Its interaction
 with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:implementacija}.
