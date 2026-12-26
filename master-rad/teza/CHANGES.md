@@ -270,6 +270,16 @@ Engleski i odbranjeni tekst nisu menjani. Brojevi iz tabela nisu menjani.
 - Nova slika: rasterizacija, sva četiri efekta i referenca, ispod prve dve mape greške FLIP (`tools/gen_flip_compare.py`, `--check` u `check_thesis.py`). FLIP prikazanih slika (atrijum): 0,383 i 0,082; u tabeli (tri gledišta) 0,435 i 0,086.
 - Uklonjene: slika zamena u prostoru ekrana naspram praćenja zraka (glava 5) i posebna slika reference (glava 3, sada deo nove slike). Sastavljena slika zamena u prostoru ekrana više nije prikazana; njene ocene su u tabeli kvaliteta, a okluzija i refleksije u prilogu A. Posvetljena kopija reference i `gen_print_variants.py` uklonjeni.
 
+## Srpska glava 4 po drugom čitanju
+
+Brojevi merenja nisu menjani.
+
+- Slika 4.2 (srpska varijanta): tamno je neprozirno i u teksturi i u mikrotrouglovima, nepoznati su šrafirani.
+- Slika 4.6: treći panel, razlika bez AO i sa njim, pojačana šest puta. Slike 4.5 do 4.7 dobile oznake ispod panela.
+- Uklonjeno: pasus o rastojanju do zaklona kao težini filtera (isključena mogućnost), rečenica o širini konusa refleksija, prag od 0,10 ms.
+- Rečeno šta nije mereno: ubrzanje od mapa neprozirnosti, cena ponovne izgradnje TLAS-a. Bez tvrdnje da RDNA4 hardver podržava mape.
+- Literatura (oba izdanja): Cook i Torrance, Walter i dr. (GGX), Smith, Schlick.
+
 ## Srpsko izdanje: skraćene glave 2 i 3 i spisak skraćenica
 
 Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.

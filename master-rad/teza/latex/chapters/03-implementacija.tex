@@ -292,8 +292,8 @@ GI           & 2           & closest   & shaded radiance   & 0.5 \\
 The effects that shade their hits (reflections and GI) share one routine, \texttt{ShadeSurfaceHit} in
 \texttt{RTHitShading.hlsli}, which resolves the hit triangle through the bindless geometry table and
 evaluates a single bounce, while shadows and AO need only a visibility answer and use the cheaper
-any-hit traversal. Primary shading in the forward pass is a standard metallic-roughness Cook-Torrance model
-(GGX distribution, Smith geometry with the Schlick-GGX approximation, Schlick Fresnel, Lambertian
+any-hit traversal. Primary shading in the forward pass is a standard metallic-roughness Cook-Torrance model \cite{cook1982reflectance}
+(GGX distribution \cite{walter2007ggx}, Smith geometry \cite{smith1967shadowing} with the Schlick-GGX approximation, Schlick Fresnel \cite{schlick1994brdf}, Lambertian
 diffuse), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
 table.
 

@@ -6,7 +6,7 @@ renders change. Both halves of a pair get the same crop and gamma, so they stay 
 """
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageOps
 
 TEZA = Path(__file__).resolve().parent.parent
 SRC, DST = TEZA / "latex" / "figures", TEZA / "latex-sr" / "figures"
@@ -31,6 +31,10 @@ def main():
             img = Image.open(SRC / f"{name}.png").convert("RGB").crop(box)
             img = img.resize((img.width * scale, img.height * scale), resample)
             brighten(img, gamma).save(DST / f"print_{name}.png", optimize=True)
+    # AO barely shows in grey, so a third panel: how much it darkens, dark = more (gain 6).
+    off, on = (Image.open(DST / f"print_ao_{n}.png").convert("L") for n in ("off", "on"))
+    diff = ImageChops.subtract(off, on).point(lambda v: min(255, v * 6))
+    ImageOps.invert(diff).save(DST / "print_ao_diff.png", optimize=True)
     # Motion vectors are |x| in red and |y| in green, which print as two indistinct greys: split them.
     motion = Image.open(SRC / "dbg_motion.png").convert("RGB")
     for axis, channel in (("x", 0), ("y", 1)):
