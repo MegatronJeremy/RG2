@@ -226,7 +226,7 @@ Englesko izdanje menjano je samo u redu listinga.
 ## Sažetak, uvod i spisak skraćenica posle drugog čitanja (samo srpsko izdanje)
 
 - Sažetak navodi cenu filtra globalnog osvetljenja (0,333 / 0,313 ms, `perf-macros.tex`) i da kod refleksija SVGF spaja samo prethodne slike.
-- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja i DAG; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
+- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
 - Uvod scenu više ne zove „zatvorenom” (atrijum je otvoren ka nebu, Slika 1.1).
 
 ## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
@@ -293,3 +293,7 @@ Ispravke prema srpskom izdanju. Brojevi nisu menjani.
 - Uklonjeno „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora).
 - Petlja koja ostaje nerazmotana je po redovima mreže 5x5, ne spoljna petlja à-trous iteracija.
 - Uz isplativ jedan zrak navedeno da mašina podrazumevano prati dva.
+
+## Srpsko izdanje: jedan izraz za iscrtani kadar
+
+- „Frejm” i „kadar” zamenjeni sa „slika”, a gde se misli na vreme, sa „vreme slike”. Brojevi i tvrdnje nisu menjani. Engleski i odbranjeni tekst nisu dirani.
