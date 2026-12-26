@@ -98,3 +98,5 @@ isključen (Odeljak~\ref{sec:denoise-eval}).}
 \centering
 \input{data/perf-passes.tex}
 \end{table}
+
+Zauzetost mo\v{z}e da se promeni i izmenom koda koja ne menja sliku. U programu \texttt{GIDenoise.comp} spoljna petlja po redovima mre\v{z}e $5\times5$ namerno nije razmotana (eng. unrolled), pa se u registrima dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara i radi u punih 16 od 16 talasa (Tabela~\ref{tab:occupancy}), dok bi razmotana petlja tra\v{z}ila 191 registar i dozvolila samo 8.
