@@ -18,6 +18,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - Tekst je premešten; novi su uvodni pasusi glava i priloga, pasus o strukturi rada i upućivanja.
 - Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
+- Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
 
 ## Izvor novih brojeva
