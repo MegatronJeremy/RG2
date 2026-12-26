@@ -87,11 +87,11 @@ NVIDIA kartici namerno se ne navodi. Drajver vraća vrednost \texttt{Local Memor
 bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.
 
 \paragraph{Vremena po prolazima.} Efekat se sastoji od \emph{prolaza}, to jest koraka iscrtavanja čije vreme
-mašina meri posebno. Tabela~\ref{tab:pass-cost} daje najskuplje prolaze frejma sa sva četiri efekta.
+mašina meri posebno. Tabela~\ref{tab:pass-cost} daje najskuplje prolaze pri iscrtavanju slike sa sva četiri efekta.
 
 \begin{table}[tbp]
 \caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
-prosek \perfFrames{} frejmova). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
+prosek \perfFrames{} slika). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
 uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filter
 isključen (Odeljak~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}

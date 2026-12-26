@@ -226,7 +226,7 @@ Englesko izdanje menjano je samo u redu listinga.
 ## Sažetak, uvod i spisak skraćenica posle drugog čitanja (samo srpsko izdanje)
 
 - Sažetak navodi cenu filtra globalnog osvetljenja (0,333 / 0,313 ms, `perf-macros.tex`) i da kod refleksija SVGF spaja samo prethodne slike.
-- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja i DAG; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
+- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
 - Uvod scenu više ne zove „zatvorenom” (atrijum je otvoren ka nebu, Slika 1.1).
 
 ## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
@@ -280,3 +280,7 @@ Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.
 - Glava 3: spisak mera spojen sa tabelom mera; iz pragova ponovljivosti izostavljeno od koje konfiguracije potiče koji prag; pojednostavljenja sažeta.
 - Ograničenja zaključaka su na jednom mestu, u 6.2: uklonjen drugi spisak iz 3.8, „Pretnje valjanosti” iz 5.8 i ponovljene rečenice iz 5.1 i 5.6.
 - Spisak skraćenica: samo skraćenice koje tekst koristi, po jedan red. Izostavljeni pojmovi (à-trous, bindless, blue noise, disokluzija, G-bafer, kašnjenje, penumbra, radijansa, reprojekcija, visokofrekventna energija, Vulkan, wave, zauzetost) i nekorišćene LDS, RIS, spp; dodate CU, SM, PCF, SAH.
+
+## Srpsko izdanje: jedan izraz za iscrtani kadar
+
+- „Frejm” i „kadar” zamenjeni sa „slika”, a gde se misli na vreme, sa „vreme slike”. Brojevi i tvrdnje nisu menjani. Engleski i odbranjeni tekst nisu dirani.
