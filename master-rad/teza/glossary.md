@@ -34,7 +34,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | jitter | džiter / pomeraj poduzorka | |
 | render graph | graf renderovanja | |
 | render pass | prolaz (renderovanja) | |
-| compute shader | compute šejder (`keep` compute) | |
+| compute shader | program za računanje (eng. compute shader) | oblik iz gl. 2 |
 | samples per pixel (spp) | uzoraka po pikselu | |
 | frame time | vreme frejma | |
 | variance | varijansa | |
