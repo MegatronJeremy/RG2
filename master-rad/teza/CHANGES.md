@@ -219,3 +219,10 @@ Englesko izdanje menjano je samo u redu listinga.
 - Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
 - Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
 - Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
+
+## Glava 2: rasterizacija, SAH i Slika 2.3 (oba jezika)
+
+- Rasterizacija lako računa emitovanu svetlost i direktnu svetlost **bez senki**; ranije „emitovanu i direktnu”.
+- Heuristika površine: iz površine kutija potomaka i broja trouglova procenjuje očekivani broj testova i bira najjeftiniju podelu (Wald 2007, nova stavka literature); ranije „retko ulazi u obe kutije”.
+- Slika 2.3: naslovi kolona kažu ko vodi petlju obilaska; ranije je „upit zraka” stajao samo uz AMD, a koriste ga obe kartice.
+- Samo srpsko izdanje: kod Voorhuisa navedeno šta je urađeno za refleksije (preslikavanje i filtriranje geometrije iz odraza, prema sažetku rada).
