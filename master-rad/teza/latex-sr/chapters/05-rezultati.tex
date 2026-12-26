@@ -18,7 +18,7 @@ na kraju (Odeljak~\ref{sec:odgovori}).
 \item Više zraka po pikselu donosi veoma malo. Osam zraka umesto jednog popravlja PSNR za
       \rcPsnrGain{}~dB, a produžava vreme za \rcGpuPct\% (Odeljak~\ref{sec:raycount}). Praćenje u polovini
       rezolucije daje gotovo istu sliku za znatno manje vremena (Odeljak~\ref{sec:halfres}).
-\item Prostorni filtar za uklanjanje šuma ne popravlja mirnu sliku merljivo, ali smanjuje treperenje
+\item Prostorni filter za uklanjanje šuma ne popravlja mirnu sliku merljivo, ali smanjuje treperenje
       između uzastopnih slika za \flickerPct\% u jednom merenju (Odeljak~\ref{sec:denoise-eval}).
 \item Praćenje zraka najviše popravlja sliku preko globalnog osvetljenja. Mera greške FLIP sa sva četiri
       efekta pada sa \qRasterFlip{} na \qAllRtFlip{} (Odeljak~\ref{sec:poredjenje}).
@@ -58,7 +58,7 @@ izuzetak: njihovi zraci se prate u glavnom prolazu (\texttt{Forward}), pa nemaju
 \begin{table}[tbp]
 \caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
 prosek \perfFrames{} frejmova). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
-uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filtar
+uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filter
 isključen (Odeljak~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}
 \centering
@@ -125,8 +125,8 @@ Globalno osvetljenje & polovina & 0{,}5 & senči pogođenu tačku \\
 \end{tabularx}
 \end{table}
 
-Refleksije više nisu najskuplji efekat, jer je njihov filtar za uklanjanje šuma sada isključen
-(Odeljak~\ref{sec:denoise-eval}). Filtar je kvario sliku, a njegovo isključivanje uklonilo je tri prolaza u
+Refleksije više nisu najskuplji efekat, jer je njihov filter za uklanjanje šuma sada isključen
+(Odeljak~\ref{sec:denoise-eval}). Filter je kvario sliku, a njegovo isključivanje uklonilo je tri prolaza u
 punoj rezoluciji. To je promena podešavanja, a ne optimizacija.
 
 Objavljena merenja potiču iz drugih scena, kartica i rezolucija, pa se ne porede po milisekundama. Igra
@@ -338,14 +338,14 @@ mogu pouzdano poredati, iako se krajnje vrednosti razlikuju.
 broj zraka donosi oko tri praga poboljšanja, a porast vremena je približno trećina celog frejma sa sva četiri
 efekta. Mašina podrazumevano prati dva zraka. Drugi zrak donosi nešto više od
 polovine ukupnog dobitka u PSNR (24{,}52 na 24{,}65~dB) i produžava vreme sa 3{,}51 na 3{,}85~ms. Razlog je to što
-filtar i temporalna akumulacija već iz malog broja zraka izvuku najveći deo kvaliteta, što je i svrha filtra
+filter i temporalna akumulacija već iz malog broja zraka izvuku najveći deo kvaliteta, što je i svrha filtra
 SVGF za jedan zrak po pikselu \cite{schied2017svgf}. Isti zaključak navode autori igre Control: drugi zrak
 po pikselu često udvostručuje vreme praćenja, a kvalitet malo raste \cite{sjoholm2021control}. Demonstracija
 PICA PICA na kartici Titan V beleži da vreme senki raste približno linearno sa brojem uzoraka
 \cite{barrebrisebois2019hybrid}. Ovde se meri ceo frejm, pa porast vremena po zraku nije neposredno
 uporediv sa tim.
 
-Koliko šuma filtar prikriva pokazuje Slika~\ref{fig:spp-sweep}, snimljena bez prostornog filtra, bez
+Koliko šuma filter prikriva pokazuje Slika~\ref{fig:spp-sweep}, snimljena bez prostornog filtra, bez
 temporalne akumulacije i bez vremenskog umekšavanja ivica (TAA), posle 30 frejmova. TAA se isključuje jer i
 sama spaja uzastopne slike. Sa uključenim TAA slika sa jednim zrakom i potpuno filtrirana slika imaju istu hrapavost
 (5{,}9), pa se razlika ne bi videla. Meru hrapavosti (visokofrekventnu energiju) čini srednja apsolutna razlika sivih vrednosti dva
@@ -389,8 +389,8 @@ dobijenoj praćenjem putanja.}
 \hrHalfTotal{}~ms. PSNR se pri tome menja za \hrPsnrGain{}~dB, a SSIM i FLIP za 0{,}0008 i 0{,}0002, što je
 manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne razlikuje dve slike.
 
-\paragraph{Diskusija.} Razlog je filtar za uklanjanje šuma. On radi u oba slučaja i zamućuje okolinu veću
-od razlike u rezoluciji, pa dodatne uzorke usrednjava isti filtar koji čini rezultat polovine rezolucije
+\paragraph{Diskusija.} Razlog je filter za uklanjanje šuma. On radi u oba slučaja i zamućuje okolinu veću
+od razlike u rezoluciji, pa dodatne uzorke usrednjava isti filter koji čini rezultat polovine rezolucije
 upotrebljivim. Razlika se ipak vidi na sirovom rezultatu, pre filtra (Slika~\ref{fig:halfres-buffer}). Po
 meri hrapavosti iz Odeljka~\ref{sec:raycount}, polovina rezolucije ima 44\% više energije šuma (41{,}68
 prema 28{,}91). Drugo pokretanje pune rezolucije daje 28{,}85, odnosno razliku od 0{,}2\%, pa je ta mera
@@ -420,8 +420,8 @@ koristi PICA PICA, ovde nije ispitana.
 \section{Šta donosi uklanjanje šuma}
 \label{sec:denoise-eval}
 
-Ovaj odeljak odgovara na pitanje šta filtar za uklanjanje šuma \mbox{(eng. denoiser)} donosi i koliko
-košta. Ovde se meri njegov prostorni deo, filtar SVGF sa tri iteracije à-trous \cite{schied2017svgf}.
+Ovaj odeljak odgovara na pitanje šta filter za uklanjanje šuma \mbox{(eng. denoiser)} donosi i koliko
+košta. Ovde se meri njegov prostorni deo, filter SVGF sa tri iteracije à-trous \cite{schied2017svgf}.
 Temporalna akumulacija, to jest spajanje sa prethodnim slikama, uključena je u oba slučaja. Slika se
 beleži posle 90 frejmova, sa dva zraka po pikselu, na kartici RX 9070 XT, i poredi sa slikom koju daje
 praćenje putanja.
@@ -430,12 +430,12 @@ praćenje putanja.
 \centering
 \caption[Doprinos filtra SVGF na mirnoj slici]{Doprinos prostornog filtra SVGF na mirnoj slici (2 zraka po
 pikselu, temporalna akumulacija uključena u oba slučaja). Razlike među redovima manje su od pragova iz
-Tabele~\ref{tab:metrics}, pa tabela pokazuje da filtar na mirnoj slici ne pravi merljivu razliku.}
+Tabele~\ref{tab:metrics}, pa tabela pokazuje da filter na mirnoj slici ne pravi merljivu razliku.}
 \label{tab:denoise-eval}
 \input{data/denoise-eval.tex}
 \end{table}
 
-\paragraph{Rezultat.} Na mirnoj slici prostorni filtar menja PSNR, SSIM i FLIP manje nego što iznosi
+\paragraph{Rezultat.} Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
 ponovljivost merenja (Tabela~\ref{tab:denoise-eval}). Razlika se vidi kroz vreme. Na istom mirnom pogledu
 uzastopne slike se bez filtra razlikuju za \flickerOff{}, a sa filtrom za \flickerOn{} (koren srednje
 kvadratne razlike, u nivoima od 255). To je \flickerPct\% manje treperenja.
@@ -455,9 +455,9 @@ sadržaj posle filtriranja.}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
-\paragraph{Diskusija.} Filtar ipak radi mnogo na samom signalu (Slika~\ref{fig:gi-denoise-ab}). Mera
+\paragraph{Diskusija.} Filter ipak radi mnogo na samom signalu (Slika~\ref{fig:gi-denoise-ab}). Mera
 hrapavosti iz Odeljka~\ref{sec:raycount} pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%, a srednja
-vrednost raste jer filtar popunjava piksele u kojima je svaki zrak slučajno promašio. Na krajnjoj slici to
+vrednost raste jer filter popunjava piksele u kojima je svaki zrak slučajno promašio. Na krajnjoj slici to
 se ipak ne vidi. Signal se uveća na punu rezoluciju, pomnoži bojom površine i doda direktnom osvetljenju,
 koje je mnogo jače. Zatim prolazi kroz temporalnu akumulaciju, koja sama umekšava šum kroz vreme.
 Slika~\ref{fig:denoise-compare} pokazuje šta ceo postupak rekonstrukcije radi na istoj slici: gornja i
@@ -481,32 +481,32 @@ vremenu sa sva tri uključena. Dole je referenca dobijena praćenjem putanja.}
 \end{figure}
 
 Praktična posledica je redosled ulaganja. Kada je temporalna akumulacija već uključena, novo vreme za
-rekonstrukciju prvo treba dati njoj, a tek onda prostornom filtru. Prostorni filtar se ipak zadržava za
+rekonstrukciju prvo treba dati njoj, a tek onda prostornom filtru. Prostorni filter se ipak zadržava za
 globalno osvetljenje, jer je u tom merenju smanjio treperenje.
 
 \paragraph{Cena.} Tri iteracije filtra za globalno osvetljenje (\texttt{GIDenoise}) traju \perfDenoiseAMD{}~ms
 na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070 (Tabela~\ref{tab:pass-cost}), od frejma koji traje
-nekoliko milisekundi. Jeftine su delom zato što rade u polovini rezolucije. Kada se filtar uključi ili
+nekoliko milisekundi. Jeftine su delom zato što rade u polovini rezolucije. Kada se filter uključi ili
 isključi u merenju po broju zraka, vreme celog frejma se pomera za 0{,}16~ms (sa 3{,}69 na 3{,}85~ms). To je
 jedan par pokretanja sa starije verzije mašine nego vremena po prolazima, pa se navode vremena po
 prolazima. Poređenja radi, autori filtra SVGF navode 10~ms u rezoluciji $1920 \times 1080$ na starijoj
 kartici TITAN X \cite{schied2017svgf}. Biblioteka NRD kompanije NVIDIA za filtriranje difuznog i
 odraženog signala navodi 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 Ti brojevi važe za druge scene i rezolucije i ne porede se neposredno. Pokazuju samo da je ovde
-upotrebljen mali filtar.
+upotrebljen mali filter.
 
-\paragraph{Isti filtar ne pomaže refleksijama.} Isti filtar je probno radio i na refleksijama i tamo se
+\paragraph{Isti filter ne pomaže refleksijama.} Isti filter je probno radio i na refleksijama i tamo se
 pokazao štetnim, pa je sada podrazumevano isključen. Njegovim isključivanjem sve tri mere pomerile su se
 nabolje: FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419. Samo je
-promena SSIM veća od praga ponovljivosti, pa je zaključak da filtar na refleksijama ne donosi dobitak i
-da blago kvari strukturu slike. Razlog je u tome što filtar određuje koje susedne piksele sme da uprosečava
+promena SSIM veća od praga ponovljivosti, pa je zaključak da filter na refleksijama ne donosi dobitak i
+da blago kvari strukturu slike. Razlog je u tome što filter određuje koje susedne piksele sme da uprosečava
 na osnovu normale i dubine površine. Za difuzno osvetljenje to je ispravno. Odraz međutim zavisi od smera
-gledanja, pa na ravnoj sjajnoj površini normala i dubina ostaju iste, a filtar uprosečava upravo tamo gde
-odraz ima detalje. Filtar koji bi širinu prilagođavao hrapavosti površine bio bi ispravno rešenje, ali bi
-morao da bude bolji od potpunog isključivanja. Pošto je filtar radio u punoj rezoluciji, njegovo
+gledanja, pa na ravnoj sjajnoj površini normala i dubina ostaju iste, a filter uprosečava upravo tamo gde
+odraz ima detalje. Filter koji bi širinu prilagođavao hrapavosti površine bio bi ispravno rešenje, ali bi
+morao da bude bolji od potpunog isključivanja. Pošto je filter radio u punoj rezoluciji, njegovo
 uklanjanje uklonilo je tri prolaza iz cene refleksija u Tabeli~\ref{tab:cena}.
 
-\paragraph{Cena filtra nije ista na obe kartice.} Filtar se sastoji od petlje po redovima jezgra, to jest
+\paragraph{Cena filtra nije ista na obe kartice.} Filter se sastoji od petlje po redovima jezgra, to jest
 skupa suseda koji se uprosečavaju. Ta petlja je ostavljena neodmotana, da bi program za senčenje tražio
 manje registara (Prilog~\ref{sec:occupancy}). Na RTX 5070 ta izmena ubrzala je svaku iteraciju. Na
 RX 9070 XT, u lancima globalnog osvetljenja i AO u polovini rezolucije, ukupan efekat bio je približno
@@ -520,8 +520,8 @@ opravdana brojem registara nije sama po sebi ubrzanje i da se mora izmeriti na s
 
 \paragraph{Ograničenja.} Mereno je jedno gledište, jedna kartica i dva zraka po pikselu. Mera treperenja
 beleži samo šum nepomične kamere, i to iz jednog para slika sa filtrom i jednog bez njega, bez praga
-ponovljivosti. Kretanje meri Odeljak~\ref{sec:motion}, ali on menja efekat, a ne filtar, pa ne pokazuje šta
-dodaje prostorni filtar.
+ponovljivosti. Kretanje meri Odeljak~\ref{sec:motion}, ali on menja efekat, a ne filter, pa ne pokazuje šta
+dodaje prostorni filter.
 
 \section{Praćenje zraka naspram postupaka u prostoru ekrana}
 \label{sec:poredjenje}
@@ -692,7 +692,7 @@ njegove greške dele svi postupci. Perceptivna ocena sa posmatračima nije rađe
 \label{sec:motion}
 
 Sve dosadašnje ocene kvaliteta dobijene su sa nepomičnom kamerom. Takva merenja ne pokazuju veći deo onoga
-što filtar radi (Odeljak~\ref{sec:denoise-eval}). U ovom odeljku kamera se kreće. Menja se i scena. U
+što filter radi (Odeljak~\ref{sec:denoise-eval}). U ovom odeljku kamera se kreće. Menja se i scena. U
 \texttt{Sponza.world} ništa se ne pomera, pa kretanje kamere proverava preuzimanje prethodne slike, ali ne
 i otkrivanje površina iza pokretnog objekta. Zato se koristi \texttt{Sponza-Motion.world}
 (Slika~\ref{fig:sponza-motion}), isti prostor sa četiri objekta koji se okreću u visini očiju. Scene su
@@ -702,7 +702,7 @@ odvojene, jer bi animacija u \texttt{Sponza.world} poništila sva sačuvana mere
 \centering
 \includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
 \caption[Scena za merenja sa kretanjem]{Scena \texttt{Sponza-Motion.world} sa četiri okretna objekta u
-glavnom brodu. Ovde se vide tri, kao bledi kubovi sa senkama na podu. Kretanje samo kamere filtar može da
+glavnom brodu. Ovde se vide tri, kao bledi kubovi sa senkama na podu. Kretanje samo kamere filter može da
 prati pomoću dubine, a objekat koji se kreće sam za sebe primorava ga da odbaci staru sliku.}
 \label{fig:sponza-motion}
 \end{figure}
@@ -786,8 +786,8 @@ Ovde su na jednom mestu sakupljeni odgovori na pitanja iz uvodne glave.
 \item \textbf{Broj zraka.} Osam zraka umesto jednog popravlja PSNR za \rcPsnrGain{}~dB i produžava vreme
 za \rcGpuPct\%. Po kvalitetu i vremenu dovoljan je jedan do dva zraka po pikselu
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} U jednom merenju prostorni filtar je smanjio treperenje za
-\flickerPct\%, a mirnu sliku ne menja merljivo. Filtar globalnog osvetljenja traje oko trećine milisekunde. Na refleksijama ne pomaže i isključen je
+\item \textbf{Uklanjanje šuma.} U jednom merenju prostorni filter je smanjio treperenje za
+\flickerPct\%, a mirnu sliku ne menja merljivo. Filter globalnog osvetljenja traje oko trećine milisekunde. Na refleksijama ne pomaže i isključen je
 (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija produžava frejm za \hrDeltaPct\%, a razlika u kvalitetu
 krajnje slike manja je od praga. Gubi se deo detalja samo u sirovom signalu (Odeljak~\ref{sec:halfres}).
@@ -806,7 +806,7 @@ popravlja sliku (Odeljak~\ref{sec:poredjenje}).
 rezoluciju plaća samo vreme.
 \item Za ambijentalnu okluziju zamena u prostoru ekrana dovoljna je ako se gleda prosek frejma. Praćenje
 zraka se isplati kada zaklanja geometrija izvan slike.
-\item Ne uključivati prostorni filtar na svim efektima podrazumevano. Izmeriti ga posebno, kao i
+\item Ne uključivati prostorni filter na svim efektima podrazumevano. Izmeriti ga posebno, kao i
 refleksije ovde.
 \item Postupak za senke birati merenjem na ciljnoj kartici, a mašina koja radi na oba proizvođača treba da
 ima oba postupka.
@@ -818,7 +818,7 @@ registara.
 \paragraph{Pretnje valjanosti.} Zaključci se oslanjaju na jednu zatvorenu scenu (Sponza) sa mnogo površina
 do kojih direktno svetlo ne stiže, što dobitak od globalnog osvetljenja čini većim nego u svetlijoj sceni,
 zatim na dve kartice sličnog ranga, po jednu verziju drajvera i jednu mašinu za
-iscrtavanje. Referentne slike daje sopstveni program za praćenje putanja. Broj zraka, filtar i polovina
+iscrtavanje. Referentne slike daje sopstveni program za praćenje putanja. Broj zraka, filter i polovina
 rezolucije mereni su na jednom gledištu i jednoj kartici, a vremena po broju zraka i po rezoluciji po jednim
 pokretanjem. Druga scena, drugi hardver ili posebna protočna obrada za praćenje zraka umesto upita
 zraka mogli bi da daju drugačije brojeve i drugačiji redosled.
