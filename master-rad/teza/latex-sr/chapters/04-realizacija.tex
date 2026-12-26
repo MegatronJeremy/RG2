@@ -1,34 +1,35 @@
 \chapter{Realizacija}
 \label{ch:implementacija}
 
+U ovoj glavi se opisuje kako su \v{c}etiri efekta zasnovana na pra\'cenju zraka i zajedni\v{c}ki filter za uklanjanje \v{s}uma ostvareni u ma\v{s}ini za iscrtavanje (eng. rendering engine) Snowstorm. Te\v{z}i\v{s}te je na samom pra\'cenju zraka i njegovoj ceni. Prvo se ukratko predstavlja Snowstorm, zatim raspored posla u jednoj slici i strukture ubrzanja. Posle toga slede efekti, filter za uklanjanje \v{s}uma i vremensko ujedna\v{c}avanje slike.
 
-Ovo poglavlje opisuje kako su \v{c}etiri efekta zasnovana na pra\'cenju zraka i zajedni\v{c}ki denoiser implementirani u Snowstorm engine-u, sa te\v{z}i\v{s}tem na samom pra\'cenju zraka i njegovoj ceni, a ne na svakom podsistemu engine-a.
-
-\section{Snowstorm Engine (pregled)}
+\section{Ma\v{s}ina za iscrtavanje Snowstorm}
 \label{sec:engine}
 
-Snowstorm je Vulkan engine koji je autor napisao od nule. Ovaj rad ga koristi kao doma\'cina za prolaze sa pra\'cenjem zraka i ne smatra sam engine doprinosom. Sistem entiteta i komponenti (ECS) zasnovan na EnTT-u proizvodi renderski posao za svaki frejm. Sloj \texttt{Render/} nezavisan od bekenda le\v{z}i nad Vulkan RHI slojem (volk, Vulkan Memory Allocator, spirv-reflect za rasporede deskriptora) u \texttt{Platform/Vulkan/}, \v{s}ejderi su HLSL kompajliran u SPIR-V preko dxc-a, a ImGui editor sadr\v{z}i CVar konzolu i prikaz performansi (Odeljak~\ref{sec:alati}).
+Snowstorm je ma\v{s}ina za iscrtavanje koju je autor napisao od nule, nad grafi\v{c}kim interfejsom Vulkan. Ona u ovom radu slu\v{z}i samo kao osnova za prolaze sa pra\'cenjem zraka i nije doprinos rada. Scena je organizovana kao sistem entiteta i komponenti (eng. entity-component-system, ECS) pomo\'cu biblioteke EnTT. Iz njega se za svaku sliku izvodi spisak onoga \v{s}to treba iscrtati.
 
-Jedini deo od klju\v{c}nog zna\v{c}aja za RT putanju je bindless model deskriptora, koji omogu\'cava da jedna rutina za sen\v{c}enje pogotka indeksira temena, indekse i materijal bilo koje mre\v{z}e celobrojnim indeksom, umesto kroz resurse vezane za taj konkretan poziv crtanja (Odeljak~\ref{sec:efekti}). Da bi to bilo mogu\'ce, svaka mre\v{z}a izla\v{z}e svoje bafere temena i indeksa preko adrese ure\dj{}aja, a tabela geometrije po instanci, indeksirana preko \texttt{instanceCustomIndex}, omogu\'cava \v{s}ejderu pogotka da u trenutku pra\'cenja dobavi atribute pogo\dj{}enog trougla i njegov materijal. Vulkan fizi\v{c}ki ure\dj{}aj bira se pri pokretanju po indeksu ili imenu kroz CVar, pa isti binarni fajl radi na obe grafi\v{c}ke kartice, od \v{c}ega zavisi evaluacija na dva proizvo\dj{}a\v{c}a iz Glave~\ref{ch:analiza}.
+Kod za iscrtavanje (\texttt{Render/}) ne zavisi od grafi\v{c}kog interfejsa. Sve \v{s}to je specifi\v{c}no za Vulkan nalazi se u sloju \texttt{Platform/Vulkan/}, koji koristi biblioteke volk, Vulkan Memory Allocator i spirv-reflect. Programi za sen\v{c}enje (eng. shaders) pisani su u jeziku HLSL i prevode se alatom dxc u me\dj{}ukod SPIR-V, koji Vulkan izvr\v{s}ava. Alat za ure\dj{}ivanje scene, napisan uz biblioteku ImGui, sadr\v{z}i konzolu za pode\v{s}avanja i prikaz performansi (Odeljak~\ref{sec:alati}). Pode\v{s}avanja se zovu CVar (eng. console variable) i mogu se menjati dok program radi.
 
-\section{Graf renderovanja i struktura frejma}
+Za pra\'cenje zraka najva\v{z}niji je model bez vezivanja resursa (eng. bindless). Teksture stoje u jednom velikom nizu, a baferi su dostupni preko svoje adrese u memoriji grafi\v{c}ke kartice. Zato program za sen\v{c}enje mo\v{z}e rednim brojem ili adresom da dohvati podatke bilo koje mre\v{z}e trouglova (eng. mesh), a ne samo one koja se upravo iscrtava (Odeljak~\ref{sec:accel}). Grafi\v{c}ka kartica se bira pri pokretanju, pode\v{s}avanjem \texttt{render.gpu}, po delu imena ili rednom broju. Zahvaljuju\'ci tome isti izvr\v{s}ni program meri obe kartice iz Glave~\ref{ch:analiza}.
+
+\section{Graf iscrtavanja i struktura slike}
 \label{sec:rendergraph}
 
-Renderer je organizovan kao \texttt{RenderGraph}: prolazi se dodaju redom, svaki deklari\v{s}e teksture koje \v{c}ita i pi\v{s}e, a graf iz tih deklaracija izvodi i Vulkan barijere rasporeda izme\dj{}u njih i DAG zavisnosti (\texttt{BuildDependencies}). Redosled deklaracije je po konstrukciji ispravan topolo\v{s}ki redosled, pa izvedene ivice nikad ne menjaju \v{s}ta je ispravno, ve\'c samo \v{s}ta bi bilo slobodno za preme\v{s}tanje. Svako merenje u ovom radu izvr\v{s}ava se u redosledu deklaracije.
+Jedna slika nastaje u nizu prolaza (eng. render passes), od kojih svaki obavlja jedan deo posla. Prolazi se prijavljuju grafu iscrtavanja (eng. render graph, klasa \texttt{RenderGraph}). Svaki prolaz navodi koje teksture \v{c}ita, a koje upisuje. Iz toga graf sam postavlja barijere (eng. barriers), to jest naredbe koje obezbe\dj{}uju da prolaz ne \v{c}ita teksturu pre nego \v{s}to je prethodni prolaz zavr\v{s}i. Iz istih podataka graf izvodi i zavisnosti me\dj{}u prolazima, kao usmereni graf bez ciklusa (eng. directed acyclic graph, DAG). Prolazi se izvr\v{s}avaju redom kojim su prijavljeni. Taj redosled ve\'c po\v{s}tuje sve zavisnosti, i svako merenje u ovom radu je ura\dj{}eno s njim.
 
-Graf mo\v{z}e i da raspore\dj{}uje prema tim ivicama umesto da ih samo sledi: lance sa pra\'cenjem zraka grupi\v{s}e u jedan neprekinut compute niz, da bi se blok mogao premestiti na asinhroni red. Obe polovine su izgra\dj{}ene i obe su izmerene kao neto negativne. Samo preure\dj{}ivanje pomera vreme celog frejma za 0{,}2\%, unutar raspona izme\dj{}u pokretanja. Asinhroni red pak ko\v{s}ta $+0{,}675$ ms, $+4{,}1\%$ na RX 9060 XT, jer ra\v{c}vanje, spajanje i prenosi vlasni\v{s}tva nad porodicom redova prema\v{s}uju 1{,}1\% rasterskog posla koji je na raspolaganju za preklapanje. Grupisanje compute posla je standardan savet za koji ovaj frejm nema \v{c}ime da se isplati, pa obe zastavice ostaju isklju\v{c}ene, a raspored je mogu\'cnost grafa, a ne svojstvo bilo kog broja iz Glave~\ref{ch:analiza}.
+Graf mo\v{z}e i sam da promeni redosled: prolaze sa pra\'cenjem zraka spaja u neprekinut blok op\v{s}tih prora\v{c}una (eng. compute). Takav blok bi mogao da se izvr\v{s}ava na asinhronom redu (eng. asynchronous compute), to jest istovremeno sa rasterizacijom. Obe mogu\'cnosti su napravljene, ali nijedna ne ubrzava sliku. Sam novi redosled menja vreme cele slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red na kartici RX 9060 XT usporava sliku za $0{,}675$~ms ($4{,}1\%$). Razdvajanje i ponovno spajanje redova i predaja tekstura izme\dj{}u njih ko\v{s}taju vi\v{s}e nego \v{s}to se dobija, jer se preklapati mo\v{z}e samo 1{,}1\% posla rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene i ne uti\v{c}u ni na jedan broj iz Glave~\ref{ch:analiza}.
 
-DAG iza njega nosi jedno upozorenje koje vredi navesti jer bi ograni\v{c}ilo svaku budu\'cu upotrebu: prate se samo teksture, pa prolaz koji dira strukturu ubrzanja, bindless tabelu ili bafer ima stvaran zahtev za redosledom koji nijedna ivica ne bele\v{z}i. CVar \texttt{render.graph.dumpdeps} prijavljuje koji prolazi izgledaju neograni\v{c}eno, \v{c}ime ta praznina ostaje vidljiva umesto latentna.
+Graf prati samo teksture. Prolaz koji koristi strukturu ubrzanja ili bafer ima zavisnost koju graf ne vidi, pa bi svaka budu\'ca promena redosleda morala to da uzme u obzir. Pode\v{s}avanje \texttt{render.graph.dumpdeps} ispisuje prolaze za koje graf ne zna nijednu zavisnost.
 
-Svaki prolaz je obavijen imenovanim GPU timestamp opsegom (\texttt{BeginGpuScope}), a ta imena su redovi Tabele~\ref{tab:pass-cost} u Glavi~\ref{ch:analiza}, pa su struktura grafa i najfinija raspolo\v{z}iva granularnost merenja jedno te isto. Cene po efektu u Tabeli~\ref{tab:cena} namerno su grublje, razlike celog frejma umesto o\v{c}itavanja opsega, jer inline putanja senki nema sopstveni opseg.
+Svaki prolaz ima ime pod kojim grafi\v{c}ka kartica meri njegovo trajanje vremenskim oznakama (eng. timestamp queries). Ta imena su redovi Tabele~\ref{tab:pass-cost}. Cene efekata u Tabeli~\ref{tab:cena} dobijene su druga\v{c}ije, kao razlika trajanja cele slike sa efektom i bez njega, jer senke nemaju sopstveni prolaz.
 
-Slika~\ref{fig:overview} prikazuje frejm u obrisu, a Tabela~\ref{tab:framegraph} daje deklarisani redosled po viewport-u.
+Slika~\ref{fig:overview} prikazuje tok jedne slike, a Tabela~\ref{tab:framegraph} navodi sve prolaze redom. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer): za svaki piksel dubina i normala vidljive povr\v{s}ine. Iz njega kre\'cu zraci za tri efekta: globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i koristi rezultate ta tri efekta.
 
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, font=\small, node distance=0mm,
   stage/.style={draw, rounded corners, align=center, minimum height=8mm, inner xsep=3pt},
-  rt/.style={stage, fill=black!7, minimum width=2.3cm},
+  rt/.style={stage, fill=black!15, minimum width=2.3cm},
   lbl/.style={font=\scriptsize\itshape}]
 
   \node[stage] (gbuf) at (0,0) {G-bafer\\[-1pt]\footnotesize dubina + normale};
@@ -38,8 +39,8 @@ Slika~\ref{fig:overview} prikazuje frejm u obrisu, a Tabela~\ref{tab:framegraph}
   \node[rt, right=9mm of gbuf, yshift=-13mm] (refl) {Refleksije\\[-1pt]\footnotesize puna rez.};
 
   \node[stage, right=9mm of ao, minimum height=30mm, text width=2.1cm] (fwd)
-    {Forward\\sen\v{c}enje\\[2pt]\footnotesize + inline\\\footnotesize zraci senki};
-  \node[stage, right=8mm of fwd, text width=1.7cm] (post) {TAA\\tonemap\\post};
+    {Prolaz\\unapred\\[2pt]\footnotesize + zraci senki};
+  \node[stage, right=8mm of fwd, text width=1.9cm] (post) {TAA\\mapiranje tonova};
 
   \foreach \t in {gi,ao,refl} {
     \draw[->] (gbuf.east) -- (\t.west);
@@ -47,97 +48,91 @@ Slika~\ref{fig:overview} prikazuje frejm u obrisu, a Tabela~\ref{tab:framegraph}
   }
   \draw[->] (fwd.east) -- (post.west);
 
-  \node[lbl, above=1mm of gi] {pra\'cenje $\rightarrow$ akumulacija $\rightarrow$ filtriranje $\rightarrow$ upsample};
-  \node[lbl, below=1mm of refl] {osen\v{c}eno sivo = prati zrake};
+  \node[lbl, above=1mm of gi] {pra\'cenje $\rightarrow$ akumulacija $\rightarrow$ filtriranje $\rightarrow$ uve\'canje};
+  \node[lbl, below=1mm of refl] {sivo = prati zrake};
 \end{tikzpicture}
-\caption[Frejm u glavnim crtama]{Frejm u glavnim crtama. Rasterizovani G-bafer hrani tri efekta sa pra\'cenjem zraka koja se rekonstrui\v{s}u u teksture pre sen\v{c}enja, dok se \v{c}etvrti (senke) prati inline unutar forward prolaza. Svaki sivi lanac ponavlja isti oblik pra\'cenje-pa-akumulacija, \v{s}to omogu\'cava da jedan denoiser slu\v{z}i svima, iako samo efekti sa polovinom rezolucije (GI i AO) dodaju prostorni filter i upsample: refleksije rade u punoj rezoluciji sa podrazumevano isklju\v{c}enim filterom (Odeljak~\ref{sec:denoise-eval}). Tabela~\ref{tab:framegraph} daje isto, prolaz po prolaz.}
+\caption[Tok jedne slike]{Tok jedne slike. Sivi blokovi prate zrake u zasebnim prolazima i rezultat upisuju u teksturu pre sen\v{c}enja. Zraci senki se prate unutar prolaza unapred. Akumulacija sabira rezultate iz vi\v{s}e uzastopnih slika. Prostorno filtriranje i uve\'canje na punu rezoluciju imaju samo GI i AO, koji rade u polovini rezolucije. Kod refleksija je filter podrazumevano isklju\v{c}en (Odeljak~\ref{sec:denoise-eval}).}
 \label{fig:overview}
 \end{figure}
 
 \begin{table}[tbp]
-\caption[Prolazi po frejmu, redom]{Prolazi po frejmu u redosledu izvr\v{s}avanja. Tri efekta se rekonstrui\v{s}u pre sen\v{c}enja i ulaze u \texttt{Forward} kao teksture, a senke su izuzetak i prate se inline unutar prolaza \texttt{Forward}. Navedeni post lanac je ono \v{s}to se zaista izvr\v{s}ava: \texttt{render.aa} bira jedan metod anti-aliasinga umesto da ih ulan\v{c}ava (nijedan, FXAA, TAA ili DLAA, neuronska temporalna mre\v{z}a pokrenuta u nativnoj rezoluciji kao temporalni resolve), pa su ta \v{c}etiri alternative i svako merenje ovde fiksira TAA, dok \texttt{render.sharpen} i \texttt{render.scale} stoje na podrazumevanim vrednostima 0 i 1{,}0, \v{s}to ostavlja prolaze izo\v{s}travanja i upscale-a nezakazanim. Frejm izmeren u Tabeli~\ref{tab:pass-cost} sadr\v{z}i \perfPassCount{} prolaza i nijedan od ta tri nije me\dj{}u njima.}
+\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing). FXAA, DLAA i TAA su me\dj{}usobne alternative (\texttt{render.aa}). Izo\v{s}travanje i pove\'canje rezolucije podrazumevano su isklju\v{c}eni. Izmerena slika u Tabeli~\ref{tab:pass-cost} ima \perfPassCount{} prolaza.}
 \label{tab:framegraph}
 \centering
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{9.4cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{9.3cm}@{}}
 \toprule
 \textbf{Faza} & \textbf{Prolazi, redom} \\
 \midrule
-G-bafer & \texttt{DepthNormal} (dubina + geometrijska normala), \texttt{Velocity} (vektori kretanja) \\
+G-bafer & \texttt{DepthNormal} (dubina i normala), \texttt{Velocity} (kretanje svakog piksela od prethodne slike) \\
 \addlinespace[2pt]
-GI (1/2 rez.) & \texttt{GI} $\rightarrow$ \texttt{GITemporal} $\rightarrow$ \texttt{GIDenoise} $\rightarrow$ \texttt{GIUpsample} \\
+GI (pola rez.) & \texttt{GI} $\rightarrow$ \texttt{GITemporal} $\rightarrow$ \texttt{GIDenoise} $\rightarrow$ \texttt{GIUpsample} \\
 \addlinespace[2pt]
-AO (1/2 rez.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \texttt{AODenoise} $\rightarrow$ \texttt{AOUpsample} \\
+AO (pola rez.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \texttt{AODenoise} $\rightarrow$ \texttt{AOUpsample} \\
 \addlinespace[2pt]
-Refleksije (puna) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} (a-trous filter za refleksije je podrazumevano isklju\v{c}en) \\
+Refleksije (puna rez.) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} \\
 \addlinespace[2pt]
-Sen\v{c}enje & \texttt{Forward} (\texttt{DefaultLit}): depth prepass, pa lit \v{s}ejder radi jednom po vidljivom pikselu, nebo, inline zraci senki i kombinovanje sa GI/AO/refleksijama \\
+Sen\v{c}enje & \texttt{Forward}: prvo dubina, zatim boja jednom po vidljivom pikselu, nebo, zraci senki i spajanje sa GI, AO i refleksijama \\
 \addlinespace[2pt]
-Post & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (tonemap). \texttt{Upscale} (uklju\v{c}uju\'ci DLAA putanju), \texttt{FXAA} i \texttt{Sharpen} postoje, ali se ne izvr\v{s}avaju ni u jednoj ovde izmerenoj konfiguraciji \\
+Naknadna obrada & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (mapiranje tonova, eng. tone mapping, na opseg ekrana) \\
 \addlinespace[2pt]
-Merenje & \texttt{Compare}, \texttt{Metrics} (PSNR, SSIM) \\
+Merenje & \texttt{Compare}, \texttt{Metrics} (mere kvaliteta PSNR i SSIM) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+Prolazi za GI, AO i refleksije moraju do\'ci posle G-bafera, jer zraci kre\'cu sa povr\v{s}ine koju on opisuje. Izvr\v{s}avaju se pre prolaza unapred, da bi on u jednom koraku spojio direktno osvetljenje sa njihovim rezultatima. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
-Tri od \v{c}etiri efekta rade kao compute prolazi \emph{pre} forward prolaza, svaki pi\v{s}e denoisovanu teksturu koju forward \v{s}ejder potom uzorkuje. Kao po\v{c}etnu povr\v{s}inu trebaju G-bafer dubine i normala, pa slede \texttt{DepthNormal}, ali prethode sen\v{c}enju. Njihovo izvr\v{s}avanje ispred forward-a omogu\'cava jedno lit kombinovanje (direktno osvetljenje plus uzorkovano indirektno, AO i refleksija) umesto preplitanja pra\'cenja i sen\v{c}enja. Ova podela, sa screen-space compute efektima koji hrane forward kombinovanje, prati na\v{c}in na koji hibridni rendereri poput Unreal-ovog Lumen-a razdvajaju svoje screen prolaze od osvetljenja pogodaka.
+Senke su namerni izuzetak. Zrak senke prati se unutar samog programa za sen\v{c}enje (eng. inline), po jedan za svako svetlo i svaki piksel, u punoj rezoluciji i bez filtriranja (Odeljak~\ref{sec:senke}). Odgovor je samo da li je svetlo zaklonjeno. Taj odgovor je jeftino izra\v{c}unati ta\v{c}no, a te\v{s}ko ga je dobro rekonstruisati iz manjeg broja uzoraka. Mana je \v{s}to cena raste linearno sa brojem svetala, \v{s}to stohasti\v{c}ka varijanta iz istog odeljka poku\v{s}ava da re\v{s}i.
 
-Senke su namerni izuzetak: zrak senke se prati \emph{inline} unutar forward \v{s}ejdera, jednom po svetlu po pikselu, u punoj rezoluciji i bez denoisera izme\dj{}u (Odeljak~\ref{sec:senke}). Test vidljivosti je jedan bit koji je jeftino izra\v{c}unati ta\v{c}no, a skupo rekonstruisati pribli\v{z}no, pa za mali broj svetala odgovor na licu mesta pobe\dj{}uje pisanje bafera, njegovo filtriranje i ponovno \v{c}itanje. Cena je linearan rast sa brojem svetala, \v{s}to alternativna stohasti\v{c}ka putanja iz Odeljka~\ref{sec:senke} treba da re\v{s}i.
+GI i AO prate zrake u polovini rezolucije (\texttt{render.gi.scale} i \texttt{render.ao.scale} su 0{,}5), pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine: susedni pikseli na istom zidu dobijaju skoro isti rezultat. Ivica senke je o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:cena}.
 
-GI i AO se prate u polovini rezolucije (\texttt{render.gi.scale}, \texttt{render.ao.scale}, oba podrazumevano 0{,}5) i bilateralno se upsample-uju pre nego \v{s}to ih forward prolaz uzorkuje, dok se refleksije prate u punoj rezoluciji. Pra\'cenje u polovini rezolucije je najja\v{c}e sredstvo za smanjenje cene ova dva hemisferna efekta, jer ostaje samo \v{c}etvrtina zraka, a Odeljak~\ref{sec:cena} kvantifikuje \v{s}ta se time dobija.
-
-Koji efekti to podnose nije proizvoljno: rekonstrukcija tri piksela od \v{c}etiri iz suseda bezbedna je samo kad se signal sporo menja du\v{z} povr\v{s}ine. Ambijentalna okluzija i difuzno globalno osvetljenje su \v{s}iroki hemisferni proseci, pa susedni pikseli na istom zidu zaista dobijaju skoro isti odgovor, a interpolacija unosi manju gre\v{s}ku od \v{s}uma koji ve\'c postoji. Granica senke je step funkcija, a refleksija zavisi od pogleda, pa susedni piksel tu legitimno mo\v{z}e da vidi ne\v{s}to potpuno druga\v{c}ije, a prepolovljena rezolucija uni\v{s}tava detalj zbog kog se efekat uop\v{s}te isplatilo pratiti umesto zamutiti.
-
-\section{Izgradnja struktura ubrzanja (BLAS/TLAS)}
+\section{Izgradnja struktura ubrzanja}
 \label{sec:accel}
 
-Ray query-ji prate zrake kroz dvonivosku strukturu opisanu u Odeljku~\ref{sec:accel-pregled}. Svaka jedinstvena mre\v{z}a ima jedan BLAS, koji se gradi lenjo pri prvoj upotrebi i ke\v{s}ira uz mre\v{z}u (\texttt{Mesh::GetOrBuildBLAS}) sa zastavicom \texttt{PREFER_FAST_TRACE} nad neprozirnom geometrijom trouglova referenciranom preko adrese ure\dj{}aja (pozicije R32G32B32, 32-bitni indeksi). Neprozirne mre\v{z}e su ozna\v{c}ene sa \texttt{OPAQUE}, pa obilazak preska\v{c}e any-hit fazu, dok materijali sa alfa isecanjem (glTF MASK) pribegavaju minimalnom any-hit alfa testu, osim ako nije dostupan opacity micromap. TLAS dr\v{z}i po jednu instancu za svaki (Transform, Mesh) entitet, a svaka nosi svoju $3\times4$ svetsku transformaciju, masku vidljivosti, adresu svog BLAS-a i \texttt{instanceCustomIndex} postavljen na indeks instance, da bi \v{s}ejder pogotka mogao da razre\v{s}i geometriju iz tabele (Odeljak~\ref{sec:efekti}).
+Zraci se prate kroz strukturu ubrzanja sa dva nivoa (Odeljak~\ref{sec:accel-pregled}). Donji nivo (eng. bottom-level acceleration structure, BLAS) sadr\v{z}i trouglove jedne mre\v{z}e. Gornji nivo (eng. top-level acceleration structure, TLAS) sadr\v{z}i primerke (eng. instances) tih mre\v{z}a raspore\dj{}ene po sceni.
 
-U \texttt{Sponza.world} dvonivoska struktura ne donosi ni\v{s}ta, jer je model napravljen kao skup bez ponavljanja mre\v{z}a: 25 instanci nad 25 BLAS-ova, jedan na jedan. \texttt{Sponza-Motion.world} dodaje \v{c}etiri rotiraju\'ca rekvizita iz Odeljka~\ref{sec:motion}, \v{c}etiri transformacije jedne mre\v{z}e, pa njenih 29 instanci deli 26 BLAS-ova.
+Svaka mre\v{z}a ima jedan BLAS, koji se gradi kad prvi put zatreba i zatim \v{c}uva uz mre\v{z}u (\texttt{Mesh::GetOrBuildBLAS}). Gradi se sa zastavicom \texttt{PREFER\_FAST\_TRACE}, kojom se tra\v{z}i br\v{z}e pra\'cenje zraka po cenu sporije izgradnje. Trouglovi su po pravilu ozna\v{c}eni kao neprozirni (\texttt{OPAQUE}), pa se pogodak prihvata bez dodatne provere. Izuzetak su ise\v{c}eni materijali (eng. alpha mask), kod kojih tekstura odre\dj{}uje koji su delovi trougla rupe, na primer li\v{s}\'ce. Za njih program za sen\v{c}enje sam proverava da li je zrak pogodio pun deo ili rupu, \v{s}to je takozvani alfa test. TLAS ima po jedan primerak za svaki entitet sa mre\v{z}om. Primerak \v{c}uva polo\v{z}aj u sceni, adresu svog BLAS-a i redni broj (\texttt{instanceCustomIndex}), po kome se posle pogotka nalaze podaci o povr\v{s}ini.
 
-TLAS se u celini ponovo gradi u svakom frejmu u kom je scena ozna\v{c}ena kao izmenjena (\texttt{TlasBuildSystem}, u fazi \texttt{PreRender}). Ne postoji putanja osve\v{z}avanja (refit): izmenjen frejm uni\v{s}tava i ponovo gradi strukturu (\texttt{MODE_BUILD_KHR}) iza \v{c}ekanja ure\dj{}aja. Provera izmene izuzima kameru, pa scena sa stati\v{c}nom geometrijom i transformacijama ne gradi TLAS ponovo ni dok se kamera kre\'ce, \v{s}to je uobi\v{c}ajen slu\v{c}aj za benchmark scenu. Potpuna ponovna izgradnja u svakom dinami\v{c}kom frejmu je skuplja od osve\v{z}avanja. To je navedeno kao ograni\v{c}enje u Glavi~\ref{ch:zakljucak}, a izabrano je zbog jednostavnosti implementacije, s obzirom na to da su test scene uglavnom stati\v{c}ne.
+Scena \texttt{Sponza.world} nema ponovljenih mre\v{z}a: ima 25 primeraka i 25 BLAS-ova. Scena \texttt{Sponza-Motion.world} dodaje \v{c}etiri rotiraju\'ca predmeta iste mre\v{z}e (Odeljak~\ref{sec:motion}), pa ima 29 primeraka i 26 BLAS-ova.
 
-\paragraph{Opacity micromap-e za ise\v{c}enu geometriju.} Na ure\dj{}aju koji izla\v{z}e \texttt{VK\_EXT\_opacity\_micromap} (\texttt{render.omm}, podrazumevano uklju\v{c}eno kad je podr\v{z}ano), materijal sa isecanjem umesto toga gradi drugi BLAS, koji nije ozna\v{c}en kao neproziran i nosi opacity micromap. Compute prolaz (\texttt{OmmBake.comp}) pe\v{c}e alfu albeda materijala u klasifikaciju po mikrotrouglu na neprozirno/prozirno/nepoznato, na fiksnom nivou podele. Obilazak potom u hardveru razre\v{s}ava neprozirne i prozirne mikrotrouglove, pa any-hit alfa test radi samo na nepoznatim (ivi\v{c}nim) (Slika~\ref{fig:omm}), dok bez ekstenzije svaki mikrotrougao ise\v{c}enog materijala pla\'ca taj test.
+TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promenila, na primer kad se neki predmet pomeri (\texttt{TlasBuildSystem}). Pre izgradnje procesor \v{c}eka da grafi\v{c}ka kartica zavr\v{s}i zapo\v{c}eti posao. Pomeranje kamere se ne ra\v{c}una kao promena, pa se u mirnoj sceni TLAS ne gradi iznova. Osve\v{z}avanje postoje\'ce strukture (eng. refit) nije napravljeno, iako je jeftinije od potpune izgradnje. Izabrano je jednostavnije re\v{s}enje jer su test scene uglavnom nepomi\v{c}ne, a to ograni\v{c}enje je navedeno u Glavi~\ref{ch:zakljucak}.
 
-Pe\v{c}enje se izvr\v{s}ava jednom po mre\v{z}i i ke\v{s}ira uz obi\v{c}an BLAS. Po\v{s}to uzorkuje rezidentnu teksturu albeda, odla\v{z}e se dok se ta tekstura ne u\v{c}ita do kraja (placeholder asinhronog u\v{c}itavanja je neproziran, a pe\v{c}enje nad njim trajno bi ke\v{s}iralo pun ise\v{c}ak), a u me\dj{}uvremenu se koristi any-hit rezerva. Podr\v{s}ka zavisi i od drajvera i od hardvera. Na RDNA4 GPU kori\v{s}\'cenom ovde Vulkan drajver ne izla\v{z}e ekstenziju uprkos hardveru, dok Blackwell NVIDIA GPU to radi. Zbog toga dva proizvo\dj{}a\v{c}a iz Glave~\ref{ch:analiza} koriste razli\v{c}ite putanje geometrije za maskirane materijale, uz iste semantike upita nad strukturom ubrzanja.
+\paragraph{Mape neprozirnosti za ise\v{c}enu geometriju.} Alfa test tokom obilaska je skup. Ekstenzija \texttt{VK\_EXT\_opacity\_micromap} ga smanjuje pomo\'cu mape neprozirnosti (eng. opacity micromap, OMM): svaki trougao se deli na male trouglove (mikrotrouglove), a za svaki se unapred zapi\v{s}e da li je neproziran, proziran ili nepoznat. Za neprozirne i prozirne grafi\v{c}ka kartica odlu\v{c}uje sama, a alfa test se izvr\v{s}ava samo za nepoznate, koji le\v{z}e na ivici rupe (Slika~\ref{fig:omm}).
+
+Pode\v{s}avanje \texttt{render.omm} je podrazumevano uklju\v{c}eno. Tada ise\v{c}eni materijal dobija poseban BLAS sa takvom mapom. Mapu pravi compute program \texttt{OmmBake.comp}, jednom po mre\v{z}i, iz providnosti teksture materijala. Zato se pravljenje odla\v{z}e dok se tekstura ne u\v{c}ita do kraja: privremena tekstura je neprozirna, pa bi mapa trajno zapamtila trougao bez rupa. Do tada se koristi obi\v{c}an alfa test. Na kartici RDNA4 kori\v{s}\'cenoj u radu Vulkan drajver ne nudi ovu ekstenziju, iako je hardver podr\v{z}ava, dok je kartica Blackwell kompanije NVIDIA nudi. Zato dve kartice iz Glave~\ref{ch:analiza} razli\v{c}ito obra\dj{}uju ise\v{c}ene materijale, ali daju isti odgovor na isti zrak.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/omm_classify.png}
-\caption[Klasifikacija opacity micromap-a ise\v{c}enog trougla]{\v{S}ta pe\v{c}enje proizvodi, za jedan stvarni trougao Sponza materijala sa isecanjem, na isporu\v{c}enom nivou podele. \textbf{Levo:} alfa materijala pragovana na svojoj granici, belo gde zrak poga\dj{}a i crno gde prolazi, sa ocrtanim trouglom. \textbf{Desno:} njegovih \ommTotal{} mikrotrouglova, svaki klasifikovan prema uzorcima u njemu. Samo \ommUnknown{} preseca alfa granicu i ostaje nepoznato, pa je \ommHwPct\% trougla razre\v{s}eno tokom obilaska, a any-hit alfa test radi samo na narand\v{z}astom pojasu. Mikrotrougao se naziva neprozirnim ili prozirnim samo kad se svi uzorci u njemu sla\v{z}u, pa nejasan uvek pada na ta\v{c}an test, te ekstenzija menja cenu obilaska, a ne ono \v{s}to on nalazi.}
+\caption[Mapa neprozirnosti jednog ise\v{c}enog trougla]{Mapa neprozirnosti za jedan trougao ise\v{c}enog materijala iz scene Sponza. \textbf{Levo:} providnost teksture svedena na dve vrednosti, belo gde zrak poga\dj{}a, a crno gde prolazi. \textbf{Desno:} trougao podeljen na \ommTotal{} mikrotrouglova. Samo \ommUnknown{} njih se\v{c}e ivicu rupe i ostaje nepoznato, pa se za \ommHwPct\% trougla odlu\v{c}uje bez alfa testa. Mikrotrougao je neproziran ili proziran samo ako se sla\v{z}u svi uzorci u njemu. Zato mapa menja brzinu obilaska, a ne njegov rezultat. U legendi \emph{hardver} zna\v{c}i da odlu\v{c}uje grafi\v{c}ka kartica, a \emph{any-hit test} je alfa test.}
 \label{fig:omm}
 \end{figure}
 
-Engine uklju\v{c}uje \texttt{VK_KHR_ray_query} i \texttt{VK_KHR_acceleration_structure} (plus \texttt{VK_KHR_deferred_host_operations} za izgradnju), ali ne i ekstenziju ray tracing pipeline-a. Ne postoji shader binding table: svako pra\'cenje je \texttt{RayQuery} objekat kreiran unutar ina\v{c}e obi\v{c}nog compute ili fragment \v{s}ejdera.
+\paragraph{Upit zraka i pronala\v{z}enje pogo\dj{}ene povr\v{s}ine.} Ma\v{s}ina koristi ekstenzije \texttt{VK\_KHR\_acceleration\_structure} i \texttt{VK\_KHR\_ray\_query}, uz \texttt{VK\_KHR\_deferred\_host\_operations}, koju izgradnja zahteva. Zasebnu proto\v{c}nu obradu za pra\'cenje zraka (eng. ray tracing pipeline) ne koristi. Zrak se prati upitom zraka (eng. ray query): to je objekat \texttt{RayQuery} unutar obi\v{c}nog compute ili piksel programa.
 
-Tamo gde bi DXR pozvao hit grupu za svaku geometriju, ovde se ni\v{s}ta takvo ne poziva. Umesto toga, \v{s}ejder dobija tri celobrojne vrednosti i sam mora da prona\dj{}e povr\v{s}inu, vode\'ci indeks instance kroz \texttt{GeoRecord} tabelu na adresi ure\dj{}aja do bafera indeksa i temena mre\v{z}e i njenog bindless materijala (Slika~\ref{fig:hitresolve}). Jedna rutina, \texttt{ResolveHit} u \texttt{RTHitShading.hlsli}, stoga razre\v{s}ava \emph{bilo koju} mre\v{z}u u sceni bez \v{s}ejdera po geometriji i bez ponovnog vezivanja deskriptora, \v{s}to i omogu\'cava da se jedan \texttt{ShadeSurfaceHit} koristi iz sva \v{c}etiri efekta.
+Kod proto\v{c}ne obrade za pra\'cenje zraka, svakoj geometriji pripada program koji se poziva na pogodak, a veza se zadaje u tabeli (eng. shader binding table). Upit zraka to nema. Vra\'ca samo redni broj primerka, redni broj trougla i polo\v{z}aj pogotka unutar trougla (baricentri\v{c}ne koordinate). Program sam dolazi do povr\v{s}ine (Slika~\ref{fig:hitresolve}). Po rednom broju primerka \v{c}ita zapis \texttt{GeoRecord} iz tabele. Zapis sadr\v{z}i adrese bafera temena i indeksa, materijal i redne brojeve tekstura. Alfa test koji \v{c}ita ovu tabelu koriste sva \v{c}etiri efekta. Refleksije i GI dodatno ra\v{c}unaju boju pogo\dj{}ene povr\v{s}ine, kroz zajedni\v{c}ke funkcije \texttt{ResolveHit} i \texttt{ShadeSurfaceHit} u fajlu \texttt{RTHitShading.hlsli}. Tako jedan program radi sa svim mre\v{z}ama u sceni.
 
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, font=\small, node distance=4mm,
   box/.style={draw, rounded corners, align=left, inner sep=4pt, text width=4.4cm},
-  src/.style={box, fill=black!7}]
-  \node[src] (hit) {\textbf{Pogo\dj{}eni trougao}\\\footnotesize \texttt{instanceId}, \texttt{prim},
-    \texttt{bary}};
-  \node[box, below=8mm of hit] (rec) {\textbf{\texttt{GeoRecord}}\\\footnotesize adrese bafera temena i indeksa, indeks teksture, materijal};
-  \node[box, right=16mm of rec] (idx) {\textbf{Bafer indeksa}\\\footnotesize tri indeksa na
-    \texttt{IndexAddress + prim*12}};
-  \node[box, below=8mm of rec] (vtx) {\textbf{Bafer temena}\\\footnotesize atributi, interpolirani
-    barycentrics-ima};
-  \node[box, right=16mm of vtx] (tex) {\textbf{Bindless niz tekstura}\\\footnotesize
-    \texttt{NonUniformResourceIndex}};
-  \node[src, below=8mm of vtx] (out) {\textbf{\texttt{HitSurface}}\\\footnotesize albedo, normala,
-    metalnost, hrapavost};
-  \draw[->] (hit) -- node[right, font=\scriptsize] {tabela preko adrese} (rec);
+  src/.style={box, fill=black!12}]
+  \node[src] (hit) {\textbf{Pogo\dj{}eni trougao}\\\footnotesize primerak, trougao, baricentri\v{c}ne koordinate};
+  \node[box, below=8mm of hit] (rec) {\textbf{Zapis \texttt{GeoRecord}}\\\footnotesize adrese bafera, materijal, brojevi tekstura};
+  \node[box, right=16mm of rec] (idx) {\textbf{Bafer indeksa}\\\footnotesize tri indeksa temena trougla};
+  \node[box, below=8mm of rec] (vtx) {\textbf{Bafer temena}\\\footnotesize atributi tri temena, interpolirani};
+  \node[box, right=16mm of vtx] (tex) {\textbf{Niz tekstura}\\\footnotesize sve teksture scene};
+  \node[src, below=8mm of vtx] (out) {\textbf{Povr\v{s}ina (\texttt{HitSurface})}\\\footnotesize boja, normala, metalnost, sopstveno zra\v{c}enje};
+  \draw[->] (hit) -- node[right, font=\scriptsize] {redni broj primerka} (rec);
   \draw[->] (rec) -- (idx);
   \draw[->] (rec) -- (vtx);
-  \draw[->] (idx) -- (vtx);
+  \draw[->] (idx.south west) -- (vtx.north east);
   \draw[->] (rec.south east) -- (tex.west);
   \draw[->] (tex) -- (out);
   \draw[->] (vtx) -- (out);
 \end{tikzpicture}
-\caption[Razre\v{s}avanje pogotka kroz bindless tabelu geometrije]{Od pogo\dj{}enog trougla do osen\v{c}ene povr\v{s}ine, bez shader binding table-a. \texttt{RayQuery} vra\'ca samo tri broja, a iz njih \texttt{ResolveHit} sti\v{z}e do geometrije i materijala kroz tabelu indeksiranu preko \texttt{instanceCustomIndex}. Indeks teksture nije uniforman unutar wave-a, pa mora da pro\dj{}e kroz \texttt{NonUniformResourceIndex}.}
+\caption[Od pogotka zraka do opisa povr\v{s}ine]{Put od pogo\dj{}enog trougla do opisa povr\v{s}ine koji koriste refleksije i GI. Upit zraka daje samo gornji sivi blok. Zapis \texttt{GeoRecord} vodi do bafera mre\v{z}e i do tekstura materijala. Broj teksture mo\v{z}e biti razli\v{c}it za susedne piksele koji se obra\dj{}uju zajedno, pa se to mora nazna\v{c}iti u programu (\texttt{NonUniformResourceIndex}).}
 \label{fig:hitresolve}
 \end{figure}
 
