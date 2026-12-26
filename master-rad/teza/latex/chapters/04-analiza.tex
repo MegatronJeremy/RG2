@@ -96,7 +96,7 @@ omni shadow maps (\texttt{MAX\_SHADOW\_POINTS}, six depth passes each), so two o
 point lights render unshadowed. Ray-traced shadows have no such cap, tracing every light, so
 every technique in Table~\ref{tab:quality} except \texttt{all-RT} sits on a weaker shadow baseline
 than a renderer without that limit, which flatters the ray-traced side. The effect is bounded and
-small: the shadow technique alone moves PSNR 0.65 dB of the \qRtLiftPsnr{} dB between raster and all effects,
+small: the shadow technique alone moves PSNR 0.66 dB of the \qRtLiftPsnr{} dB between raster and all effects,
 and FLIP 0.024 of 0.349, so the lift in Section~\ref{sec:poredjenje} is dominated by global
 illumination rather than by this cap.
 
@@ -246,15 +246,15 @@ rise monotonically, although AMD starts higher and rises faster, so the gap wide
 \begin{tikzpicture}
 \begin{axis}[xbar, bar width=5pt, width=0.62\textwidth, height=9.5cm,
   xlabel={AMD / NVIDIA ratio (GPU ms)},
-  xmin=0, xmax=2.2, y dir=reverse,
-  ytick={0,...,15}, yticklabels from table={data/passcost-vendor.dat}{pass},
+  xmin=0, xmax=2.5, y dir=reverse,
+  ytick=data, yticklabels from table={data/passcost-vendor.dat}{pass},
   yticklabel style={font=\footnotesize}, tick label style={font=\small},
   label style={font=\small}, grid=major, grid style={black!12},
   nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed,
     /pgf/number format/precision=2}]
 \addplot[fill=black!18, draw=black!55] table[col sep=tab, x=ratio, y expr=\coordindex]
   {data/passcost-vendor.dat};
-\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,16);
+\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
 \end{axis}
 \end{tikzpicture}
 \caption[Per-pass cost ratio between vendors]{Each pass's cost on AMD divided by the same pass's cost
@@ -321,12 +321,13 @@ not the finished image.}
 
 Global illumination is the only one of the four effects that substantially changes the picture.
 Toggling shadows, ambient occlusion or reflections individually moves the final image by a mean of
-2.1 to 2.5 levels out of 255 at this viewpoint, while global illumination moves it by 23.9, a factor
+2.1 to 2.5 levels out of 255 at this viewpoint, while global illumination moves it by 24.4, a factor
 of ten. The
 ambient-occlusion buffer is close to white over most of the frame because Sponza's atrium is open, so
-occlusion is confined to the arcade vaults and the column bases. The raw GI term is dim in absolute
-terms yet carries the colour bleeding (the red and green drapes tinting the stone beside them) that a
-constant ambient cannot reproduce.
+occlusion is confined to crevices: the foliage, the drape folds and the edges where surfaces meet. The raw GI term is dim in absolute
+terms yet carries what a
+constant ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
+drape hems.
 
 \paragraph{Two caveats bound the vendor ratios.} The first is that they are not properties of a
 shader. The three a-trous rows in Figure~\ref{fig:vendor-ratio} are one shader dispatched three times
@@ -573,8 +574,8 @@ denoiser's GPU cost is read from its own timestamp scopes rather than from a who
 three \texttt{GIDenoise} à-trous iterations total \perfDenoiseAMD{} ms on the 9070 XT and
 \perfDenoiseNV{} ms on the 5070 (Table~\ref{tab:pass-cost}), against a full-frame budget near nine
 milliseconds, and they are cheap partly because they run at half resolution. Toggling the denoiser
-and diffing whole-frame totals gives about 0.07 ms, which should not be quoted: it is smaller than
-the run-to-run spread of the identical configuration, so it measures noise rather than the filter.
+in the ray-count sweep moves the whole-frame total by 0.16 ms (3.69 to 3.85 ms). That is one pair of
+runs from an earlier engine revision than the scope timings, so the scopes are the figure quoted.
 
 Debug views 6 and 7 isolate the filter from everything else in the image, showing the half-resolution
 GI irradiance buffer as the trace leaves it and after temporal accumulation plus the à-trous, before
@@ -624,7 +625,7 @@ measured per vendor like everything else in this chapter.
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
 \caption[GI irradiance before and after reconstruction]{Half-resolution GI irradiance before (left) and after (right) temporal accumulation and the
 a-trous filter, before the upsample and the composite (\texttt{render.debugview} 6 and 7). Left is the
-grainy one-ray signal, right the same buffer after reconstruction.}
+grainy two-ray signal, right the same buffer after reconstruction.}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
@@ -653,8 +654,8 @@ stability.}
 The engine implements raster screen-space baselines for ambient occlusion and reflections (SSAO, SSR;
 Section~\ref{sec:efekti}), so the comparison against the solutions surveyed in
 Chapter~\ref{ch:pregled} is a same-scene, same-camera A/B, exposing the cases the screen-space method
-structurally cannot handle: off-screen occluders and reflectors, and disocclusion
-(Figure~\ref{fig:rt-vs-ss}). The positioning against production systems (Lumen, RTXGI, ReSTIR) is
+structurally cannot handle: occluders and reflectors that are off screen or
+hidden behind nearer geometry (Figure~\ref{fig:rt-vs-ss}). The positioning against production systems (Lumen, RTXGI, ReSTIR) is
 qualitative: the contribution is an integrated, measured, openly licensed ray-query implementation,
 not a system that beats a production global-illumination solution.
 
@@ -689,9 +690,9 @@ most of these techniques do, and two overlapping bars are therefore not two indi
 techniques. Repeatability is roughly 0.0024 FLIP, far narrower than any bar drawn here, so the
 differences between the clustered points are real even where their ranges overlap almost entirely.
 The spread is itself part of the result: raster runs from \qRasterFlipLo{} to \qRasterFlipHi{}
-depending on the framing, while RT GI stays within \qRtGiFlipLo{}--\qRtGiFlipHi{}. Techniques that
-solve indirect lighting are more accurate on average and also more uniform across the scene, which
-the average alone does not show.}
+depending on the framing, while RT GI stays within \qRtGiFlipLo{}--\qRtGiFlipHi{}. RT GI and all-RT are more
+accurate on average and also more uniform across the views, while SSGI is more accurate than raster
+yet spreads wider, which the average alone does not show.}
 \label{fig:quality-spread}
 \end{figure}
 
@@ -724,7 +725,7 @@ whole-frame metrics screen-space and ray-traced AO and reflections are near-pari
 and SSR versus RT reflections, differ by under 0.01 in FLIP), because the occlusion and reflection
 contributions are small at the whole-frame level. Captured through the debug view that isolates the
 AO term alone, the atrium viewpoint has a median AO
-of 255 of 255, that is no occlusion at all, and only 14.1\% (SSAO) and 17.6\% (RT AO) of pixels fall
+of 254 (SSAO) and 255 (RT AO) out of 255, that is next to no occlusion, and only 14.1\% (SSAO) and 17.6\% (RT AO) of pixels fall
 below 240. An effect that leaves five sixths of the frame untouched cannot move a whole-frame average
 much, whichever way it is computed. The ray-traced advantage is off-screen correctness, which a
 whole-frame average does not isolate. Figures~\ref{fig:ssvsrt-ao} and~\ref{fig:ssvsrt-refl} isolate
@@ -852,7 +853,7 @@ against it.
 \centering
 \includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
 \caption[The scene used for the motion measurements]{\texttt{Sponza-Motion.world}: the test scene
-with four rotating props added at eye height along the nave, visible here as the pale cubes and the
+with four rotating props added at eye height along the nave, three of them in view as pale cubes, with the
 shadows they cast on the floor. They exist to make objects, and not only the camera, move: a
 reprojecting filter can follow a static scene under camera motion using depth alone, while an
 occluder that moves independently is what forces it to reject history.}
@@ -860,7 +861,7 @@ occluder that moves independently is what forces it to reject history.}
 \end{figure}
 
 Flying a fixed route, capturing frames along it and scoring each against a converged path trace of
-the same instant is the protocol BMFR established for animated sequences
+the same instant is the protocol BMFR uses for animated sequences
 \cite{koskela2019bmfr}. It produces a caution about the method before any fact about the renderer: across the
 eleven techniques, the per-frame FLIP measured this way correlates with the static FLIP of
 Section~\ref{sec:poredjenje} at $r = +0.99$, very nearly the same measurement taken twice. A
@@ -1038,7 +1039,7 @@ Figure~\ref{fig:occupancy-cliff} plots why the two permutations land so far apar
 43 registers. Occupancy is a step function of register use, since registers are allocated in fixed
 blocks of 24 on this architecture and the wave count is the register file divided by that rounded-up
 allocation. Between 24 and 96 VGPRs every shader gets all 16 waves, so the five shaders in the flat
-region differ in register use by a factor of 1.5 (59 to 87) at no cost in parallelism. Past 96 the
+region differ in register use by a factor of 1.5 (58 to 87) at no cost in parallelism. Past 96 the
 count falls in steps: the inline-shadow permutation at 130 VGPRs allocates 144 and gets 10 waves. Had
 it stayed at or below 96, as its non-tracing sibling does at 87, it would have cost nothing. Hence gating
 on occupancy rather than on the register count directly, and acting on a register increase only when

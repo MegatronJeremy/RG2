@@ -36,7 +36,7 @@ be free to move. Every measurement in this thesis runs in declaration order.
 The graph can also schedule from those edges rather than follow them, grouping the ray-traced chains
 into one contiguous compute run so the block could move to an asynchronous queue. Both halves were
 built and both measured net-negative: reordering alone moves whole-frame time 0.2\%, inside the
-run-to-run spread, and the asynchronous queue costs $+0.675$ ms, $+4.1\%$, because the fork, the join
+run-to-run spread, and the asynchronous queue costs $+0.675$ ms, $+4.1\%$ on an RX 9060 XT, because the fork, the join
 and the queue-family ownership transfers exceed the 1.1\% of raster work available to overlap.
 Grouping compute work is standard advice that this frame has nothing to pay for itself with, so both
 flags stay off and the schedule is a capability of the graph rather than a property of any number in
@@ -409,8 +409,9 @@ Section~\ref{sec:cena}.
   \draw[->, black!65] (0,0) -- (2.72,2.83);
   \draw[->, black!65] (0,0) -- (3.08,2.22);
   \draw[->, black!65] (0,0) -- (2.36,2.06);
-  \draw[<->, black!45] (2.62,2.72) arc (46:38:3.6);
-  \node[font=\scriptsize, black!55] at (3.02,2.52) {$\theta/2$};
+  \draw[black!45, densely dotted] (0,0) -- (48.8:3.57) (0,0) -- (34.5:3.57);  % cone edges
+  \draw[<->, black!45] (48.8:2.4) arc (48.8:41.6:2.4);                        % axis to edge
+  \node[font=\scriptsize, black!55] at (54:2.45) {$\theta/2$};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Soft shadow cone sampling]{Soft shadows: from point $P$ rays are sampled uniformly by solid angle inside the cone the
@@ -603,9 +604,9 @@ afterward in the forward pass (Figure~\ref{fig:refl}).
   \draw[thick] (-2.7,0) -- (2.7,0);
   \draw[->, thick] (0,0) -- (0,2.2) node[above] {$N$};
   \draw[->, black!55] (-2.05,2.05) -- (0,0); \node[font=\scriptsize] at (-1.55,1.35) {$V$};
-  \foreach \a in {50,62,74} \draw[->, black!65] (0,0) -- (\a:2.15);
-  \draw[dashed] (0,0) -- (62:2.3) node[above right, font=\scriptsize] {$R$};
-  \node[font=\scriptsize, align=center] at (2.0,1.05) {cone\\(roughness)};
+  \foreach \a in {33,45,57} \draw[->, black!65] (0,0) -- (\a:2.15);
+  \draw[dashed] (0,0) -- (45:2.3) node[above right, font=\scriptsize] {$R$};
+  \node[font=\scriptsize, align=center] at (2.35,0.75) {cone\\(roughness)};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Reflected direction and roughness cone]{Reflections: the reflected direction $R$ of the view vector $V$ about the normal $N$. A
@@ -630,11 +631,13 @@ for the same reason the effect gallery in Section~\ref{sec:cena} does.
 \caption[Reflections off versus ray-traced reflections]{Without reflections (left) versus with them
 (right), cropped to the gold thread on a drape at a near-grazing angle where the Fresnel
 contribution is largest. Cropped for the same reason as Figure~\ref{fig:ao-composited}: over the
-whole frame the pass is worth 3.3 levels of 255, and here it is 11.8. What it adds is the thread
-going from flat paint to something with a metallic sheen that varies as the surface turns. It is
+whole frame the pass is worth 3.3 levels of 255, and here it is 11.8. What it changes is the tone of the thread: the traced
+reflection of the surrounding geometry replaces the brighter environment-cube specular, leaving a
+darker, warmer gold. It is
 worth saying what this figure cannot show, since it bounds the effect in this scene rather than in
-the technique: Sponza has no mirror-like surface, so the reflection buffer returns some specular from
-almost every material and a recognisable reflected image from none of them.}
+the technique: Sponza has no mirror-like surface, so a recognisable image that a pure mirror ray puts into the
+reflection buffer (the lion relief in the floor, Figure~\ref{fig:refl-cone}, left) reaches the
+finished frame only as a weak specular term.}
 \label{fig:refl-onoff}
 \end{figure}
 
@@ -697,8 +700,8 @@ Figure~\ref{fig:gi-onoff} shows the scene without and with ray-traced global ill
 \vspace{6pt}
 
 \includegraphics[width=0.82\textwidth]{figures/gi_on.png}
-\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: one diffuse indirect bounce
-gives colour bleeding and fill in the shadows.}
+\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: without it a flat ambient term
+fills the shadows, while one traced diffuse bounce leaves the enclosed parts darker.}
 \label{fig:gi-onoff}
 \end{figure}
 
