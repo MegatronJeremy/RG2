@@ -1,62 +1,54 @@
-\chapter{Zauzetost i cena \v{s}ejdera}
+\chapter{Zauzetost i cena programa za senčenje}
 \label{sec:occupancy}
 
-U ovom prilogu se prikazuje koliko registara tra\v{z}e \v{s}ejderi za pra\'cenje zraka i uklanjanje \v{s}uma i kako to ograni\v{c}ava broj istovremeno rezidentnih talasa.
+U ovom prilogu se prikazuje koliko registara traže programi za senčenje koji prate zrake i uklanjaju šum, i
+kako to ograničava broj grupa niti koje grafički procesor drži aktivnim istovremeno.
 
-GPU izvr\v{s}ava niti u grupama u koraku, koje se zovu wave na AMD i warp na NVIDIA, a svaka jedinica raspore\dj{}iva\v{c}a
-(SIMD na AMD, SM na NVIDIA) dr\v{z}i vi\v{s}e njih rezidentnim istovremeno. Warp je 32 niti, dok
-RDNA bira 32 ili 64 po \v{s}ejderu: drajver prijavljuje 64 za svaki compute \v{s}ejder u ovom engine-u, a
-ne prijavljuje veli\v{c}inu za grafi\v{c}ke faze. Tabela~\ref{tab:occupancy} broji wave32 talase, a
-koji od ta dva broji ne menja ono za \v{s}ta se kolona \v{c}ita, jer wave64 alocira
-dvostruko ve\'ci registarski fajl i popunjava ga sa dvostruko vi\v{s}e niti. Pri 87 i 130 registara
-modeli daju 16 i 10 talasa naspram 8 i 5, \v{s}to je u oba slu\v{c}aja 512 i 320 rezidentnih niti i isti
-odnos 0{,}625. O\v{c}itavanje postignute umesto teorijske zauzetosti zahteva hardverski profajler.
+Grafički procesor izvršava niti u grupama, koje AMD naziva talas (eng. wave), a NVIDIA warp. Svaka
+jedinica (SIMD kod AMD, SM kod NVIDIA) drži više grupa istovremeno, pa dok jedna čeka memoriju, druga
+radi. Skup registara je zajednički, pa program koji traži više registara po niti ostavlja mesta za manje
+grupa. To je \emph{zauzetost} (eng. occupancy). Warp ima 32 niti, a AMD drajver za sve programe za
+računanje (eng. compute shader) ove mašine bira talas od 64 niti. Tabela~\ref{tab:occupancy} broji talase
+od 32 niti. Izbor ne menja značenje kolone, jer talas od 64 niti koristi dvostruko veći skup registara i
+ima dvostruko više niti. Na primer, pri 87 i 130 registara talasi od 32 niti daju 16 i 10 talasa, a od 64 niti 8 i 5.
+U oba slučaja to je 512 i 320 aktivnih niti, odnosno isti odnos 0{,}625.
 
-Stati\v{c}ka \v{s}ejderska
-zauzetost pokazuje koliko registara svaki \v{s}ejder za pra\'cenje zraka i uklanjanje \v{s}uma tra\v{z}i i koliko
-talasa hardver stoga mo\v{z}e da dr\v{z}i u letu. To je jedino mesto gde se dva proizvo\dj a\v{c}a porede po
-ne\v{c}emu drugom osim vremenu, i obja\v{s}njava deo razlike u ceni koju meri Glava~\ref{ch:analiza}.
-
-Hrane ga dva artefakta, namerno razli\v{c}ite te\v{z}ine. Za AMD offline analizator kompajlira
-svaki \v{s}ejder i permutaciju, pa je pokrivenost potpuna i deterministi\v{c}ka, i na njemu se zasniva kapija projekta. Za NVIDIA offline analizator ne postoji, jer se alokacija registara de\v{s}ava unutar
-just-in-time kompajlera drajvera, pa se te vrednosti \v{c}itaju iz drajvera preko
-\texttt{VK\_KHR\_pipeline\_executable\_properties} pošto se pipeline-i izgrade. Dva se sla\v{z}u na
-svakom AMD broju registara koji dele, \v{s}to daje pravo da se oznake offline permutacija prenesu
-na runtime brojeve: runtime snimak prijavljuje obe \texttt{DefaultLit} varijante pod jednim
-imenom pipeline-a i ne mo\v{z}e ih sam razlikovati.
+Zauzetost se ovde dobija iz koda, ne iz merenja u radu. Za AMD program za analizu (eng. offline
+analyzer) prevodi svaki program i sve njegove varijante, pa je pokrivenost potpuna i ponovljiva. Na njemu se
+zasniva automatska provera projekta. Za NVIDIA takvog alata nema, jer registre raspoređuje drajver pri
+pokretanju, pa se vrednosti čitaju iz drajvera preko proširenja
+\texttt{VK\_KHR\_pipeline\_executable\_properties}. Gde dele iste programe, dva izvora na AMD daju iste
+brojeve. Zato se nazivi varijanti iz analize mogu primeniti i na brojeve iz pokretanja, gde obe varijante
+\texttt{DefaultLit} imaju isto ime.
 
 \begin{table}[tbp]
-\caption[\v{S}ejderski registri i teorijska zauzetost]{Registri i teorijska zauzetost klju\v{c}nih \v{s}ejdera na obe grafi\v{c}ke kartice. Za AMD: broj VGPR-ova i
-najve\'ci mogu\'ci broj wave32 talasa po SIMD-u (1536 VGPR-ova, granularnost 24, najvi\v{s}e 16). Za
-NVIDIA: registri po niti i najve\'ci broj warp-ova po SM-u (65536 registara, najvi\v{s}e 48).
-Obe vrednosti su izvedene iz broja registara, a ne izmerene profajlerom.
-Generi\v{s}e ih \texttt{tools/gen\_shader\_tables.py} iz commitovanih baznih linija.}
+\caption[Broj registara i teorijska zauzetost]{Broj registara i teorijski najveći broj talasa za ključne programe za
+senčenje na obe kartice. Za AMD: broj vektorskih registara (VGPR) i broj talasa od 32 niti po SIMD jedinici
+(1536 registara, korak 24, najviše 16). Za NVIDIA: registri po niti i broj grupa niti (warp) po SM jedinici
+(65536 registara, najviše 48). Vrednosti su izvedene iz broja registara, nisu izmerene profajlerom. Tabelu
+pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
 \label{tab:occupancy}
 \centering
 \input{data/shader-occupancy.tex}
 \end{table}
 
-Na 9070 XT je samo jedan \v{s}ejder na putanji renderovanja ograni\v{c}en zauzeto\v{s}\'cu:
-\texttt{DefaultLit.frag} u permutaciji sa inline senkama, sa 130 VGPR-ova i 10 od 16 talasa.
-Zato upit za senku ko\v{s}ta \v{s}est od \v{s}esnaest talasa koje bi SIMD inače mogao da dr\v{z}i rezidentnim,
-vi\v{s}e od tre\'cine skupa posla dostupnog za pokrivanje kašnjenja memorije.
+\paragraph{Rezultat.} Na RX 9070 XT samo je jedan program na putanji iscrtavanja ograničen zauzetošću:
+\texttt{DefaultLit.frag} u varijanti sa senkama u glavnom prolazu, sa 130 registara i 10 od 16 talasa. Upit
+zraka za senku zato košta šest od šesnaest talasa, više od trećine posla koji bi mogao da pokrije čekanje na
+memoriju. Bez upita isti program ima 87 registara i punu zauzetost. To pokazuje gde nastaje cena: praćenje
+zraka za senke unutar glavnog programa gura ga preko granice, što se u Odeljku~\ref{sec:cena} vidi kao rast
+glavnog prolaza od \perfFwdGrowAMD{}~ms. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
+warp-ova. Nijedan program u tabeli ne preliva registre u memoriju. Od svih \rgaShaderCount{} prevedenih
+programa samo jedan koristi takvu pomoćnu memoriju (\texttt{NeuralConv.comp}, \rgaScratchBytes{}~bajtova),
+i nije na putanji iscrtavanja.
 
-Kompajliran bez
-inline upita za senku pada na 87 VGPR-ova i punu zauzetost.
-To precizno locira cenu: pra\'cenje zraka senke unutar forward \v{s}ejdera je ono \v{s}to ga gura preko
-granice talasa, isti efekat koji Odeljak~\ref{sec:cena} vidi kao Forward prolaz koji raste za \perfFwdGrowAMD{} ms.
-Na RTX 5070 je, nasuprot tome, svaki \v{s}ejder iz tabele ispod maksimuma od 48 warp-ova.
-Ni\v{s}ta u tabeli ne preliva registre, a preko svih \rgaShaderCount{} obra\dj{}enih (cooked) \v{s}ejdera ta\v{c}no jedan uop\v{s}te koristi scratch
-memoriju (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bajtova), van putanje renderovanja.
-
-Slika~\ref{fig:occupancy-cliff} crta za\v{s}to dve permutacije zavr\v{s}avaju tako daleko jedna od druge za razliku od
-43 registra. Zauzetost je stepenasta funkcija upotrebe registara, jer se registri alociraju u fiksnim
-blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen tom zaokru\v{z}enom naviše
-alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
-delu razlikuje u upotrebi registara za faktor 1{,}5 (58 do 87) bez cene u paralelizmu. Preko 96
-broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
-ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda je kapija postavljena na zauzetost, a ne direktno na broj registara, pa se na pove\'canje broja registara reaguje samo kad
-pre\dj{}e stepenik.
+\paragraph{Diskusija.} Slika~\ref{fig:occupancy-cliff} pokazuje zašto mala razlika od 43 registra ima veliku
+posledicu. Registri se dodeljuju u koracima od 24, a broj talasa je skup registara podeljen dodelom. Između
+24 i 96 registara svaki program dobija svih 16 talasa, pa se pet programa iz tog opsega razlikuje u broju
+registara do 1{,}5 puta (58 do 87) bez ikakve cene. Iznad 96 broj talasa opada u stepenicama. Program sa
+senkama sa 130 registara dobija 144 i 10 talasa. Da je ostao na 96 ili ispod, kao varijanta bez upita, ne bi
+koštao ništa. Zato automatska provera prati zauzetost, a ne broj registara, i reaguje tek kada se pređe
+stepenica.
 
 \begin{figure}[tbp]
 \centering
@@ -75,30 +67,22 @@ pre\dj{}e stepenik.
   \draw[black!55, thin] (nobez.east) -- (axis cs:87,15.6);
 \end{axis}
 \end{tikzpicture}
-\caption[Zauzetost kao stepenasta funkcija broja VGPR-ova]{Teorijska zauzetost kao stepenasta funkcija broja
-VGPR-ova na RDNA4 (1536 VGPR-ova, granularnost 24, najvi\v{s}e 16 talasa). Ta\v{c}ke su \v{s}ejderi iz
-Tabele~\ref{tab:occupancy}. Do 96 VGPR-ova razlika u broju registara ne ko\v{s}ta ni\v{s}ta, dok
-\texttt{DefaultLit} sa inline senkama pada preko granice pri 130.}
+\caption[Zauzetost u zavisnosti od broja registara]{Teorijski broj talasa u zavisnosti od broja registara na
+RDNA4. Tačke su programi iz Tabele~\ref{tab:occupancy}. Do 96 registara razlika u broju registara ne košta
+ništa. Program \texttt{DefaultLit} sa upitom zraka za senke ima 130 registara i prelazi granicu.}
 \label{fig:occupancy-cliff}
 \end{figure}
 
-Me\dj{}uvendorsko poređenje obr\'ce naivno \v{c}itanje. NVIDIA koristi znatno manje registara za
-isti \v{s}ejder, 80 naspram 130 za varijantu sa inline senkama, a ipak je njena relativna zauzetost \emph{ni\v{z}a},
-25 od 48 warp-ova naspram 10 od 16 talasa (52\% naspram 62\%), a uzrok je odnos koji svaka arhitektura
-pru\v{z}a. Blackwell SM ima 65536 registara za do 48 warp-ova od 32 niti, oko 42 registra po
-niti pri punoj zauzetosti, pa pritisak po\v{c}inje da se oseća ranije nego \v{s}to sirovi brojevi sugeri\v{s}u. Manje
-kori\v{s}\'cenih registara ne zna\v{c}i vi\v{s}e dostupnog paralelizma.
+Poređenje dva proizvođača obrće očekivanje. NVIDIA za isti program koristi znatno manje registara (80
+prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 warp-ova (52\%) prema 10 od 16
+talasa (62\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
+Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 42 registra po niti pri punoj zauzetosti,
+pa pritisak počinje ranije nego što goli brojevi govore.
 
-Tri ograni\v{c}enja idu uz ove brojeve. Zauzetost je teorijska i izvedena iz registara, pa je
-gornja granica za oba proizvo\dj a\v{c}a i ne govori ni\v{s}ta o onome \v{s}to se posti\v{z}e kad se uklju\v{c}e zastoji memorije i druga
-ograni\v{c}enja. Za to je potreban runtime profajler. Granularnost alokacije registara RDNA4 uzeta je
-iz dokumentacije, a ne potvr\dj ena izve\v{s}tajem po kompajliranju.
-Zato je broj talasa blizu granice zavisan od modela: pri granularnosti 8 umesto 24
-permutacija sa inline senkama alocirala bi 136 registara umesto 144 i \v{c}itala 11 od 16 umesto
-10. A NVIDIA vrednost je izri\v{c}ito
-gornja granica, jer granularnost alokacije za tu compute sposobnost nije objavljena, a
-zaokru\v{z}ivanje naviše mo\v{z}e samo da smanji broj warp-ova.
-
-Prelivanje registara na NVIDIA namerno nije prijavljeno: drajver vra\'ca \texttt{Local Memory
-Size} \v{c}iji su gornjih 32 bita konstanta, pa se vrednosti razlikuju samo u donjoj polovini, i mada je ta
-donja polovina veoma verovatno stvarna vrednost, njeno maskiranje bi bilo zaklju\v{c}ivanje predstavljeno kao merenje.
+\paragraph{Ograničenja.} Zauzetost je teorijska gornja granica na osnovu registara i ne obuhvata zastoje
+memorije ni druga ograničenja. Za to je potreban profajler. Korak dodele registara na RDNA4 uzet je iz
+dokumentacije i nije potvrđen izveštajem prevodioca. Zato broj talasa blizu granice zavisi od modela: sa
+korakom 8 umesto 24 program sa senkama dobio bi 136 registara umesto 144 i 11 umesto 10 talasa. Vrednost za
+NVIDIA je gornja granica, jer korak dodele za programe za računanje nije objavljen. Prelivanje registara na
+NVIDIA kartici namerno se ne navodi. Drajver vraća vrednost \texttt{Local Memory Size} čiji su gornja 32
+bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.

@@ -173,6 +173,15 @@ def build(lang):
                     rf"\newcommand{{\m{name}Jod}}{{{m['cvvdpJod']:.2f}}}",
                     rf"\newcommand{{\m{name}Lag}}{{{m['motionPenalty']:.3f}}}"]
 
+    # all-rt at the reversal and parked: the case against reading tFLIP on its own (sec:motion).
+    ar = mot["all-rt"]
+    tf = {p["probe"]: p["tflip"] for p in ar["perPair"]}
+    rev = [p["flip"] for p in ar["perFrame"] if p["probe"] == "reversal"]
+    qmacros += [rf"\newcommand{{\mAllRtRevTflip}}{{{tf['reversal']:.4f}}}",
+                rf"\newcommand{{\mAllRtStillTflip}}{{{tf['static']:.4f}}}",
+                rf"\newcommand{{\mAllRtRevFlip}}{{{sum(rev) / len(rev):.3f}}}",
+                rf"\newcommand{{\mAllRtRevJod}}{{{ar['cvvdpPerProbe']['reversal']:.2f}}}"]
+
     # Half- versus full-resolution GI/AO tracing (sec:halfres). Previously hand-typed from an
     # uncommitted sweep, which is how its stated +54% came to disagree with its own cells.
     # Exposure sensitivity: how much of the raster-to-all-RT lift survives discarding dim pixels.
@@ -188,7 +197,9 @@ def build(lang):
                 rf"\newcommand{{\exLiftLit}}{{{by_cut[0.25]['liftDb']:.2f}}}",
                 rf"\newcommand{{\exLitShare}}{{{by_cut[0.25]['sharePct']:.0f}}}",
                 rf"\newcommand{{\exRasterAll}}{{{by_cut[0.0]['rasterPsnr']:.2f}}}",
-                rf"\newcommand{{\exRasterLit}}{{{by_cut[0.25]['rasterPsnr']:.2f}}}"]
+                rf"\newcommand{{\exRasterLit}}{{{by_cut[0.25]['rasterPsnr']:.2f}}}",
+                rf"\newcommand{{\exAllRtAll}}{{{by_cut[0.0]['allRtPsnr']:.2f}}}",
+                rf"\newcommand{{\exAllRtLit}}{{{by_cut[0.25]['allRtPsnr']:.2f}}}"]
 
     if not HALFRES.exists():
         sys.exit(f"FAIL: {HALFRES.name} not found; run halfres_sweep.py first")

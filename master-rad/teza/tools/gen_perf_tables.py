@@ -258,6 +258,33 @@ def build(lang):
         macros.append(rf"\newcommand{{\perfShadowWinner{tag}}}"
                       rf"{{{'stochastic' if stoch < inline else 'inline'}}}")
 
+    # The stochastic path by pass: the trace (which also picks the lights), then everything that
+    # reconstructs it, of which the demodulated specular chain is a part.
+    removed = {}
+    for slug, col in ADAPTERS:
+        tag = "AMD" if col == "9070" else "NV"
+        sp = load(slug, "shadows-stoch")["passes"]
+        filt = {k: v["avgMs"] for k, v in sp.items() if k.startswith("Shadow")}
+        spec = sum(v for k, v in filt.items() if k.startswith("ShadowSpec"))
+        macros.append(rf"\newcommand{{\perfStochTrace{tag}}}{{{sp['RTShadow']['avgMs']:.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochFilter{tag}}}{{{sum(filt.values()):.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochSpec{tag}}}{{{spec:.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochNoSpec{tag}}}{{{st[col] - spec:.2f}}}")
+        # What the stochastic path removes from rt-off: the raster shadow passes and part of Forward.
+        off = load(ADAPTERS[0 if col == "9070" else 1][0], "rt-off")["passes"]
+        maps = sum(pass_ms(off, n + "@") - pass_ms(sp, n + "@") for n in ("Shadow", "PointShadows"))
+        saved = pass_ms(off, "Forward@") - pass_ms(sp, "Forward@")
+        removed[tag] = (maps + saved, sum(filt.values()))
+        macros.append(rf"\newcommand{{\perfStochMaps{tag}}}{{{maps:.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochFwdSaved{tag}}}{{{saved:.3f}}}")
+        # A pass the technique does not change, quoted to show how far the two AMD runs differ anyway.
+        if tag == "AMD":
+            macros.append(rf"\newcommand{{\perfStochVelocityOff{tag}}}{{{off['Velocity']['avgMs']:.3f}}}")
+            macros.append(rf"\newcommand{{\perfStochVelocity{tag}}}{{{sp['Velocity']['avgMs']:.3f}}}")
+    macros.append(rf"\newcommand{{\perfStochCardGap}}{{{st['5070'] - st['9070']:.2f}}}")
+    macros.append(rf"\newcommand{{\perfStochGapFilter}}{{{removed['NV'][1] - removed['AMD'][1]:.2f}}}")
+    macros.append(rf"\newcommand{{\perfStochGapRemoved}}{{{removed['AMD'][0] - removed['NV'][0]:.2f}}}")
+
     # The a-trous chain's own cost, summed over its three iterations. Read from the timestamp scopes
     # rather than a whole-frame A/B, which for this filter is smaller than the run-to-run spread.
     for tag, passes in (("AMD", p9), ("NV", p5)):
