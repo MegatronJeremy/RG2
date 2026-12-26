@@ -7,12 +7,12 @@
   \item[\`a-trous] filter koji u svakoj iteraciji udvostru\v{c}uje razmak izme\dj u uzoraka, pa
     dopire \v{s}ire bez kvadratnog rasta cene
   \item[bindless] svaka tekstura i bafer u sceni izlo\v{z}eni kao jedan veliki indeksirani niz, pa
-    \v{s}ejder mo\v{z}e da adresira resurs celobrojnim indeksom umesto da on bude vezan za
+    program za sen\v{c}enje mo\v{z}e da adresira resurs celobrojnim indeksom umesto da on bude vezan za
     konkretan poziv crtanja
   \item[BLAS] Bottom-Level Acceleration Structure: BVH nad trouglovima jedne mre\v{z}e, u prostoru
     objekta
   \item[blue noise] niz \v{c}ija je gre\v{s}ka koncentrisana na visokim frekvencijama, pa susedni
-    pikseli i uzastopni frejmovi dobijaju namerno raznorodne uzorke, zbog \v{c}ega prosek preko njih
+    pikseli i uzastopne slike dobijaju namerno raznorodne uzorke, zbog \v{c}ega prosek preko njih
     br\v{z}e konvergira
   \item[BRDF] Bidirectional Reflectance Distribution Function: opisuje koliko svetlosti povr\v{s}
     odbija iz jednog smera u drugi
@@ -20,7 +20,7 @@
     presko\v{c}i ve\'cinu trouglova
   \item[CVar] Console Variable
   \item[DDGI] Dynamic Diffuse Global Illumination
-  \item[disokluzija] piksel koji u prethodnom frejmu nije bio vidljiv, pa ne postoji istorija koju
+  \item[disokluzija] piksel koji u prethodnoj slici nije bio vidljiv, pa ne postoji istorija koju
     temporalni filter mo\v{z}e da iskoristi
   \item[ECS] Entity-Component-System
   \item[FLIP] perceptivna mera razlike izme\dj u slika (NVIDIA), ni\v{z}a vrednost je bolja
@@ -36,7 +36,7 @@
     sa istom pozicijom kamere, mera temporalnog razmazivanja a ne ta\v{c}nosti
   \item[LDS] Local Data Share: deljena memorija radne grupe na AMD grafi\v{c}kim procesorima
   \item[MIS] Multiple Importance Sampling
-  \item[NEE] Next-Event Estimation: kod path tracer-a, uzorkovanje izvora svetlosti direktno iz
+  \item[NEE] Next-Event Estimation: pri pra\'cenju putanja, uzorkovanje izvora svetlosti direktno iz
     svakog temena putanje umesto \v{c}ekanja da ga zrak slu\v{c}ajno pogodi
   \item[NRD] NVIDIA Real-Time Denoisers
   \item[OMM] Opacity Micromap: mapa neprozirnosti po mikro-trouglu koja omogu\'cava obilasku da
@@ -49,7 +49,7 @@
     ugla, veli\v{c}ina koju piksel na kraju \v{c}uva. Iradijansa je ista energija integrisana po
     dolaznim smerovima, bez sopstvenog smera
   \item[RDNA] Radeon DNA (arhitektura AMD grafi\v{c}kih procesora)
-  \item[reprojekcija] preslikavanje piksela iz teku\'ceg frejma u prethodni preko vektora kretanja,
+  \item[reprojekcija] preslikavanje piksela iz teku\'ce slike u prethodnu preko vektora kretanja,
     radi ponovne upotrebe ranije izra\v{c}unatog rezultata
   \item[ReSTIR] Reservoir Spatiotemporal Importance Resampling
   \item[RIS] Resampled Importance Sampling
@@ -64,10 +64,10 @@
   \item[SSIM] Structural Similarity Index Measure: poredi lokalnu osvetljenost, kontrast i strukturu,
     ve\'ca vrednost je bolja
   \item[SSR] Screen-Space Reflections
-  \item[SVGF] Spatiotemporal Variance-Guided Filtering: uklanja\v{c} \v{s}uma koji kombinuje
+  \item[SVGF] Spatiotemporal Variance-Guided Filtering: filter za uklanjanje \v{s}uma koji kombinuje
     temporalnu akumulaciju sa prostornim filterom vo\dj enim procenjenom varijansom
   \item[TAA] Temporal Anti-Aliasing
-  \item[tFLIP] temporalni FLIP: koliko se tehnika menja izme\dj u susednih frejmova preko onoga koliko
+  \item[tFLIP] temporalni FLIP: koliko se tehnika menja izme\dj u susednih slika preko onoga koliko
     se referenca menja u istom intervalu, pa stabilan rezultat dobija nisku vrednost
   \item[TLAS] Top-Level Acceleration Structure: BVH nad instancama, gde svaka instanca nosi
     transformaciju i pokaziva\v{c} na BLAS
@@ -77,10 +77,10 @@
   \item[visokofrekventna energija] udeo signala bafera u finom detalju a ne u \v{s}irokim
     gradijentima, ovde kori\v{s}\'cen da se izmeri koliko je filter zamutio sliku
   \item[Vulkan] niskonivojski grafi\v{c}ki i compute API, nezavisan od proizvo\dj a\v{c}a, na kome je
-    ovaj engine izgra\dj en i u kome je pra\'cenje zraka opciono pro\v{s}irenje a ne deo jezgra
+    ma\v{s}ina za iscrtavanje iz ovog rada izgra\dj ena i u kome je pra\'cenje zraka opciono pro\v{s}irenje a ne deo jezgra
   \item[wave / warp] grupa niti koje izvr\v{s}avaju istu instrukciju u koraku, na AMD-u se zove wave a
-    na NVIDIA-i warp. Warp uvek ima 32 niti; RDNA bira 32 ili 64 po \v{s}ejderu, a drajver za compute
-    \v{s}ejdere ovog engine-a prijavljuje 64
+    na NVIDIA-i warp. Warp uvek ima 32 niti; RDNA bira 32 ili 64 po programu za sen\v{c}enje, a drajver za compute
+    programe ove ma\v{s}ine prijavljuje 64
   \item[zauzetost (occupancy)] broj istovremeno aktivnih talasa po SIMD jedinici: ve\'ca zauzetost
     bolje skriva latenciju memorije
   \end{description}

@@ -18,12 +18,15 @@ Drugi postupci unapred izračunaju osvetljenje i čuvaju ga u teksturama ili u t
 sceni, pa ne prate objekte koji se pomeraju. Postupci koji scenu dele na male kocke (eng. voxels)
 pokrivaju celu scenu, ali su grubi i propuštaju svetlost kroz zidove \cite{crassin2011vxgi}.
 
-Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Grafički procesori od serija NVIDIA
-RTX (2018) i AMD RDNA2 (2020) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće
-pratiti bar jedan zrak za svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja
-\cite{kajiya1986rendering}, koji se radi praćenjem putanja (eng. path tracing), i dalje je preskup. Sa jednim
-ili nekoliko zraka po pikselu procena je tačna u proseku, ali ne i u svakom pikselu, što se na slici vidi
-kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi se rasterizuje, efekti se
+Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je polupravac koji iz izabrane
+tačke ide u izabranom smeru. Upit za zrak vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
+podatak da na tom putu nema ničega. Noviji grafički procesori (NVIDIA od serije RTX, AMD od arhitekture
+RDNA2) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće pratiti bar jedan zrak za
+svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja
+\cite{kajiya1986rendering}, koji se radi praćenjem putanja (eng. path tracing), i dalje je preskup. Osvetljenje jedne
+tačke zavisi od svetlosti iz mnogo smerova, a sa jednim ili nekoliko zraka po pikselu ispita se samo
+nekoliko njih. Dobijena vrednost je zato samo procena osvetljenja: u proseku je tačna, ali od piksela do
+piksela odstupa, što se na slici vidi kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi se rasterizuje, efekti se
 dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied2017svgf}
 (Slika~\ref{fig:teaser}).
 
@@ -44,19 +47,22 @@ odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istra
 (arhitektura Blackwell)?
 \end{enumerate}
 
-Obim je namerno ograničen na jednu zatvorenu scenu (Sponza), dve kartice sličnog ranga
+Obim je namerno ograničen na jednu zatvorenu scenu (Sponza, javno dostupan model atrijuma sa arkadama\footnote{Prvu verziju modela izradio je Marko
+Dabrović, a kasnije su ga preradili drugi autori, među njima kompanija Crytek:
+\url{https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Sponza}.}), dve kartice sličnog ranga
 (Tabela~\ref{tab:gpus}) i difuzno globalno osvetljenje. Kvalitet se meri prema slici koju daje praćenje
 putanja.
 
 \begin{figure}[bp]
 \centering
-\includegraphics[width=0.49\textwidth]{figures/teaser_raster.png}\hfill
-\includegraphics[width=0.49\textwidth]{figures/teaser.png}
+\includegraphics[width=0.49\textwidth]{figures/teaser_raster_print.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/teaser_print.png}
 \caption[Ista scena bez praćenja zraka i sa njim]{Ista scena, kamera i ekspozicija. \textbf{Levo:} samo
 rasterizacija, u kojoj svu odbijenu svetlost zamenjuje ista konstantna vrednost na svakoj površini.
 \textbf{Desno:} sa senkama, ambijentalnom okluzijom, refleksijama i globalnim osvetljenjem zasnovanim na
-praćenju zraka. Leva slika je svetlija jer konstantna vrednost osvetljava i mesta do kojih svetlost ne
-dopire.}
+praćenju zraka. Desno su lukovi i gornja galerija tamniji, a na podu se vide senke ispod posuda: levo
+konstantna vrednost osvetljava i mesta do kojih svetlost ne dopire. Radi štampe su obe slike jednako
+posvetljene (gama 0{,}5) i isečene na levom delu.}
 \label{fig:teaser}
 \end{figure}
 
@@ -67,17 +73,21 @@ Ključni doprinosi rada su sledeći.
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
 \item \textbf{Implementacija četiri efekta.} Refleksije i globalno osvetljenje dele isti postupak
-za senčenje tačke koju zrak pogodi, a efekti čiji rezultat sadrži šum dele i filtar za njegovo
-uklanjanje. Kod je dostupan pod otvorenom
-licencom.
+za senčenje tačke koju zrak pogodi, a efekti čiji rezultat sadrži šum dele i filter za njegovo
+uklanjanje. Kod je javno dostupan pod
+licencom Unlicense.\footnote{\url{https://github.com/MegatronJeremy/Snowstorm-Engine}}
 \item \textbf{Ponovljiv postupak vrednovanja.} Cena efekta dobija se kao razlika vremena dve
-konfiguracije koje se razlikuju samo po tom efektu. Razlika manja od praga ponovljivosti ne tumači se
-kao razlika.
+konfiguracije koje se razlikuju samo po tom efektu. Dva pokretanja istog programa ne daju potpuno iste
+brojeve, pa se razlika manja od tog rasipanja (prag ponovljivosti, Glava~\ref{ch:metodologija}) ne
+tumači.
 \item \textbf{Poređenje dva proizvođača.} Izbor jeftinijeg postupka za senke zavisi od kartice.
-Stohastički (eksperimentalni) postupak, koji po pikselu prati četiri zraka, svaki
-ka jednom nasumično izabranom svetlu, na RX 9070 XT je za \perfShadowGapAMD{} ms
-jeftiniji od praćenja zraka ka svim svetlima. Na RTX 5070 je \perfShadowRatioNV{} puta skuplji
-(Odeljak~\ref{sec:analiza-shadow-strategy}, Tabela~\ref{tab:shadow-strategy}).
+Na sceni sa pet uključenih svetala osnovni postupak prati po dva zraka ka svakom
+svetlu, dakle deset po pikselu. Stohastički postupak prati samo četiri, svaki ka jednom nasumično
+izabranom svetlu. On je eksperimentalan: podrazumevano je isključen, jer ostavlja vidljiv šav tamo gde se
+dva svetla preklapaju. Na RX 9070 XT je jeftiniji od osnovnog
+(\perfShadowStochAMD{} prema \perfShadowInlineAMD{}~ms), a na RTX 5070 skuplji (\perfShadowStochNV{}
+prema \perfShadowInlineNV{}~ms; Odeljak~\ref{sec:analiza-shadow-strategy},
+Tabela~\ref{tab:shadow-strategy}).
 \end{enumerate}
 
 \section{Struktura rada}
@@ -85,5 +95,6 @@ jeftiniji od praćenja zraka ka svim svetlima. Na RTX 5070 je \perfShadowRatioNV
 Glava~\ref{ch:pregled} daje pregled literature i postojećih rešenja. Glava~\ref{ch:metodologija} opisuje
 metodologiju istraživanja, odnosno hardver, scenu, mere i alate. Glava~\ref{ch:implementacija} opisuje
 realizaciju mašine za iscrtavanje, četiri efekta i uklanjanja šuma. Glava~\ref{ch:analiza} iznosi
-rezultate i diskusiju, a Glava~\ref{ch:zakljucak} zaključak i dalje pravce. U prilozima su poređenje
+rezultate i diskusiju, sa sažetim odgovorima na istraživačka pitanja u
+Odeljku~\ref{sec:odgovori}, a Glava~\ref{ch:zakljucak} zaključak i dalje pravce. U prilozima su poređenje
 kvaliteta i zauzetost registara.
