@@ -105,12 +105,17 @@ prostornom ponovnom upotrebom), ali je ona eksperimentalna i podrazumevano isklj
 bele\v{s}kama samog engine-a meri se lo\v{s}ije od proseka koji zamenjuje. Ovaj rad je nije merio, a
 ostaje otvoreno da se u\v{c}ini isplativom. Zraci po hemisferi za GI i AO i dalje se biraju samo
 kosinusnom te\v{z}inom. Kod rekonstrukcije,
-nau\v{c}eni filter za uklanjanje \v{s}uma ili skaliranje koji zamenjuje ili dopunjuje SVGF prirodan
-je slede\'ci korak.
+engine nema nau\v{c}eni filter za uklanjanje \v{s}uma, pa je takav filter, koji zamenjuje ili
+dopunjuje SVGF, prirodan slede\'ci korak. Nau\v{c}eno skaliranje postoji (\texttt{render.upscaler}),
+ali je eksperimentalno, podrazumevano isklju\v{c}eno, ne dolazi sa istreniranim modelom i ovaj rad ga
+ne meri.
 
 Sama stohasti\v{c}ka strategija senki prototip je, a ne zavr\v{s}ena tehnika:
 da bi postala podrazumevana, prvo bi trebalo ukloniti artefakte koje pokazuje pri kretanju kamere
-tamo gde se dva ta\v{c}kasta svetla preklapaju. Posebni filter za senke koji uzima u obzir penumbru, umesto zajedni\v{c}kog, srodno je pobolj\v{s}anje.
+tamo gde se dva ta\v{c}kasta svetla preklapaju. Zajedni\v{c}ki filter na
+toj putanji ve\'c prilago\dj ava veli\v{c}inu jezgra udaljenosti okludera
+(\texttt{render.shadows.denoise.penumbra}); poseban filter za senke umesto njega srodno je
+pobolj\v{s}anje.
 
 \v{S}ire cross-vendor pore\dj enje
 od dve kartice aktuelne generacije, kao i drugi renderski backend (DirectX 12), dodatno bi

@@ -102,13 +102,16 @@ quality at equal cost, for ReSTIR in scenes with very many lights. For global il
 already has such a path (ReSTIR GI \cite{ouyang2021restirgi}, with temporal and spatial reuse), but
 it is experimental and off by default: the engine's own notes record that it measures worse than the
 average it replaces. This thesis has not measured it, and making it pay off remains open. The
-hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, a learned denoiser
-or upscaler replacing or augmenting SVGF is a natural next step.
+hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, the engine has no
+learned denoiser, so one replacing or augmenting SVGF is a natural next step. It does have a learned
+upscaler (\texttt{render.upscaler}), but that one is experimental, off by default, ships without a
+trained model, and is not measured in this thesis.
 
 The stochastic shadow strategy
 itself is a prototype rather than a finished technique: making it the default would first require
-removing the artifacts it shows under camera motion where two point lights overlap. A dedicated,
-penumbra-aware shadow denoiser in place of the shared one is a related refinement.
+removing the artifacts it shows under camera motion where two point lights overlap. The shared denoiser already
+scales its kernel by occluder distance on this path (\texttt{render.shadows.denoise.penumbra}); a
+dedicated shadow denoiser in its place is a related refinement.
 
 Broadening the cross-vendor comparison beyond two current-generation cards, plus a second
 rendering backend (DirectX 12), would extend the performance story further.
