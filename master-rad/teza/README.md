@@ -14,6 +14,8 @@
 > super-resolution idea in [`../predlog_teme.md`](../predlog_teme.md) is an **earlier proposal and
 > is now stale** as the thesis topic; the neural work survives as *future work* (Ch5).
 
+Šta revidirano izdanje menja u odnosu na odbranjeno: [CHANGES.md](CHANGES.md).
+
 ## Drafting conventions
 
 - **Draft in English, submit in Serbian.** Translate per-chapter as each is finalized, not in one
