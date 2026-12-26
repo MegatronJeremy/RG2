@@ -258,6 +258,18 @@ def build(lang):
         macros.append(rf"\newcommand{{\perfShadowWinner{tag}}}"
                       rf"{{{'stochastic' if stoch < inline else 'inline'}}}")
 
+    # The stochastic path by pass: the trace (which also picks the lights), then everything that
+    # reconstructs it, of which the demodulated specular chain is a part.
+    for slug, col in ADAPTERS:
+        tag = "AMD" if col == "9070" else "NV"
+        sp = load(slug, "shadows-stoch")["passes"]
+        filt = {k: v["avgMs"] for k, v in sp.items() if k.startswith("Shadow")}
+        spec = sum(v for k, v in filt.items() if k.startswith("ShadowSpec"))
+        macros.append(rf"\newcommand{{\perfStochTrace{tag}}}{{{sp['RTShadow']['avgMs']:.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochFilter{tag}}}{{{sum(filt.values()):.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochSpec{tag}}}{{{spec:.3f}}}")
+        macros.append(rf"\newcommand{{\perfStochNoSpec{tag}}}{{{st[col] - spec:.2f}}}")
+
     # The a-trous chain's own cost, summed over its three iterations. Read from the timestamp scopes
     # rather than a whole-frame A/B, which for this filter is smaller than the run-to-run spread.
     for tag, passes in (("AMD", p9), ("NV", p5)):

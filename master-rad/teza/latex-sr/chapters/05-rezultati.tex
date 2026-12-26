@@ -20,8 +20,8 @@ na kraju (Odeljak~\ref{sec:odgovori}).
       rezolucije daje gotovo istu sliku za znatno manje vremena (Odeljak~\ref{sec:halfres}).
 \item Prostorni filtar za uklanjanje šuma ne popravlja mirnu sliku merljivo, ali smanjuje treperenje
       između uzastopnih slika za \flickerPct\% (Odeljci~\ref{sec:denoise-eval} i \ref{sec:motion}).
-\item Praćenje zraka najviše popravlja sliku tamo gde rasterizacija nema zamenu. Mera greške FLIP pada sa
-      \qRasterFlip{} na \qAllRtFlip{}, najviše zbog globalnog osvetljenja (Odeljak~\ref{sec:poredjenje}).
+\item Praćenje zraka najviše popravlja sliku preko globalnog osvetljenja. Mera greške FLIP sa sva četiri
+      efekta pada sa \qRasterFlip{} na \qAllRtFlip{} (Odeljak~\ref{sec:poredjenje}).
 \item Upit zraka u programu za senčenje povećava broj zauzetih registara sa 87 na 130, pa se umesto
       16 istovremenih grupa niti (talasa) izvršava 10 (Prilog~\ref{sec:occupancy}).
 \end{itemize}
@@ -131,11 +131,12 @@ punoj rezoluciji. To je promena podešavanja, a ne optimizacija.
 
 Objavljena merenja potiču iz drugih scena, kartica i rezolucija, pa se ne porede po milisekundama. Igra
 Control na kartici RTX 3090 u rezoluciji $2560 \times 1440$ troši na sve efekte sa praćenjem zraka 8{,}9~ms
-od 19~ms, odnosno 7{,}1~ms od 16~ms \cite{sjoholm2021control}. To je manje od polovine frejma. U ovom radu
+od 19~ms, odnosno 7{,}1~ms od 16~ms, u dve prikazane slike iz igre \cite{sjoholm2021control}. To je manje od polovine frejma. U ovom radu
 efekti čine oko tri četvrtine vremena (\perfFourEffectsAMD{} od \perfTotalAMD{}~ms na RX 9070 XT). Verovatan
 razlog je to što testna scena traži malo posla za rasterizaciju, dok igra ima mnogo više geometrije i
 efekata. Demonstracija PICA PICA prati refleksije u polovini rezolucije i zatim ih rekonstruiše
-\cite{barrebrisebois2019hybrid}. Ova mašina ih prati u punoj rezoluciji, pa je to mogući pravac uštede.
+\cite{barrebrisebois2019hybrid}. Ova mašina ih prati u punoj rezoluciji, pa je praćenje u polovini uz takvu rekonstrukciju mogući pravac
+uštede.
 
 Cenu senki daju samo cele konfiguracije. Od \texttt{rt-off} do \texttt{+shadows} na RX 9070 XT prolaz
 \texttt{Forward} raste za \perfFwdGrowAMD{}~ms, a prolazi koji crtaju mape senki nestaju i vraćaju
@@ -154,8 +155,8 @@ takta kartice, pa se navodi razlika celog frejma.
 \includegraphics[width=0.48\textwidth]{figures/dbg_normals.png}
 \caption[Pojedinačni signali efekata]{Međurezultati efekata sa istom scenom i kamerom: ambijentalna
 okluzija (gore levo), reflektovana svetlost (gore desno), indirektno osvetljenje (dole levo) i normale
-površina (dole desno). Belo u prvoj slici znači da tačka nije zaklonjena. Treća slika je tamna, jer
-indirektna svetlost je slaba u odnosu na direktnu.}
+površina (dole desno). Belo u prvoj slici znači da tačka nije zaklonjena. Treća slika je tamna, jer je
+indirektna svetlost slaba u odnosu na direktnu.}
 \label{fig:effect-gallery}
 \end{figure}
 
@@ -198,14 +199,18 @@ nestabilno: u pet konfiguracija lestvice traje od \perfTaaLoAMD{} do \perfTaaHiA
 \paragraph{Odnos zavisi od rezolucije.} Tri prolaza filtra za uklanjanje šuma (iteracije
 \mbox{à-trous}) su isti program, pokrenut tri puta sa sve širim korakom uzorkovanja. Odnos AMD / NVIDIA
 preko njih ipak pada sa \perfAtrousGIFirst{} na \perfAtrousGILast{} za globalno osvetljenje i sa
-\perfAtrousAOFirst{} na \perfAtrousAOLast{} za AO. Posebnim eksperimentom na filtru za senke proverene su
-dve moguće promenljive. Kada se jezgro filtra drži jednakim, a menja samo rezolucija, odnos prve i treće
-iteracije je \(1{,}02\) u punoj i \(0{,}47\) u polovini rezolucije. Sa jezgrom čija širina zavisi od
-veličine polusenke dobija se \(1{,}20\) i \(0{,}65\). Obrt dakle izaziva rezolucija, a ne jezgro. Grana
-sa jednakim jezgrom u polovini rezolucije daje \(0{,}47\), a isti pad od prve do treće iteracije na GI i AO
-iznosi \perfAtrousGIDrop{} i \perfAtrousAODrop{}. Vrednosti su medijane tri pokretanja po grani. Zašto
-manja rezolucija obrće redosled kartica nije ispitano, jer bi zahtevalo hardverske brojače. Zaključak je da
-se odnos proizvođača po prolazu mora navoditi zajedno sa rezolucijom.
+\perfAtrousAOFirst{} na \perfAtrousAOLast{} za AO. Odnos treće iteracije tada iznosi
+\perfAtrousGIDrop{} odnosno \perfAtrousAODrop{} odnosa prve. Posebnim eksperimentom na filtru za senke
+proverene su dve moguće promenljive, rezolucija i jezgro filtra. Kada se odnos AMD / NVIDIA treće iteracije
+podeli odnosom prve, uz jednako jezgro dobija se \(1{,}02\) u punoj i \(0{,}47\) u polovini rezolucije.
+Uz jezgro čija širina zavisi od veličine polusenke dobija se \(1{,}20\) i \(0{,}65\). Pad preko iteracija
+javlja se dakle samo u polovini rezolucije, i jezgro ga ne izaziva.
+
+Rezolucija uz to menja i redosled kartica. Uz jednako jezgro odnos AMD / NVIDIA po iteracijama je od
+\(0{,}66\) do \(0{,}68\) u punoj rezoluciji, pa je brža AMD kartica. U polovini rezolucije on pada sa
+\(2{,}66\) na \(1{,}26\), pa je u sve tri iteracije brža NVIDIA kartica. Vrednosti su medijane tri
+pokretanja po varijanti. Uzrok nije ispitan, jer bi zahtevao hardverske brojače. Zaključak je da se odnos
+proizvođača po prolazu mora navoditi zajedno sa rezolucijom.
 
 \paragraph{Da li je praćenje zraka razlog što je AMD kartica sporija.} Na karticama RDNA obilazak strukture
 ubrzanja vodi program za senčenje, a na NVIDIA karticama posebna jedinica (Odeljak~\ref{sec:accel-pregled}).
@@ -213,14 +218,15 @@ Očekuje se zato da će posao sa zracima na AMD biti relativno skuplji. Podela p
 tim: prolazi koji prate zrake imaju prosečan odnos \perfVendorTracingMean{}, a ostali
 \perfVendorOtherMean{}. Ceo frejm govori suprotno. RX 9070 XT je sporija \perfLadderRatioBase{} puta bez
 efekata, \perfLadderRatioShadows{} puta sa senkama i \perfLadderRatioGi{} puta sa sva četiri efekta, pa se
-razlika smanjuje kako se zraci dodaju. Sam dodatak praćenja zraka (\texttt{+gi} minus \texttt{rt-off}) ima
+odnos vremena smanjuje kako se efekti dodaju. Razlika u milisekundama pritom raste, sa \perfGapBase{} na
+\perfGapGi{}~ms, ali sporije od samih vremena. Sam dodatak praćenja zraka (\texttt{+gi} minus \texttt{rt-off}) ima
 odnos \perfRtOnlyRatio{}. Pošteno tumačenje je da je mašina na ovoj AMD kartici uopšte sporija iz razloga
-koje merenje ne utvrđuje, i da se ta razlika ne gomila u praćenju zraka.
+koje merenje ne utvrđuje, i da praćenje zraka taj zaostatak ne uvećava srazmerno.
 
 \paragraph{Ograničenja.} Cene važe za jednu scenu, jedan položaj kamere i jednu verziju drajvera po
 kartici. Meri se samo vreme grafičkog procesora, a ne vreme procesora. Merenje \texttt{rt-off} na
 RX 9070 XT najmanje je pouzdano, sa rasipanjem od \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\%
-na RTX 5070). Smanjivanje razlike među karticama vidi se i bez te prečke, jer se susedne prečke rasipaju
+na RTX 5070). Smanjivanje odnosa vremena dve kartice vidi se i bez te prečke, jer se susedne prečke rasipaju
 najviše \perfSpreadNeighbourMax{}\%. Meri se samo upit zraka, a ne posebna protočna obrada za praćenje
 zraka. Blog alata za merenje brzine Evolve navodi da je na kartici RX 9070 XT protočna obrada znatno brža
 od upita zraka \cite{oomen2025inline}, pa se ovde izmerene vrednosti za AMD ne smeju preneti na drugu
@@ -233,8 +239,10 @@ zraci za senke ovde prate iz programa za senčenje piksela.
 Ovaj odeljak odgovara na pitanje koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji.
 Podrazumevani postupak za svako svetlo prati dva zraka po pikselu, u glavnom prolazu (\emph{inline}).
 \emph{Stohastički} postupak prati četiri zraka po pikselu, svaki ka jednom nasumično izabranom svetlu, pri
-čemu jača svetla češće dolaze na red. Pošto je takav rezultat pun šuma, zatim se uklanja istim filtrom kao
-kod ostalih efekata. Oba postupka rade u punoj rezoluciji.
+čemu jača svetla češće dolaze na red. Pošto je takav rezultat pun šuma, zatim prolazi kroz filtre istog tipa
+kao kod GI i AO, i to kroz dva odvojena lanca, jedan za difuzni i jedan za spekularni deo svetlosti
+(\texttt{render.shadows.specular.demodulated}, podrazumevano uključeno). Oba postupka rade u punoj
+rezoluciji.
 
 \begin{table}[tbp]
 \caption[Cena dva postupka za senke]{Cena dva postupka za senke na istoj sceni sa pet uključenih svetala
@@ -268,14 +276,22 @@ RX 9070 XT jeftiniji je stohastički (isprekidana linija), a na RTX 5070 inline,
 \perfShadowInlineAMD{}~ms. Na RTX 5070 stohastički traje \perfShadowStochNV{}~ms, a inline
 \perfShadowInlineNV{}~ms (Tabela~\ref{tab:shadow-strategy}, Slika~\ref{fig:shadow-strategy}).
 
-\paragraph{Diskusija.} Stohastički postupak zamenjuje do deset zraka sa četiri, ali dodaje filtriranje. Isplati
-se kada je zrak skup u odnosu na filtriranje. Na RTX 5070 to očigledno nije slučaj: ušteda do šest zraka
-ne pokriva cenu filtriranja. Na RX 9070 XT ista razmena daje dobitak. Takav ishod očekuje se ako obilazak na
-AMD kartici deli resurse sa senčenjem (Odeljak~\ref{sec:accel-pregled}). Merenje celog frejma ipak ne
-razdvaja taj uzrok od takta, keša, drajvera ili ponašanja samog filtra, koje zavisi od rezolucije i
-proizvođača (Odeljak~\ref{sec:cena}). Uzrok je zato pretpostavka, a ne nalaz. Praktična posledica je da
-mašina koja ima samo jedan od dva postupka na jednoj od ove dve kartice ne koristi jeftiniji. Merenje na
-jednom proizvođaču to ne bi moglo da pokaže.
+\paragraph{Diskusija.} Stohastički postupak zamenjuje do deset zraka sa četiri, ali dodaje filtriranje.
+Vremena po prolazima pokazuju da se kartice ne razilaze u praćenju, nego u filtriranju. Prolaz
+\texttt{RTShadow}, koji bira svetla i prati zrake, traje \perfStochTraceAMD{}~ms na RX 9070 XT i
+\perfStochTraceNV{}~ms na RTX 5070, dakle praktično isto. Svi prolazi koji zatim uklanjaju šum i uvećavaju
+rezultat traju \perfStochFilterAMD{}~ms i \perfStochFilterNV{}~ms. Na RTX 5070 je samo filtriranje skuplje
+od celog inline postupka (\perfShadowInlineNV{}~ms). Deo te cene nosi drugi, spekularni lanac, sa
+\perfStochSpecAMD{}~ms i \perfStochSpecNV{}~ms. I bez njega bi stohastički postupak na RTX 5070 trajao oko
+\perfStochNoSpecNV{}~ms (procena oduzimanjem, nije izmereno), pa bi inline i tada bio jeftiniji.
+
+Druga polovina objašnjenja je sam inline postupak, koji na RX 9070 XT traje
+\perfShadowInlineAMD{}~ms, a na RTX 5070 \perfShadowInlineNV{}~ms. Na AMD kartici je dakle postupak koji se
+zamenjuje skuplji, a filtriranje koje se dodaje jeftinije, pa se zamena isplati. Sporiji obilazak na
+AMD kartici (Odeljak~\ref{sec:accel-pregled}) mogao bi da doprinese skupljem inline postupku, ali to nije
+izmereno: \texttt{Forward} meša praćenje sa senčenjem, a \texttt{RTShadow} praćenje sa izborom svetla.
+Praktična posledica je da mašina koja ima samo jedan od dva postupka na jednoj od ove dve kartice ne koristi
+jeftiniji. Merenje na jednom proizvođaču to ne bi moglo da pokaže.
 
 \paragraph{Ograničenja.} Cena stohastičkog postupka gotovo ne zavisi od broja svetala, a cena inline
 postupka raste s njim. Pet svetala je zato jedna tačka na dve krive, a ova scena ne pokazuje gde se one
@@ -384,8 +400,9 @@ se ne meri (Tabela~\ref{tab:halfres}).}
 
 \paragraph{Ograničenja.} Kvalitet je meren sa jednog gledišta, a ne kao prosek tri gledišta kao na drugim
 mestima. Zaključak važi za difuzne efekte, koji se sporo menjaju preko površine. Kod senki i refleksija
-polovina rezolucije bi uništila upravo oštre detalje zbog kojih ti efekti postoje, pa se oni ne prate u
-polovini rezolucije (Odeljak~\ref{sec:rendergraph}).
+prosto uvećavanje iz polovine rezolucije verovatno bi izgubilo oštre detalje zbog kojih ti efekti postoje,
+pa se oni ovde prate u punoj (Odeljak~\ref{sec:rendergraph}). Posebna rekonstrukcija, kakvu za refleksije
+koristi PICA PICA, ovde nije ispitana.
 
 \section{Šta donosi uklanjanje šuma}
 \label{sec:denoise-eval}
