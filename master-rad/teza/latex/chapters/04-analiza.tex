@@ -292,10 +292,12 @@ All four together cost \perfFourEffectsAMD{} and
 Figure~\ref{fig:ladder} plots the ladder and Figure~\ref{fig:effect-gallery} shows what each effect
 contributes to the image.
 
-Three of the four rankings follow from where the rays go. GI and AO stay cheap despite gathering over
-a hemisphere because both trace and denoise at half resolution. AO is cheapest of all despite
-casting the most rays per pixel, since its rays are bounded by \texttt{render.ao.radius} and
-terminate on first hit where a reflection ray can cross the scene and then shade what it finds.
+Three of the four rankings follow from where the rays go. Shadows trace the most rays, up to ten per
+pixel (two per light for five enabled lights), at full resolution. AO is cheapest because it traces only
+half a ray per image pixel (two rays at half resolution), its rays are bounded by
+\texttt{render.ao.radius}, and they stop at the first hit. GI also traces half a ray per image pixel but
+shades every point it hits, with further rays towards the lights. A reflection ray can cross the scene
+and then shade what it finds.
 
 Reflections and shadows still trace at full resolution: reflections in a compute pass of their own,
 shadows inline in \texttt{Forward}. That reflections are no longer the most
@@ -354,17 +356,18 @@ shader. The three a-trous rows in Figure~\ref{fig:vendor-ratio} are one shader d
 with a widening tap stride, and the ratio falls across them from \perfAtrousGIFirst{} to \perfAtrousGILast{} on the GI chain (\perfAtrousAOFirst{} to \perfAtrousAOLast{} on AO).
 
 A controlled experiment on the shadow denoise chain, which runs that same shader, separates the two things that
-differ between those rows. Holding the kernel uniform and varying only the internal resolution, the
-ratio between the first and third iteration is \(1.02\) at full resolution and \(0.47\) at half, and
-with the penumbra-sized kernel it is \(1.20\) and \(0.65\). Both full-resolution arms are flat and
-both half-resolution arms invert, so what drives it is the resolution the chain runs at rather than
-the kernel. In addition, the half-resolution uniform arm reproduces the GI and AO chains (\(0.47\) against
-\perfAtrousGIDrop{} and \perfAtrousAODrop{}, the same first-to-third drop read from the \texttt{+gi} baselines).
+differ between those rows: resolution and kernel. Dividing the AMD / NVIDIA ratio of the third iteration
+by that of the first gives \(1.02\) at full resolution and \(0.47\) at half with a uniform kernel, and
+\(1.20\) and \(0.65\) with the penumbra-sized kernel. The fall across iterations therefore appears only
+at half resolution, and the kernel does not cause it. The half-resolution uniform arm also reproduces the
+GI and AO chains (\(0.47\) against \perfAtrousGIDrop{} and \perfAtrousAODrop{}, the same third-to-first
+quotient read from the \texttt{+gi} baselines).
 
-Why a smaller working set should reverse the vendor ordering is not isolated here and
-would need hardware counters rather than timestamps. What the experiment does establish is that a
-per-pass vendor ratio has to be quoted with the resolution it was measured at, since the same code
-inverts across that one variable (three runs per arm, medians, RX 9070 XT against RTX 5070).
+Resolution also changes which card is faster. With the uniform kernel the AMD / NVIDIA ratio per
+iteration is \(0.66\) to \(0.68\) at full resolution, so the AMD card is faster, while at half resolution
+it falls from \(2.66\) to \(1.26\), so the NVIDIA card is faster in all three iterations. Why is not
+isolated here and would need hardware counters rather than timestamps. A per-pass vendor ratio therefore
+has to be quoted with the resolution it was measured at (three runs per arm, medians).
 
 The second bounds the traversal argument itself. Section~\ref{sec:accel-pregled} offers the
 shader-driven traversal loop as the structural reason to expect ray work to cost more on RDNA, and
@@ -388,9 +391,11 @@ rungs either side of it spread at most \perfSpreadNeighbourMax{}\% on either car
 \label{sec:analiza-shadow-strategy}
 
 The two shadow strategies of Section~\ref{sec:senke} have differently shaped cost curves. The
-inline path traces two rays per light per pixel inside the forward shader, while the stochastic path
-picks one light per pixel by resampled importance sampling and reconstructs the result with the
-shared denoiser. Table~\ref{tab:shadow-strategy} measures both on the same scene.
+inline path traces two rays per light per pixel inside the forward shader. The stochastic path traces
+four rays per pixel (\texttt{render.shadows.rays}), each towards one light picked by resampled importance
+sampling, and reconstructs the noisy result with the shared denoiser in two separate chains, one for the
+diffuse and one for the specular part (\texttt{render.shadows.specular.demodulated}, on by default).
+Both paths run at full resolution. Table~\ref{tab:shadow-strategy} measures both on the same scene.
 
 \begin{table}[tbp]
 \caption[Inline versus stochastic shadow cost]{Two shadow strategies on the same scene with five enabled lights (GPU ms, delta over
@@ -426,21 +431,35 @@ lines crossing. On the RX 9070 XT the stochastic path wins,
 \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms. On the RTX 5070 it loses badly,
 \perfShadowStochNV{} ms against \perfShadowInlineNV{} ms, a factor of \perfShadowRatioNV{}.
 
-The stochastic path replaces per-light rays with one importance-sampled ray plus a reconstruction
-chain, trading ray count for filter cost, which pays exactly when rays are expensive relative to
-filtering. On the 5070 they evidently are not, since paying a temporal pass, three à-trous
-iterations, and an upsample to avoid ten coherent inline rays is a net loss there, while on the
-9070 XT the same trade pays. That ordering is what the traversal split of
-Section~\ref{sec:accel-pregled} would predict, since driving traversal from shader instructions makes
-a ray compete with shading for the same execution resources where dedicated traversal hardware does
-not. Two whole-frame timings per card cannot separate that mechanism from clocks, cache, driver
-scheduling, or the vendor behaviour of the denoise chain itself, which this chapter shows inverts
-with resolution. The inversion is the measured result, and the mechanism is only the expected
-explanation for it.
+The stochastic path replaces up to ten inline rays with four, but adds filtering. The per-pass times show
+that the two cards barely differ in tracing: the \texttt{RTShadow} pass, which picks lights and traces the
+rays, takes \perfStochTraceAMD{} ms on the RX 9070 XT and \perfStochTraceNV{} ms on the RTX 5070. All the
+passes that then denoise and upsample the result take \perfStochFilterAMD{} ms and \perfStochFilterNV{}
+ms. On the RTX 5070 the filtering alone costs more than the whole inline path (\perfShadowInlineNV{} ms).
+Part of that is the second, specular chain, at \perfStochSpecAMD{} and \perfStochSpecNV{} ms. Without it
+the stochastic path would still take about \perfStochNoSpecNV{} ms on the RTX 5070 (estimated by
+subtraction, not measured), so inline would remain cheaper.
 
-The choice of shadow technique is therefore a property of the target architecture: a renderer that
-hard-codes either strategy is wrong on one of these two cards, and a single-vendor evaluation cannot
-see that.
+Tracing and filtering together take more than the strategy costs, because it also removes work present in
+\texttt{rt-off}. The passes that draw the shadow maps disappear and return \perfStochMapsAMD{} ms on the
+RX 9070 XT and \perfStochMapsNV{} ms on the RTX 5070, and \texttt{Forward} shortens by
+\perfStochFwdSavedAMD{} and \perfStochFwdSavedNV{} ms. Of the \perfStochCardGap{} ms by which the
+stochastic path's cost differs between the cards, filtering explains \perfStochGapFilter{} ms. The saving
+is \perfStochGapRemoved{} ms larger on the AMD card, but that part cannot be attributed to the card: in the
+\texttt{rt-off} measurement on the RX 9070 XT, passes the strategy does not change are slower as well
+(\texttt{Velocity} takes \perfStochVelocityOffAMD{} ms, against \perfStochVelocityAMD{} ms with stochastic
+shadows, while on the RTX 5070 it is almost unchanged). A lower clock under light load is the likely
+reason, which was not measured. The choice of the cheaper strategy on one card does not depend on it, since
+the same \texttt{rt-off} is subtracted from both.
+
+Which strategy wins on a card also depends on the cost of the inline path itself, \perfShadowInlineAMD{} ms
+on the RX 9070 XT and \perfShadowInlineNV{} ms on the RTX 5070. The shadow maps do not affect this, since
+both strategies remove them. On the AMD card the path being replaced is dearer and the filtering being
+added is cheaper, so the swap pays. The slower traversal on the AMD card
+(Section~\ref{sec:accel-pregled}) could contribute to the dearer inline path, but that was not measured:
+\texttt{Forward} mixes tracing with shading, and \texttt{RTShadow} mixes tracing with light selection. In
+practice, an engine that has only one of the two strategies does not use the cheaper one on one of these
+two cards, which a single-vendor evaluation could not show.
 
 Two caveats bound the claim. The stochastic path's cost is nearly independent of light count while the
 inline path's grows with it, so five lights is one point on two curves that must cross somewhere,
