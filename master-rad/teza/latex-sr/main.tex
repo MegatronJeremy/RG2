@@ -140,31 +140,40 @@
 
 % --- Sa\v{z}etak + klju\v{c}ne re\v{c}i (PPK) ---
 \begin{abstract}
-Ovaj rad integri\v{s}e \v{c}etiri efekta osvetljenja zasnovana na pra\'cenju zraka (senke,
-ambijentalnu okluziju, refleksije i difuzno globalno osvetljenje) kao inline ray query
-(\texttt{VK_KHR_ray_query}) prolaze preko rasterizacionog forward prolaza, u engine-u koji je autor
-sam napisao kori\v{s}\'cenjem Vulkan API-ja. Rasterizacija te globalne efekte ina\v{c}e pribli\v{z}no
-aproksimira postupcima u
-prostoru ekrana i unapred izra\v{c}unatim postupcima, koji otkazuju na geometriji van ekrana i na
-dinami\v{c}koj sceni. \v{S}umoviti signali se rekonstrui\v{s}u jednim zajedni\v{c}kim SVGF filtrom i
-stabilizuju temporalnim anti-aliasing-om, dok senke na inline putanji ne zahtevaju prolaz za
-uklanjanje \v{s}uma nego se vidljivost razre\v{s}ava tokom sen\v{c}enja. Cena svakog efekta na grafi\v{c}kom procesoru izoluje se
-A/B matricom konfiguracija, a kvalitet rekonstrukcije meri se merama FLIP, PSNR i SSIM u odnosu na
-konvergiranu path-traced referencu, preko vi\v{s}e ta\v{c}aka gledi\v{s}ta, na hardveru dva
-proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell) uz isti kod. Ceo frejm sa sva \v{c}etiri
-efekta traje \perfTotalAMD{} ms i \perfTotalNV{} ms na dve kartice, unutar bud\v{z}eta za 60 Hz. Od toga
-na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Efekti podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
-\qAllRtPsnr{} dB u odnosu na referencu. Na obe kartice najskuplje su senke, na
-RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Dva proizvo\dj a\v{c}a se razilaze u
-in\v{z}enjerskoj odluci: od dve implementirane strategije za senke, stohasti\v{c}ka je jeftinija na
-AMD-u a \perfShadowRatioNV{} puta skuplja na NVIDIA-i, pa je renderer koji fiksira bilo koju od njih
-pogre\v{s}an na jednoj od ove dve kartice aktuelne generacije. Merenje na jednom proizvo\dj a\v{c}u to
-ne bi otkrilo.
+Računarske igre i slične aplikacije sliku najčešće iscrtavaju rasterizacijom. Ona brzo određuje šta
+kamera vidi, ali ne i šta vidi neka tačka na površini, pa senke, odsjaje i odbijenu svetlost dočarava
+samo približno. Praćenje zraka (eng. ray tracing) na to pitanje odgovara neposredno, a novije grafičke
+kartice ga podržavaju u hardveru.
+
+U ovom radu su u sopstvenu mašinu za iscrtavanje (eng. rendering engine), napisanu nad programskim
+interfejsom Vulkan, ugrađena četiri efekta zasnovana na praćenju zraka. To su senke, ambijentalna
+okluzija (zatamnjenje uglova i spojeva), refleksije i difuzno globalno osvetljenje (svetlost odbijena od
+drugih površina). Zraci se šalju upitom zraka (eng. ray query) iz programa za senčenje (eng. shader), kao
+dopuna rasterizaciji. Pošto se po pikselu prati mali broj zraka, rezultat sadrži šum, koji uklanja
+zajednički filtar SVGF.
+
+Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
+dobijenom praćenjem putanja (eng. path tracing). Isti kod i ista scena mereni su na karticama AMD Radeon
+RX 9070 XT i NVIDIA GeForce RTX 5070, pri rezoluciji $\perfWidth \times \perfHeight$.
+
+Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
+drugoj kartici, od čega na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Oba
+vremena su kraća od 16{,}7 ms, koliko je na raspolaganju pri 60 slika u sekundi. Na kartici RX 9070 XT
+efekti smanjuju razliku od reference, merenu perceptivnom merom FLIP (manje je bolje), sa \qRasterFlip{}
+na \qAllRtFlip{}. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
+\qAllRtPsnr{} dB. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+osvetljenjem.
+
+Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Prvi prati zrake
+ka svakom svetlu, a drugi za svaki piksel nasumično bira jedno svetlo, pa zatim uklanja šum. Drugi,
+eksperimentalni postupak jeftiniji je na AMD kartici, dok je na NVIDIA kartici \perfShadowRatioNV{} puta
+skuplji. Zbog toga program koji unapred izabere jedan postupak greši na jednoj od ove dve kartice, što
+merenje na samo jednoj ne bi otkrilo.
 \end{abstract}
 
 \begin{keywords}
-ray tracing u realnom vremenu; ray query; Vulkan; globalno osvetljenje; ambijentalna okluzija;
-refleksije; SVGF; uklanjanje \v{s}uma; hibridno renderovanje; cross-vendor; AMD RDNA4; NVIDIA Blackwell
+praćenje zraka u realnom vremenu; hibridno renderovanje; upit zraka; Vulkan; globalno osvetljenje;
+ambijentalna okluzija; refleksije; senke; uklanjanje šuma; SVGF; AMD RDNA4; NVIDIA Blackwell
 \end{keywords}
 
 % PPK: front matter in roman numerals; arabic count restarts at Uvod.
