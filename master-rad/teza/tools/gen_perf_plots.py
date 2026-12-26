@@ -125,7 +125,8 @@ def build(lang):
     lines = ["i\tflip\tkind\tlabel"]
     for i, t in enumerate(sorted(TECHNIQUES, key=flip_mean)):
         label = tr(lang, FLIP_LABELS[t])
-        lines.append(f"{i}\t{flip_mean(t):.4f}\t{int(t in ('raster', 'all-rt'))}\t{{{label}}}")
+        # Three decimals, as the bar prints: rounding twice (4, then 3) can disagree with the quality table.
+        lines.append(f"{i}\t{flip_mean(t):.3f}\t{int(t in ('raster', 'all-rt'))}\t{{{label}}}")
     out["flip-rank.dat"] = "\n".join(lines) + "\n"
     lines = ["i\ttech\tflip\tlo\thi"]
     for i, t in enumerate(TECHNIQUES):

@@ -30,7 +30,7 @@ reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sač
 \end{table}
 
 \paragraph{Rezultat.} Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i
-\perfFourEffectsNV{}~ms na RTX 5070. Cela slika se iscrtava za \perfTotalAMD{}~ms i \perfTotalNV{}~ms, što je manje od
+\perfFourEffectsNV{}~ms na RTX 5070 (Tabela~\ref{tab:cena}, Slika~\ref{fig:cost}). Cela slika se iscrtava za \perfTotalAMD{}~ms i \perfTotalNV{}~ms, što je manje od
 16{,}7~ms, koliko je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplji efekat su senke,
 \perfEffShadowsAMD{}~ms i \perfEffShadowsNV{}~ms, a najjeftinija je ambijentalna okluzija. Ostale efekte
 merenje ne ređa potpuno, jer svaka cena nosi rasipanje dva pokretanja. Na RX 9070 XT refleksije i globalno
@@ -101,7 +101,7 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 \addplot[draw=black, fill=black!70] table[x=ms9070, y expr=\coordindex] {data/shadow-cards.dat};
 \end{axis}
 \end{tikzpicture}
-\caption[Cena efekata i dva postupka za senke]{Cena na dve kartice; duža traka je skuplja. Gore su četiri efekta sa podrazumevanim podešavanjima, a dole dva postupka za senke. Dole treba porediti parove: na svakoj kartici jeftiniji je drugi postupak.}
+\caption[Cena efekata i dva postupka za senke]{Cena na dve kartice; duža traka je skuplja. Gore su četiri efekta sa podrazumevanim podešavanjima, a dole dva postupka za senke. Dole treba porediti trake iste boje: na RX 9070 XT jeftinije su stohastičke senke, a na RTX 5070 senke inline.}
 \label{fig:cost}
 \end{figure}
 
