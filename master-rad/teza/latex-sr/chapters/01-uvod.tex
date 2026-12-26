@@ -8,10 +8,9 @@ razre\v{s}ava primarnu vidljivost (\v{s}ta kamera neposredno vidi), ali nema nik
 \v{s}ta bilo koja ta\v{c}ka povr\v{s}i vidi izvan sebe. Efekti po kojima slika deluje verodostojno zavise upravo
 od toga: indirektno osvetljenje koje se odbija izme\dj u povr\v{s}i, kontaktne senke, sjajne refleksije i
 ambijentalna okluzija svi odgovaraju na pitanje \quotedblbase{}\v{s}ta je jo\v{s} vidljivo odavde\textquotedblright{}. Engine-i za
-renderovanje u realnom vremenu odavno ih aproksimiraju. Metode u prostoru ekrana (SSAO, refleksije i
+renderovanje u realnom vremenu odavno ih aproksimiraju. Metode u prostoru ekrana (SSAO \cite{mittring2007cryengine, bavoil2008hbao}, refleksije i
 globalno osvetljenje u prostoru ekrana) su jeftine, ali vide samo ono \v{s}to je trenutno na ekranu, pa
-otkazuju kad je potrebna geometrija van ekrana ili tek otkrivena disokluzijom
-\cite{mittring2007cryengine, bavoil2008hbao}. Prora\v{c}unate metode pe\v{c}u osvetljenje u lightmape ili
+otkazuju kad je potrebna geometrija van ekrana ili tek otkrivena disokluzijom. Prora\v{c}unate metode pe\v{c}u osvetljenje u lightmape ili
 probe i ne mogu da prate dinami\v{c}ku geometriju. Voksel pristupi, kao \v{s}to je voxel cone tracing, pokrivaju
 celu scenu, ali su grubi i skloni curenju svetlosti \cite{crassin2011vxgi}.
 

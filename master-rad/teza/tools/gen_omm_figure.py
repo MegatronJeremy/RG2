@@ -13,7 +13,8 @@ sample is opaque at alpha >= cutoff, and a microtriangle is OPAQUE or TRANSPAREN
 sample in it agrees, mixed or unsampled falling to UNKNOWN_OPAQUE (conservative, so the any-hit test
 resolves it and the extension never changes what a ray finds).
 
-Writes latex/figures/omm_classify.png and prints the state counts the caption quotes.
+Writes latex/figures/omm_classify.png and its Serbian twin in latex-sr/figures/ (same pixels, legend from
+sr_terms.py), and prints the state counts the caption quotes.
 
     py gen_omm_figure.py [--material 20] [--triangle auto]
 """
@@ -26,11 +27,14 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from sr_terms import tr
+
 THESIS_DIR = Path(__file__).resolve().parents[1]
 ENGINE = THESIS_DIR.parent / "Snowstorm-Engine"
 MESH_DIR = ENGINE / "Projects/Sandbox/assets/meshes/Sponza"
 GLTF = MESH_DIR / "Sponza.gltf"
-OUT = THESIS_DIR / "latex" / "figures" / "omm_classify.png"
+OUT = {lang: THESIS_DIR / edition / "figures" / "omm_classify.png"
+       for lang, edition in (("en", "latex"), ("sr", "latex-sr"))}
 
 # TlasBuildSystem.cpp:130 kOmmSubdivisionLevel, and VulkanMicromap.cpp:213 SamplesPerEdge.
 LEVEL = 3
@@ -165,8 +169,10 @@ def main() -> int:
     hw = counts[0] + counts[1]
     print(f"  resolved in hardware: {hw}/{total} = {hw / total * 100:.0f}%")
 
-    _render(alpha, tri_uv, states, n, OUT, cutoff)
-    print(f"wrote {OUT}")
+    for lang, out in OUT.items():
+        out.parent.mkdir(exist_ok=True)
+        _render(alpha, tri_uv, states, n, out, cutoff, lang)
+        print(f"wrote {out}")
 
     # The caption quotes these four, so they are generated rather than typed: the figure and its
     # numbers come out of one run and cannot drift apart.
@@ -181,7 +187,7 @@ def main() -> int:
     return 0
 
 
-def _render(alpha, tri_uv, states, n, out_path, cutoff):
+def _render(alpha, tri_uv, states, n, out_path, cutoff, lang):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -214,7 +220,8 @@ def _render(alpha, tri_uv, states, n, out_path, cutoff):
                               alpha=0.95))
     handles = [plt.Rectangle((0, 0), 1, 1, facecolor=col[k], edgecolor="#8c8c8c")
                for k in (1, 0, 3)]
-    axR.legend(handles, ["opaque: hardware", "transparent: hardware", "unknown: any-hit test"],
+    labels = ["opaque: hardware", "transparent: hardware", "unknown: any-hit test"]
+    axR.legend(handles, [tr(lang, label) for label in labels],
                loc="lower left", fontsize=13, framealpha=0.9)
 
     fig.tight_layout()

@@ -13,7 +13,8 @@ intersections \cite{moller1997raytri}, estimating light transport by sampling \c
 That answers visibility between arbitrary points, which is what indirect lighting, reflections and
 occlusion all require, at the cost of per-ray traversal work and sampling noise.
 
-The common reference for both is the rendering equation \cite{kajiya1986rendering}. It splits the
+The common reference for both is the rendering equation \cite{kajiya1986rendering}. Written in terms
+of radiance, it splits the
 outgoing radiance $L_o$ at a point $\mathbf{x}$ in direction $\omega_o$ into emitted radiance plus a
 reflected integral over the hemisphere $\Omega$, where radiance is light energy per unit projected
 area per unit solid angle, the physical quantity a pixel ultimately stores:
