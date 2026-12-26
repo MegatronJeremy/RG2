@@ -652,7 +652,7 @@ direct lighting, although in its own buffer it is the whole content.}
 
 \subsection{Global illumination (GI)}
 
-Global illumination is the most expensive effect: a compute pass (\texttt{GI.comp.hlsl}) run at half
+Global illumination is a compute pass (\texttt{GI.comp.hlsl}) run at half
 resolution that computes one bounce of diffuse indirect light. It samples the hemisphere exactly as
 AO does, \texttt{render.gi.rays} rays (default 2) out to \texttt{render.gi.range}. The difference is
 what a ray returns. A miss samples the sky cube, and each hit is shaded by
