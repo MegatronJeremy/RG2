@@ -189,7 +189,7 @@ postepeno gubi na kvalitetu, zbog čega dinamičke scene u svakoj slici biraju i
 Vulkan je programski interfejs za rad sa grafičkim procesorom. Praćenje zraka u njemu počiva na tri
 ekstenzije \cite{khronos_rayquery}. Ekstenzija \texttt{VK_KHR_acceleration_structure} gradi strukture
 ubrzanja. Druge dve, \texttt{VK_KHR_ray_tracing_pipeline} i \texttt{VK_KHR_ray_query}, daju dva različita
-načina da se zrak prati (Tabela~\ref{tab:pipeline-vs-rayquery}).
+načina da se zrak prati.
 
 Prvi način je posebna protočna obrada za praćenje zraka (eng. ray tracing pipeline), to jest niz faza
 kroz koje prolazi svaki zrak. Jedna faza generiše zrake, a druge se pokreću kada zrak nešto pogodi ili
@@ -200,25 +200,6 @@ path tracing). Tim nazivom označava se postupak koji svetlost prati kroz više 
 Drugi način je upit zraka (eng. ray query). Bilo koji postojeći program za senčenje sam pokreće zrak,
 prolazi kroz preseke i odmah čita rezultat. Ne postoje ni tabela vezivanja ni rekurzija, pa je svako novo
 odbijanje nova iteracija petlje.
-
-\begin{table}[tbp]
-\caption[Protočna obrada za praćenje zraka i upit zraka]{Protočna obrada za praćenje zraka (eng. ray tracing pipeline) naspram upita zraka (eng. ray query) u Vulkanu.}
-\label{tab:pipeline-vs-rayquery}
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Osobina & Protočna obrada & Upit zraka \\
-\midrule
-Faze senčenja & posebne (generisanje, pogodak, promašaj) & bilo koja postojeća \\
-Tabela vezivanja & obavezna & nije potrebna \\
-Rekurzija & podržana & nije podržana \\
-Raspoređivanje zraka & radi ga hardver & petlju piše programer \\
-Uklapanje & traži zasebnu protočnu obradu & postojeći prolaz ili program za računanje \\
-Pogodno za & potpuno praćenje putanja & ograničene dopune rasterizacije \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 Razlika je najveća u tome kada se senči pogodak. Kod posebne protočne obrade hardver odlučuje o redosledu i
 grupisanju tih poslova. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.

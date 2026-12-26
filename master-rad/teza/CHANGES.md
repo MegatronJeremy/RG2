@@ -35,6 +35,13 @@ Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 stran
 - Izbačeno iz teksta: biblioteke (EnTT, volk, Vulkan Memory Allocator, spirv-reflect, ImGui), slojevi izvornog koda, pomoćne ekstenzije, zašto se mekoća na slici podešava uglom sunca a ne poluprečnikom izvora (i zatamnjenje od širokog konusa), formula širine polusenke i njenih 36 piksela, imena prolaza stohastičkih senki, finoća detalja refleksija (srednja razlika susednih piksela), SSGI bez hardverske podrške, prozori varijanse 7×7, izbor najbliže dubine za vektore kretanja u TAA, iznosi srednjeg i najvećeg pomeraja.
 - Zauzeće registara prostornog filtra (58 naspram 191) premešteno u prilog B.
 
+## Srpsko izdanje: grafikoni i pregled slika i tabela
+
+- Glava 5: dva nova grafikona iz sačuvanih merenja (`tools/gen_perf_plots.py`): cena efekata i oba postupka za senke na obe kartice (zamenjuje tabelu dva postupka za senke) i postupci poređani po FLIP (isti podaci kao tabela kvaliteta).
+- Uklonjeno: crtež puta od pogotka do površine, tabele protočne obrade i upita zraka, broja zraka i doprinosa filtra. Ono što tekst nije imao prešlo je u tekst ili u kolonu tabele parametara efekata. Tabela prolaza je u prilogu B.
+- GI slike su posvetljene radi štampe; prolazi u prilogu poređani po vremenu na RX 9070 XT.
+- Literatura: datum pristupa je `\accessed{2026}`, što u srpskom izdanju daje „pristupljeno 2026.“.
+
 ## Izvor novih brojeva
 
 - **Vremena GPU** (`tools/gen_perf_tables.py`): osnovne vrednosti iz engine revizije `7e63037`, snimljene na `b253f916`.

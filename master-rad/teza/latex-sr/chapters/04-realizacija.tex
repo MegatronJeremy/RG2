@@ -17,7 +17,7 @@ Jedna slika nastaje u nizu prolaza (eng. render passes). Svaki prolaz se prijavl
 
 Graf mo\v{z}e i sam da promeni redosled, tako da prolaze sa pra\'cenjem zraka spoji u blok za asinhroni red (eng. asynchronous compute), koji bi se izvr\v{s}avao istovremeno sa rasterizacijom. Isprobane su obe mogu\'cnosti, novi redosled i asinhroni red, i nijedna ne ubrzava sliku. Sam novi redosled na kartici RX 9070 XT menja vreme slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red je meren samo na slabijoj RX 9060 XT (tako\dj{}e RDNA4), koja ne ulazi u pore\dj{}enja, i tu usporava sliku za $0{,}675$~ms ($4{,}1\%$): razdvajanje i spajanje redova ko\v{s}ta vi\v{s}e nego \v{s}to se dobija, a za preklapanje ostaje samo 1{,}46~ms rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene.
 
-Tok slike prikazuje Slika~\ref{fig:overview}, a sve prolaze Tabela~\ref{tab:framegraph}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer): za svaki piksel dubina i normala vidljive povr\v{s}ine. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
+Tok slike prikazuje Slika~\ref{fig:overview}, a sve prolaze redom Tabela~\ref{tab:framegraph} u Prilogu~\ref{sec:occupancy}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer): za svaki piksel dubina i normala vidljive povr\v{s}ine. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
 Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}. Cene efekata u Tabeli~\ref{tab:cena} dobijene su kao razlika trajanja cele slike sa efektom i bez njega, jer senke nemaju sopstveni prolaz.
 
@@ -51,32 +51,6 @@ Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timesta
 \label{fig:overview}
 \end{figure}
 
-\begin{table}[tbp]
-\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po tri vremena, po jedno za svaku iteraciju filtra, a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
-\label{tab:framegraph}
-\centering
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{9.3cm}@{}}
-\toprule
-\textbf{Faza} & \textbf{Prolazi, redom} \\
-\midrule
-G-bafer & \texttt{DepthNormal} (dubina i normala), \texttt{Velocity} (kretanje svakog piksela od prethodne slike) \\
-\addlinespace[2pt]
-GI (pola rez.) & \texttt{GI} $\rightarrow$ \texttt{GITemporal} $\rightarrow$ \texttt{GIDenoise} $\rightarrow$ \texttt{GIUpsample} \\
-\addlinespace[2pt]
-AO (pola rez.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \texttt{AODenoise} $\rightarrow$ \texttt{AOUpsample} \\
-\addlinespace[2pt]
-Refleksije (puna rez.) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} \\
-\addlinespace[2pt]
-Sen\v{c}enje & \texttt{CameraDepthPrepass} (dubina neprozirnih povr\v{s}ina) $\rightarrow$ \texttt{Forward}: boja, zraci senki, spajanje sa GI, AO i refleksijama i nebo (\texttt{Sky}) \\
-\addlinespace[2pt]
-Naknadna obrada & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (mapiranje tonova, eng. tone mapping, na opseg ekrana) $\rightarrow$ \texttt{Editor} (interfejs alata) \\
-\addlinespace[2pt]
-Merenje (samo pri pore\dj{}enju) & \texttt{Compare}, \texttt{Metrics} (mere kvaliteta PSNR i SSIM) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 Senke su namerni izuzetak. Zrak senke prati se unutar samog prolaza unapred (eng. inline), za svako svetlo i svaki piksel, u punoj rezoluciji i bez filtriranja. Odgovor je samo da li je svetlo zaklonjeno: jeftino ga je izra\v{c}unati ta\v{c}no, a te\v{s}ko rekonstruisati iz manjeg broja uzoraka. Mana je \v{s}to cena raste linearno sa brojem svetala.
 
 GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine. Ivica senke je o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:cena}.
@@ -99,30 +73,7 @@ TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad 
 \label{fig:omm}
 \end{figure}
 
-\paragraph{Upit zraka i pronala\v{z}enje pogo\dj{}ene povr\v{s}ine.} Ma\v{s}ina ne koristi zasebnu proto\v{c}nu obradu za pra\'cenje zraka (eng. ray tracing pipeline), nego upit zraka (eng. ray query): objekat \texttt{RayQuery} unutar obi\v{c}nog compute ili piksel programa (ekstenzija \texttt{VK\_KHR\_ray\_query}). Kod proto\v{c}ne obrade svakoj geometriji pripada program koji se poziva na pogodak. Upit zraka to nema: vra\'ca samo redni broj primerka, redni broj trougla, rastojanje i polo\v{z}aj pogotka unutar trougla (baricentri\v{c}ne koordinate). Program sam dolazi do povr\v{s}ine (Slika~\ref{fig:hitresolve}), tako \v{s}to po rednom broju primerka \v{c}ita zapis \texttt{GeoRecord} iz tabele, sa adresama bafera, materijalom i teksturama. Alfa test koji \v{c}ita ovu tabelu koriste sva \v{c}etiri efekta, a boju pogo\dj{}ene povr\v{s}ine ra\v{c}unaju samo refleksije i GI. Tako jedan program radi sa svim mre\v{z}ama u sceni.
-
-\begin{figure}[tbp]
-\centering
-\begin{tikzpicture}[>={Stealth[]}, font=\small, node distance=4mm,
-  box/.style={draw, rounded corners, align=left, inner sep=4pt, text width=4.4cm},
-  src/.style={box, fill=black!12}]
-  \node[src] (hit) {\textbf{Pogo\dj{}eni trougao}\\\footnotesize primerak, trougao, rastojanje, baricentri\v{c}ne koordinate};
-  \node[box, below=8mm of hit] (rec) {\textbf{Zapis \texttt{GeoRecord}}\\\footnotesize adrese bafera, materijal, brojevi tekstura};
-  \node[box, right=16mm of rec] (idx) {\textbf{Bafer indeksa}\\\footnotesize tri indeksa temena trougla};
-  \node[box, below=8mm of rec] (vtx) {\textbf{Bafer temena}\\\footnotesize atributi tri temena, interpolirani};
-  \node[box, right=16mm of vtx] (tex) {\textbf{Niz tekstura}\\\footnotesize sve teksture scene};
-  \node[src, below=8mm of vtx] (out) {\textbf{Povr\v{s}ina (\texttt{HitSurface})}\\\footnotesize boja, normala, metalnost, sopstveno zra\v{c}enje};
-  \draw[->] (hit) -- node[right, font=\scriptsize] {redni broj primerka} (rec);
-  \draw[->] (rec) -- (idx);
-  \draw[->] (rec) -- (vtx);
-  \draw[->] (idx.south west) -- (vtx.north east);
-  \draw[->] (rec.south east) -- (tex.west);
-  \draw[->] (tex) -- (out);
-  \draw[->] (vtx) -- (out);
-\end{tikzpicture}
-\caption[Od pogotka zraka do opisa povr\v{s}ine]{Put od pogo\dj{}enog trougla do opisa povr\v{s}ine koji koriste refleksije i GI. Upit zraka daje samo gornji sivi blok. Broj teksture mo\v{z}e biti razli\v{c}it za susedne piksele, pa se to mora nazna\v{c}iti u programu (\texttt{NonUniformResourceIndex}).}
-\label{fig:hitresolve}
-\end{figure}
+\paragraph{Upit zraka i pronala\v{z}enje pogo\dj{}ene povr\v{s}ine.} Ma\v{s}ina ne koristi zasebnu proto\v{c}nu obradu za pra\'cenje zraka (eng. ray tracing pipeline), nego upit zraka (eng. ray query): objekat \texttt{RayQuery} unutar obi\v{c}nog compute ili piksel programa (ekstenzija \texttt{VK\_KHR\_ray\_query}). Kod proto\v{c}ne obrade svakoj geometriji pripada program koji se poziva na pogodak. Upit zraka to nema: vra\'ca samo redni broj primerka, redni broj trougla, rastojanje i polo\v{z}aj pogotka unutar trougla (baricentri\v{c}ne koordinate). Program sam dolazi do povr\v{s}ine, tako \v{s}to po rednom broju primerka \v{c}ita zapis \texttt{GeoRecord} iz tabele, sa adresama bafera, materijalom i teksturama. Alfa test koji \v{c}ita ovu tabelu koriste sva \v{c}etiri efekta, a boju pogo\dj{}ene povr\v{s}ine ra\v{c}unaju samo refleksije i GI. Iz indeksa i temena trougla i iz tekstura nastaje opis povr\v{s}ine \texttt{HitSurface} (boja, normala, metalnost, sopstveno zra\v{c}enje). Tekstura mo\v{z}e biti razli\v{c}ita za susedne piksele, \v{s}to se u programu nazna\v{c}ava (\texttt{NonUniformResourceIndex}). Tako jedan program radi sa svim mre\v{z}ama u sceni.
 
 \section{\v{C}etiri efekta preko upita zraka}
 \label{sec:efekti}
@@ -130,18 +81,19 @@ TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad 
 Sva \v{c}etiri efekta rade istu osnovnu radnju: zadaju zrak, prate ga upitom zraka kroz strukturu ubrzanja i postupaju prema rezultatu. Razlikuju se po broju zraka, po tome \v{s}ta im treba od pogotka i po rezoluciji (Tabela~\ref{tab:effect-params}). Senkama i AO treba samo da li ne\v{s}to zaklanja, pa staju kod prvog pogotka, \v{s}to je jeftinije od tra\v{z}enja najbli\v{z}eg. Refleksije i GI tra\v{z}e najbli\v{z}i pogodak i ra\v{c}unaju njegovu boju zajedni\v{c}kom funkcijom \texttt{ShadeSurfaceHit}, za jedan odskok svetlosti.
 
 \begin{table}[tbp]
-\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta, sa podrazumevanim vrednostima (rezolucija 1{,}0 je puna). Stohasti\v{c}ke senke su druga, podrazumevano isklju\v{c}ena varijanta senki. ``Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka.}
+\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta, sa podrazumevanim vrednostima (rezolucija 1{,}0 je puna). Stohasti\v{c}ke senke su druga, podrazumevano isklju\v{c}ena varijanta senki. ``Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka, a ``rez.'' je rezolucija. Poslednja kolona je broj zraka po pikselu cele slike, na sceni sa pet uklju\v{c}enih svetala; zraci ka svetlima u pogo\dj{}enim ta\v{c}kama nisu ura\v{c}unati, a refleksije zrak prate samo na dovoljno glatkim povr\v{s}inama.}
 \label{tab:effect-params}
 \centering
-\begin{tabular}{lllll}
+\small
+\begin{tabular}{llllll}
 \toprule
-Efekat & zraka/piksel & obilazak & rezultat pogotka & rezolucija \\
+Efekat & zraka/piksel & obilazak & rezultat pogotka & rez. & po pikselu slike \\
 \midrule
-senke        & 2 po svetlu & prvi pogodak & vidljivost (0/1)  & 1{,}0 \\
-stohasti\v{c}ke senke & 4 ukupno & prvi pogodak & difuzno svetlo i odsjaj & 1{,}0 \\
-AO           & 2           & prvi pogodak & okluzija & 0{,}5 \\
-refleksije   & 1           & najbli\v{z}i     & osen\v{c}ena radijansa   & 1{,}0 \\
-GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5 \\
+senke        & 2 po svetlu & prvi pogodak & vidljivost (0/1)  & 1{,}0 & do 10 \\
+stohasti\v{c}ke senke & 4 ukupno & prvi pogodak & difuzno svetlo i odsjaj & 1{,}0 & 4 \\
+AO           & 2           & prvi pogodak & okluzija & 0{,}5 & 0{,}5 \\
+refleksije   & 1           & najbli\v{z}i     & osen\v{c}ena radijansa   & 1{,}0 & do 1 \\
+GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5 & 0{,}5 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -197,10 +149,10 @@ Pravci zraka dolaze iz unapred pripremljenog \v{s}uma ravnomerno raspore\dj{}eno
 
 \begin{figure}[tbp]
 \centering
-\begin{minipage}{0.42\textwidth}\centering
+\begin{minipage}{0.49\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/shadow_hard.png}\\{\small tvrde senke}
 \end{minipage}\hfill
-\begin{minipage}{0.42\textwidth}\centering
+\begin{minipage}{0.49\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/shadow_soft.png}\\{\small meke senke}
 \end{minipage}
 \caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda, gde senku baca ivica otvora na krovu, oko 10{,}4 jedinica iznad poda. Jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je sa $0{,}53^\circ$ na $3^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza.}
@@ -240,10 +192,10 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 
 \begin{figure}[tbp]
 \centering
-\begin{minipage}{0.42\textwidth}\centering
+\begin{minipage}{0.49\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_refl_off.png}\\{\small bez refleksija}
 \end{minipage}\hfill
-\begin{minipage}{0.42\textwidth}\centering
+\begin{minipage}{0.49\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_refl_rt.png}\\{\small sa refleksijama}
 \end{minipage}
 \caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa \v{s}ara gubi kontrast: svetli delovi zlatnog konca desno su vidno tamniji. Na celoj slici razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8.}
@@ -264,7 +216,7 @@ Prolaz upisuje samo primljenu svetlost (eng. irradiance), a boja povr\v{s}ine se
 \vspace{6pt}
 
 \includegraphics[width=0.62\textwidth]{figures/gi_on.png}
-\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem. Bez njega senke popunjava stalni ambijentalni \v{c}lan. Sa jednim pra\'cenim odskokom zatvoreni delovi ostaju tamniji.}
+\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem. Bez njega senke popunjava stalni ambijentalni \v{c}lan. Sa jednim pra\'cenim odskokom zatvoreni delovi ostaju tamniji. Obe slike su posvetljene radi \v{s}tampe (gama 0{,}4).}
 \label{fig:gi-onoff}
 \end{figure}
 
@@ -278,11 +230,12 @@ Ma\v{s}ina koristi varijantu filtera SVGF (eng. spatiotemporal variance-guided f
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, node distance=5mm,
-  box/.style={draw, rounded corners, align=center, text width=10.6cm, inner sep=4pt, font=\small}]
+  box/.style={draw, rounded corners, align=center, text width=10.6cm, inner sep=4pt, font=\small,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}]
   \node[box] (in)  {Za\v{s}umljen ulaz (GI i AO u polovini rezolucije, refleksije i stohasti\v{c}ke senke u punoj)};
   \node[box, below=of in]  (tp) {\textbf{Temporalno:} reprojekcija vektorima kretanja, akumulacija istorije
     (do 32 slike), procena varijanse po pikselu};
-  \node[box, below=of tp]  (at) {\textbf{\`A-trous prostorni filter:} 3 iteracije za GI, AO i senke, a za
+  \node[box, below=of tp]  (at) {\textbf{\`A-trous prostorni filter:} 3 iteracije za GI, AO i stohasti\v{c}ke senke, a za
     refleksije nijedna; korak $1, 2, 4, \dots$; zaustavljanje ivica po normali, dubini i varijansi};
   \node[box, below=of at]  (out){Filtrirano, uve\'cano ako je u polovini rezolucije, pa u prolaz unapred};
   \draw[->] (in) -- (tp); \draw[->] (tp) -- (at); \draw[->] (at) -- (out);

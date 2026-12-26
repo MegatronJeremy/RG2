@@ -21,16 +21,16 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \addlinespace
 2. Kako utiče broj zraka po pikselu? & isti efekat sa različitim brojem zraka & ms, PSNR, FLIP & \ref{sec:raycount} \\
 \addlinespace
-3. Šta donosi uklanjanje šuma i koliko košta? & sa prostornim filtrom i bez njega & ms, FLIP, razlika uzastopnih slika & \ref{sec:denoise-eval}, \ref{sec:motion} \\
+3. Šta donosi uklanjanje šuma i koliko košta? & sa prostornim filtrom i bez njega & ms, FLIP, razlika uzastopnih slika & \ref{sec:denoise-eval} \\
 \addlinespace
-4. Šta donosi praćenje u polovini rezolucije? & polovina i puna rezolucija & ms, PSNR & \ref{sec:halfres} \\
+4. Šta se gubi, a šta dobija kada se zraci prate u polovini rezolucije? & polovina i puna rezolucija & ms, PSNR & \ref{sec:halfres} \\
 \addlinespace
 5. Kako se isti kod ponaša na karticama dva proizvođača? & cena svih konfiguracija i kvalitet mirne slike, na dve kartice & ms po prolazu, FLIP, PSNR, SSIM & \ref{sec:cena}, \ref{sec:cross-vendor-quality} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Pitanja 2 i 4, kao i kvalitet i kretanje u pitanju 3, mere se samo na kartici RX 9070 XT.
+Pitanja 2 i 4, kao i kvalitet u pitanju 3, mere se samo na kartici RX 9070 XT.
 
 Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici. Zato se ambijentalna okluzija, refleksije i globalno osvetljenje dodatno porede i sa tim rešenjem (Odeljak~\ref{sec:poredjenje}).
 
@@ -62,7 +62,7 @@ Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla,
 
 \paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
-Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Sva četiri efekta zajedno daju \qRtLiftPsnr{}~dB i 0{,}349 (Tabela~\ref{tab:quality}).
+Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Poređenja radi, sva četiri efekta zajedno popravljaju PSNR za \qRtLiftPsnr{}~dB, a FLIP za 0{,}349 (Tabela~\ref{tab:quality}).
 
 Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
 

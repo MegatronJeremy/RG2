@@ -163,7 +163,7 @@ def build(lang):
     p9 = load(ADAPTERS[0][0], "+gi")["passes"]
     p5 = load(ADAPTERS[1][0], "+gi")["passes"]
     prows = []
-    for key, label in PASSES:
+    for key, label in sorted(PASSES, key=lambda p: -(pass_ms(p9, p[0]) or 0.0)):
         a, b = pass_ms(p9, key), pass_ms(p5, key)
         if a or b:
             label = label.replace("includes inline shadows", t("includes inline shadows"))
