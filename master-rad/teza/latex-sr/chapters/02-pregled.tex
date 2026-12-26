@@ -103,8 +103,8 @@ kutije koje zrak seče (Slika~\ref{fig:bvh}).
     \draw[tri] (2.9,0.8) -- (3.7,0.8) -- (3.3,1.6) -- cycle;
     \draw[tri] (3.6,1.9) -- (4.4,1.9) -- (4.0,2.7) -- cycle;
     % zrak ulazi u A i B, potpuno promasuje C, pa se podstablo C nikad ne otvara
-    \draw[->, very thick] (-0.5,1.15) -- (2.35,1.15);
-    \node[font=\scriptsize] at (-0.1,1.45) {zrak};
+    \draw[->, very thick] (-0.5,2.0) -- (3.0,0.03);
+    \node[font=\scriptsize] at (-0.15,2.15) {zrak};
   \end{scope}
 
   \begin{scope}[xshift=7.2cm, yshift=0.35cm]
@@ -272,15 +272,13 @@ jedno odbijanje, pa im rekurzija nije ni potrebna.
 \section{Hibridni efekti i globalno osvetljenje u realnom vremenu}
 \label{sec:postojeca}
 
-Četiri efekta iz ovog rada dugo su računata samo približno (Tabela~\ref{tab:postojeca}). ReSTIR, poslednji red tabele, je prostorno-vremensko ponovno uzorkovanje: piksel koristi uzorke koje su već izabrali susedni pikseli i prethodne slike. Senke se pri rasterizaciji najčešće računaju mapom senki (eng. shadow map) \cite{williams1978shadows}.
+Četiri efekta iz ovog rada dugo su računata samo približno (Tabela~\ref{tab:postojeca}).  Senke se pri rasterizaciji najčešće računaju mapom senki (eng. shadow map) \cite{williams1978shadows}.
 Scena se prvo iscrta iz ugla svetla, pri čemu se za svaku tačku te slike pamti samo dubina. Pri senčenju se
 tačka površine preslika u tu sliku. Ako je od svetla dalja od zapamćene dubine, ona je u senci. Mapa ima
 ograničenu rezoluciju, pa ivice senki postaju nazubljene. Filtriranje po udelu bližih tačaka (eng. percentage
 closer filtering, PCF) to ublažava tako što dubinu uporedi sa više susednih tačaka mape i usredni ishode
 \cite{reeves1987shadows}. Potreban je i mali pomak dubine (eng. depth bias), koji sprečava da površina zaseni
-samu sebe, ali može da odvoji senku od podnožja objekta. Zrak senke proverava stvarnu geometriju, pa ta dva
-ograničenja nema. Njegova cena raste sa brojem svetala, a poređenje oba postupka dato je u
-Odeljku~\ref{sec:analiza-shadow-strategy}.
+samu sebe, ali može da odvoji senku od podnožja objekta. Zrak senke proverava stvarnu geometriju, pa nema ograničenje rezolucije mape ni pomak dubine vezan za nju. I njemu treba mali pomeraj početka, da površina ne zaseni samu sebe (Listing~\ref{lst:shadow}), ali taj pomeraj ne zavisi od rezolucije mape. Cena zraka raste sa brojem svetala. Isti prizor sa oba postupka prikazuje Slika~\ref{fig:shadow-vs-map}, a razliku u ceni meri Odeljak~\ref{sec:cena}.
 
 U tabeli su SSAO i HBAO postupci za ambijentalnu okluziju u prostoru ekrana, SSR za refleksije, a SSGI za globalno osvetljenje
 (GI). Postupci u prostoru ekrana (eng. screen space) koriste samo ono što je već na slici, pa greše kada je
@@ -335,7 +333,7 @@ ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
 \end{table}
 
 U ovom radu mapa senki, SSAO, SSR i SSGI su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
-probe metode navode se samo radi pregleda. ReSTIR (eng. reservoir spatiotemporal importance resampling) postoji samo kao
+probe metode navode se samo radi pregleda. ReSTIR (eng. reservoir spatiotemporal importance resampling), poslednji red tabele, je prostorno-vremensko ponovno uzorkovanje: piksel koristi uzorke koje su već izabrali susedni pikseli i prethodne slike. U ovom radu on postoji samo kao
 eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van merenja.
 
 \subsection{Probe i Lumen}
@@ -439,7 +437,7 @@ Glavi~\ref{ch:implementacija}.
 Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridni sistem. Granja je u master
 radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
 obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio metrikom SSIM u odnosu na referentnu sliku, na kartici RTX 2080, sa ciljem od bar 30 slika u sekundi. Indirektno difuzno osvetljenje ostavio je za dalji rad. SSIM meri koliko se lokalna struktura slike
-slaže sa referentnom, a PSNR prosečnu grešku po pikselu; kod obe je veća vrednost bolja. Metrika FLIP procenjuje
+slaže sa referentnom, a PSNR se računa iz prosečne greške po pikselu, pa manja greška daje veću vrednost. Kod obe mere veća vrednost je bolja. Metrika FLIP procenjuje
 razliku koju bi primetio posmatrač, pa je kod nje bolja manja vrednost.
 
 Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni

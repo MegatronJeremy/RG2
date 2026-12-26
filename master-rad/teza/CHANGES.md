@@ -147,9 +147,9 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 ## Glava 2 i literatura: dopune srodnih radova
 
-- `latex-sr/`, glava 2: napisana iznova i proširena. Nova su poređenja proizvođačkih uputstava za upit zraka, jedino nađeno poređenje dva načina na RX 9070 XT (blog, nerecenziran, ukazuje da AMD vremena upita zraka ne moraju da važe za protočnu obradu), objavljena vremena po efektu i po filtru (Tabela filtara), srodne studije i iskazana praznina. Ponovljeni odeljak o izboru upita zraka spojen je sa odeljkom o Vulkanu.
-- `latex/`, glava 2: kratak odeljak „Related measurements and studies”.
-- 13 novih stavki literature u oba izdanja (ukupno 44).
+- `latex-sr/`, glava 2: napisana iznova i proširena. Nova su poređenja proizvođačkih uputstava za upit zraka, jedino nađeno poređenje dva načina na RX 9070 XT (blog, nerecenziran, ukazuje da AMD vremena upita zraka ne moraju da važe za protočnu obradu), objavljena vremena po efektu i po filtru (Tabela filtara), srodne studije i iskazana praznina. Ponovljeni odeljak o izboru upita zraka spojen je sa odeljkom o Vulkanu. Dodata je mapa senki sa PCF filtriranjem (pasus i red tabele).
+- `latex/`, glava 2: kratak odeljak „Related measurements and studies” i rečenica o mapi senki.
+- 15 novih stavki literature u oba izdanja (ukupno 46).
 
 ## Prelom
 

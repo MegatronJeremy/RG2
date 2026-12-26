@@ -87,8 +87,8 @@ triangle count (Figure~\ref{fig:bvh}).
     \draw[tri] (2.9,0.8) -- (3.7,0.8) -- (3.3,1.6) -- cycle;
     \draw[tri] (3.6,1.9) -- (4.4,1.9) -- (4.0,2.7) -- cycle;
     % the ray enters A and B, misses C entirely, so C's whole subtree is never opened
-    \draw[->, very thick] (-0.5,1.15) -- (2.35,1.15);
-    \node[font=\scriptsize] at (-0.1,1.45) {ray};
+    \draw[->, very thick] (-0.5,2.0) -- (3.0,0.03);
+    \node[font=\scriptsize] at (-0.15,2.15) {ray};
   \end{scope}
 
   \begin{scope}[xshift=7.2cm, yshift=0.35cm]
@@ -244,7 +244,7 @@ the pace of the slowest.
 \label{sec:postojeca}
 
 The effects implemented here have a long line of real-time approximations
-(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows}, whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias, neither of which applies to a shadow ray against the scene geometry. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
+(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows}, whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias tied to that resolution. A shadow ray tested against the scene geometry has neither limit, though its origin still needs a small offset against self-shadowing. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
 and probe methods are surveyed for positioning only: they are neither implemented nor
 measured here. Spatiotemporal reservoir resampling exists in the engine only as an experimental
@@ -336,7 +336,7 @@ with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:i
 Traversal on RDNA4 has faster intersection tests and eight-wide box nodes, but a shader still drives it
 \cite{clamchowder2025rdna4}. Vendor guidance favours ray query for coherent shading and compute work, and
 the pipeline where several shading models meet \cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
-non-reviewed vendor benchmark reports the pipeline much faster than ray query on the RX 9070 XT
+non-reviewed post by Traverse Research, maker of the Evolve benchmark, reports the pipeline much faster than ray query on the RX 9070 XT
 \cite{oomen2025inline}, so the AMD timings here need not carry over to a pipeline implementation.
 
 Probe-based global illumination has been extended for production \cite{majercik2021scaling}, and Lumen
