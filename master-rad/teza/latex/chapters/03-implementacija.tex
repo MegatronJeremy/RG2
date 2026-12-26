@@ -834,7 +834,7 @@ useful baseline in Chapter~\ref{ch:analiza}.
 \needspace{12\baselineskip}
 \begin{lstlisting}[caption={Edge-stopping weights for the \`a-trous filter (the SVGF kernel, HLSL).}, label={lst:atrous}]
 float w_n = pow(saturate(dot(N, N_tap)), K_NORMAL);              // normal
-float w_z = exp(-abs(z - z_tap) / (K_DEPTH * abs(dzdx) + 1e-4)); // depth
+float w_z = exp(-abs(z - z_tap) / max(z, 1e-4) * K_DEPTH);       // relative linear depth
 float w_l = exp(-abs(lum - lum_tap) /                            // variance-guided luminance
                 (LUMA_PHI * sqrt(varBlur) + 1e-4));
 float w   = w_n * w_z * w_l * kernel[dy + 2] * kernel[dx + 2];   // combined tap weight
