@@ -36,7 +36,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | pipeline | protočna obrada (eng. pipeline) | |
 | render graph | graf renderovanja | |
 | render pass | prolaz (renderovanja) | |
-| compute shader | compute program za senčenje | |
+| compute shader | program za računanje (eng. compute shader) | oblik iz gl. 2 |
 | samples per pixel (spp) | uzoraka po pikselu | |
 | frame time | vreme slike (eng. frame time) | |
 | variance | varijansa | |

@@ -87,8 +87,8 @@ triangle count (Figure~\ref{fig:bvh}).
     \draw[tri] (2.9,0.8) -- (3.7,0.8) -- (3.3,1.6) -- cycle;
     \draw[tri] (3.6,1.9) -- (4.4,1.9) -- (4.0,2.7) -- cycle;
     % the ray enters A and B, misses C entirely, so C's whole subtree is never opened
-    \draw[->, very thick] (-0.5,1.15) -- (2.35,1.15);
-    \node[font=\scriptsize] at (-0.1,1.45) {ray};
+    \draw[->, very thick] (-0.5,2.0) -- (3.0,0.03);
+    \node[font=\scriptsize] at (-0.15,2.15) {ray};
   \end{scope}
 
   \begin{scope}[xshift=7.2cm, yshift=0.35cm]
@@ -227,7 +227,7 @@ Shader stages        & dedicated (raygen, hit, miss) & any existing stage \\
 Shader binding table & required & not required \\
 Recursion            & supported & not supported \\
 Hardware scheduling  & yes & no (the caller writes the loop) \\
-Integration          & requires a separate pipeline & drop-in into an existing pass \\
+Integration          & requires a separate pipeline & an existing pass or a compute pass \\
 Suited for           & full path tracer & bounded effects on a rasterizer \\
 \bottomrule
 \end{tabular}
@@ -244,7 +244,7 @@ the pace of the slowest.
 \label{sec:postojeca}
 
 The effects implemented here have a long line of real-time approximations
-(Table~\ref{tab:postojeca}), in two tiers. The screen-space family is implemented in this engine and
+(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows}, whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias tied to that resolution. A shadow ray tested against the scene geometry has neither limit, though its origin still needs a small offset against self-shadowing. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
 and probe methods are surveyed for positioning only: they are neither implemented nor
 measured here. Spatiotemporal reservoir resampling exists in the engine only as an experimental
@@ -329,3 +329,24 @@ Image Denoise \cite{intel_oidn}.
 Over the denoised result, temporal anti-aliasing accumulates jittered
 frames to remove aliasing and to converge the remaining noise \cite{karis2014taa}. Its interaction
 with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:implementacija}.
+
+\section{Related measurements and studies}
+\label{sec:related-studies}
+
+Traversal on RDNA4 has faster intersection tests and eight-wide box nodes, but a shader still drives it
+\cite{clamchowder2025rdna4}. Vendor guidance favours ray query for coherent shading and compute work, and
+the pipeline where several shading models meet \cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
+non-reviewed post by Traverse Research, maker of the Evolve benchmark, reports the pipeline much faster than ray query on the RX 9070 XT
+\cite{oomen2025inline}, so the AMD timings here need not carry over to a pipeline implementation.
+
+Probe-based global illumination has been extended for production \cite{majercik2021scaling}, and Lumen
+documents its software and hardware tracing costs \cite{wright2022lumen}. Published per-effect timings
+exist for the PICA PICA demo \cite{barrebrisebois2019hybrid} and for Control \cite{sjoholm2021control}. They
+come from other scenes, GPUs and resolutions, so they are not ranked against the timings here.
+
+Alternative denoisers include recurrent blurs without variance tracking \cite{zhdan2020recurrent}, joint
+neural denoising and supersampling \cite{thomas2022joint} and an extension of SVGF for reflections
+\cite{voorhuis2018beyond}. Among evaluation studies, Granja measures ray-traced shadows and reflections with
+SSIM on one GPU \cite{granja2021hybrid}, and Souza's abstract describes a comparison of raster, hybrid and
+ray-traced rendering in a custom Vulkan engine \cite{souza2021analysis}. Among the sources reviewed, none
+measures the cost and quality of four ray-query effects with one repeatable method on GPUs of two vendors.

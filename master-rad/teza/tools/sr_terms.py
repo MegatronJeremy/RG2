@@ -62,7 +62,7 @@ SR = {
     "transparent: hardware": "prozirno: hardver",
     "unknown: any-hit test": "nepoznato: any-hit test",
     # shader occupancy
-    "Shader": r"\v{S}ejder",
+    "Shader": "Program",
     "waves/SIMD": r"talasa/SIMD",
     "registers": r"registri",
     "warps/SM": r"warp-ova/SM",

@@ -20,6 +20,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
 - Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
+- Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
 - Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
 
 ## Izvor novih brojeva
@@ -147,6 +148,41 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 31 stavka kao i ranije, redosled usklađen sa redosledom citiranja. Ispravljene: `ikkala2024kdop` (autori i naslov), `nvidia_ada` (V2.01, 2022 → V2.02, 2023), `schied2018asvgf` (naziv zbornika), URL-ovi za `nvidia_rtxgi`, `epic_lumen`, `nvidia_nrd`.
 
+## Glava 2 i literatura: dopune srodnih radova
+
+- `latex-sr/`, glava 2: napisana iznova i proširena. Nova su poređenja proizvođačkih uputstava za upit zraka, jedino nađeno poređenje dva načina na RX 9070 XT (blog, nerecenziran, ukazuje da AMD vremena upita zraka ne moraju da važe za protočnu obradu), objavljena vremena po efektu i po filtru (Tabela filtara), srodne studije i iskazana praznina. Ponovljeni odeljak o izboru upita zraka spojen je sa odeljkom o Vulkanu. Dodata je mapa senki sa PCF filtriranjem (pasus i red tabele).
+- `latex/`, glava 2: kratak odeljak „Related measurements and studies” i rečenica o mapi senki.
+- 15 novih stavki literature u oba izdanja (ukupno 46).
+
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
+
+## Glava 4 srpskog izdanja, 4.4 do 4.6
+
+Ispravljene tvrdnje (engine 638503a3, čitano iz koda, bez pokretanja):
+- Stohastičke senke: 4 uzorka po pikselu (`render.shadows.rays`), svaki bira jedno svetlo, u punoj rezoluciji (`render.shadows.scale` 1,0), ne pola. Filtriraju se difuzna direktna svetlost bez albeda i udeo vidljivog odsjaja, ne jedan odnos vidljivosti. Dijagram filtera usklađen.
+- Disokluzija: temporalni korak filtera proverava samo dubinu (ne i normalu); TAA ima proveru dubine, ali je podrazumevano isključena (`render.taa.depth_reject` 0) i oslanja se na odsecanje prema susedima.
+- Piksel sa manje od 4 slike istorije uzima veću od temporalne i prostorne varijanse, ne samo prostornu.
+
+- Listing `lst:atrous`, težina po dubini: član sa `dzdx` ne postoji u engine-u; razlika linearne dubine deli se dubinom piksela i množi konstantom (`GIDenoise.comp.hlsl`). Isti pogrešan red bio je i u `latex/` (stariji od ovog teksta) i ispravljen je u oba izdanja.
+- Nerazmotana petlja u `GIDenoise.comp` je petlja po redovima mreže 5x5, ne po iteracijama (svaka iteracija je zaseban prolaz).
+- Upit zraka vraća i rastojanje do pogotka (tekst i crtež `fig:hitresolve`).
+- Varijansa je drugi momenat umanjen za kvadrat prvog.
+
+Englesko izdanje menjano je samo u redu listinga.
+
+## Glava 5, odeljci 5.1 do 5.4 (samo srpsko izdanje)
+
+- Ispravljeno: ambijentalna okluzija ne prati najviše zraka po pikselu (0,5 naspram do 10 za inline senke); Tabela brojeva zraka po efektu je iz podrazumevanih CVar vrednosti.
+- Ispravljeno: stohastičke senke prate četiri zraka po pikselu, ne jedan (engine `b253f916`, `render.shadows.rays`).
+- Dodato: poređenje sa objavljenim merenjima (Control, PICA PICA), pretnja validnosti za upit zraka na AMD (Evolve, AMD), ograničenja po pitanju.
+- Objašnjenje razlike kod senki prepisano prema vremenima po prolazima: kartice se razilaze u filtriranju, ne u praćenju; stohastički postupak ima dva lanca filtera. Novi makroi `perfStoch*` (`gen_perf_tables.py`).
+
+## Glava 5, odeljci 5.5 do 5.8 i prilozi (samo srpsko izdanje)
+
+- Napisani iznova sa rezultatom, diskusijom i ograničenjima. Novi odeljak 5.8: odgovori na pet istraživačkih pitanja, preporuke i pretnje valjanosti.
+- Ispravljeno: odmotavanje petlje à-trous. Mašina petlju ostavlja neodmotanu da bi trošila manje registara (tekst je tvrdio suprotno).
+- Ublaženo: kod filtra na refleksijama samo je promena SSIM veća od praga ponovljivosti; FLIP i PSNR su unutar njega.
+- Uklonjena tvrdnja da je redosled tFLIP po postupcima predvideo proksi treperenja (proksi je meren samo sa filtrom i bez njega).
+- Dodato poređenje cene filtra sa objavljenim (SVGF, NRD).
