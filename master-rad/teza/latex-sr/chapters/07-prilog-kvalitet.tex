@@ -17,13 +17,13 @@ kartica. Zato se vremena po efektu (Odeljak~\ref{sec:cena}) i obrnut redosled po
 praćenjem putanja. Sačuvana referenca određuje se scenom, položajem kamere, brojem slika i kodom za
 praćenje putanja, a namerno ne karticom. Zato druga kartica koristi referencu prve. Da svaka ima svoju,
 svako poređenje sadržalo bi i razliku dva nezavisno konvergirana praćenja putanja, koja se ne mora
-zanemariti. Ovako je greška reference zajednička za obe strane i poništava se. To radi zato što su obe
-kartice merene na istoj mašini. Na dve mašine referencu bi trebalo preneti.
+zanemariti. Ovako je greška reference zajednička za obe strane i poništava se. Deljenje reference je moguće zato što su obe
+kartice merene na istom računaru. Da su bile u dva računara, referencu bi trebalo preneti.
 
 Ove razlike nisu izračunate iz Tabele~\ref{tab:quality}. Porede se sačuvani rezultati dve kartice. Skup za
 RTX 5070 dodat je u reviziji \texttt{188818ee} koda mašine, a skup za RX 9070 XT snimljen je ranije, u
 reviziji \texttt{f92e4e56}. Između njih je podrazumevani filter stohastičkih senki promenjen sa nula na tri
-iteracije, a prozor snimanja je postao tačan. Zato razlike pored kartice sadrže i te izmene.
+iteracije, a snimanje slike u realnom vremenu učinjeno je ponovljivim. Zato razlike pored kartice sadrže i te izmene.
 
 \paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Prvo
 objašnjenje koje pada na pamet je razlika u podršci za mikromape neprozirnosti

@@ -39,6 +39,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
 | `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
+| `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni, isečeni ili invertovani renderi iz `latex/figures/`) |
 | `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (ista slika, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |

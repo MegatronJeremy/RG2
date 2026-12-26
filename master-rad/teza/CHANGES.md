@@ -191,3 +191,12 @@ Englesko izdanje menjano je samo u redu listinga.
 
 - Uklonjeno 1,1%: poruka engine commit-a 44a85e2d kaže "of frame", a opis CVar-a `render.async_compute` iz istog commit-a "of raster work"; sama analiza nije sačuvana. Umesto toga: 91% proračuna i 1,46 ms rasterizacije (engine 9a336660).
 - 0,2% od novog redosleda izmereno je na RX 9070 XT (RG2 3c36f32), a +0,675 ms asinhronog reda na RX 9060 XT (engine 44a85e2d); obe kartice su sada imenovane.
+
+## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
+
+- 5.7: postupak merenja kretanja opisan u celini (ruta 27,82 m, 2 m/s, 835 slika; četiri tačke po dve slike; kašnjenje je FLIP prema mirnoj slici istog postupka; skala JOD). Izvor: `Scripts/quality-motion.py` i `sponza-bench.json`, engine `638503a3`.
+- Tabela polovine rezolucije je iz zasebnog, ranijeg pokretanja (RG2 `04f953a`), zato je frejm 8,67 ms, a ne 8,99 ms.
+- Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji: nijedno merenje ne razdvaja njen doprinos od TAA.
+- Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms najvećim delom potiče od praćenja zraka, a udeo zauzetosti nije meren. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
+- Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
+- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
