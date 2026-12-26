@@ -244,7 +244,7 @@ the pace of the slowest.
 \label{sec:postojeca}
 
 The effects implemented here have a long line of real-time approximations
-(Table~\ref{tab:postojeca}), in two tiers. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
+(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows}, whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias, neither of which applies to a shadow ray against the scene geometry. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
 and probe methods are surveyed for positioning only: they are neither implemented nor
 measured here. Spatiotemporal reservoir resampling exists in the engine only as an experimental
