@@ -45,7 +45,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (isti pikseli geometrije; srpska varijanta je za štampu: tamno = neprozirno i u teksturi i u mikrotrouglovima, nepoznati šrafirani, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
 | `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, vektori kretanja razdvojeni po osama, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
-| `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |
+| `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,shadow-cards,flip-rank,tradeoff,tradeoff-seg}.dat` za pgfplots |
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
 | `gen_shader_tables.py` | ne | `data/shader-occupancy.tex`, `data/rga-macros.tex` i `data/occupancy-{curve,marks}.dat` iz RGA baseline-a |
 

@@ -87,11 +87,37 @@ NVIDIA kartici namerno se ne navodi. Drajver vraća vrednost \texttt{Local Memor
 bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.
 
 \paragraph{Vremena po prolazima.} Efekat se sastoji od \emph{prolaza}, to jest koraka iscrtavanja čije vreme
-mašina meri posebno. Tabela~\ref{tab:pass-cost} daje najskuplje prolaze pri iscrtavanju slike sa sva četiri efekta.
+mašina meri posebno. Tabela~\ref{tab:framegraph} navodi sve prolaze, a Tabela~\ref{tab:pass-cost} daje najskuplje prolaze pri iscrtavanju slike sa sva četiri efekta.
+
+\begin{table}[tbp]
+\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po tri vremena, po jedno za svaku iteraciju filtra, a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
+\label{tab:framegraph}
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}@{\hspace{4mm}}>{\raggedright\arraybackslash}p{9.3cm}@{}}
+\toprule
+\textbf{Faza} & \textbf{Prolazi, redom} \\
+\midrule
+G-bafer & \texttt{DepthNormal} (dubina i normala), \texttt{Velocity} (kretanje svakog piksela od prethodne slike) \\
+\addlinespace[2pt]
+GI (pola rez.) & \texttt{GI} $\rightarrow$ \texttt{GITemporal} $\rightarrow$ \texttt{GIDenoise} $\rightarrow$ \texttt{GIUpsample} \\
+\addlinespace[2pt]
+AO (pola rez.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \texttt{AODenoise} $\rightarrow$ \texttt{AOUpsample} \\
+\addlinespace[2pt]
+Refleksije (puna rez.) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} \\
+\addlinespace[2pt]
+Sen\v{c}enje & \texttt{CameraDepthPrepass} (dubina neprozirnih povr\v{s}ina) $\rightarrow$ \texttt{Forward}: boja, zraci senki, spajanje sa GI, AO i refleksijama i nebo (\texttt{Sky}) \\
+\addlinespace[2pt]
+Naknadna obrada & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (mapiranje tonova, eng. tone mapping, na opseg ekrana) $\rightarrow$ \texttt{Editor} (interfejs alata) \\
+\addlinespace[2pt]
+Merenje (samo pri pore\dj{}enju) & \texttt{Compare}, \texttt{Metrics} (mere kvaliteta PSNR i SSIM) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[tbp]
 \caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
-prosek \perfFrames{} slika). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
+prosek \perfFrames{} slika), poređani po vremenu na RX 9070 XT. \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
 uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filter
 isključen (Odeljak~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}

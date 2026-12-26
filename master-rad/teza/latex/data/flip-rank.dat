@@ -1,0 +1,11 @@
+i	flip	kind	label
+0	0.0857	1	{all RT (all-RT)}
+1	0.1395	0	{RT GI}
+2	0.3373	0	{SSGI}
+3	0.4113	0	{RT shadows (inline)}
+4	0.4131	0	{RT shadows (stochastic)}
+5	0.4146	0	{RT AO}
+6	0.4173	0	{SSAO}
+7	0.4230	0	{RT reflections}
+8	0.4299	0	{SSR}
+9	0.4352	1	{raster (no effects)}

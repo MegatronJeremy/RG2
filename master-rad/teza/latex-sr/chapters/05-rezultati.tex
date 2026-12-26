@@ -19,7 +19,7 @@ iscrtavanja su u Prilogu~\ref{sec:occupancy} (Tabela~\ref{tab:pass-cost}).
 
 \begin{table}[tbp]
 \caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
-RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom, kao prosek \perfFrames{} slika.
+RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:metodologija}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
@@ -40,27 +40,9 @@ skuplje od refleksija (\perfEffReflNV{}~ms). Svaka zamena u prostoru ekrana jeft
 praćenjem zraka, od \perfSsFactorGiNV{} puta (globalno osvetljenje, RTX 5070) do \perfSsFactorReflAMD{} puta
 (refleksije, RX 9070 XT).
 
-\paragraph{Diskusija.} Redosled cena uglavnom prati broj zraka (Tabela~\ref{tab:zraci}). Senke prate najviše
+\paragraph{Diskusija.} Redosled cena uglavnom prati broj zraka po pikselu slike (Tabela~\ref{tab:effect-params}). Senke prate najviše
 zraka, i to u punoj rezoluciji. Zrak ambijentalne okluzije je kratak i staje na prvom pogotku. Globalno
 osvetljenje prati isto toliko zraka, ali u svakoj pogođenoj tački računa i njeno osvetljenje.
-
-\begin{table}[tbp]
-\caption[Broj zraka po efektu]{Broj zraka po pikselu slike pri podrazumevanim podešavanjima, na sceni sa
-pet uključenih svetala. Zraci ka svetlima u pogođenim tačkama nisu uračunati.}
-\label{tab:zraci}
-\centering
-\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.3\textwidth} l l >{\raggedright\arraybackslash}X@{}}
-\toprule
-Efekat & Rezolucija & Zraka po pikselu & Napomena \\
-\midrule
-Senke & puna & do 10 & dva po svetlu \\
-Ambijentalna okluzija & polovina & 0{,}5 & kratak zrak, staje na prvom pogotku \\
-Refleksije & puna & do 1 & samo na dovoljno glatkim površinama \\
-Globalno osvetljenje & polovina & 0{,}5 & senči pogođenu tačku \\
-\bottomrule
-\end{tabularx}
-\end{table}
 
 Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u glavnom prolazu (\texttt{Forward}) i
 nemaju sopstveno vreme. Od \texttt{rt-off} do \texttt{+shadows} na RX 9070 XT taj prolaz raste za
@@ -97,17 +79,35 @@ Koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji? Podrazume
 prati dva zraka po pikselu, u glavnom prolazu (\emph{inline}). \emph{Stohastički} postupak prati četiri zraka
 po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
-\begin{table}[tbp]
-\caption[Cena dva postupka za senke]{Cena dva postupka za senke na istoj sceni sa pet uključenih svetala
-(ms, razlika u odnosu na \texttt{rt-off}).}
-\label{tab:shadow-strategy}
+\begin{figure}[tbp]
 \centering
-\input{data/perf-shadow-strategy.tex}
-\end{table}
+\begin{tikzpicture}
+\pgfplotsset{costbar/.style={xbar, width=0.74\textwidth, scale only axis, xmin=0, xmax=3.9,
+  bar width=7pt, y dir=reverse, ytick pos=left, xtick pos=bottom, tick label style={font=\small},
+  xmajorgrids, grid style={black!15}, enlarge y limits={abs=0.55},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma},
+  table/col sep=tab}}
+\begin{axis}[costbar, name=effects, height=4.6cm, ytick={0,...,3}, xticklabels={},
+  yticklabels={senke, ambijentalna okluzija, refleksije, globalno osvetljenje},
+  legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, reverse legend, font=\small, draw=none, /tikz/every even column/.append style={column sep=6pt}},
+  legend image code/.code={\draw[#1] (0cm,-0.08cm) rectangle (0.35cm,0.12cm);}]
+\addplot[draw=black, fill=black!15] table[x=ms5070, y expr=\coordindex] {data/perf-cost.dat};
+\addplot[draw=black, fill=black!70] table[x=ms9070, y expr=\coordindex] {data/perf-cost.dat};
+\legend{RTX 5070, RX 9070 XT}
+\end{axis}
+\begin{axis}[costbar, at={(effects.below south west)}, anchor=north west, yshift=-6mm, height=2.3cm,
+  ytick={0,1}, yticklabels={senke: inline, senke: stohastičke}, xlabel={vreme grafičkog procesora (ms)}]
+\addplot[draw=black, fill=black!15] table[x=ms5070, y expr=\coordindex] {data/shadow-cards.dat};
+\addplot[draw=black, fill=black!70] table[x=ms9070, y expr=\coordindex] {data/shadow-cards.dat};
+\end{axis}
+\end{tikzpicture}
+\caption[Cena efekata i dva postupka za senke]{Cena na dve kartice; duža traka je skuplja. Gore su četiri efekta sa podrazumevanim podešavanjima, a dole dva postupka za senke. Dole treba porediti parove: na svakoj kartici jeftiniji je drugi postupak.}
+\label{fig:cost}
+\end{figure}
 
 \paragraph{Rezultat.} Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema
 \perfShadowInlineAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
-\perfShadowStochNV{}~ms (Tabela~\ref{tab:shadow-strategy}). Kvalitet im je gotovo isti, FLIP
+\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Kvalitet im je gotovo isti, FLIP
 \qRtShadowFlip{} i \qMegalightsFlip{}, pa je razlika između kartica razlika cene, a ne zamena kvaliteta za
 vreme.
 
@@ -143,7 +143,7 @@ isključena, pa je vreme slike manje nego \texttt{+gi} u Tabeli~\ref{tab:cena}.}
 \end{table}
 
 \paragraph{Rezultat.} Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms, to jest za
-\rcGpuPct\%, a PSNR raste za \rcPsnrGain{}~dB (Tabela~\ref{tab:raycount}). FLIP pada sa \rcFlipLow{} na \rcFlipHigh{}. Obe promene su veće
+\rcGpuPct\%, a PSNR raste za oko 0{,}2~dB (Tabela~\ref{tab:raycount}). FLIP pada sa \rcFlipLow{} na \rcFlipHigh{}. Obe promene su veće
 od pragova iz Tabele~\ref{tab:metrics}, pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno (sa dva
 zraka je 0{,}1449, a sa četiri 0{,}1458), pa se susedna podešavanja ne mogu pouzdano poredati.
 
@@ -191,17 +191,9 @@ Meri se prostorni deo filtra \mbox{(eng. denoiser)}, to jest filter SVGF sa tri 
 \cite{schied2017svgf}. Temporalna akumulacija uključena je i sa njim i bez njega. Mereno je sa dva zraka po
 pikselu, na RX 9070 XT.
 
-\begin{table}[htb]
-\centering
-\caption[Doprinos filtra SVGF na mirnoj slici]{Doprinos prostornog filtra SVGF na mirnoj slici (2 zraka po
-pikselu, temporalna akumulacija uključena u oba slučaja). Razlike među redovima manje su od pragova iz
-Tabele~\ref{tab:metrics}, pa tabela pokazuje da filter na mirnoj slici ne pravi merljivu razliku.}
-\label{tab:denoise-eval}
-\input{data/denoise-eval.tex}
-\end{table}
-
 \paragraph{Rezultat.} Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
-ponovljivost merenja (Tabela~\ref{tab:denoise-eval}). Razlika se vidi kroz vreme. Na istom mirnom pogledu
+ponovljivost merenja: bez filtra su \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
+\deSsimOn{} i \deFlipOn{}. Razlika se vidi kroz vreme. Na istom mirnom pogledu
 uzastopne slike se bez filtra razlikuju za \flickerOff{}, a sa filtrom za \flickerOn{} (koren srednje
 kvadratne razlike, u nivoima od 255). To je \flickerPct\% manje treperenja. Broj važi samo ako se temporalna
 istorija obriše pre snimanja. Bez toga prividno smanjenje raste na blizu 40\%.
@@ -242,7 +234,7 @@ bez praga ponovljivosti. Šta prostorni filter doprinosi pri kretanju nije meren
 
 Koliko praćenje zraka popravlja sliku u odnosu na zamene u prostoru ekrana za ambijentalnu okluziju (SSAO),
 refleksije (SSR) i globalno osvetljenje (SSGI) (Odeljak~\ref{sec:efekti})? Sve ocene se računaju prema slici
-dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slika~\ref{fig:flip-compare}). Sami rezultati okluzije i
+dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slike~\ref{fig:flip-compare} i~\ref{fig:flip-rank}). Sami rezultati okluzije i
 refleksija prikazani su u Prilogu~\ref{sec:cross-vendor-quality} (Slike~\ref{fig:ssvsrt-ao}
 i~\ref{fig:ssvsrt-refl}).
 
@@ -282,6 +274,26 @@ su bolji.}
 \centering
 \input{data/quality.tex}
 \end{table}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[xbar, width=0.66\textwidth, height=6.2cm, scale only axis, xmin=0, xmax=0.5,
+  bar width=9pt, bar shift=0pt, y dir=reverse, ytick pos=left, xtick pos=bottom, enlarge y limits={abs=0.6},
+  ytick={0,...,9}, yticklabels from table={data/flip-rank.dat}{label}, table/col sep=tab,
+  xtick={0,0.1,0.2,0.3,0.4,0.5}, x tick label style={/pgf/number format/.cd, fixed, use comma},
+  tick label style={font=\small}, xmajorgrids, grid style={black!15},
+  xlabel={FLIP prema referenci (manje je bolje)},
+  nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma}]
+\addplot[draw=black, fill=black!15, unbounded coords=discard,
+  x filter/.expression={\thisrow{kind}==0 ? x : nan}] table[x=flip, y=i] {data/flip-rank.dat};
+\addplot[draw=black, fill=black!75, unbounded coords=discard,
+  x filter/.expression={\thisrow{kind}==0 ? nan : x}] table[x=flip, y=i] {data/flip-rank.dat};
+\end{axis}
+\end{tikzpicture}
+\caption[Postupci poređani po oceni FLIP]{Isti podaci kao u Tabeli~\ref{tab:quality}, poređani od najbolje slike. Tamne trake su polazna slika (raster) i sva četiri efekta. Veliki korak prave samo globalno osvetljenje sa praćenjem zraka i, mnogo manje, SSGI; ostali postupci su blizu rasterizacije.}
+\label{fig:flip-rank}
+\end{figure}
 
 \paragraph{Rezultat.} Sliku najviše popravlja globalno osvetljenje sa praćenjem zraka. Samo ono podiže PSNR sa
 \qRasterPsnr{}~dB (samo rasterizacija) na \qRtGiPsnr{}~dB i smanjuje FLIP za više od dve trećine. Sva četiri

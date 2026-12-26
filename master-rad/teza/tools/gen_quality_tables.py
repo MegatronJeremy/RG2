@@ -236,6 +236,11 @@ def build(lang):
         [rf"{t('off')} & {off['psnr']:.2f} & {off['ssim']:.4f} & {off['flip']:.4f} \\",
          rf"{t('on')} & {on['psnr']:.2f} & {on['ssim']:.4f} & {on['flip']:.4f} \\"])
 
+    for tag, q in (("Off", off), ("On", on)):
+        qmacros += [rf"\newcommand{{\dePsnr{tag}}}{{{q['psnr']:.2f}}}",
+                    rf"\newcommand{{\deSsim{tag}}}{{{q['ssim']:.4f}}}",
+                    rf"\newcommand{{\deFlip{tag}}}{{{q['flip']:.4f}}}"]
+
     knee = rc[-1]["gpu_total_ms"] / rc[0]["gpu_total_ms"] - 1.0
     macros = [
         rf"\newcommand{{\rcGpuLow}}{{{rc[0]['gpu_total_ms']:.2f}}}",
