@@ -118,9 +118,10 @@ postupak čini nepotrebnim (mape senki i deo prolaza \texttt{Forward}), pa su ma
 filtriranja. Od \perfStochCardGap{}~ms kojima se cene stohastičkog
 postupka razlikuju po karticama, filtriranje objašnjava \perfStochGapFilter{}~ms. Ostatak uglavnom potiče od
 toga što se na AMD kartici oduzima više nepotrebnog rada (\perfStochGapRemoved{}~ms više). Taj deo se ne može
-pripisati samoj kartici, jer je na njoj \texttt{rt-off} izmeren sporije, uključujući prolaze koje postupak ne
-menja. Zato mašina sa samo jednim od dva postupka na jednoj od ove dve kartice koristi skuplji. Merenje na
-samo jednoj kartici to ne bi pokazalo.
+pripisati samoj kartici, jer su na njoj i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
+nego u merenju sa stohastičkim senkama (\texttt{Velocity}: \perfStochVelocityOffAMD{} prema
+\perfStochVelocityAMD{}~ms). Pošto je na svakoj kartici jeftiniji drugi postupak, mašina koja ima samo jedan od
+njih na jednoj od ove dve kartice koristi skuplji. Merenje na samo jednoj kartici to ne bi pokazalo.
 
 \paragraph{Ograničenja.} Stohastički postupak po pikselu prati isti broj zraka za svaki broj svetala, mada izbor svetla prolazi
 kroz ceo spisak (Odeljak~\ref{sec:senke}). Zato se očekuje da njegova cena sa brojem svetala raste sporije
@@ -296,7 +297,7 @@ su bolji.}
 \paragraph{Rezultat.} Sliku najviše popravlja globalno osvetljenje sa praćenjem zraka. Već samo ono podiže PSNR sa
 \qRasterPsnr{}~dB (samo rasterizacija) na \qRtGiPsnr{}~dB i smanjuje FLIP za više od dve trećine. Sva četiri
 efekta zajedno daju FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}~dB i SSIM \qAllRtSsim{}, daleko najbliže referenci.
-Slika~\ref{fig:flip-compare} pokazuje gde se to vidi: bez praćenja zraka greška pokriva celu sliku, a sa sva četiri efekta mapa je gotovo bela.
+Slika~\ref{fig:flip-compare} pokazuje gde se to vidi: bez praćenja zraka greška pokriva celu sliku, a sa sva četiri efekta mapa je mnogo svetlija.
 SSGI je sa FLIP \qSsgiFlip{} između: daleko bolji od postupaka za okluziju i refleksije (od 0{,}415 do
 0{,}430), a daleko od globalnog osvetljenja sa praćenjem zraka (\qRtGiFlip{}), jer odbijenu svetlost uzima samo
 od geometrije na slici.
@@ -390,7 +391,8 @@ rada.
 
 \begin{itemize}
 \item Ako ima vremena samo za jedan efekat, to treba da bude globalno osvetljenje.
-\item Difuzne efekte pratiti u polovini rezolucije sa dva zraka po pikselu.
+\item Globalno osvetljenje i ambijentalnu okluziju pratiti u polovini rezolucije, a za globalno osvetljenje
+koristiti dva zraka po pikselu.
 \item Za ambijentalnu okluziju zamena u prostoru ekrana dovoljna je ako se gleda prosek cele slike.
 \item Postupak za senke izabrati tek posle merenja na ciljnoj kartici.
 \item Uz meru stabilnosti navesti i meru tačnosti, da zamućenje ne prođe kao poboljšanje.
