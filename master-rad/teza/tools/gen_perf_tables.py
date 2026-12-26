@@ -277,6 +277,10 @@ def build(lang):
         removed[tag] = (maps + saved, sum(filt.values()))
         macros.append(rf"\newcommand{{\perfStochMaps{tag}}}{{{maps:.3f}}}")
         macros.append(rf"\newcommand{{\perfStochFwdSaved{tag}}}{{{saved:.3f}}}")
+        # A pass the technique does not change, quoted to show how far the two AMD runs differ anyway.
+        if tag == "AMD":
+            macros.append(rf"\newcommand{{\perfStochVelocityOff{tag}}}{{{off['Velocity']['avgMs']:.3f}}}")
+            macros.append(rf"\newcommand{{\perfStochVelocity{tag}}}{{{sp['Velocity']['avgMs']:.3f}}}")
     macros.append(rf"\newcommand{{\perfStochCardGap}}{{{st['5070'] - st['9070']:.2f}}}")
     macros.append(rf"\newcommand{{\perfStochGapFilter}}{{{removed['NV'][1] - removed['AMD'][1]:.2f}}}")
     macros.append(rf"\newcommand{{\perfStochGapRemoved}}{{{removed['AMD'][0] - removed['NV'][0]:.2f}}}")

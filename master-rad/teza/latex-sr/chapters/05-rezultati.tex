@@ -226,11 +226,12 @@ koje merenje ne utvrđuje, i da praćenje zraka taj zaostatak ne uvećava srazme
 \paragraph{Ograničenja.} Cene važe za jednu scenu, jedan položaj kamere i jednu verziju drajvera po
 kartici. Meri se samo vreme grafičkog procesora, a ne vreme procesora. Merenje \texttt{rt-off} na
 RX 9070 XT najmanje je pouzdano, sa rasipanjem od \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\%
-na RTX 5070). Smanjivanje odnosa vremena dve kartice vidi se i bez te prečke, jer se susedne prečke rasipaju
-najviše \perfSpreadNeighbourMax{}\%. Meri se samo upit zraka, a ne posebna protočna obrada za praćenje
-zraka. Blog alata za merenje brzine Evolve navodi da je na kartici RX 9070 XT protočna obrada znatno brža
-od upita zraka \cite{oomen2025inline}, pa se ovde izmerene vrednosti za AMD ne smeju preneti na drugu
-realizaciju. AMD uz to za DirectX preporučuje upit zraka u programima za računanje \cite{amd2023rdnaguide}, dok se
+na RTX 5070). Ako je u tom merenju kartica bila sporija nego inače, cene koje se na AMD kartici mere u odnosu na njega (cena
+senki i oba reda Tabele~\ref{tab:shadow-strategy}) manje su od stvarnih. Smanjivanje odnosa vremena dve
+kartice vidi se i bez te prečke, jer se susedne prečke rasipaju najviše \perfSpreadNeighbourMax{}\%. Meri se
+samo upit zraka, a ne posebna protočna obrada za praćenje zraka. Blog alata za merenje brzine Evolve navodi da
+je na kartici RX 9070 XT protočna obrada znatno brža od upita zraka \cite{oomen2025inline}, pa se ovde
+izmerene vrednosti za AMD ne smeju preneti na drugu realizaciju. AMD uz to za DirectX preporučuje upit zraka u programima za računanje \cite{amd2023rdnaguide}, dok se
 zraci za senke ovde prate iz programa za senčenje piksela.
 
 \section{Dva postupka za senke}
@@ -289,8 +290,12 @@ Praćenje i filtriranje zajedno ipak traju više nego što postupak košta, jer 
 \texttt{rt-off}. Prolazi koji crtaju mape senki nestaju i vraćaju \perfStochMapsAMD{}~ms na RX 9070 XT i
 \perfStochMapsNV{}~ms na RTX 5070, a \texttt{Forward} se skraćuje za \perfStochFwdSavedAMD{} i
 \perfStochFwdSavedNV{}~ms. Od \perfStochCardGap{}~ms kojima se cene stohastičkog postupka razlikuju po
-karticama, filtriranje objašnjava \perfStochGapFilter{}~ms, a veća ušteda na AMD kartici
-\perfStochGapRemoved{}~ms. Ostatak su praćenje i manje promene drugih prolaza.
+karticama, filtriranje objašnjava \perfStochGapFilter{}~ms. Ušteda je na AMD kartici veća za
+\perfStochGapRemoved{}~ms, ali se taj deo ne može pripisati kartici. U merenju \texttt{rt-off} na
+RX 9070 XT sporiji su i prolazi koje postupak ne menja: \texttt{Velocity} traje
+\perfStochVelocityOffAMD{}~ms, a uz stohastički postupak \perfStochVelocityAMD{}~ms, dok je na RTX 5070
+gotovo isti. Verovatan razlog je niži takt pri malom opterećenju, što nije mereno. Izbor jeftinijeg postupka
+na jednoj kartici od toga ne zavisi, jer se isti \texttt{rt-off} oduzima od oba.
 
 Koji postupak pobeđuje na jednoj kartici zavisi i od cene samog inline postupka,
 \perfShadowInlineAMD{}~ms na RX 9070 XT i \perfShadowInlineNV{}~ms na RTX 5070. Mape senki na to ne utiču,
