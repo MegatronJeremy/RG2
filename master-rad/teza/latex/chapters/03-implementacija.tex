@@ -36,7 +36,7 @@ be free to move. Every measurement in this thesis runs in declaration order.
 The graph can also schedule from those edges rather than follow them, grouping the ray-traced chains
 into one contiguous compute run so the block could move to an asynchronous queue. Both halves were
 built and both measured net-negative: reordering alone moves whole-frame time 0.2\%, inside the
-run-to-run spread, and the asynchronous queue costs $+0.675$ ms, $+4.1\%$, because the fork, the join
+run-to-run spread, and the asynchronous queue costs $+0.675$ ms, $+4.1\%$ on an RX 9060 XT, because the fork, the join
 and the queue-family ownership transfers exceed the 1.1\% of raster work available to overlap.
 Grouping compute work is standard advice that this frame has nothing to pay for itself with, so both
 flags stay off and the schedule is a capability of the graph rather than a property of any number in
@@ -49,8 +49,7 @@ visible rather than latent.
 Each pass is wrapped in a named GPU timestamp scope (\texttt{BeginGpuScope}), and those names are the
 rows of Table~\ref{tab:pass-cost} in Chapter~\ref{ch:analiza}, so the graph structure and the finest
 available measurement granularity are one and the same. The per-effect costs in Table~\ref{tab:cena}
-are deliberately coarser, whole-frame differences rather than scope readings, since the default shadow
-path has no scope of its own.
+are deliberately coarser, whole-frame differences rather than scope readings, since the inline shadow path has no scope of its own.
 
 Figure~\ref{fig:overview} shows the frame in outline and Table~\ref{tab:framegraph} gives the
 declared per-viewport order.
@@ -410,8 +409,9 @@ Section~\ref{sec:cena}.
   \draw[->, black!65] (0,0) -- (2.72,2.83);
   \draw[->, black!65] (0,0) -- (3.08,2.22);
   \draw[->, black!65] (0,0) -- (2.36,2.06);
-  \draw[<->, black!45] (2.62,2.72) arc (46:38:3.6);
-  \node[font=\scriptsize, black!55] at (3.02,2.52) {$\theta/2$};
+  \draw[black!45, densely dotted] (0,0) -- (48.8:3.57) (0,0) -- (34.5:3.57);  % cone edges
+  \draw[<->, black!45] (48.8:2.4) arc (48.8:41.6:2.4);                        % axis to edge
+  \node[font=\scriptsize, black!55] at (54:2.45) {$\theta/2$};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Soft shadow cone sampling]{Soft shadows: from point $P$ rays are sampled uniformly by solid angle inside the cone the
@@ -604,9 +604,9 @@ afterward in the forward pass (Figure~\ref{fig:refl}).
   \draw[thick] (-2.7,0) -- (2.7,0);
   \draw[->, thick] (0,0) -- (0,2.2) node[above] {$N$};
   \draw[->, black!55] (-2.05,2.05) -- (0,0); \node[font=\scriptsize] at (-1.55,1.35) {$V$};
-  \foreach \a in {50,62,74} \draw[->, black!65] (0,0) -- (\a:2.15);
-  \draw[dashed] (0,0) -- (62:2.3) node[above right, font=\scriptsize] {$R$};
-  \node[font=\scriptsize, align=center] at (2.0,1.05) {cone\\(roughness)};
+  \foreach \a in {33,45,57} \draw[->, black!65] (0,0) -- (\a:2.15);
+  \draw[dashed] (0,0) -- (45:2.3) node[above right, font=\scriptsize] {$R$};
+  \node[font=\scriptsize, align=center] at (2.35,0.75) {cone\\(roughness)};
   \fill (0,0) circle (1.7pt) node[below=3pt] {$P$};
 \end{tikzpicture}
 \caption[Reflected direction and roughness cone]{Reflections: the reflected direction $R$ of the view vector $V$ about the normal $N$. A
@@ -631,11 +631,13 @@ for the same reason the effect gallery in Section~\ref{sec:cena} does.
 \caption[Reflections off versus ray-traced reflections]{Without reflections (left) versus with them
 (right), cropped to the gold thread on a drape at a near-grazing angle where the Fresnel
 contribution is largest. Cropped for the same reason as Figure~\ref{fig:ao-composited}: over the
-whole frame the pass is worth 3.3 levels of 255, and here it is 11.8. What it adds is the thread
-going from flat paint to something with a metallic sheen that varies as the surface turns. It is
+whole frame the pass is worth 3.3 levels of 255, and here it is 11.8. What it changes is the tone of the thread: the traced
+reflection of the surrounding geometry replaces the brighter environment-cube specular, leaving a
+darker, warmer gold. It is
 worth saying what this figure cannot show, since it bounds the effect in this scene rather than in
-the technique: Sponza has no mirror-like surface, so the reflection buffer returns some specular from
-almost every material and a recognisable reflected image from none of them.}
+the technique: Sponza has no mirror-like surface, so a recognisable image that a pure mirror ray puts into the
+reflection buffer (the lion relief in the floor, Figure~\ref{fig:refl-cone}, left) reaches the
+finished frame only as a weak specular term.}
 \label{fig:refl-onoff}
 \end{figure}
 
@@ -698,8 +700,8 @@ Figure~\ref{fig:gi-onoff} shows the scene without and with ray-traced global ill
 \vspace{6pt}
 
 \includegraphics[width=0.82\textwidth]{figures/gi_on.png}
-\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: one diffuse indirect bounce
-gives colour bleeding and fill in the shadows.}
+\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: without it a flat ambient term
+fills the shadows, while one traced diffuse bounce leaves the enclosed parts darker.}
 \label{fig:gi-onoff}
 \end{figure}
 
@@ -749,8 +751,7 @@ content that a diffuse-tuned reprojection does not perfectly handle.
 \caption[The shared SVGF denoiser]{SVGF denoiser: temporal accumulation with variance estimation,
 then a variance-guided \`a-trous spatial filter. One implementation serves GI, AO, reflections and
 the stochastic shadow path. GI and AO run three \`a-trous iterations by default and reflections none,
-for the reason measured in Section~\ref{sec:denoise-eval}. The default inline shadow path does not
-enter this chain at all.}
+for the reason measured in Section~\ref{sec:denoise-eval}. The inline shadow path does not enter this chain at all.}
 \label{fig:svgf}
 \end{figure}
 
@@ -900,28 +901,30 @@ The measurements in Chapter~\ref{ch:analiza} come from instrumentation built int
 is what makes them reproducible rather than one-off captures. Every effect is toggled and tuned
 through a console-variable registry, so a benchmark configuration is a set of CVar values rather than
 a code change, settable from the command line for headless runs, and each render-graph pass is
-bracketed by a GPU timestamp scope. Four of the harnesses built on top (Table~\ref{tab:tooling})
+bracketed by a GPU timestamp scope. Five of the harnesses built on top (Table~\ref{tab:tooling})
 compare against a committed baseline and fail the run on a regression, which is what separates a gate
 from a report: a number nobody checks drifts.
 
 \begin{table}[tbp]
 \caption[Measurement tooling]{The tools that produce the numbers in Chapter~\ref{ch:analiza}.
 ``Gate'' means the tool compares against a committed baseline and fails the run on a regression,
-while the ungated tools only report. All except \texttt{rga-occupancy} need a real GPU, so they run
+while the ungated tools only report. LPIPS and HDR-FLIP are reported but not gated. All except \texttt{rga-occupancy} need a real GPU, so they run
 locally, not on CI.}
 \label{tab:tooling}
 \centering
-\begin{tabular}{lll}
+\begin{tabular}{lp{0.55\textwidth}l}
 \toprule
 Tool & What it measures & Gate \\
 \midrule
 \texttt{perf-bench}     & GPU ms per pass, config matrix; optional clock pinning, paired A/B verdict & yes \\
-\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS when available) against the path trace, static camera, fixed \texttt{render.resolution} & yes \\
-\texttt{quality-motion} & FLIP, tFLIP, lag and JOD along the route & yes \\
+\texttt{quality-bench}  & FLIP/PSNR/SSIM (LPIPS, HDR-FLIP when available) against the path trace, static camera, fixed \texttt{render.resolution} & yes \\
+\texttt{quality-motion} & FLIP, HDR-FLIP, tFLIP, lag and JOD along the route & yes \\
 \texttt{rga-occupancy}  & register pressure and occupancy, offline & yes \\
+\texttt{shader-stats}   & driver-reported registers, both vendors; spills on AMD only & yes \\
 \texttt{quality-tune}   & CVar search against the reference & no \\
 \texttt{smoke-test}     & crash, hang, Vulkan validation & pass/fail \\
-\texttt{shader-stats}   & driver-reported registers, both vendors & no \\
+\texttt{speed-tune}     & CVar search for the lowest GPU time at the default quality & no \\
+\texttt{pt-convergence} & path-tracer error at a fixed sample count, per sample generator & no \\
 Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 \bottomrule
 \end{tabular}
@@ -931,8 +934,8 @@ Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 \label{sec:pathtracer}
 
 The reference is a brute-force unidirectional path tracer built into the
-engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}): next-event estimation to the sun, the
-same metallic-roughness
+engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}): next-event estimation to the sun, to the
+point and spot lights and, with multiple importance sampling, to the sky, the same metallic-roughness
 microfacet BSDF as the forward shading, multi-bounce indirect with Russian-roulette termination, and
 progressive accumulation into a persistent HDR buffer while the camera is static. The sun is sampled
 as a finite disk through the same \texttt{SampleCone} routine and the same
@@ -943,7 +946,10 @@ occlusion, reflections, and indirect light all emerge from the same multi-bounce
 converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}). It
 accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
 at a maximum path length of 8 with Russian-roulette termination, and the capture is held until a
-convergence test passes rather than stopped at a fixed count. The gate runs it \emph{unbiased}, with
+convergence test passes rather than stopped at a fixed count. Its random numbers are white noise by
+default. An Owen-scrambled Sobol sequence can be selected instead (\texttt{render.pathtrace.sampler}),
+which changes the error at low sample counts and not the image it converges to, so the reference does
+not depend on the choice. The gate runs it \emph{unbiased}, with
 both the firefly clamp and the path-regularization weight clamp disabled, since a clamped reference
 would bias the very energy the real-time techniques are being scored against. It exists only as the
 correctness anchor. Both sides of every comparison pass through the same tonemap
@@ -973,7 +979,7 @@ Chapter~\ref{ch:analiza}.
   \item \textbf{Low sample counts with reconstruction.} Effects use one or two rays per pixel and
     depend on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
     image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
-  \item \textbf{Approximate soft shadows.} In the default path ray-traced shadows use one hard or two
+  \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
     soft rays per light, traced inline and applied directly with no denoiser, so the penumbra is a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
     converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility
