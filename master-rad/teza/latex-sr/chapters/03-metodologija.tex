@@ -60,7 +60,7 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 
 Brojevi računskih jedinica u tabeli ne mogu se direktno porediti. Stream procesor kompanije AMD i CUDA jezgro kompanije NVIDIA nisu ista jedinica posla, pa odnos 4096 prema 6144 ne znači da je jedna kartica 1{,}5 puta jača. Isto važi za broj RT akceleratora, jer dva proizvođača posao praćenja zraka različito dele između hardvera i programa (Odeljak~\ref{sec:accel-pregled}). Kartice su zato izabrane po onome što se može porediti. Obe su iz aktuelne generacije, a propusnost memorije im se razlikuje najviše 5\%. Odnos vremena istog prolaza na dve kartice kreće se od \perfRatioMin{} do \perfRatioMax{} (Odeljak~\ref{sec:cena}), što se ne može objasniti nijednim pojedinačnim brojem iz tabele.
 
-\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, zatvorenom atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:pt-ref}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
+\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, zatvorenom atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
 Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje, što ide u njihovu korist pri poređenju. Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Sva četiri efekta zajedno daju \qRtLiftPsnr{}~dB i 0{,}349 (Tabela~\ref{tab:quality}).
 
@@ -232,14 +232,7 @@ ocene kvaliteta i kretanja; broj zraka, rezolucija, filtar; slike & odbranjeno i
 \section{Referentna slika praćenjem putanja}
 \label{sec:pathtracer}
 
-Referentna slika je ona kojoj tehnike u realnom vremenu teže. Daje je program za praćenje putanja (eng. path tracing) ugrađen u mašinu za iscrtavanje (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). On za svaki piksel prati mnogo nasumičnih putanja svetlosti kroz scenu i uzima njihov prosek. Senke, ambijentalna okluzija, refleksije i odbijena svetlost nastaju u tom postupku same, pa jedna slika služi kao referenca za sve efekte (Slika~\ref{fig:pt-ref}).
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.64\textwidth]{figures/pt_ref.png}
-\caption[Referentna slika dobijena praćenjem putanja]{Scena Sponza iz osnovnog pogleda, iscrtana praćenjem putanja. Sa ovom vrstom slike porede se sve tehnike u realnom vremenu. Slika je posvetljena za štampu (gama 0{,}5); ocene se računaju na neposvetljenoj.}
-\label{fig:pt-ref}
-\end{figure}
+Referentna slika je ona kojoj tehnike u realnom vremenu teže. Daje je program za praćenje putanja (eng. path tracing) ugrađen u mašinu za iscrtavanje (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). On za svaki piksel prati mnogo nasumičnih putanja svetlosti kroz scenu i uzima njihov prosek. Senke, ambijentalna okluzija, refleksije i odbijena svetlost nastaju u tom postupku same, pa jedna slika služi kao referenca za sve efekte (Slika~\ref{fig:flip-compare}, gore desno).
 
 U svakoj tački putanje program neposredno uzorkuje izvore svetlosti (eng. next-event estimation, NEE), a za nebo kombinuje dva načina uzorkovanja (eng. multiple importance sampling, MIS). Model površine je isti kao pri senčenju u realnom vremenu. Putanja ima najviše 8 odbijanja, a posle trećeg se nasumično prekida tako da prosek ostaje tačan (ruski rulet). Sunce je mali disk iste ugaone veličine kao kod mekih senki u realnom vremenu (\texttt{render.shadow.sun\_angle\_deg}). Zato razlika na ivicama senki potiče od uzorkovanja i filtriranja, a ne od drugačijeg modela svetla.
 
