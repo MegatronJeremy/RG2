@@ -595,7 +595,7 @@ nepromenjena u okviru \v{s}uma merenja. Pipeline nizvodno upija taj posao: bafer
 upsample-uje iz polovine rezolucije, mno\v{z}i albedom povr\v{s}ine, dodaje direktnom osvetljenju koje mu dominira,
 pa prolazi kroz temporalno razre\v{s}avanje koje je samo jak niskopropusni filter u vremenu. Pri dva zraka po pikselu sa
 ve\'c aktivnom temporalnom akumulacijom, prostorni à-trous je skoro suvi\v{s}an za globalno
-osvetljenje i gori nego suvi\v{s}an za refleksije, Zbog toga se za prvo zadr\v{z}ava na tri iteracije,
+osvetljenje i gori nego suvi\v{s}an za refleksije. Zbog toga se za prvo zadr\v{z}ava na tri iteracije,
 a za drugo isklju\v{c}uje, umesto da se primeni uniformno. Rezultat tako\dj e govori u prilog tome da se
 bud\v{z}et rekonstrukcije prvo tro\v{s}i na temporalnoj, pa tek onda na prostornoj strani.
 
@@ -713,7 +713,7 @@ svih efekata dosti\v{z}e FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}, SSIM \qAllRtSsi
 referenci.
 
 \paragraph{Gde je dobitak i \v{s}ta ekspozicija ima s tim.} Scena je tamna, po\v{s}to je
-\exDarkShare\% piksela reference je ispod desetine pune luminanse, sa medijanom od
+\exDarkShare\% piksela reference ispod desetine pune luminanse, sa medijanom od
 \exMedianLuma{}. Razlog je to \v{s}to su sunce i \v{c}etiri baklje jedina uklju\v{c}ena svetla, a tri
 definisana reflektora kroz prozore Sponze su isklju\v{c}ena. To name\'ce prigovor da je dobitak dva renderovanja
 koja se sla\v{z}u oko tame. Referenca je path trace iste scene sa istom ekspozicijom, pa
