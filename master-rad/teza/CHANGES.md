@@ -239,3 +239,10 @@ Engleski i odbranjeni tekst nisu menjani. Brojevi nisu menjani.
 - Izostavljene slike: lestvica, galerija međurezultata, odnos AMD / NVIDIA po prolazu, grafik dva postupka za senke, šum sa 1 i 8 zraka, sirovo GI u dve rezolucije, sirov signal/rekonstrukcija/referenca, FLIP sa rasponom po gledištima, cena naspram dobitka, scena sa kretanjem.
 - Izostavljena tabela: kašnjenje i tFLIP po tački rute (ostaje zaključak o obrtanju i mirovanju).
 - Izostavljeno iz teksta: spisak glavnih nalaza na početku glave; ostatak razlike po prolazima kod senki; nestabilnost prolaza TemporalResolve; detalji ogleda sa jezgrom i korakom filtra (ostaje zaključak o rezoluciji); mera hrapavosti po broju zraka; procena stohastičkog postupka bez spekularnog lanca i uloga takta; ponovljivost mere hrapavosti i razlike sirovih slika po pikselu; poređenje cene filtra sa SVGF i NRD; rasipanje susednih prečki; medijane izolovane okluzije i raspon FLIP po gledištima; tFLIP po tačkama rute.
+
+## Glava 2: rasterizacija, SAH i Slika 2.3 (oba jezika)
+
+- Rasterizacija lako računa emitovanu svetlost i direktnu svetlost **bez senki**; ranije „emitovanu i direktnu”.
+- Heuristika površine: iz površine kutija potomaka i broja trouglova procenjuje očekivani broj testova i bira najjeftiniju podelu (Wald 2007, nova stavka literature); ranije „retko ulazi u obe kutije”.
+- Slika 2.3: naslovi kolona kažu ko vodi petlju obilaska; ranije je „upit zraka” stajao samo uz AMD, a koriste ga obe kartice.
+- Samo srpsko izdanje: kod Voorhuisa navedeno šta je urađeno za refleksije (preslikavanje i filtriranje geometrije iz odraza, prema sažetku rada).
