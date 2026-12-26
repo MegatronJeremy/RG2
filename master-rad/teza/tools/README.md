@@ -42,6 +42,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
 | `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni, isečeni ili invertovani renderi iz `latex/figures/`) |
 | `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (ista slika, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
+| `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i vektori kretanja razdvojeni po osama, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
