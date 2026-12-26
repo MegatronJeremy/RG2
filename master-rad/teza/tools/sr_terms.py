@@ -58,9 +58,9 @@ SR = {
     "Total GPU (ms)": r"GPU ukupno (ms)",
     "pass": r"prolaz",
     # opacity micromap figure (plain text: matplotlib, not TeX)
-    "opaque: hardware": "neprozirno: hardver",
-    "transparent: hardware": "prozirno: hardver",
-    "unknown: any-hit test": "nepoznato: any-hit test",
+    "opaque: hardware": "neprozirno",
+    "transparent: hardware": "prozirno",
+    "unknown: any-hit test": "nepoznato: alfa test",
     # shader occupancy
     "Shader": "Program",
     "waves/SIMD": r"talasa/SIMD",
