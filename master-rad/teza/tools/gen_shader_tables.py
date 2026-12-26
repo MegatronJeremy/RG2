@@ -20,6 +20,8 @@ import json
 import sys
 from pathlib import Path
 
+from sr_terms import tr
+
 THESIS = Path(__file__).resolve().parents[1]
 ENGINE = THESIS.parent / "Snowstorm-Engine"
 DATA = THESIS / "latex" / "data"
@@ -112,14 +114,18 @@ def main():
     if missing:
         sys.exit("FAIL: no baseline entry for " + ", ".join(missing))
 
-    body = "\n".join(rows)
-    table = (
-        "\\begin{tabular}{lrrrr}\n\\toprule\n"
-        "& \\multicolumn{2}{c}{RX 9070 XT (RDNA4)} & \\multicolumn{2}{c}{RTX 5070 (Blackwell)} \\\\\n"
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n"
-        "Shader & VGPR & waves/SIMD & registers & warps/SM \\\\\n\\midrule\n"
-        + body + "\n\\bottomrule\n\\end{tabular}\n"
-    )
+    def table(lang):
+        t = lambda text: tr(lang, text)
+        body = "\n".join(rows)
+        for suffix in ("no inline shadows", "inline shadows"):
+            body = body.replace(f"({suffix})", f"({t(suffix)})")
+        return (
+            "\\begin{tabular}{lrrrr}\n\\toprule\n"
+            "& \\multicolumn{2}{c}{RX 9070 XT (RDNA4)} & \\multicolumn{2}{c}{RTX 5070 (Blackwell)} \\\\\n"
+            "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n"
+            f"{t('Shader')} & VGPR & {t('waves/SIMD')} & {t('registers')} & {t('warps/SM')} \\\\\n\\midrule\n"
+            + body + "\n\\bottomrule\n\\end{tabular}\n"
+        )
 
     # The occupancy curve itself: waves against VGPR count, sampled across the whole range, so the
     # step structure is visible rather than asserted. The cliff the thesis cares about is that 127
@@ -153,13 +159,15 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     outputs = {
         "rga-macros.tex": macros,
-        "shader-occupancy.tex": table,
+        "shader-occupancy.tex": table("en"),
+        "../../latex-sr/data/shader-occupancy.tex": table("sr"),
         "occupancy-curve.dat": curve_txt,
         "occupancy-marks.dat": marks_txt,
     }
     stale = []
     for name, text in outputs.items():
         p = DATA / name
+        p.parent.mkdir(parents=True, exist_ok=True)
         if (p.read_text(encoding="utf-8") if p.exists() else None) != text:
             stale.append(name)
             if not args.check:

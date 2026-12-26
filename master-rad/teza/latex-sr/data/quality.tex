@@ -1,0 +1,16 @@
+\begin{tabular}{lrrr}
+\toprule
+Tehnika & FLIP $\downarrow$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ \\
+\midrule
+raster (bez efekata) & 0.435 & 15.14 & 0.382 \\
+SSAO                 & 0.417 & 15.59 & 0.398 \\
+RT AO                & 0.415 & 15.68 & 0.400 \\
+SSR                  & 0.430 & 15.27 & 0.394 \\
+RT refleksije        & 0.423 & 15.39 & 0.403 \\
+RT senke (inline)    & 0.411 & 15.80 & 0.405 \\
+RT senke (stohasti\v{c}ke) & 0.413 & 15.77 & 0.401 \\
+SSGI                 & 0.337 & 17.65 & 0.460 \\
+RT GI                & 0.139 & 25.36 & 0.721 \\
+sve RT (all-RT)      & \textbf{0.086} & \textbf{30.83} & \textbf{0.871} \\
+\bottomrule
+\end{tabular}

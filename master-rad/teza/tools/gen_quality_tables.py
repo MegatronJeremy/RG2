@@ -19,6 +19,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from sr_terms import tr, with_serbian
+
 HERE = Path(__file__).resolve().parent
 THESIS = HERE.parent
 ENGINE = THESIS.parent / "Snowstorm-Engine"
@@ -78,10 +80,8 @@ def high_freq(name):
     return float(np.abs(g[1:, :] - g[:-1, :]).mean())
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true")
-    args = ap.parse_args()
+def build(lang):
+    t = lambda text: tr(lang, text)
 
     if not RESULTS.exists():
         sys.exit(f"FAIL: {RESULTS.name} not found; run raycount_denoise_sweep.py first")
@@ -91,7 +91,7 @@ def main():
     out = {
         "raycount.tex": tabular(
             "@{}rrrrr@{}",
-            r"Rays/pixel & PSNR (dB) & SSIM & FLIP & GPU total (ms)",
+            rf"{t('Rays/pixel')} & PSNR (dB) & SSIM & FLIP & {t('GPU total (ms)')}",
             [rf"{r['spp']} & {r['psnr']:.2f} & {r['ssim']:.4f} & {r['flip']:.4f} & {r['gpu_total_ms']:.2f} \\"
              for r in rc]),
     }
@@ -111,9 +111,9 @@ def main():
         f, p, s = means[slug]
         cell = (rf"\textbf{{{f:.3f}}} & \textbf{{{p:.2f}}} & \textbf{{{s:.3f}}}"
                 if slug == "all-rt" else rf"{f:.3f} & {p:.2f} & {s:.3f}")
-        rows.append(rf"{label:<20} & {cell} \\")
+        rows.append(rf"{t(label):<20} & {cell} \\")
     out["quality.tex"] = tabular(
-        "lrrr", r"Technique & FLIP $\downarrow$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$", rows)
+        "lrrr", rf"{t('Technique')} & FLIP $\downarrow$ & PSNR (dB) $\uparrow$ & SSIM $\uparrow$", rows)
 
     for slug, name in (("raster", "Raster"), ("rtgi", "RtGi"), ("all-rt", "AllRt")):
         f, p, s = means[slug]
@@ -141,25 +141,25 @@ def main():
         mot[m["technique"]] = m
     if not mot:
         sys.exit(f"FAIL: no committed motion baselines in {MOTION}")
-    order = sorted(mot, key=lambda t: mot[t]["flip"])
+    order = sorted(mot, key=lambda k: mot[k]["flip"])
     out["motion.tex"] = tabular(
         "lrrrr",
-        r"Technique & FLIP $\downarrow$ & tFLIP $\downarrow$ & lag $\downarrow$ & JOD $\uparrow$",
-        [rf"{MOTION_LABELS.get(t, t):<32} & {mot[t]['flip']:.3f} & {mot[t]['tflip']:.4f} & "
-         rf"{mot[t]['motionPenalty']:.3f} & {mot[t]['cvvdpJod']:.2f} \\" for t in order])
+        rf"{t('Technique')} & FLIP $\downarrow$ & tFLIP $\downarrow$ & {t('lag')} $\downarrow$ & JOD $\uparrow$",
+        [rf"{t(MOTION_LABELS.get(k, k)):<32} & {mot[k]['flip']:.3f} & {mot[k]['tflip']:.4f} & "
+         rf"{mot[k]['motionPenalty']:.3f} & {mot[k]['cvvdpJod']:.2f} \\" for k in order])
 
     # Per-probe lag for the two endpoints of the ranking, which is where the probe ordering argument lives:
     # the costliest motion is the direction reversal, and it is not the fastest or the most angular.
-    def probe_row(t, key):
-        pp = {p["probe"]: p for p in mot[t]["perPair"]}
+    def probe_row(tech, key):
+        pp = {p["probe"]: p for p in mot[tech]["perPair"]}
         return " & ".join(f"{pp[p][key]:.4f}" if key == "tflip" else f"{pp[p][key]:.3f}"
                           for p, _lab in PROBES)
     out["motion-probes.tex"] = tabular(
         "llrrrr",
-        "Technique & metric & " + " & ".join(lab for _p, lab in PROBES),
-        [rf"{MOTION_LABELS[t]} & tFLIP & {probe_row(t, 'tflip')} \\" + "\n"
-         + rf"{MOTION_LABELS[t]} & lag & {probe_row(t, 'motionPenalty')} \\"
-         for t in ("raster", "all-rt")])
+        t("Technique") + " & " + t("metric") + " & " + " & ".join(t(lab) for _p, lab in PROBES),
+        [rf"{t(MOTION_LABELS[k])} & tFLIP & {probe_row(k, 'tflip')} \\" + "\n"
+         + rf"{t(MOTION_LABELS[k])} & {t('lag')} & {probe_row(k, 'motionPenalty')} \\"
+         for k in ("raster", "all-rt")])
 
     # rtshadow and megalights carry the two shadow producers' temporal scores, which Section 3.4 needs
     # to say that the experimental path is off by default DESPITE measuring better here.
@@ -201,12 +201,12 @@ def main():
     dtot = full["gpu_total_ms"] - half["gpu_total_ms"]
     out["halfres.tex"] = tabular(
         "lrrr",
-        r" & half (0.5) & full (1.0) & difference",
-        [rf"Total GPU (ms) & {half['gpu_total_ms']:.2f} & {full['gpu_total_ms']:.2f} & "
+        rf" & {t('half')} (0.5) & {t('full')} (1.0) & {t('difference')}",
+        [rf"{t('Total GPU (ms)')} & {half['gpu_total_ms']:.2f} & {full['gpu_total_ms']:.2f} & "
          rf"$+{100 * dtot / half['gpu_total_ms']:.0f}\%$ \\",
-         rf"\texttt{{GI}} pass (ms) & {half['passes']['GI']:.2f} & {full['passes']['GI']:.2f} & "
+         rf"\texttt{{GI}} {t('pass')} (ms) & {half['passes']['GI']:.2f} & {full['passes']['GI']:.2f} & "
          rf"{ratio(half['passes']['GI'], full['passes']['GI'])} \\",
-         rf"\texttt{{AO}} pass (ms) & {half['passes']['AO']:.2f} & {full['passes']['AO']:.2f} & "
+         rf"\texttt{{AO}} {t('pass')} (ms) & {half['passes']['AO']:.2f} & {full['passes']['AO']:.2f} & "
          rf"{ratio(half['passes']['AO'], full['passes']['AO'])} \\",
          r"\midrule",
          rf"PSNR (dB) & {half['psnr']:.2f} & {full['psnr']:.2f} & ${full['psnr'] - half['psnr']:+.2f}$ \\",
@@ -221,9 +221,9 @@ def main():
     de = d["denoise_eval"]
     off, on = de["quality_off"], de["quality_on"]
     out["denoise-eval.tex"] = tabular(
-        "@{}lrrr@{}", r"Denoiser & PSNR (dB) & SSIM & FLIP",
-        [rf"off & {off['psnr']:.2f} & {off['ssim']:.4f} & {off['flip']:.4f} \\",
-         rf"on & {on['psnr']:.2f} & {on['ssim']:.4f} & {on['flip']:.4f} \\"])
+        "@{}lrrr@{}", rf"{t('Denoiser')} & PSNR (dB) & SSIM & FLIP",
+        [rf"{t('off')} & {off['psnr']:.2f} & {off['ssim']:.4f} & {off['flip']:.4f} \\",
+         rf"{t('on')} & {on['psnr']:.2f} & {on['ssim']:.4f} & {on['flip']:.4f} \\"])
 
     knee = rc[-1]["gpu_total_ms"] / rc[0]["gpu_total_ms"] - 1.0
     macros = [
@@ -247,11 +247,20 @@ def main():
         rf"\newcommand{{\hfConeGlossy}}{{{high_freq('cone_glossy.png'):.1f}}}",
     ]
     out["quality-macros.tex"] = "\n".join(macros + qmacros) + "\n"
+    return out
 
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+
+    out = with_serbian(build)
     DATA.mkdir(parents=True, exist_ok=True)
     stale = []
     for name, text in out.items():
         p = DATA / name
+        p.parent.mkdir(parents=True, exist_ok=True)
         if (p.read_text(encoding="utf-8") if p.exists() else None) != text:
             stale.append(name)
             if not args.check:

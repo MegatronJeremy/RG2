@@ -242,7 +242,7 @@ all four effects.
   \draw[->] (rec) -- (idx);
   \draw[->] (rec) -- (vtx);
   \draw[->] (idx) -- (vtx);
-  \draw[->] (rec.east) to[out=-30, in=30] (tex.north east);
+  \draw[->] (rec.south east) -- (tex.west);
   \draw[->] (tex) -- (out);
   \draw[->] (vtx) -- (out);
 \end{tikzpicture}

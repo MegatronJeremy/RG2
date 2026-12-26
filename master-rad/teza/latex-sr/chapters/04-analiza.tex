@@ -235,11 +235,11 @@ rastu monotono, iako AMD po\v{c}inje vi\v{s}e i br\v{z}e raste, pa se razlika po
   ytick=data, yticklabels from table={data/passcost-vendor.dat}{pass},
   yticklabel style={font=\footnotesize}, tick label style={font=\small},
   label style={font=\small}, grid=major, grid style={black!12},
-  nodes near coords, nodes near coords style={font=\tiny, /pgf/number format/fixed,
+  nodes near coords, nodes near coords style={font=\scriptsize, fill=white, inner sep=1pt, /pgf/number format/fixed,
     /pgf/number format/precision=2}]
+\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
 \addplot[fill=black!18, draw=black!55] table[col sep=tab, x=ratio, y expr=\coordindex]
   {data/passcost-vendor.dat};
-\draw[dashed, black!60] (axis cs:1,-1) -- (axis cs:1,18);
 \end{axis}
 \end{tikzpicture}
 \caption[Odnos cene po prolazu izme\dj{}u proizvo\dj a\v{c}a]{Cena svakog prolaza na AMD podeljena cenom istog prolaza
@@ -648,7 +648,7 @@ atrijum, pod, galerija; RX 9070 XT). Ni\v{z}i FLIP i vi\v{s}i PSNR/SSIM su bolji
 \begin{axis}[width=0.88\textwidth, height=6.2cm,
   ylabel={FLIP $\downarrow$}, ymin=0, ymax=0.58,
   xtick={0,...,9},
-  xticklabels={raster,SSAO,RT AO,SSR,RT refl.,RT shad.,RT shad. stoch.,SSGI,RT GI,all-RT},
+  xticklabels={raster,SSAO,RT AO,SSR,RT refl.,RT sen.,RT sen. stoh.,SSGI,RT GI,all-RT},
   xticklabel style={font=\small, rotate=25, anchor=north east},
   tick label style={font=\small}, label style={font=\small},
   grid=major, grid style={black!12}, enlarge x limits=0.08]
@@ -727,7 +727,7 @@ osvetljenje, a ne pokazuje je za okluziju.
 \begin{axis}[width=0.82\textwidth, height=6.4cm,
   xlabel={cena pra\'cenja zraka, kao umno\v{z}ak screen-space metode},
   ylabel={FLIP dobijen preko nje}, ymode=log,
-  ymin=0.0018, ymax=0.42, xmin=1.35, xmax=3.7,
+  ymin=0.0018, ymax=0.55, xmin=1.35, xmax=3.7,
   ytick={0.002,0.005,0.01,0.02,0.05,0.1,0.2},
   yticklabels={0.002,0.005,0.01,0.02,0.05,0.10,0.20},
   grid=major, grid style={black!12},
@@ -740,7 +740,7 @@ osvetljenje, a ne pokazuje je za okluziju.
 \addplot[black!55, line width=1.1pt] table[col sep=tab, x=mult, y=flipGain] {data/tradeoff-seg.dat};
 \addplot[only marks, mark=*, mark size=2.2pt, black] table[col sep=tab, x=mult, y=flipGain] {data/tradeoff-seg.dat};
 \addplot[only marks, mark=none, font=\small, nodes near coords, point meta=explicit symbolic,
-  every node near coord/.style={anchor=south, yshift=4pt}]
+  every node near coord/.style={anchor=south, yshift=4pt, fill=white, inner sep=1pt}]
   table[col sep=tab, x=mid, y=flipGain, meta=effect] {data/tradeoff.dat};
 \end{axis}
 \end{tikzpicture}
