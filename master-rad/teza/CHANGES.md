@@ -198,3 +198,10 @@ Englesko izdanje menjano je samo u redu listinga.
 
 - Uklonjeno 1,1%: poruka engine commit-a 44a85e2d kaže "of frame", a opis CVar-a `render.async_compute` iz istog commit-a "of raster work"; sama analiza nije sačuvana. Umesto toga: 91% proračuna i 1,46 ms rasterizacije (engine 9a336660).
 - 0,2% od novog redosleda izmereno je na RX 9070 XT (RG2 3c36f32), a +0,675 ms asinhronog reda na RX 9060 XT (engine 44a85e2d); obe kartice su sada imenovane.
+
+## Sažetak, uvod i spisak skraćenica posle prvog čitanja (samo srpsko izdanje)
+
+- Poređenje senki navodi šta se poredi: 5 svetala, po 2 zraka ka svakom (10 po pikselu) naspram 4. Obe kartice sada u ms (1,737 / 2,292 i 3,340 / 1,526), ranije jedna u ms, druga kao odnos.
+- Sažetak navodi i cenu i dobit filtriranja šuma i pune rezolucije (6,7% i 54%, iz glave 5).
+- Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
+- Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
