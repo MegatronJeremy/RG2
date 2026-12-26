@@ -241,9 +241,37 @@ bez praga ponovljivosti. Šta prostorni filter doprinosi pri kretanju nije meren
 
 Koliko praćenje zraka popravlja sliku u odnosu na zamene u prostoru ekrana za ambijentalnu okluziju (SSAO),
 refleksije (SSR) i globalno osvetljenje (SSGI) (Odeljak~\ref{sec:efekti})? Sve ocene se računaju prema slici
-dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slika~\ref{fig:rt-vs-ss}). Sami rezultati okluzije i
+dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slika~\ref{fig:flip-compare}). Sami rezultati okluzije i
 refleksija prikazani su u Prilogu~\ref{sec:cross-vendor-quality} (Slike~\ref{fig:ssvsrt-ao}
 i~\ref{fig:ssvsrt-refl}).
+
+\begin{figure}[tbp]
+\centering
+\newcommand{\cmpCell}[2]{\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/flip_cmp_#1.png}\\{\small #2}\end{minipage}}
+\cmpCell{raster}{bez praćenja zraka}\hfill
+\cmpCell{all_rt}{sva četiri efekta}\hfill
+\cmpCell{ref}{referenca}\\[1ex]
+\cmpCell{err_raster}{greška, FLIP \cmpFlipRaster}\hfill
+\cmpCell{err_all_rt}{greška, FLIP \cmpFlipAll}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering\small
+\vspace{-9ex}
+\begin{tikzpicture}
+\shade[left color=white, right color=black] (0,0) rectangle (3.6,0.35);
+\draw (0,0) rectangle (3.6,0.35);
+\node[below] at (0,0) {0};
+\node[below] at (3.6,0) {1};
+\end{tikzpicture}\\
+FLIP po pikselu:\\tamnije je veća greška
+\end{minipage}
+\caption[Slike bez praćenja zraka i sa njim prema referenci]{Scena Sponza iz gledišta atrijuma. Gore su slika
+bez efekata sa praćenjem zraka, slika sa sva četiri efekta i referenca dobijena praćenjem putanja. Dole su
+mape greške FLIP prve dve slike prema referenci: belo znači da nema razlike, a što je piksel tamniji, greška
+je veća. Gornje tri slike su posvetljene radi štampe (gama 0{,}5), a greška je računata pre posvetljenja. Ovo
+je jedno gledište i posebno snimanje za slike, pa se vrednosti razlikuju od onih u
+Tabeli~\ref{tab:quality}, koja je prosek tri gledišta.}
+\label{fig:flip-compare}
+\end{figure}
 
 \begin{table}[tbp]
 \caption[Kvalitet svakog postupka naspram reference]{Kvalitet svakog postupka prema referenci dobijenoj
@@ -254,21 +282,11 @@ su bolji.}
 \input{data/quality.tex}
 \end{table}
 
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
-\caption[Sve zamene u prostoru ekrana naspram praćenja zraka]{Ista scena i kamera u dve potpune
-konfiguracije. Levo su zamene u prostoru ekrana (mapa senki, SSAO, SSR i SSGI), a desno praćenje zraka
-(senke, ambijentalna okluzija, refleksije i globalno osvetljenje). Senke nemaju pravu zamenu u prostoru
-ekrana, pa se levo koristi mapa senki. Leva slika je svetlija, jer ne može da oduzme svetlost koja dolazi
-od geometrije izvan slike. Obe slike su posvetljene radi štampe (gama 0{,}4).}
-\label{fig:rt-vs-ss}
-\end{figure}
-
 \paragraph{Rezultat.} Sliku najviše popravlja globalno osvetljenje sa praćenjem zraka. Samo ono podiže PSNR sa
 \qRasterPsnr{}~dB (samo rasterizacija) na \qRtGiPsnr{}~dB i smanjuje FLIP za više od dve trećine. Sva četiri
 efekta zajedno daju FLIP \qAllRtFlip{}, PSNR \qAllRtPsnr{}~dB i SSIM \qAllRtSsim{}, daleko najbliže referenci.
+Slika~\ref{fig:flip-compare} pokazuje gde se to vidi: bez praćenja zraka greška pokriva ceo kadar, a sa sva
+četiri efekta najviše ostaje na ornamentima zavesa i ivicama geometrije.
 SSGI je sa FLIP \qSsgiFlip{} između: daleko bolji od postupaka za okluziju i refleksije (od 0{,}415 do
 0{,}430), a daleko od globalnog osvetljenja sa praćenjem zraka (\qRtGiFlip{}), jer odbijenu svetlost uzima samo
 od geometrije na slici.

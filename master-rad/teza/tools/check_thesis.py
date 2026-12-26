@@ -29,7 +29,8 @@ CHAPTERS = LATEX / "chapters"
 # Serbian is the main edition and may differ from latex/ in structure and text, so every text check
 # runs on each edition by itself.
 EDITIONS = ("latex", "latex-sr")
-GENERATORS = ["gen_perf_tables", "gen_quality_tables", "gen_shader_tables", "gen_perf_plots"]
+GENERATORS = ["gen_perf_tables", "gen_quality_tables", "gen_shader_tables", "gen_perf_plots",
+              "gen_flip_compare"]
 
 results: list[tuple[str, bool, str]] = []
 

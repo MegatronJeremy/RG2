@@ -46,7 +46,7 @@ to the identical-code-path claim is opacity micromap support.
 
 \begin{table}[tbp]
 \caption[GPUs in the cross-vendor comparison]{GPUs in the cross-vendor comparison, per the vendors' official specifications
-(AMD, NVIDIA) and the driver versions on the test machine.}
+\cite{amd_rx9070xt, nvidia_rtx5070} and the driver versions on the test machine.}
 \label{tab:gpus}
 \centering
 \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
@@ -55,7 +55,7 @@ to the identical-code-path claim is opacity micromap support.
 \midrule
 Architecture           & RDNA4 (Navi 48) & Blackwell (GB205) \\
 Compute units / SMs    & 64 CU, 4096 stream processors & 48 SM, 6144 CUDA cores \\
-RT accelerators        & 64 (3rd generation) & 48 \\
+RT accelerators        & 64 (3rd generation) & 48 (4th generation) \\
 Clock (boost)          & 2970 MHz & 2512 MHz \\
 Memory / bandwidth     & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
 TDP (TBP / TGP)        & 304 W & 250 W \\
@@ -173,7 +173,7 @@ Measure & What it compares & Better & Floor \\
 \midrule
 FLIP  & the frame against the path-traced reference, weighted by what an observer notices & lower & 0.0024 \\
 PSNR  & the same, as log mean-squared error, which favours a blurrier image & higher & 0.06 dB \\
-SSIM  & the same, as local luminance, contrast and structure & higher & 0.0022 \\
+SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \\
 \addlinespace[3pt]
 tFLIP & how much a technique changes between adjacent frames, in excess of how much the reference changes over the same interval & lower & -- \\
 lag   & a moving frame against this renderer's own converged still at the same pose & lower & -- \\
@@ -184,10 +184,12 @@ JOD   & ColorVideoVDP, the one measure here that models temporal contrast sensit
 
 Several results below turn on a difference being too small to read, so those floors need to come from
 somewhere. Recapturing the whole matrix after a denoiser change supplies them without a dedicated
-experiment: five techniques (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao},
-\texttt{rtrefl}) do not run the filter that changed, so whatever their scores moved by is
-repeatability rather than effect. The three that do run it moved up to 0.0096 FLIP, four times the
-floor, which is the separation the method needs to be worth anything. It is one recapture rather than
+experiment: five techniques (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtrefl},
+\texttt{rtshadow}) do not run the filter that changed, so whatever their scores moved by is
+repeatability rather than effect. Of those that do run it, SSGI moved up to 0.0096 FLIP, four times
+the floor, which is the separation the method needs to be worth anything. RT GI moved up to 0.0039
+and stochastic shadows up to 0.0010 FLIP and 0.0057 SSIM, while RT AO stayed below the floors and
+all-RT moved up to 0.0007 FLIP. It is one recapture rather than
 a repeated-measures study, so read the figures in Table~\ref{tab:metrics} as the right order of
 magnitude and not as confidence intervals.
 
