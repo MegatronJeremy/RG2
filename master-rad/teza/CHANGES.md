@@ -55,6 +55,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - 3.7, `tab:tooling`: zaštitnih alata sa baseline-om 4 → 5 (`shader-stats` sada jeste); novi `speed-tune` i `pt-convergence`; dopunjeni opisi; LPIPS i HDR-FLIP se ne gejtuju.
 - 3.8: path tracer radi NEE ka suncu, tačkastim i spot svetlima i, uz MIS, ka nebu (ranije samo sunce). Uzorkovanje je beli šum, opciono Owen-scrambled Sobol (`render.pathtrace.sampler`).
 - Jasnoća: 3.1, 3.2 do 3.4, 3.5 (SVGF više nije „standardni” filter), 3.6, 3.9.
+- Ispravljen broj zraka (3.9): stohastičke senke prate četiri zraka po pikselu, ne jedan („jedno svetlo po pikselu”), a senke ukupno do deset.
 
 ## 4 Analiza
 
@@ -136,6 +137,8 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - **Ograničenje zauzetošću:** `DefaultLit.frag` je jedini takav na 9070 XT; na RTX 5070 su svi šejderi iz tabele ispod 48 warp-ova (ranije: isti jedini šejder na obe kartice).
 - Kuvanih šejdera 47 → 48; donja granica VGPR u ravnom delu 59 → 58 (baseline zauzetosti).
+- Ispravljene netačne tvrdnje o broju zraka (4.2 i 4.3): AO ne prati najviše zraka po pikselu nego pola zraka po pikselu slike (senke do deset); stohastički postupak prati četiri zraka, ne jedan.
+- Diskusija o dva postupka za senke prepisana prema vremenima po prolazima, kao u srpskom izdanju. Odnosi 1.02 / 0.47 / 1.20 / 0.65 opisani su kao količnik treće i prve iteracije.
 
 ## 5 Zaključak
 

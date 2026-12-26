@@ -992,14 +992,16 @@ Chapter~\ref{ch:analiza}.
     while multi-bounce and glossy indirect are out of scope.
   \item \textbf{Half-resolution GI and AO.} GI and AO are traced at half resolution and bilaterally
     upsampled. Reflections are traced at full resolution.
-  \item \textbf{Low sample counts with reconstruction.} Effects use one or two rays per pixel and
-    depend on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
+  \item \textbf{Low sample counts with reconstruction.} Ambient occlusion, reflections and GI use one or two
+    rays per pixel of their own resolution and shadows up to ten (four in the stochastic path). All depend
+    on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
     image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
   \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
     soft rays per light, traced inline and applied directly with no denoiser. The penumbra is therefore a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
     converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility
-    through the shared denoiser, at the cost of resolving only one light per pixel per frame.
+    through the shared denoiser, at the cost of sampling the lights at random: each of its four rays per
+    pixel goes to one importance-sampled light.
   \item \textbf{Inline ray queries only.} No ray-tracing pipeline, shader binding table, or
     recursion. All hit lighting is a single bounce evaluated in \texttt{ShadeSurfaceHit}.
   \item \textbf{Single-sample local-light NEE, GI only.} A GI secondary hit adds at most one of the
