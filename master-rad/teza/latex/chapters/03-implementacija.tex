@@ -324,7 +324,7 @@ surface normal and toward the light (\texttt{positionWS + Ng*0.02 + L*0.01}) to 
 self-intersection (Listing~\ref{lst:shadow}). The offset uses the shading normal the forward pass
 already resolved, which is what the call site passes despite the parameter's name.
 
-The alternative the engine keeps is the raster shadow map, also the default and the fallback on a
+The alternative the engine keeps is the raster shadow map, also the default and the only option on a
 device without ray tracing (Figure~\ref{fig:shadow-vs-map}). The sun keeps a dedicated map, and
 \texttt{render.shadow.directionals} (default 1) lets up to three further directionals share an
 atlas of scene-fit tiles, each costing one more scene depth pass, while the ray-traced path ignores
