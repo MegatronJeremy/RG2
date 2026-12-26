@@ -280,3 +280,17 @@ Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.
 - Glava 3: spisak mera spojen sa tabelom mera; iz pragova ponovljivosti izostavljeno od koje konfiguracije potiče koji prag; pojednostavljenja sažeta.
 - Ograničenja zaključaka su na jednom mestu, u 6.2: uklonjen drugi spisak iz 3.8, „Pretnje valjanosti” iz 5.8 i ponovljene rečenice iz 5.1 i 5.6.
 - Spisak skraćenica: samo skraćenice koje tekst koristi, po jedan red. Izostavljeni pojmovi (à-trous, bindless, blue noise, disokluzija, G-bafer, kašnjenje, penumbra, radijansa, reprojekcija, visokofrekventna energija, Vulkan, wave, zauzetost) i nekorišćene LDS, RIS, spp; dodate CU, SM, PCF, SAH.
+
+## Englesko izdanje: netačne tvrdnje u glavi analize (`latex/04-analiza.tex`)
+
+Ispravke prema srpskom izdanju. Brojevi nisu menjani.
+
+- Filtar na refleksijama: samo je promena SSIM veća od praga; ranije „sve tri mere” i „štetan”.
+- tFLIP: uklonjeno da je redosled predvideo proksi treperenja i da potvrđuje prostorni filtar.
+- Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji.
+- Rast prolaza `Forward` obuhvata praćenje zraka i uticaj manje zauzetosti; udeli nisu mereni.
+- Slika SSAO naspram RT AO: oba nalaze okluziju na spojevima i u lišću, RT izrazitije u lišću i naborima; uklonjeni svodovi.
+- Uklonjeno „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora).
+- Petlja koja ostaje nerazmotana je po redovima mreže 5x5, ne spoljna petlja à-trous iteracija.
+- Uz isplativ jedan zrak navedeno da mašina podrazumevano prati dva.
+
