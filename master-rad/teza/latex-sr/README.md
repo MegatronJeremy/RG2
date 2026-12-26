@@ -3,6 +3,7 @@
 Dodatno izdanje uz englesku tezu u `../latex/` (izvor istine za sadržaj). Plan i pravila: `TRANSLATION-PLAN.md` u zajedničkom radnom prostoru tima; termini: `../glossary.md`.
 
 - Deli sa `../latex/`: `etf.cls`, `LogoETF.png`, `figures/`, `data/` (makroi brojeva i tabele), `chapters/99-literatura.tex`. Brojevi se ne kucaju u tekstu, uvek makro.
+- `data/` ovde drži samo generisane fajlove koji sadrže reči (zaglavlja, nazivi redova, oznake na grafiku). Zbog `TEXINPUTS=.:../latex:` imaju prednost nad istoimenim u `../latex/data/`. Ne menjaju se ručno: `tools/gen_*.py` ih piše zajedno sa engleskim, a termini su u `tools/sr_terms.py`.
 - Prevedena poglavlja imaju ista imena fajlova, iste `\label` i `\cite` kao engleska. Sada: `chapters/00-skracenice.tex`, `chapters/01-uvod.tex`, `chapters/02-pregled.tex`, `chapters/03-implementacija.tex`, `chapters/04-analiza.tex`, `chapters/05-zakljucak.tex`.
 
 ## Build
@@ -25,6 +26,5 @@ Provereno: sva četiri `--sr` alata i parity čisti (0 problema); `pdflatex` 2x 
 ## Poznata ograničenja
 
 - Reči iz generisanih makroa (`\perfTopEffect*`, `\perfUnresolved*`) prevodi `main.tex` (`\srTrOne`, `\srTrPair`); engleski oblik ostaje u `\perf...En`. Nov naziv efekta u generatoru traži red u `\srTrOne`.
-- Decimalni znak u generisanim brojevima je tačka; zarez bi zahtevao `--lang sr` u `tools/gen_*.py`.
-- Zaglavlja i nazivi redova u generisanim tabelama (`data/*.tex`) su na engleskom; prevod zahteva `--lang sr` u `tools/gen_*.py`.
+- Decimalni znak u generisanim brojevima je tačka; zarez bi zahtevao izmenu `tools/gen_*.py`.
 - Prevod nije pregledao Vuk; kalkovi se ne mogu proveriti alatom.

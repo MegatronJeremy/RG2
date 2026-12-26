@@ -44,7 +44,11 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
 | `gen_shader_tables.py` | ne | `data/shader-occupancy.tex`, `data/rga-macros.tex` i `data/occupancy-{curve,marks}.dat` iz RGA baseline-a |
 
-Svaki generator ima `--check`, koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
+Generatori tabela i `gen_perf_plots.py` uz `latex/data/` pisu i `latex-sr/data/`: iste brojeve sa
+srpskim zaglavljima i nazivima redova (`sr_terms.py`; termin bez prevoda je greska). Tamo idu samo
+fajlovi koji se od engleskih razlikuju.
+
+Svaki generator ima `--check` (pokriva oba izdanja), koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
 odnosu na baseline. To je kapija: ako `--check` prijavi STALE, brojevi u tezi vise ne odgovaraju
 merenjima.
 

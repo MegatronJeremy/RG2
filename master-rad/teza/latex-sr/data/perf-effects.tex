@@ -1,0 +1,17 @@
+\begin{tabular}{llrr}
+\toprule
+Konfiguracija & Efekat & ms (9070 XT) & ms (5070) \\
+\midrule
+\texttt{rt-off}   & bazna linija (ukupno) & 2.375 & 1.319 \\
+\texttt{+shadows} & senke & 2.292 & 1.526 \\
+\texttt{+ao} & ambijentalna okluzija & 0.859 & 0.775 \\
+\texttt{+refl} & refleksije & 1.749 & 1.121 \\
+\texttt{+gi} & globalno osvetljenje (RT) & 1.717 & 1.413 \\
+\midrule
+ & \textbf{ceo frejm za \texttt{+gi}} & \textbf{8.991} & \textbf{6.155} \\
+\midrule
+\texttt{ssao} & ambijentalna okluzija (SSAO) & 0.505 & 0.336 \\
+\texttt{ssr} & refleksije (SSR) & 0.513 & 0.462 \\
+\texttt{ssgi} & globalno osvetljenje (SSGI) & 0.763 & 0.920 \\
+\bottomrule
+\end{tabular}

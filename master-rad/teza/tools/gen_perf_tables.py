@@ -18,6 +18,8 @@ import json
 import sys
 from pathlib import Path
 
+from sr_terms import tr, with_serbian
+
 THESIS = Path(__file__).resolve().parents[1]
 ENGINE = THESIS.parent / "Snowstorm-Engine"
 BASE = ENGINE / "Scripts" / "perf-baseline"
@@ -94,7 +96,8 @@ def pass_ms(passes, key):
     return sum(v["avgMs"] for k, v in passes.items() if k.startswith(key))
 
 
-def build():
+def build(lang):
+    t = lambda text: tr(lang, text)
     out = {}
     totals, rtoff, res, spreads = {}, {}, {}, {}
     for slug, col in ADAPTERS:
@@ -116,16 +119,16 @@ def build():
     out["perf-cost.dat"] = "\n".join(lines) + "\n"
 
     # 2. per-effect table rows
-    rows = [rf"\texttt{{rt-off}}   & baseline (total) & {rtoff['9070']:.3f} & {rtoff['5070']:.3f} \\"]
+    rows = [rf"\texttt{{rt-off}}   & {t('baseline (total)')} & {rtoff['9070']:.3f} & {rtoff['5070']:.3f} \\"]
     for cfg, _, label in LADDER:
         tag = "+shadows" if cfg == "shadows" else cfg
-        rows.append(rf"\texttt{{{tag}}} & {label} & {delta('9070', cfg):.3f} & {delta('5070', cfg):.3f} \\")
+        rows.append(rf"\texttt{{{tag}}} & {t(label)} & {delta('9070', cfg):.3f} & {delta('5070', cfg):.3f} \\")
     rows.append(r"\midrule")
     # The Configuration cell is deliberately blank here. Repeating "+gi" put the same tag on two
     # adjacent rows carrying very different numbers (the GI delta and the whole frame), which reads as
     # a duplicated row rather than as a change of quantity. Which rung the total comes from is in the
     # Effect cell instead, where it cannot be mistaken for another ladder step.
-    rows.append(rf" & \textbf{{whole frame at \texttt{{+gi}}}} & "
+    rows.append(rf" & \textbf{{{t('whole frame at')} \texttt{{+gi}}}} & "
                 rf"\textbf{{{totals[('9070', '+gi')]:.3f}}} & \textbf{{{totals[('5070', '+gi')]:.3f}}} \\")
     # The three screen-space alternatives. Each repeats one rung with the screen-space producer, so it
     # is diffed against the rung BELOW that one, exactly as the ray-traced row above it is. Same
@@ -133,16 +136,16 @@ def build():
     rows.append(r"\midrule")
     for cfg, base, label in SCREEN_SPACE:
         d = {col: load(slug, cfg)["totalGpuMs"] - totals[(col, base)] for slug, col in ADAPTERS}
-        rows.append(rf"\texttt{{{cfg}}} & {label} & {d['9070']:.3f} & {d['5070']:.3f} \\")
-    out["perf-effects.tex"] = tabular("llrr", r"Configuration & Effect & ms (9070 XT) & ms (5070)", rows)
+        rows.append(rf"\texttt{{{cfg}}} & {t(label)} & {d['9070']:.3f} & {d['5070']:.3f} \\")
+    out["perf-effects.tex"] = tabular("llrr", rf"{t('Configuration')} & {t('Effect')} & ms (9070 XT) & ms (5070)", rows)
 
     # the two shadow strategies, both expressed as cost over rt-off
     st = {}
     for slug, col in ADAPTERS:
         st[col] = load(slug, "shadows-stoch")["totalGpuMs"] - rtoff[col]
-    out["perf-shadow-strategy.tex"] = tabular("lrr", r"Strategy & ms (9070 XT) & ms (5070)", [
-        rf"inline, per light (default) & {delta('9070', 'shadows'):.3f} & {delta('5070', 'shadows'):.3f} \\",
-        rf"stochastic, RIS + denoiser & {st['9070']:.3f} & {st['5070']:.3f} \\",
+    out["perf-shadow-strategy.tex"] = tabular("lrr", rf"{t('Strategy')} & ms (9070 XT) & ms (5070)", [
+        rf"{t('inline, per light (default)')} & {delta('9070', 'shadows'):.3f} & {delta('5070', 'shadows'):.3f} \\",
+        rf"{t('stochastic, RIS + denoiser')} & {st['9070']:.3f} & {st['5070']:.3f} \\",
     ])
 
     # 3. per-pass table rows, from the +gi rung on both adapters
@@ -152,8 +155,9 @@ def build():
     for key, label in PASSES:
         a, b = pass_ms(p9, key), pass_ms(p5, key)
         if a or b:
+            label = label.replace("includes inline shadows", t("includes inline shadows"))
             prows.append(rf"{label} & {a:.3f} & {b:.3f} \\")
-    out["perf-passes.tex"] = tabular("lrr", r"Pass & ms (9070 XT) & ms (5070)", prows)
+    out["perf-passes.tex"] = tabular("lrr", rf"{t('Pass')} & ms (9070 XT) & ms (5070)", prows)
 
     # 4. the scalars the prose quotes, so they are not retyped either
     four9 = sum(delta("9070", c) for c, _, _ in LADDER)
@@ -316,11 +320,12 @@ def main():
                     help="exit 1 if the committed files differ from what the baselines imply")
     args = ap.parse_args()
 
-    out = build()
+    out = with_serbian(build)
     DATA.mkdir(parents=True, exist_ok=True)
     stale = []
     for name, text in out.items():
         p = DATA / name
+        p.parent.mkdir(parents=True, exist_ok=True)
         old = p.read_text(encoding="utf-8") if p.exists() else None
         if old != text:
             stale.append(name)

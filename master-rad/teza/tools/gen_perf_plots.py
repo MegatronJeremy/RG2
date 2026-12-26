@@ -20,6 +20,8 @@ import json
 import sys
 from pathlib import Path
 
+from sr_terms import tr, with_serbian
+
 HERE = Path(__file__).resolve().parent
 THESIS = HERE.parent
 ENGINE = THESIS.parent / "Snowstorm-Engine"
@@ -76,7 +78,7 @@ def flip_mean(technique):
     return sum(vals) / len(vals)
 
 
-def build():
+def build(lang):
     out = {}
 
     amd, nv = load(AMD, "+gi"), load(NV, "+gi")
@@ -136,7 +138,7 @@ def build():
         gain = flip_mean(ssq) - flip_mean(rtq)
         a = f"{delta(AMD, rt) / delta(AMD, ss):.2f}"
         n = f"{delta(NV, rt) / delta(NV, ss):.2f}"
-        lines.append(f"{label}\t{a}\t{n}\t{(float(a) + float(n)) / 2:.3f}\t{gain:.4f}")
+        lines.append(f"{tr(lang, label)}\t{a}\t{n}\t{(float(a) + float(n)) / 2:.3f}\t{gain:.4f}")
         seg += [f"{label}\t{a}\t{gain:.4f}", f"{label}\t{n}\t{gain:.4f}", ""]
     out["tradeoff.dat"] = "\n".join(lines) + "\n"
     out["tradeoff-seg.dat"] = "\n".join(seg[:-1]) + "\n"
@@ -149,11 +151,12 @@ def main():
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 
-    out = build()
+    out = with_serbian(build)
     DATA.mkdir(parents=True, exist_ok=True)
     stale = []
     for name, text in out.items():
         p = DATA / name
+        p.parent.mkdir(parents=True, exist_ok=True)
         if (p.read_text(encoding="utf-8") if p.exists() else None) != text:
             stale.append(name)
             if not args.check:
