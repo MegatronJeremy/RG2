@@ -1,5 +1,5 @@
 % !TeX program = pdflatex
-% Srpsko izdanje (probno: glave 0 do 5). Deli etf.cls, figures/, data/ i literaturu sa ../latex/.
+% Srpsko izdanje (probno: glave 1 do 6 i prilozi). Deli etf.cls, figures/ i data/ sa ../latex/.
 % Build iz latex-sr/: TEXINPUTS=.:../latex: pdflatex x2 (vidi README.md u ovom folderu).
 \documentclass[master,a4paper,12pt,oneside]{etf}
 
@@ -148,9 +148,9 @@ stabilizuju temporalnim anti-aliasing-om, dok senke na inline putanji ne zahteva
 uklanjanje \v{s}uma nego se vidljivost razre\v{s}ava tokom sen\v{c}enja. Cena svakog efekta na grafi\v{c}kom procesoru izoluje se
 A/B matricom konfiguracija, a kvalitet rekonstrukcije meri se merama FLIP, PSNR i SSIM u odnosu na
 konvergiranu path-traced referencu, preko vi\v{s}e ta\v{c}aka gledi\v{s}ta, na hardveru dva
-proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell) uz isti kod. Sva \v{c}etiri efekta zajedno ko\v{s}taju
-\perfTotalAMD{} ms i \perfTotalNV{} ms po frejmu na dve kartice, unutar bud\v{z}eta za 60 Hz, i
-podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
+proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell) uz isti kod. Ceo frejm sa sva \v{c}etiri
+efekta traje \perfTotalAMD{} ms i \perfTotalNV{} ms na dve kartice, unutar bud\v{z}eta za 60 Hz. Od toga
+na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Efekti podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
 \qAllRtPsnr{} dB u odnosu na referencu. Na obe kartice najskuplje su senke, na
 RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Dva proizvo\dj a\v{c}a se razilaze u
 in\v{z}enjerskoj odluci: od dve implementirane strategije za senke, stohasti\v{c}ka je jeftinija na
@@ -181,14 +181,20 @@ refleksije; SVGF; uklanjanje \v{s}uma; hibridno renderovanje; cross-vendor; AMD 
 \pagenumbering{arabic}
 \input{chapters/01-uvod}
 \input{chapters/02-pregled}
-\input{chapters/03-implementacija}
-\input{chapters/04-analiza}
-\input{chapters/05-zakljucak}
+\input{chapters/03-metodologija}
+\input{chapters/04-realizacija}
+\input{chapters/05-rezultati}
+\input{chapters/06-zakljucak}
 
 % Manual bibliography, hand-formatted to PPK's citation style, ordered by citation.
 \clearpage
 \phantomsection
 \addcontentsline{toc}{chapter}{\bibname}
-\input{../latex/chapters/99-literatura}
+\input{chapters/99-literatura}
+
+\appendix
+\renewcommand{\appendixname}{Prilog}
+\input{chapters/07-prilog-kvalitet}
+\input{chapters/08-prilog-zauzetost}
 
 \end{document}

@@ -43,6 +43,8 @@
 | 4 | **Analiza** (compare vs existing) | §6 Evaluacija | [04-analiza.tex](latex/chapters/04-analiza.tex) |
 | 5 | **Zaključak** (done + future) | §7 Zaključak i budući rad | [05-zakljucak.tex](latex/chapters/05-zakljucak.tex) |
 
+The table and the order below describe `latex/`. `latex-sr/` has six chapters and two appendices ([latex-sr/README.md](latex-sr/README.md)).
+
 References: [99-literatura.tex](latex/chapters/99-literatura.tex); working notes in [literatura.md](literatura.md).
 
 ## PPK vodič (applied, from `PPK_kako_napisati_diplomski_rad`)

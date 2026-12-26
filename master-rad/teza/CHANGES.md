@@ -1,8 +1,24 @@
 # Šta revidirano izdanje menja u odnosu na odbranjeno
 
-Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](latex-sr/) prati iste izmene; brojevi su mu isti (zajednički `latex/data/` makroi). Brojevi odeljaka su isti u oba izdanja. Nijedna slika, tabela ni oznaka nije dodata ni uklonjena.
+Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka ispod su iz `latex/`. [`latex-sr/`](latex-sr/) je glavno izdanje i ima svoju strukturu (dole); brojevi su mu isti (zajednički `latex/data/` makroi).
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
+
+## Srpsko izdanje: struktura
+
+| `latex/` | `latex-sr/` |
+|---|---|
+| 1 Uvod | 1 Uvod (bez 1.2) |
+| 2 Pregled, 1.2 | 2 Pregled literature; 1.2 posle 2.3 |
+| 4.1, 3.7, 3.8, 3.9 | 3 Metodologija istraživanja |
+| 3.1 do 3.6 | 4 Realizacija |
+| 4.2 do 4.8 | 5 Rezultati i diskusija |
+| 5 Zaključak | 6 Zaključak i dalji pravci |
+| 4.9, 4.10 | prilozi A i B |
+
+- Tekst je premešten; novi su uvodni pasusi glava i priloga, pasus o strukturi rada i upućivanja.
+- Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
+- Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
 
 ## Izvor novih brojeva
 

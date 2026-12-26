@@ -6,7 +6,7 @@ without any LaTeX warning. The undefined-reference check catches the opposite di
 
     py check_refs.py [--sr]
 
---sr checks latex-sr/ instead. Each edition stands alone against the bibliography in latex/.
+--sr checks latex-sr/ instead. Each edition stands alone against its own bibliography.
 """
 import io
 import re
@@ -41,7 +41,7 @@ def main():
 
     cc, oc = keys(CITE, cur), keys(CITE, old)
     cl, ol = keys(LABEL, cur), keys(LABEL, old)
-    bib = keys(BIBITEM, io.open(EN / "chapters/99-literatura.tex", encoding="utf-8").read())
+    bib = keys(BIBITEM, io.open(LATEX / "chapters/99-literatura.tex", encoding="utf-8").read())
     problems = 0
     for name, s in [("cites dropped since HEAD", oc - cc), ("labels dropped since HEAD", ol - cl),
                     ("UNCITED bibitems", bib - cc), ("cited with no bibitem", cc - bib)]:
