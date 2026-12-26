@@ -670,6 +670,19 @@ skriveni iza bli\v{z}e geometrije (Slika~\ref{fig:rt-vs-ss}). Pozicioniranje nas
 kvalitativno: doprinos je integrisana, izmerena, otvoreno licencirana implementacija sa ray query-jem,
 a ne sistem koji nadma\v{s}uje produkcijsko re\v{s}enje za globalno osvetljenje.
 
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
+\caption[Screen-space naspram ray-traced konfiguracije]{Ista scena i kamera u dve kompletne
+konfiguracije: screen-space (levo: mapa senki, SSAO, SSR, SSGI) naspram ray-traced (desno: pra\'cene
+senke, RTAO, RT refleksije, RT GI). Senke prate ostatak jer screen-space nema parnjaka
+pra\'cenoj senci, pa je mapa ono \v{s}to ta porodica zaista koristi. To je ista podela koju koristi red
+\rqt{all-RT} Tabele~\ref{tab:quality}. Screen-space varijanta je svetlija jer ne
+mo\v{z}e da oduzme svetlost koja stiže iz geometrije van ekrana.}
+\label{fig:rt-vs-ss}
+\end{figure}
+
 \begin{table}[tbp]
 \caption[Kvalitet svake tehnike naspram reference]{Kvalitet svake tehnike naspram path-traced reference (usrednjeno preko tri gledi\v{s}ta:
 atrijum, pod, galerija; RX 9070 XT). Ni\v{z}i FLIP i vi\v{s}i PSNR/SSIM su bolji.}
@@ -816,19 +829,6 @@ prona\dj ena tamo \v{c}ist rezultat cene, a ne kompromis kvaliteta.
 Screen-space GI le\v{z}i izme\dj{}u ta dva nivoa: njegov FLIP (\qSsgiFlip{}) je znatno bolji od
 AO/refleksijskih parova, ali daleko od RT GI (\qRtGiFlip{}), u skladu sa tim da SSGI prikuplja odbijenu
 svetlost samo iz geometrije na ekranu, dok RT GI dopire i do povr\v{s}ina van ekrana i iza kamere.
-
-\begin{figure}[tbp]
-\centering
-\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
-\caption[Screen-space naspram ray-traced konfiguracije]{Ista scena i kamera u dve kompletne
-konfiguracije: screen-space (levo: mapa senki, SSAO, SSR, SSGI) naspram ray-traced (desno: pra\'cene
-senke, RTAO, RT refleksije, RT GI). Senke prate ostatak jer screen-space nema parnjaka
-pra\'cenoj senci, pa je mapa ono \v{s}to ta porodica zaista koristi. To je ista podela koju koristi red
-\rqt{all-RT} Tabele~\ref{tab:quality}. Screen-space varijanta je svetlija jer ne
-mo\v{z}e da oduzme svetlost koja stiže iz geometrije van ekrana.}
-\label{fig:rt-vs-ss}
-\end{figure}
 
 \begin{figure}[tbp]
 \centering
