@@ -10,7 +10,7 @@ ne prijavljuje veli\v{c}inu za grafi\v{c}ke faze. Tabela~\ref{tab:occupancy} bro
 koji od ta dva broji ne menja ono za \v{s}ta se kolona \v{c}ita, jer wave64 alocira
 dvostruko ve\'ci registarski fajl i popunjava ga sa dvostruko vi\v{s}e niti. Pri 87 i 130 registara
 modeli daju 16 i 10 talasa naspram 8 i 5, \v{s}to je u oba slu\v{c}aja 512 i 320 rezidentnih niti i isti
-odnos 0.625. O\v{c}itavanje postignute umesto teorijske zauzetosti zahteva hardverski profajler.
+odnos 0{,}625. O\v{c}itavanje postignute umesto teorijske zauzetosti zahteva hardverski profajler.
 
 Stati\v{c}ka \v{s}ejderska
 zauzetost pokazuje koliko registara svaki \v{s}ejder za pra\'cenje zraka i uklanjanje \v{s}uma tra\v{z}i i koliko
@@ -53,7 +53,7 @@ Slika~\ref{fig:occupancy-cliff} crta za\v{s}to dve permutacije zavr\v{s}avaju ta
 43 registra. Zauzetost je stepenasta funkcija upotrebe registara, jer se registri alociraju u fiksnim
 blokovima od 24 na ovoj arhitekturi, a broj talasa je registarski fajl podeljen tom zaokru\v{z}enom naviše
 alokacijom. Izme\dj{}u 24 i 96 VGPR-ova svaki \v{s}ejder dobija svih 16 talasa, pa se pet \v{s}ejdera u ravnom
-delu razlikuje u upotrebi registara za faktor 1.5 (58 do 87) bez cene u paralelizmu. Preko 96
+delu razlikuje u upotrebi registara za faktor 1{,}5 (58 do 87) bez cene u paralelizmu. Preko 96
 broj pada u stepenima: permutacija sa inline senkama pri 130 VGPR-ova alocira 144 i dobija 10 talasa. Da je
 ostala na 96 ili ispod, kao njen sestrinski \v{s}ejder bez pra\'cenja na 87, ne bi ko\v{s}tala ni\v{s}ta. Otuda je kapija postavljena na zauzetost, a ne direktno na broj registara, pa se na pove\'canje broja registara reaguje samo kad
 pre\dj{}e stepenik.

@@ -47,7 +47,9 @@ committovane baseline-e, pa se izvrsavaju svuda.
 
 Generatori tabela i `gen_perf_plots.py` uz `latex/data/` pisu i `latex-sr/data/`: iste brojeve sa
 srpskim zaglavljima i nazivima redova (`sr_terms.py`; termin bez prevoda je greska). Tamo idu samo
-fajlovi koji se od engleskih razlikuju.
+fajlovi koji se od engleskih razlikuju. Srpski `.tex` izlaz ima decimalni zarez
+(`{,}`); `.dat` fajlovi zadrzavaju tacku jer ih parsira pgfplots, a zarez na osama postavlja preambula
+`latex-sr/main.tex`.
 
 Svaki generator ima `--check` (pokriva oba izdanja), koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
 odnosu na baseline. To je kapija: ako `--check` prijavi STALE, brojevi u tezi vise ne odgovaraju
