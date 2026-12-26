@@ -13,16 +13,18 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 ## Naslovna, sažetak, skraćenice
 
 - Naslovna: „revidirano izdanje, uz doprinos AI agenata”.
-- Sažetak (oba jezika): odbranjeno kaže da se kartice ne slažu oko najskupljeg efekta (senke / globalno osvetljenje); sada su na obe senke, na RTX 5070 izjednačene sa globalnim osvetljenjem. Razilaženje ostaje kod izbora strategije za senke. „Podrazumevana putanja” senki je sada „inline putanja”, ovde i u glavama 3 do 5.
+- Sažetak (oba jezika): odbranjeno kaže da se kartice ne slažu oko najskupljeg efekta (senke / globalno osvetljenje); sada su na obe senke, na RTX 5070 izjednačene sa globalnim osvetljenjem. Razilaženje ostaje kod izbora strategije za senke. Brojevi u sažetku: ceo frejm 8.62 / 6.01 → 8.99 / 6.15 ms; inline senke na RTX 5070 jeftinije 2.5 → 2.2 puta. „Podrazumevana putanja” senki je sada „inline putanja”, ovde i u glavama 3 do 5.
 - Skraćenice: SSIM poredi lokalnu osvetljenost, kontrast i strukturu.
 
 ## 1 Uvod
 
-- Samo jasnoća (1.1, 1.2, 1.3, 1.4).
+- 1.4: prednost stohastičkih senki na 9070 XT 0.590 → 0.555 ms; inline na RTX 5070 jeftinije 2.5 → 2.2 puta.
+- Jasnoća: 1.1, 1.2, 1.3, 1.4.
 
 ## 2 Pregled
 
 - 2.4: ReSTIR postoji u engine-u kao eksperimentalna GI opcija, isključena i van merenja (tabela `tab:postojeca`, ranije samo budući rad). Lumen je kompletan sistem, ReSTIR način ponovne upotrebe uzoraka.
+- 2.2: raspon odnosa AMD/NVIDIA po prolazima (`+gi`) 0.64 do 1.81 → 0.03 do 2.20 (ovde, u 4.1 i 4.2). Donja granica je iz prolaza `CameraDepthPrepass` (0.0018 ms na 9070 XT).
 - Jasnoća: 2.1, 2.2, 2.3, 2.5.
 
 ## 3 Implementacija
@@ -48,6 +50,9 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 ### 4.2 Cena po efektu
 
 - **Zaključak obrnut:** kartice se slažu da su senke najskuplje i AO najjeftiniji. Na RTX 5070 senke i GI su nerazdvojive (ranije: GI najskuplji, a nerazdvojive senke i refleksije). Na 9070 XT u šumu su refleksije i GI (razlika 0.032 ms).
+- Sva četiri efekta zajedno 6.37 / 4.68 → 6.62 / 4.84 ms (uvod glave 4, 4.2, 5.1).
+- Razlika među nerazdvojivim efektima na RTX 5070 0.097 → 0.113 ms.
+- Natpis `fig:ladder`: razmak među karticama 0.93 → 1.06 ms na `rt-off`, 2.61 → 2.84 ms na `+gi`.
 - Refleksije više nisu jedini efekat u punoj rezoluciji: to su i senke. Uklonjena procena „oko 1.1 ms” za ukinuti à-trous refleksija (ovde i u 4.6).
 
 | Tabela `tab:cena`, ms | 9070 XT | RTX 5070 |
@@ -116,7 +121,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 
 ## 5 Zaključak
 
-- 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena strategija za senke i denoisera kao u 4.3 i 4.6.
+- 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena po efektu, ukupno i bez RT kao u `tab:cena`, sva četiri efekta kao u 4.2, strategije za senke i denoiser kao u 4.3 i 4.6.
 - 5.3, **budući rad prepisan:** ReSTIR ostaje za direktno svetlo; ReSTIR GI postoji kao eksperiment koji po beleškama engine-a meri lošije; naučeni upscaler postoji bez istreniranog modela, naučeni denoiser ne postoji; deljeni denoiser već skalira jezgro senki prema udaljenosti zaklona.
 - Jasnoća: 5.1, 5.2.
 
