@@ -170,7 +170,7 @@ instance per (Transform, Mesh) entity, each carrying its $3\times4$ world transf
 mask, its BLAS address, and an \texttt{instanceCustomIndex} set to the instance index so the hit
 shader can resolve the geometry from a table (Section~\ref{sec:efekti}).
 
-In \texttt{Sponza.world} the two-level structure buys nothing, since the model is authored as a
+In \texttt{Sponza.world} the two-level structure buys nothing, since the model \cite{sponza_gltf} is authored as a
 single unrepeated mesh set: 25 instances over 25 BLAS, one to one.
 \texttt{Sponza-Motion.world} adds the four rotating props of Section~\ref{sec:motion}, four
 transforms of one mesh, so its 29 instances share 26 BLAS.
@@ -850,11 +850,9 @@ wSum += w;
 
 \subsection{Departures from SVGF, and their cost}
 
-The implementation departs from the paper in four places, all noted so Chapter~\ref{ch:analiza}'s
+The implementation departs from the paper in three places, all noted so Chapter~\ref{ch:analiza}'s
 quality numbers are read correctly:
 \begin{itemize}
-\item the denoiser filters raw irradiance and remultiplies albedo after upsampling, where SVGF
-      demodulates inside the filter,
 \item the extra temporal color clamp above is not in SVGF,
 \item GI and AO are filtered at half resolution, where SVGF is full-resolution,
 \item the variance edge-stop is optional.

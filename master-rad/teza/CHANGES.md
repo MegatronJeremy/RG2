@@ -22,6 +22,8 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
 - Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
 - Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
+- Glava 4 posle prvog čitanja (engine `638503a3`): meke senke su podrazumevane, dva zraka po svetlu; tabela prolaza usklađena sa izmerenim frejmom (`CameraDepthPrepass`, `Sky`, `Editor`; `Compare` i `Metrics` nisu u njemu); slabljenje AO po rastojanju je približno, jer zrak staje kod prvog nađenog preseka; granica između dva postupka za senke nije merena (poređeni su samo sa pet svetala), a kod stohastičkog od broja svetala ne zavisi broj zraka, dok izbor svetla prolazi kroz sva; šav isključenog odsecanja ne postoji u merenoj postavci, mera stabilnosti ne vidi razmazivanje; asinhroni red je meren na trećoj kartici (RX 9060 XT). Demodulacija boje površine nije odstupanje od SVGF (rad to radi isto), pa su odstupanja tri, i u `latex/` 3.9.
+- Glava 4: slike 4.4, 4.7, 4.8, 4.11 i vektori kretanja imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
 
 ## Izvor novih brojeva
 
@@ -219,6 +221,15 @@ Englesko izdanje menjano je samo u redu listinga.
 - Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
 - Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
 - Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
+
+## Glava 3 posle prvog čitanja
+
+- Ispravljeno: „jedan ili dva zraka po pikselu” nije važilo za senke. Inline senke: 1 ili 2 zraka po svetlu (do 10 sa 5 svetala), stohastičke 4; AO i GI 2, refleksije 1.
+- Ispravljeno (oba izdanja): prag ponovljivosti kvaliteta. RT AO koristi izmenjeni prostorni filtar, a inline RT senke ne, pa je pet konfiguracija: raster, SSAO, SSR, RT refleksije, RT senke (inline). FLIP 0,0024 (SSAO) i PSNR 0,06 dB (RT refleksije) ostaju, SSIM je 0,0033 (RT senke) umesto 0,0022 (quality-baseline pre i posle engine 1fab18e7). Ista lista u `repeatability_floors.py`.
+- Izvor za RTX 5070 (oba izdanja): NVIDIA-in whitepaper o Blackwell arhitekturi, Tabela 6 (stranica proizvoda nema propusnost ni broj SM); dodata generacija RT jezgara.
+- Dodato: uslov zaustavljanja referentnog path tracera (najmanje 400 slika, provera na 16 slika, prag 0,0005, najviše 3000; `quality-bench.py`, `QualityCapturePass`).
+- Uklonjeno: „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora). Dodate reference za specifikacije kartica i model Sponza.
+- Slika referentnog path tracera posvetljena za štampu (gama 0,5, `gen_print_variants.py`).
 
 ## Srpsko izdanje: skraćena glava 5
 

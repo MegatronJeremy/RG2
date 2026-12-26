@@ -2,8 +2,8 @@
 """Repeatability floors of tab:metrics (FLIP, PSNR, SSIM): capture the same quality-bench configurations
 twice and keep the largest absolute difference. Needs a GPU.
 
-The floor is read over the five techniques that do not run the GI denoiser, at quality-bench's three
-viewpoints (15 captures), the set the thesis states and the one that yields 0.0024 / 0.06 dB / 0.0022
+The floor is read over the five techniques that do not run the denoiser's spatial filter, at quality-bench's three
+viewpoints (15 captures), the set the thesis states and the one that yields 0.0024 / 0.06 dB / 0.0033
 from the baselines before and after engine commit 1fab18e7. Those were two different engine builds;
 this compares two captures of one build. Both captures are scored against the same path-traced
 reference (quality-bench's cache), so reference noise is not part of the floor.
@@ -20,7 +20,7 @@ THESIS_DIR = Path(__file__).resolve().parents[1]           # master-rad/teza
 REPO_ROOT = THESIS_DIR.parent / "Snowstorm-Engine"          # the engine submodule
 OUT = THESIS_DIR / "tools" / "repeatability_results.json"
 
-TECHNIQUES = ("raster", "ssao", "ssr", "rtao", "rtrefl")
+TECHNIQUES = ("raster", "ssao", "ssr", "rtrefl", "rtshadow")
 METRICS = ("flip", "psnr", "ssim")
 
 

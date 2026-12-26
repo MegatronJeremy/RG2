@@ -6,7 +6,7 @@ U ovoj glavi se opisuje kako su \v{c}etiri efekta zasnovana na pra\'cenju zraka 
 \section{Ma\v{s}ina za iscrtavanje Snowstorm}
 \label{sec:engine}
 
-Snowstorm je ma\v{s}ina za iscrtavanje koju je autor napisao od nule, nad grafi\v{c}kim interfejsom Vulkan. Ona u ovom radu slu\v{z}i samo kao osnova za prolaze sa pra\'cenjem zraka i nije doprinos rada. Scena je organizovana kao sistem entiteta i komponenti (eng. entity-component-system, ECS) pomo\'cu biblioteke EnTT. Iz njega se za svaku sliku izvodi spisak onoga \v{s}to treba iscrtati.
+Snowstorm je ma\v{s}ina za iscrtavanje koju je autor napisao od nule, nad grafi\v{c}kim interfejsom Vulkan. Ona u ovom radu slu\v{z}i samo kao osnova za prolaze sa pra\'cenjem zraka i nije doprinos rada. Scena je organizovana kao sistem entiteta i komponenti (eng. entity-component-system, ECS) pomo\'cu biblioteke EnTT. Iz tih entiteta se za svaku sliku pravi spisak onoga \v{s}to treba iscrtati.
 
 Kod za iscrtavanje (\texttt{Render/}) ne zavisi od grafi\v{c}kog interfejsa. Sve \v{s}to je specifi\v{c}no za Vulkan nalazi se u sloju \texttt{Platform/Vulkan/}, koji koristi biblioteke volk, Vulkan Memory Allocator i spirv-reflect. Programi za sen\v{c}enje (eng. shaders) pisani su u jeziku HLSL i prevode se alatom dxc u me\dj{}ukod SPIR-V, koji Vulkan izvr\v{s}ava. Alat za ure\dj{}ivanje scene, napisan uz biblioteku ImGui, sadr\v{z}i konzolu za pode\v{s}avanja i prikaz performansi (Odeljak~\ref{sec:alati}). Pode\v{s}avanja se zovu CVar (eng. console variable) i mogu se menjati dok program radi.
 
@@ -17,9 +17,9 @@ Za pra\'cenje zraka najva\v{z}niji je model bez vezivanja resursa (eng. bindless
 
 Jedna slika nastaje u nizu prolaza (eng. render passes), od kojih svaki obavlja jedan deo posla. Prolazi se prijavljuju grafu iscrtavanja (eng. render graph, klasa \texttt{RenderGraph}). Svaki prolaz navodi koje teksture \v{c}ita, a koje upisuje. Iz toga graf sam postavlja barijere (eng. barriers), to jest naredbe koje obezbe\dj{}uju da prolaz ne \v{c}ita teksturu pre nego \v{s}to je prethodni prolaz zavr\v{s}i. Iz istih podataka graf izvodi i zavisnosti me\dj{}u prolazima, kao usmereni graf bez ciklusa (eng. directed acyclic graph, DAG). Prolazi se izvr\v{s}avaju redom kojim su prijavljeni. Taj redosled ve\'c po\v{s}tuje sve zavisnosti, i svako merenje u ovom radu je ura\dj{}eno s njim.
 
-Graf mo\v{z}e i sam da promeni redosled: prolaze sa pra\'cenjem zraka spaja u neprekinut blok op\v{s}tih prora\v{c}una (eng. compute). Takav blok bi mogao da se izvr\v{s}ava na asinhronom redu (eng. asynchronous compute), to jest istovremeno sa rasterizacijom. Obe mogu\'cnosti su napravljene, ali nijedna ne ubrzava sliku. Sam novi redosled na kartici RX 9070 XT menja vreme cele slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red na kartici RX 9060 XT usporava sliku za $0{,}675$~ms ($4{,}1\%$). Razdvajanje i ponovno spajanje redova i predaja tekstura izme\dj{}u njih ko\v{s}taju vi\v{s}e nego \v{s}to se dobija. Na toj kartici 91\% slike su op\v{s}ti prora\v{c}uni, pa za preklapanje ostaje samo 1{,}46~ms rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene i ne uti\v{c}u ni na jedan broj iz Glave~\ref{ch:analiza}.
+Graf mo\v{z}e i sam da promeni redosled: prolaze sa pra\'cenjem zraka spaja u neprekinut blok op\v{s}tih prora\v{c}una (eng. compute). Takav blok bi mogao da se izvr\v{s}ava na asinhronom redu (eng. asynchronous compute), to jest istovremeno sa rasterizacijom. Obe mogu\'cnosti su napravljene, ali nijedna ne ubrzava sliku. Sam novi redosled na kartici RX 9070 XT menja vreme cele slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red je meren samo na tre\'coj kartici, slabijoj RX 9060 XT (tako\dj{}e RDNA4), koja ne ulazi u pore\dj{}enja iz Glave~\ref{ch:analiza}. Na njoj asinhroni red usporava sliku za $0{,}675$~ms ($4{,}1\%$). Razdvajanje i ponovno spajanje redova i predaja tekstura izme\dj{}u njih ko\v{s}taju vi\v{s}e nego \v{s}to se dobija. Na toj kartici 91\% slike su op\v{s}ti prora\v{c}uni, pa za preklapanje ostaje samo 1{,}46~ms rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene i ne uti\v{c}u ni na jedan broj iz Glave~\ref{ch:analiza}.
 
-Graf prati samo teksture. Prolaz koji koristi strukturu ubrzanja ili bafer ima zavisnost koju graf ne vidi, pa bi svaka budu\'ca promena redosleda morala to da uzme u obzir. Pode\v{s}avanje \texttt{render.graph.dumpdeps} ispisuje prolaze za koje graf ne zna nijednu zavisnost.
+Graf prati samo teksture. Ako prolaz zavisi od drugog preko bafera ili strukture ubrzanja, graf tu zavisnost ne vidi. To va\v{z}i i za preure\dj{}ivanje iz prethodnog pasusa: prolaz bez ijedne vidljive zavisnosti izgleda slobodan za pomeranje, iako mo\v{z}da nije. Pode\v{s}avanje \texttt{render.graph.dumpdeps} ispisuje takve prolaze.
 
 Svaki prolaz ima ime pod kojim grafi\v{c}ka kartica meri njegovo trajanje vremenskim oznakama (eng. timestamp queries). Ta imena su redovi Tabele~\ref{tab:pass-cost}. Cene efekata u Tabeli~\ref{tab:cena} dobijene su druga\v{c}ije, kao razlika trajanja cele slike sa efektom i bez njega, jer senke nemaju sopstveni prolaz.
 
@@ -38,7 +38,7 @@ Slika~\ref{fig:overview} prikazuje tok jedne slike, a Tabela~\ref{tab:framegraph
   \node[rt, right=9mm of gbuf] (ao) {AO\\[-1pt]\footnotesize pola rez.};
   \node[rt, right=9mm of gbuf, yshift=-13mm] (refl) {Refleksije\\[-1pt]\footnotesize puna rez.};
 
-  \node[stage, right=9mm of ao, minimum height=30mm, text width=2.1cm] (fwd)
+  \node[rt, right=9mm of ao, minimum height=30mm, text width=2.1cm] (fwd)
     {Prolaz\\unapred\\[2pt]\footnotesize + zraci senki};
   \node[stage, right=8mm of fwd, text width=1.9cm] (post) {TAA\\mapiranje tonova};
 
@@ -51,12 +51,12 @@ Slika~\ref{fig:overview} prikazuje tok jedne slike, a Tabela~\ref{tab:framegraph
   \node[lbl, above=1mm of gi] {pra\'cenje $\rightarrow$ akumulacija $\rightarrow$ filtriranje $\rightarrow$ uve\'canje};
   \node[lbl, below=1mm of refl] {sivo = prati zrake};
 \end{tikzpicture}
-\caption[Tok jedne slike]{Tok jedne slike. Sivi blokovi prate zrake u zasebnim prolazima i rezultat upisuju u teksturu pre sen\v{c}enja. Zraci senki se prate unutar prolaza unapred. Akumulacija sabira rezultate iz vi\v{s}e uzastopnih slika. Prostorno filtriranje i uve\'canje na punu rezoluciju imaju samo GI i AO, koji rade u polovini rezolucije. Kod refleksija je filter podrazumevano isklju\v{c}en (Odeljak~\ref{sec:denoise-eval}).}
+\caption[Tok jedne slike]{Tok jedne slike. Sivi blokovi prate zrake. GI, AO i refleksije to rade u zasebnim prolazima i rezultat upisuju u teksturu pre sen\v{c}enja, a zraci senki se prate unutar prolaza unapred. Akumulacija sabira rezultate iz vi\v{s}e uzastopnih slika. Prostorno filtriranje i uve\'canje na punu rezoluciju imaju samo GI i AO, koji rade u polovini rezolucije. Kod refleksija je filter podrazumevano isklju\v{c}en (Odeljak~\ref{sec:denoise-eval}).}
 \label{fig:overview}
 \end{figure}
 
 \begin{table}[tbp]
-\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing). FXAA, DLAA i TAA su me\dj{}usobne alternative (\texttt{render.aa}). Izo\v{s}travanje i pove\'canje rezolucije podrazumevano su isklju\v{c}eni. Izmerena slika u Tabeli~\ref{tab:pass-cost} ima \perfPassCount{} prolaza.}
+\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing). FXAA, DLAA i TAA su me\dj{}usobne alternative (\texttt{render.aa}). Izo\v{s}travanje i pove\'canje rezolucije podrazumevano su isklju\v{c}eni. U izmerenoj slici (Tabela~\ref{tab:pass-cost}) vreme se bele\v{z}i pod \perfPassCount{} imena: svaki od prolaza \texttt{GIDenoise} i \texttt{AODenoise} ima tri, a \texttt{Sky} je deo prolaza \texttt{Forward}. Prolazi za merenje u njoj ne rade.}
 \label{tab:framegraph}
 \centering
 \small
@@ -72,18 +72,18 @@ AO (pola rez.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \te
 \addlinespace[2pt]
 Refleksije (puna rez.) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} \\
 \addlinespace[2pt]
-Sen\v{c}enje & \texttt{Forward}: prvo dubina, zatim boja jednom po vidljivom pikselu, nebo, zraci senki i spajanje sa GI, AO i refleksijama \\
+Sen\v{c}enje & \texttt{CameraDepthPrepass} (dubina neprozirnih povr\v{s}ina) $\rightarrow$ \texttt{Forward}: boja, zraci senki, spajanje sa GI, AO i refleksijama i nebo (\texttt{Sky}) \\
 \addlinespace[2pt]
-Naknadna obrada & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (mapiranje tonova, eng. tone mapping, na opseg ekrana) \\
+Naknadna obrada & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (mapiranje tonova, eng. tone mapping, na opseg ekrana) $\rightarrow$ \texttt{Editor} (interfejs alata) \\
 \addlinespace[2pt]
-Merenje & \texttt{Compare}, \texttt{Metrics} (mere kvaliteta PSNR i SSIM) \\
+Merenje (samo pri pore\dj{}enju) & \texttt{Compare}, \texttt{Metrics} (mere kvaliteta PSNR i SSIM) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Prolazi za GI, AO i refleksije moraju do\'ci posle G-bafera, jer zraci kre\'cu sa povr\v{s}ine koju on opisuje. Izvr\v{s}avaju se pre prolaza unapred, da bi on u jednom koraku spojio direktno osvetljenje sa njihovim rezultatima. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
-Senke su namerni izuzetak. Zrak senke prati se unutar samog programa za sen\v{c}enje (eng. inline), po jedan za svako svetlo i svaki piksel, u punoj rezoluciji i bez filtriranja (Odeljak~\ref{sec:senke}). Odgovor je samo da li je svetlo zaklonjeno. Taj odgovor je jeftino izra\v{c}unati ta\v{c}no, a te\v{s}ko ga je dobro rekonstruisati iz manjeg broja uzoraka. Mana je \v{s}to cena raste linearno sa brojem svetala, \v{s}to stohasti\v{c}ka varijanta iz istog odeljka poku\v{s}ava da re\v{s}i.
+Senke su namerni izuzetak. Zrak senke prati se unutar samog programa za sen\v{c}enje (eng. inline), za svako svetlo i svaki piksel (podrazumevano dva po svetlu), u punoj rezoluciji i bez filtriranja (Odeljak~\ref{sec:senke}). Odgovor je samo da li je svetlo zaklonjeno. Taj odgovor je jeftino izra\v{c}unati ta\v{c}no, a te\v{s}ko ga je dobro rekonstruisati iz manjeg broja uzoraka. Mana je \v{s}to cena raste linearno sa brojem svetala, \v{s}to stohasti\v{c}ka varijanta iz istog odeljka poku\v{s}ava da re\v{s}i.
 
 GI i AO prate zrake u polovini rezolucije (\texttt{render.gi.scale} i \texttt{render.ao.scale} su 0{,}5), pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine: susedni pikseli na istom zidu dobijaju skoro isti rezultat. Ivica senke je o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:cena}.
 
@@ -92,7 +92,7 @@ GI i AO prate zrake u polovini rezolucije (\texttt{render.gi.scale} i \texttt{re
 
 Zraci se prate kroz strukturu ubrzanja sa dva nivoa (Odeljak~\ref{sec:accel-pregled}). Donji nivo (eng. bottom-level acceleration structure, BLAS) sadr\v{z}i trouglove jedne mre\v{z}e. Gornji nivo (eng. top-level acceleration structure, TLAS) sadr\v{z}i primerke (eng. instances) tih mre\v{z}a raspore\dj{}ene po sceni.
 
-Svaka mre\v{z}a ima jedan BLAS, koji se gradi kad prvi put zatreba i zatim \v{c}uva uz mre\v{z}u (\texttt{Mesh::GetOrBuildBLAS}). Gradi se sa zastavicom \texttt{PREFER\_FAST\_TRACE}, kojom se tra\v{z}i br\v{z}e pra\'cenje zraka po cenu sporije izgradnje. Trouglovi su po pravilu ozna\v{c}eni kao neprozirni (\texttt{OPAQUE}), pa se pogodak prihvata bez dodatne provere. Izuzetak su ise\v{c}eni materijali (eng. alpha mask), kod kojih tekstura odre\dj{}uje koji su delovi trougla rupe, na primer li\v{s}\'ce. Za njih program za sen\v{c}enje sam proverava da li je zrak pogodio pun deo ili rupu, \v{s}to je takozvani alfa test. TLAS ima po jedan primerak za svaki entitet sa mre\v{z}om. Primerak \v{c}uva polo\v{z}aj u sceni, adresu svog BLAS-a i redni broj (\texttt{instanceCustomIndex}), po kome se posle pogotka nalaze podaci o povr\v{s}ini.
+BLAS mre\v{z}e se gradi kad prvi put zatreba i zatim \v{c}uva uz mre\v{z}u (\texttt{Mesh::GetOrBuildBLAS}). Za ise\v{c}ene materijale, uz mapu neprozirnosti opisanu ni\v{z}e, gradi se poseban BLAS. Gradi se sa zastavicom \texttt{PREFER\_FAST\_TRACE}, kojom se tra\v{z}i br\v{z}e pra\'cenje zraka po cenu sporije izgradnje. Trouglovi su po pravilu ozna\v{c}eni kao neprozirni (\texttt{OPAQUE}), pa se pogodak prihvata bez dodatne provere. Izuzetak su ise\v{c}eni materijali (eng. alpha mask), kod kojih tekstura odre\dj{}uje koji su delovi trougla rupe, na primer li\v{s}\'ce. Za njih program za sen\v{c}enje sam proverava da li je zrak pogodio pun deo ili rupu, \v{s}to je takozvani alfa test. TLAS ima po jedan primerak za svaki entitet sa mre\v{z}om. Primerak \v{c}uva polo\v{z}aj u sceni, adresu svog BLAS-a i redni broj (\texttt{instanceCustomIndex}), po kome se posle pogotka nalaze podaci o povr\v{s}ini.
 
 Scena \texttt{Sponza.world} nema ponovljenih mre\v{z}a: ima 25 primeraka i 25 BLAS-ova. Scena \texttt{Sponza-Motion.world} dodaje \v{c}etiri rotiraju\'ca predmeta iste mre\v{z}e (Odeljak~\ref{sec:motion}), pa ima 29 primeraka i 26 BLAS-ova.
 
@@ -142,7 +142,7 @@ Kod proto\v{c}ne obrade za pra\'cenje zraka, svakoj geometriji pripada program k
 U ovom odeljku se opisuje kako se ra\v{c}unaju senke, ambijentalna okluzija, refleksije i globalno osvetljenje. Sva \v{c}etiri efekta rade istu osnovnu radnju. Program za sen\v{c}enje zada zrak, pokrene upit zraka nad strukturom ubrzanja, prati ga i postupi prema rezultatu. Efekti se razlikuju po broju zraka, po tome \v{s}ta im treba od pogotka i po rezoluciji (Tabela~\ref{tab:effect-params}). Efekat koji samo pita da li je ne\v{s}to na putu mo\v{z}e da stane kod prvog pogotka. Takvo pra\'cenje je jeftinije od tra\v{z}enja najbli\v{z}eg pogotka.
 
 \begin{table}[tbp]
-\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta. Broj zraka i udeo rezolucije (1{,}0 je puna) su podrazumevane vrednosti. ``Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka, a ``najbli\v{z}i'' da tra\v{z}i onaj koji je najbli\v{z}i.}
+\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta. Stohasti\v{c}ke senke su druga, podrazumevano isklju\v{c}ena varijanta senki (Odeljak~\ref{sec:senke}). Broj zraka i udeo rezolucije (1{,}0 je puna) su podrazumevane vrednosti. ``Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka, a ``najbli\v{z}i'' da tra\v{z}i onaj koji je najbli\v{z}i.}
 \label{tab:effect-params}
 \centering
 \begin{tabular}{lllll}
@@ -150,6 +150,7 @@ U ovom odeljku se opisuje kako se ra\v{c}unaju senke, ambijentalna okluzija, ref
 Efekat & zraka/piksel & obilazak & rezultat pogotka & rezolucija \\
 \midrule
 senke        & 2 po svetlu & prvi pogodak & vidljivost (0/1)  & 1{,}0 \\
+stohasti\v{c}ke senke & 4 ukupno & prvi pogodak & osvetljenost i senka & 1{,}0 \\
 AO           & 2           & prvi pogodak & okluzija + rastojanje & 0{,}5 \\
 refleksije   & 1           & najbli\v{z}i     & osen\v{c}ena radijansa   & 1{,}0 \\
 GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5 \\
@@ -161,7 +162,7 @@ Refleksije i GI moraju da izra\v{c}unaju boju povr\v{s}ine koju zrak pogodi. Za 
 
 Vidljive povr\v{s}ine sen\v{c}i prolaz unapred standardnim Cook-Torrance modelom za metalne i nemetalne materijale (GGX raspodela, Smithov geometrijski \v{c}lan sa Schlick-GGX aproksimacijom, Schlickov Fresnelov \v{c}lan i Lambertov difuzni \v{c}lan). Ambijentalni deo uzima iz unapred filtrirane slike okru\v{z}enja (eng. environment cube map) i iz tabele funkcije odbijanja (BRDF).
 
-Povr\v{s}ine koje pogodi zrak sen\v{c}e se namerno jeftinije. Funkcija ra\v{c}una samo difuzni deo, skaliran sa $(1 - \text{metallic})$, sopstvenu emisiju i ambijentalno svetlo, bez odsjaja (eng. specular). Zato se metal vi\dj{}en u refleksiji ili posle jednog odskoka prikazuje crn. Puno sen\v{c}enje bi otprilike udvostru\v{c}ilo cenu ovog dela, a odsjaj iz drugog odskoka je redak i slabo vidljiv posle filtriranja. Mana je \v{s}to metal ne odra\v{z}ava drugi metal. Referentni program za pra\'cenje putanja (Odeljak~\ref{sec:pathtracer}) to radi, pa se razlika vidi u metrikama refleksija.
+Povr\v{s}ine koje pogodi zrak sen\v{c}e se namerno jeftinije. Funkcija ra\v{c}una samo difuzni deo, skaliran sa $(1 - \text{metallic})$, sopstvenu emisiju i ambijentalno svetlo, bez odsjaja (eng. specular). Zato se metal vi\dj{}en u refleksiji ili posle jednog odskoka prikazuje crn. Puno sen\v{c}enje bi poskupelo ovaj deo, a odsjaj iz drugog odskoka je redak i slabo vidljiv posle filtriranja. Mana je \v{s}to metal ne odra\v{z}ava drugi metal. Referentni program za pra\'cenje putanja (Odeljak~\ref{sec:pathtracer}) to radi, pa se razlika vidi u metrikama refleksija.
 
 Za pore\dj{}enje u Glavi~\ref{ch:analiza} AO, refleksije i GI mogu da se ra\v{c}unaju i bez pra\'cenja zraka, iz onoga \v{s}to je ve\'c na ekranu (eng. screen space). Te varijante se zovu SSAO, SSR i SSGI, a biraju se pode\v{s}avanjima \texttt{render.ao.mode}, \texttt{render.reflections.mode} i \texttt{render.gi.mode}. One \v{c}itaju istu dubinu i normale i upisuju u istu teksturu kao varijante sa zracima. SSGI prolazi i kroz iste korake akumulacije, filtriranja i uve\'canja. Tako se dve verzije razlikuju samo po na\v{c}inu na koji nastaje signal. SSGI radi na svakoj grafi\v{c}koj kartici, a GI sa zracima se bez hardverske podr\v{s}ke gasi.
 
@@ -175,12 +176,12 @@ Ma\v{s}ina zadr\v{z}ava i senke dobijene mapom senki (eng. shadow map), to jest 
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_map.png}\\{\small mapa senki (raster)}
+\includegraphics[width=\linewidth]{figures/print_shadow_map.png}\\{\small mapa senki (raster)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_rt.png}\\{\small senke pra\'cenjem zraka}
+\includegraphics[width=\linewidth]{figures/print_shadow_rt.png}\\{\small senke pra\'cenjem zraka}
 \end{minipage}
-\caption[Senke mapom senki i senke pra\'cenjem zraka]{Isti polo\v{z}aj kamere i isto svetlo, mapa senki (levo) i pra\'cenje zraka (desno). Treba pogledati urne na osun\v{c}anom podu. Mapa ima ograni\v{c}enu rezoluciju i pomeraj dubine, pa se senke odvajaju od podno\v{z}ja i razmazuju. Kod zraka senka po\v{c}inje ta\v{c}no uz predmet. Dva uzastopna snimka iste postavke su bit po bit jednaka, pa je svaka razlika me\dj{}u slikama stvarna.}
+\caption[Senke mapom senki i senke pra\'cenjem zraka]{Isti polo\v{z}aj kamere i isto svetlo, mapa senki (levo) i pra\'cenje zraka (desno). Prikazan je uve\'can i posvetljen ise\v{c}ak oko jedne urne. Treba pogledati ivicu senke na podu dole desno: kod mape je nazubljena, jer mapa ima ograni\v{c}enu rezoluciju, a kod zraka je ravna. Dva uzastopna snimka iste postavke su bit po bit jednaka, pa je svaka razlika me\dj{}u slikama stvarna.}
 \label{fig:shadow-vs-map}
 \end{figure}
 
@@ -206,9 +207,9 @@ while (q.Proceed())                       // alpha-test cutout candidates
 bool shadowed = (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT);
 \end{lstlisting}
 
-Senke imaju dva nivoa kvaliteta, koje bira pode\v{s}avanje \texttt{render.shadow.soft}. Za tvrdu senku prati se jedan zrak pravo ka svetlu, a za meku dva zraka (konstanta \texttt{SHADOW\_RAY\_COUNT}) u razli\v{c}ite ta\v{c}ke izvora, \v{c}iji se pogoci usrednje. Tako nastaje polusenka (eng. penumbra), prelaz izme\dj{}u osvetljenog i zaklonjenog. Zraci se biraju ravnomerno unutar konusa pod kojim izvor vidi osen\v{c}ena ta\v{c}ka (Slika~\ref{fig:shadow}). Poluugao konusa za sunce je polovina njegovog ugaonog pre\v{c}nika (\texttt{render.shadow.sun\_angle\_deg}). Za lokalno svetlo polupre\v{c}nika $r$ (\texttt{render.shadow.source\_radius}) na rastojanju $d$ on iznosi $\arcsin(r/d)$. Zato ve\'ci ili bli\v{z}i izvor daje mek\v{s}u ivicu. Ovakav izbor zraka daje istu polusenku kao referentno pra\'cenje putanja i kod \v{s}irokih konusa.
+Senke imaju dva nivoa kvaliteta, koje bira pode\v{s}avanje \texttt{render.shadow.soft}. Za tvrdu senku prati se jedan zrak pravo ka svetlu, a za meku dva zraka (konstanta \texttt{SHADOW\_RAY\_COUNT}) u razli\v{c}ite ta\v{c}ke izvora, \v{c}iji se pogoci usrednje. Tako nastaje polusenka (eng. penumbra), prelaz izme\dj{}u osvetljenog i zaklonjenog. Zraci se biraju ravnomerno unutar konusa pod kojim izvor vidi osen\v{c}ena ta\v{c}ka (Slika~\ref{fig:shadow}). Poluugao konusa za sunce je polovina njegovog ugaonog pre\v{c}nika (\texttt{render.shadow.sun\_angle\_deg}). Za lokalno svetlo polupre\v{c}nika $r$ (\texttt{render.shadow.source\_radius}) na rastojanju $d$ on iznosi $\arcsin(r/d)$. Zato ve\'ci ili bli\v{z}i izvor daje mek\v{s}u ivicu. Referentni program za pra\'cenje putanja bira zrake ka izvoru na isti na\v{c}in, pa se polusenke sla\v{z}u i kod \v{s}irokih konusa.
 
-Pravci zraka dolaze iz unapred pripremljenog \v{s}uma koji je ravnomerno raspore\dj{}en i po slici i kroz vreme (eng. spatiotemporal blue noise) \cite{wolfe2022stbn}. Tako dva zraka po slici vremenom pokriju ceo izvor, pa akumulacija dobije glatku polusenku (Odeljci~\ref{sec:denoising} i~\ref{sec:taa}). Nezavisan slu\v{c}ajan broj u svakoj slici bio bi slabiji, jer daje \v{s}um koji se sporo usrednjuje. Svako svetlo dobija svoje brojeve, pa se njihove gre\v{s}ke ne sabiraju. Cena u prolazu unapred je \(+0{,}088\) ms, \v{s}to je ispod praga materijalnosti iz Odeljka~\ref{sec:cena}.
+Pravci zraka dolaze iz unapred pripremljenog \v{s}uma koji je ravnomerno raspore\dj{}en i po slici i kroz vreme (eng. spatiotemporal blue noise) \cite{wolfe2022stbn}. Tako dva zraka po slici vremenom pokriju ceo izvor, pa akumulacija dobije glatku polusenku (Odeljci~\ref{sec:denoising} i~\ref{sec:taa}). Nezavisan slu\v{c}ajan broj u svakoj slici bio bi slabiji, jer daje \v{s}um koji se sporo usrednjuje. Svako svetlo dobija svoje brojeve, pa se njihove gre\v{s}ke ne sabiraju. U odnosu na jedan broj zajedni\v{c}ki za sva svetla, to prolaz unapred na kartici RX 9070 XT poskupljuje za 0{,}088~ms. To je manje od 0{,}10~ms, najmanje razlike koja se pri razvoju ma\v{s}ine uzima kao bitna.
 
 \begin{figure}[tbp]
 \centering
@@ -241,37 +242,37 @@ Meko\'ca se pode\v{s}ava preko ugla sunca, a ne preko \texttt{render.shadow.sour
 \centering
 \includegraphics[width=0.48\textwidth]{figures/shadow_hard.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/shadow_soft.png}
-\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda. Senku baca ivica otvora na krovu, oko 10{,}4 jedinica iznad poda, a jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je na $3^\circ$, oko \v{s}est puta vi\v{s}e od stvarnih $0{,}53^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza. Tvrda ivica pokazuje i sitne detalje ivice otvora, koje polusenka ubla\v{z}i. Polusenka je stalne \v{s}irine jer je baca jedan zaklon na jednoj visini. Sunce je na $80^\circ$ iznad horizonta, pa u ovoj sceni nema senke koja se \v{s}iri sa udaljeno\v{s}\'cu.}
+\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda. Senku baca ivica otvora na krovu, oko 10{,}4 jedinica iznad poda, a jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je na $3^\circ$, oko \v{s}est puta vi\v{s}e od stvarnih $0{,}53^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza. Tvrda ivica pokazuje i sitne detalje ivice otvora, koje polusenka ubla\v{z}i. Dve tanke tamne linije preko poda na levoj slici su tako\dj{}e senke: baca ih neki uzan zaklon. Na desnoj ih nema, jer je zaklon u\v{z}i od polusenke. Polusenka je stalne \v{s}irine jer je baca jedan zaklon na jednoj visini. Sunce je na $80^\circ$ iznad horizonta, pa u ovoj sceni nema senke koja se \v{s}iri sa udaljeno\v{s}\'cu.}
 \label{fig:shadow-hs}
 \end{figure}
 
-\paragraph{Stohasti\v{c}ka varijanta.} Pra\'cenje svakog svetla u svakom pikselu je ta\v{c}no, ali mu cena raste sa brojem svetala i ne podnosi scenu sa stotinama izvora. Zato ma\v{s}ina ima i drugu varijantu, po uzoru na tehniku MegaLights \cite{epic_megalights}. Uklju\v{c}uje se sa \texttt{render.shadows.stochastic}, a podrazumevano je isklju\v{c}ena. Svaki piksel uzima \texttt{render.shadows.rays} uzoraka (podrazumevano 4). Za svaki uzorak nasumi\v{c}no bira \emph{jedno} svetlo, \v{c}e\v{s}\'ce ono koje bi ga ja\v{c}e osvetlilo, i prati jedan zrak ka njemu (eng. resampled importance sampling) \cite{talbot2005ris}. Cena zato zavisi od broja uzoraka, a ne od broja svetala. Ovo pode\v{s}avanje ne uti\v{c}e na prvu varijantu.
+\paragraph{Stohasti\v{c}ka varijanta.} Pra\'cenje svakog svetla u svakom pikselu je ta\v{c}no, ali mu cena raste sa brojem svetala i ne podnosi scenu sa stotinama izvora. Zato ma\v{s}ina ima i drugu varijantu, po uzoru na tehniku MegaLights \cite{epic_megalights}. Uklju\v{c}uje se sa \texttt{render.shadows.stochastic}, a podrazumevano je isklju\v{c}ena. Svaki piksel uzima \texttt{render.shadows.rays} uzoraka (podrazumevano 4). Za svaki uzorak nasumi\v{c}no bira \emph{jedno} svetlo, \v{c}e\v{s}\'ce ono koje bi ga ja\v{c}e osvetlilo, i prati jedan zrak ka njemu (eng. resampled importance sampling) \cite{talbot2005ris}. Broj zraka zato zavisi od broja uzoraka, a ne od broja svetala. Izbor svetla i dalje prolazi kroz ceo spisak svetala, ali bez zraka. Ovo pode\v{s}avanje ne uti\v{c}e na prvu varijantu.
 
 Ova varijanta radi u punoj rezoluciji (\texttt{render.shadows.scale} je 1{,}0), a rezolucija se mo\v{z}e i smanjiti. Ne daje senku svakog svetla, nego dva zbirna signala. Prvi je difuzno direktno svetlo sa ura\v{c}unatim senkama, bez boje povr\v{s}ine. Drugi je udeo odsjaja koji nije zaklonjen. Oba se posebno filtriraju, a prolaz unapred ih mno\v{z}i sa bojom i odsjajem u punoj rezoluciji. Prolazi \texttt{RTShadow}, \texttt{ShadowTemporal}, \texttt{ShadowDenoise} i \texttt{ShadowUpsample} koriste isti filter kao ostali efekti, a imaju svoje vremenske oznake (Odeljak~\ref{sec:cena}).
 
-Njena cena ne raste sa brojem svetala, pa je varijanta sa zrakom za svako svetlo bolja za mali broj svetala, a stohasti\v{c}ka za veliki. Odeljak~\ref{sec:analiza-shadow-strategy} meri ta\v{c}ku preseka na ovoj sceni. Slika~\ref{fig:shadow-denoise-ab} prikazuje njen signal pre i posle filtriranja.
+Broj zraka kod nje ne raste sa brojem svetala, a kod varijante sa zrakom za svako svetlo raste. Zato se o\v{c}ekuje da je ta varijanta bolja za mali broj svetala, a stohasti\v{c}ka za veliki, ali granica nije merena. Odeljak~\ref{sec:analiza-shadow-strategy} poredi obe samo sa pet uklju\v{c}enih svetala: tada je stohasti\v{c}ka jeftinija na kartici RX 9070 XT, a skuplja na RTX 5070. Slika~\ref{fig:shadow-denoise-ab} prikazuje njen signal pre i posle filtriranja.
 
-Podrazumevano je isklju\v{c}ena, jer jo\v{s} ima vidljiv nedostatak. Rezultat jednog piksela u jednoj slici je ili nula ili redak vrlo svetao skok, zavisno od svetla koje je izabrano. Temporalna akumulacija kod ostalih efekata odseca staru vrednost prema susedima (Odeljak~\ref{sec:temporalna}). Za ovakav signal to ne radi: gde se dva svetla preklapaju ostaje crni \v{s}av. Zato je odsecanje ovde isklju\v{c}eno, ali tada se senka razmazuje dok se kamera kre\'ce. Oba izbora ostavljaju gre\v{s}ku, pa je podr\v{z}ana varijanta ona sa zrakom za svako svetlo.
+Podrazumevano je isklju\v{c}ena, jer jo\v{s} ima vidljiv nedostatak. U jednoj slici piksel dobija ili nulu ili, retko, vrlo veliku vrednost, zavisno od toga koje je svetlo izabrano. Temporalna akumulacija kod ostalih efekata odseca staru vrednost prema susedima (Odeljak~\ref{sec:temporalna}). Za ovakav signal to ne radi: gde se dva svetla preklapaju ostaje crni \v{s}av. Zato je odsecanje ovde isklju\v{c}eno, ali tada se senka razmazuje dok se kamera kre\'ce. Oba izbora ostavljaju gre\v{s}ku, pa je podr\v{z}ana varijanta ona sa zrakom za svako svetlo.
 
-Merenja ovo ne pokazuju. Na putanji kamere sa dva prolaza stohasti\v{c}ka varijanta je vremenski stabilnija, sa merom treperenja tFLIP \mMegalightsTflip{} naspram \mRtShadowTflip{}. Na kartici RX 9070 XT je i jeftinija (Odeljak~\ref{sec:analiza-shadow-strategy}). Mera stabilnosti ipak ne razlikuje stabilnu od razmazane slike (Odeljak~\ref{sec:motion}). Putanja kamere ne prolazi ni kroz bo\v{c}ne hodnike gde se dve baklje preklapaju, pa \v{s}av ne ulazi u merenje. Podrazumevana vrednost je zato izabrana prema slici, a ne prema metrikama.
+Merenja ovu manu ne pokazuju. Merena je podrazumevana postavka, sa isklju\v{c}enim odsecanjem, u kojoj \v{s}ava nema, ali se senka razmazuje pri kretanju. Na putanji kamere sa dva prolaza stohasti\v{c}ka varijanta je vremenski stabilnija od varijante sa zrakom za svako svetlo, sa merom treperenja tFLIP \mMegalightsTflip{} naspram \mRtShadowTflip{}. Na kartici RX 9070 XT je i jeftinija (Odeljak~\ref{sec:analiza-shadow-strategy}). Mera stabilnosti ipak ne razlikuje stabilnu od razmazane slike (Odeljak~\ref{sec:motion}). Podrazumevana vrednost je zato izabrana prema slici, a ne prema metrikama.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/dbg_shadow_raw.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_shadow_denoised.png}
-\caption[Signal stohasti\v{c}kih senki pre i posle filtriranja]{Signal stohasti\v{c}kih senki pre (levo) i posle (desno) temporalne akumulacije i filtera (\texttt{render.debugview} 8 i 9). Svetlo zna\v{c}i da direktno svetlo sti\v{z}e, crno da ne sti\v{z}e. Levo su susedni pikseli skoro samo crni ili beli, a desno se vide glatki prelazi.}
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_shadow_raw.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_shadow_denoised.png}
+\caption[Signal stohasti\v{c}kih senki pre i posle filtriranja]{Signal stohasti\v{c}kih senki pre (levo) i posle (desno) temporalne akumulacije i filtera (\texttt{render.debugview} 8 i 9), uve\'can deo leve strane kadra. Svetlo zna\v{c}i da direktno svetlo sti\v{z}e, crno da ne sti\v{z}e. Levo se susedni pikseli naglo razlikuju, pa je slika zrnasta, a desno su prelazi glatki.}
 \label{fig:shadow-denoise-ab}
 \end{figure}
 
 \subsection{Ambijentalna okluzija (AO)}
 
-Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Ra\v{c}una je compute program \texttt{AO.comp.hlsl} u polovini rezolucije. Svaki piksel iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2, najvi\v{s}e 16). Pravci su raspore\dj{}eni po poluloptoj oko normale, gu\v{s}\'ce prema normali. Zraci dose\v{z}u do \texttt{render.ao.radius} i staju kod prvog pogotka. Pogodak zatamnjuje za \texttt{1 - saturate(t / AORadius)}, gde je $t$ rastojanje, pa bli\v{z}i zaklon zatamnjuje vi\v{s}e. Rezultat se mno\v{z}i sa \texttt{render.ao.intensity} (Listing~\ref{lst:ao}). Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
+Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Ra\v{c}una je compute program \texttt{AO.comp.hlsl} u polovini rezolucije. Svaki piksel iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2, najvi\v{s}e 16). Pravci su raspore\dj{}eni po poluloptoj oko normale, gu\v{s}\'ce prema normali. Zraci dose\v{z}u do \texttt{render.ao.radius} i staju kod prvog pogotka. Pogodak zatamnjuje za \texttt{1 - saturate(t / AORadius)}, gde je $t$ rastojanje do pogotka. Po\v{s}to zrak staje kod prvog na\dj{}enog preseka, koji ne mora biti najbli\v{z}i, ovo slabljenje sa rastojanjem je pribli\v{z}no. Rezultat se mno\v{z}i sa \texttt{render.ao.intensity} (Listing~\ref{lst:ao}). Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.485\textwidth]{figures/ao_off.png}\hfill
-\includegraphics[width=0.485\textwidth]{figures/ao_on.png}
-\caption[Gotova slika bez ambijentalne okluzije i sa njom]{AO isklju\v{c}en (levo) i uklju\v{c}en (desno) u gotovoj slici, na ise\v{c}ku. Na celoj slici razlika je samo 2{,}4 od 255 nivoa, pa bi dve slike izgledale isto. Na ise\v{c}ku je 6{,}2: postolje le\v{z}i na podu umesto da lebdi, vidi se dubina me\dj{}u listovima i spoj stuba sa tlom.}
+\includegraphics[width=0.485\textwidth]{figures/print_ao_off.png}\hfill
+\includegraphics[width=0.485\textwidth]{figures/print_ao_on.png}
+\caption[Gotova slika bez ambijentalne okluzije i sa njom]{AO isklju\v{c}en (levo) i uklju\v{c}en (desno) u gotovoj slici. Na celoj slici razlika je samo 2{,}4 od 255 nivoa, pa bi dve slike izgledale isto. Na ise\v{c}ku oko urne je 6{,}2. Prikazan je posvetljen deo tog ise\v{c}ka: postolje le\v{z}i na podu umesto da lebdi, vidi se dubina me\dj{}u listovima i spoj stuba sa tlom.}
 \label{fig:ao-composited}
 \end{figure}
 
@@ -291,7 +292,7 @@ for (uint k = 0; k < RayCount; ++k)
 occlusion = 1.0 - occlusion / RayCount;
 \end{lstlisting}
 
-Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje je previ\v{s}e \v{s}umovito, a pogre\v{s}no usmeren filter je gori od neusmerenog. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
+Prolaz upisuje i srednje rastojanje do zaklona. To rastojanje mo\v{z}e da usmerava filter za uklanjanje \v{s}uma, kao kod NVIDIA filtera REBLUR \cite{nvidia_nrd}. Ta mogu\'cnost je napravljena, ali je isklju\v{c}ena kod svih efekata. Sa dva zraka po pikselu rastojanje se previ\v{s}e razlikuje od piksela do piksela, pa bi filter odbacio skoro sve susedne uzorke. Rezultat se filtrira, uve\'cava na punu rezoluciju i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom (Slika~\ref{fig:ao}).
 
 \begin{figure}[tbp]
 \centering
@@ -315,7 +316,7 @@ Refleksije ra\v{c}una compute program \texttt{Reflection.comp.hlsl} u punoj rezo
 
 Na hrapavoj povr\v{s}ini zrak se malo nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu (\texttt{roughness * ReflConeScale}). Potpuno glatka povr\v{s}ina daje jedan o\v{s}tar zrak (Slika~\ref{fig:refl}). Broj zraka po pikselu je \texttt{render.reflections.rays} (podrazumevano 1). Pogodak se sen\v{c}i funkcijom \texttt{ShadeSurfaceHit} (sunce sa zrakom senke, emisija i ambijentalno svetlo), a zrak koji proma\v{s}i scenu uzima boju neba.
 
-Za razliku od GI, refleksije ne uzimaju u obzir ta\v{c}kasta i reflektorska svetla na mestu pogotka. Isti postupak je i ovde izmeren. Ko\v{s}tao je dvostruko vi\v{s}e nego na strani GI, a nijednu meru kvaliteta nije promenio, pa je izba\v{c}en iz ovog programa. Prolaz upisuje reflektovanu svetlost i rastojanje pogotka. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, i ja\v{c}inu (\texttt{render.reflections.intensity}) dodaje kasnije prolaz unapred.
+U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. GI ih uzima tako \v{s}to nasumi\v{c}no bira jedno od njih (Odeljak~\ref{sec:gi}). Isti postupak je isproban i u refleksijama: ko\v{s}tao je dvostruko vi\v{s}e nego u GI, a kvalitet slike nije merljivo popravio, pa je izba\v{c}en iz ovog programa. Prolaz upisuje reflektovanu svetlost i rastojanje pogotka. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, i ja\v{c}inu (\texttt{render.reflections.intensity}) dodaje kasnije prolaz unapred.
 
 \begin{figure}[tbp]
 \centering
@@ -332,13 +333,13 @@ Za razliku od GI, refleksije ne uzimaju u obzir ta\v{c}kasta i reflektorska svet
 \label{fig:refl}
 \end{figure}
 
-Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija. Promena \v{s}irine konusa (\texttt{cone\_scale} od 0 do 3) menja gotovu sliku u proseku samo za 0{,}16 od 255 nivoa svetline, na \v{s}est polo\v{z}aja kamere. Ista promena u samom me\dj{}urezultatu refleksija daje razliku od 43{,}7 nivoa. Koli\v{c}ina finih detalja tu pada sa \hfConeSharp{} na \hfConeGlossy{}. To je 275 puta ve\'ci signal nego u gotovoj slici. Razlog je \v{s}to je odraz mali dodatak direktnom osvetljenju. Zato Slika~\ref{fig:refl-cone} prikazuje sam me\dj{}urezultat.
+Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija. Promena \v{s}irine konusa (\texttt{cone\_scale} od 0 do 3) menja gotovu sliku u proseku samo za 0{,}16 od 255 nivoa svetline, na \v{s}est polo\v{z}aja kamere. Ista promena u samom me\dj{}urezultatu refleksija daje razliku od 43{,}7 nivoa. Srednja razlika sivih vrednosti susednih piksela, mera finih detalja, tu pada sa \hfConeSharp{} na \hfConeGlossy{} od 255 nivoa. Razlika od 43{,}7 nivoa je oko 270 puta ve\'ca od one u gotovoj slici. Razlog je \v{s}to je odraz mali dodatak direktnom osvetljenju. Zato Slika~\ref{fig:refl-cone} prikazuje sam me\dj{}urezultat.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/refl_off.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/refl_rt.png}
-\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), ise\v{c}ak sa zlatnim koncem na tkanini gledanoj pod kosim uglom, gde je Fresnelov \v{c}lan najve\'ci. Na celoj slici razlika je 3{,}3 od 255 nivoa, a na ise\v{c}ku 11{,}8. Menja se ton konca: umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa je zlato tamnije i toplije. Sponza nema ogledala, pa se o\v{s}tar odraz iz Slike~\ref{fig:refl-cone} (levo) u gotovoj slici vidi samo slabo.}
+\includegraphics[width=0.48\textwidth]{figures/print_refl_off.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_refl_rt.png}
+\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini gledanoj pod kosim uglom, gde je Fresnelov \v{c}lan najve\'ci. Na celoj slici razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8. Menja se ton konca: umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa je zlato tamnije, a u boji i toplije. Sponza nema ogledala, pa se o\v{s}tar odraz iz Slike~\ref{fig:refl-cone} (levo) u gotovoj slici vidi samo slabo.}
 \label{fig:refl-onoff}
 \end{figure}
 
@@ -351,10 +352,11 @@ Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija. Promena \v{s}irine konu
 \end{figure}
 
 \subsection{Globalno osvetljenje (GI)}
+\label{sec:gi}
 
 Globalno osvetljenje je svetlost koja do povr\v{s}ine sti\v{z}e posle odbijanja od drugih povr\v{s}ina. Ra\v{c}una ga compute program \texttt{GI.comp.hlsl} u polovini rezolucije, za jedan odskok i samo za difuzni deo. Zraci se biraju kao kod AO, a ima ih \texttt{render.gi.rays} (podrazumevano 2) i dose\v{z}u do \texttt{render.gi.range}. Razlika je u tome \v{s}to zrak vra\'ca svetlost (Slika~\ref{fig:gi}). Ako proma\v{s}i scenu, uzima boju neba. Ako pogodi povr\v{s}inu, ra\v{c}una njenu boju funkcijom \texttt{ShadeSurfaceHit}: sunce sa zrakom senke, emisiju, ambijentalno svetlo i jedno ta\v{c}kasto ili reflektorsko svetlo (\texttt{render.rt.hit\_lights}, podrazumevano uklju\v{c}eno).
 
-To jedno svetlo bira se nasumi\v{c}no, \v{c}e\v{s}\'ce ono koje bi pogo\dj{}enu ta\v{c}ku ja\v{c}e osvetlilo, i proverava zrakom senke. Procena je u proseku ta\v{c}na, a cena joj ne zavisi od broja svetala. Zbir po svim svetlima bi broj zraka pomno\v{z}io u svakom pogotku. Posle ovih zraka senke nema daljih zraka, pa postoji samo jedan odskok.
+To jedno svetlo bira se nasumi\v{c}no, \v{c}e\v{s}\'ce ono koje bi pogo\dj{}enu ta\v{c}ku ja\v{c}e osvetlilo, i proverava zrakom senke. Procena je u proseku ta\v{c}na, a broj zraka ne zavisi od broja svetala. Zbir po svim svetlima bi broj zraka pomno\v{z}io u svakom pogotku. Posle ovih zraka senke nema daljih zraka, pa postoji samo jedan odskok.
 
 Prolaz upisuje samo primljenu svetlost (eng. irradiance), bez boje povr\v{s}ine koja je prima. Boja se mno\v{z}i kasnije, u punoj rezoluciji, u prolazu unapred. Isto rade SVGF filter i sistemi sa probama svetlosti, kao \v{s}to je DDGI/RTXGI \cite{majercik2019ddgi, nvidia_rtxgi}. Tako filter ne bri\v{s}e detalje teksture. Prolaz unapred zatim ovim rezultatom zamenjuje stalni ambijentalni \v{c}lan, kao i sistem Lumen \cite{epic_lumen}. Sa dva zraka po pikselu i polovinom rezolucije sirov rezultat je upotrebljiv tek posle filtriranja opisanog u Odeljku~\ref{sec:denoising}.
 
@@ -457,17 +459,18 @@ sum  += w * color_tap;
 wSum += w;
 \end{lstlisting}
 
-\subsection{Odstupanja od SVGF i njihova cena}
+\subsection{Odstupanja od SVGF}
 
-Ova implementacija se od rada razlikuje na \v{c}etiri mesta. Ona su va\v{z}na za \v{c}itanje mera kvaliteta u Glavi~\ref{ch:analiza}:
+Ova implementacija se od rada razlikuje na tri mesta. Ona su va\v{z}na za \v{c}itanje mera kvaliteta u Glavi~\ref{ch:analiza}:
 \begin{itemize}
-\item filter radi nad primljenom svetlo\v{s}\'cu, a boja povr\v{s}ine se mno\v{z}i posle uve\'canja, dok SVGF to radi unutar filtera,
 \item odsecanje istorije prema susedima ne postoji u SVGF,
 \item GI i AO filtriraju se u polovini rezolucije, a SVGF u punoj,
 \item provera ivica po varijansi mo\v{z}e da se isklju\v{c}i.
 \end{itemize}
 
-Na grafi\v{c}koj kartici program radi u grupama niti (eng. wavefront). Broj grupa koje mogu da rade istovremeno zavisi od toga koliko registara (eng. vector general-purpose registers, VGPR) svaka tro\v{s}i. Zato i izbor u izvornom kodu koji ne menja sliku mo\v{z}e da promeni brzinu. U programu \texttt{GIDenoise.comp} spoljna petlja, koja ide po redovima mre\v{z}e $5\times5$, namerno nije razmotana (eng. unrolled). Zato se u registrima istovremeno dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara, ne prebacuje ih u sporiju memoriju i radi u punih 16 od 16 grupa. Razmotana petlja bi tra\v{z}ila 191 registar i dozvolila samo 8 od 16 grupa (Tabela~\ref{tab:occupancy}).
+\subsection{Zauze\'ce registara u prostornom filtru}
+
+Grafi\v{c}ka kartica izvr\v{s}ava niti u grupama koje se zovu talasi (eng. wave). Koliko talasa mo\v{z}e da radi istovremeno zavisi od toga koliko registara (eng. vector general-purpose registers, VGPR) svaki tro\v{s}i. Zato brzina mo\v{z}e da se promeni i izmenom izvornog koda koja ne menja sliku. U programu \texttt{GIDenoise.comp} spoljna petlja, koja ide po redovima mre\v{z}e $5\times5$, namerno nije razmotana (eng. unrolled). Zato se u registrima istovremeno dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara, ne prebacuje ih u sporiju memoriju i radi u punih 16 od 16 talasa. Razmotana petlja bi tra\v{z}ila 191 registar i dozvolila samo 8 od 16 talasa (Tabela~\ref{tab:occupancy}).
 
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
 \label{sec:taa}
@@ -480,11 +483,12 @@ TAA samo sabira slike. Izo\v{s}travanje i kontrast rade se tek posle mapiranja t
 
 Vektori kretanja potrebni su za tri stvari: temporalni korak filtera, TAA i efekte iz prostora ekrana koji \v{c}itaju boju pro\v{s}le slike. Posebnim prolazom scena se iscrtava jo\v{s} jednom i za svaki piksel upisuje pomeraj ta\v{c}ke izme\dj{}u prethodne i trenutne slike (Slika~\ref{fig:motion}).
 
-Problem nastaje kod novootkrivenih delova (eng. disocclusion). Piksel koji je upravo iza\v{s}ao iza nekog predmeta nema staru vrednost, pa bi mu istorija prenela boju tog predmeta. Temporalni korak filtera takve piksele prepoznaje po dubini. TAA ih re\v{s}ava odsecanjem prema susedima. Ima i proveru dubine (\texttt{render.taa.depth\_reject}), ali je ona isklju\v{c}ena, jer je pri razvoju ma\v{s}ine merenje kvaliteta na animiranoj sceni pokazalo da kvari rezultat. Odba\v{c}en piksel koristi samo trenutnu sliku, koja je \v{s}umovitija, ali ta\v{c}na.
+Problem nastaje kod novootkrivenih delova (eng. disocclusion). Piksel koji je upravo iza\v{s}ao iza nekog predmeta nema staru vrednost, pa bi mu istorija prenela boju tog predmeta. Temporalni korak filtera takve piksele prepoznaje po dubini. TAA ih re\v{s}ava odsecanjem prema susedima. Ima i proveru dubine (\texttt{render.taa.depth\_reject}), ali je ona isklju\v{c}ena: na animiranoj sceni slika bez nje ima za 0{,}009 JOD bolju ocenu (metrika ColorVideoVDP) nego sa bilo kojom ispitanom vredno\v{s}\'cu praga. Odba\v{c}en piksel koristi samo trenutnu sliku, koja je \v{s}umovitija, ali ta\v{c}na.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/dbg_motion.png}
-\caption[Vektori kretanja]{Vektori kretanja (\texttt{render.debugview} 1) na putanji kamere unapred, na sceni sa predmetima koji se okre\'cu. Crveno je pomeraj po horizontali, a zeleno po vertikali, bez smera, pomno\v{z}en sa 40. Tamna sredina je ta\v{c}ka ka kojoj se kamera kre\'ce, gde se povr\v{s}ine jedva pomeraju. Pravougaone mrlje su predmeti koji se okre\'cu, a nagli prekid prema zidu iza njih je mesto novootkrivenih piksela. Srednji pomeraj je $0{,}24\%$ dijagonale ekrana, najve\'ci $0{,}75\%$.}
+\includegraphics[width=0.48\textwidth]{figures/print_motion_x.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_motion_y.png}
+\caption[Vektori kretanja]{Vektori kretanja (\texttt{render.debugview} 1) na putanji kamere unapred, na sceni sa predmetima koji se okre\'cu. Levo je pomeraj po horizontali, a desno po vertikali, bez smera, pomno\v{z}en sa 40 i posvetljen. Svetlije zna\v{c}i ve\'ci pomeraj. Tamna uspravna traka levo je mesto bez pomeraja po horizontali, a tamna vodoravna desno mesto bez pomeraja po vertikali. Tamo gde bi se dve trake ukrstile, blizu ta\v{c}ke ka kojoj se kamera kre\'ce, povr\v{s}ine se jedva pomeraju. Pravougaone mrlje su predmeti koji se okre\'cu, a nagli prekid prema zidu iza njih je mesto novootkrivenih piksela. Srednji pomeraj je $0{,}24\%$ dijagonale ekrana, najve\'ci $0{,}75\%$.}
 \label{fig:motion}
 \end{figure}
