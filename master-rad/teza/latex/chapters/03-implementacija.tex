@@ -17,8 +17,8 @@ sits over a Vulkan RHI (volk, Vulkan Memory Allocator, spirv-reflect for descrip
 the CVar console and the performance readouts (Section~\ref{sec:alati}).
 
 The one part load-bearing for the RT path is the bindless descriptor model, which lets a single
-hit-shading routine index any mesh's vertices, indices, and material by integer index rather than
-through resources bound for that particular draw (Section~\ref{sec:efekti}): each mesh exposes its vertex and index buffers by device address, and a
+hit-shading routine index any mesh's vertices, indices, and material by integer index rather than through resources bound for that particular draw
+(Section~\ref{sec:efekti}). To support this, each mesh exposes its vertex and index buffers by device address, and a
 per-instance geometry table indexed by \texttt{instanceCustomIndex} lets the hit shader fetch the hit
 triangle's attributes and its material at trace time. The Vulkan physical device is selected at startup
 by index or name through a CVar, so the same binary runs on either GPU, which the cross-vendor
@@ -35,12 +35,14 @@ be free to move. Every measurement in this thesis runs in declaration order.
 
 The graph can also schedule from those edges rather than follow them, grouping the ray-traced chains
 into one contiguous compute run so the block could move to an asynchronous queue. Both halves were
-built and both measured net-negative: reordering alone moves whole-frame time 0.2\%, inside the
-run-to-run spread, and the asynchronous queue costs $+0.675$ ms, $+4.1\%$ on an RX 9060 XT, because the fork, the join
+built and both measured net-negative. Reordering alone moves whole-frame time 0.2\%, inside the
+run-to-run spread. The asynchronous queue, in turn, costs $+0.675$ ms, $+4.1\%$ on an RX 9060 XT, because the fork, the join
 and the queue-family ownership transfers exceed the 1.1\% of raster work available to overlap.
 Grouping compute work is standard advice that this frame has nothing to pay for itself with, so both
 flags stay off and the schedule is a capability of the graph rather than a property of any number in
-Chapter~\ref{ch:analiza}. The DAG behind it carries one caveat worth stating, since it would bound
+Chapter~\ref{ch:analiza}.
+
+The DAG behind it carries one caveat worth stating, since it would bound
 any future use: only textures are tracked, so a pass touching an acceleration structure, a bindless
 table or a buffer has a real ordering requirement that no edge records. The
 \texttt{render.graph.dumpdeps} CVar reports which passes look unconstrained, which keeps that gap
@@ -144,6 +146,7 @@ GI and AO are traced at half resolution (\texttt{render.gi.scale}, \texttt{rende
 0.5 by default) and bilaterally upsampled before the forward pass samples them, while reflections are
 traced at full resolution. Half-res tracing is the single biggest cost lever for the two hemispheric
 gather effects since it quarters the ray count, and Section~\ref{sec:cena} quantifies what it buys.
+
 Which effects tolerate it is not arbitrary: reconstructing three pixels in four from their neighbours
 is only safe when the signal varies slowly across the surface. Ambient occlusion and diffuse global
 illumination are broad hemispherical averages, so adjacent pixels on the same wall genuinely receive
@@ -180,16 +183,18 @@ chosen for implementation simplicity given that the test scenes are largely stat
 
 \paragraph{Opacity micromaps for cutout geometry.} On a device exposing
 \texttt{VK\_EXT\_opacity\_micromap} (\texttt{render.omm}, on by default when supported), a cutout
-material instead builds a second, non-opaque BLAS carrying an opacity micromap: a compute pass
+material instead builds a second, non-opaque BLAS carrying an opacity micromap. A compute pass
 (\texttt{OmmBake.comp}) bakes the material's albedo alpha into a per-microtriangle
 opaque/transparent/unknown classification at a fixed subdivision level. Traversal then resolves opaque and
 transparent microtriangles in hardware, so the any-hit alpha test runs only on the unknown (edge)
-ones (Figure~\ref{fig:omm}), whereas without the extension every cutout microtriangle pays it. The bake runs once per mesh and is
+ones (Figure~\ref{fig:omm}), whereas without the extension every cutout microtriangle pays it.
+
+The bake runs once per mesh and is
 cached alongside the plain BLAS. Because it samples the resident albedo texture, it is deferred until
 that texture has finished streaming in (an async load's placeholder is opaque, and baking against it
 would cache a solid cutout permanently), with the any-hit fallback used meanwhile. Support is
-driver-dependent as well as hardware-dependent: on the RDNA4 GPU used here the Vulkan driver does not
-expose the extension despite the hardware, while the Blackwell NVIDIA GPU does, so the two vendors of
+driver-dependent as well as hardware-dependent. On the RDNA4 GPU used here the Vulkan driver does not
+expose the extension despite the hardware, while the Blackwell NVIDIA GPU does. As a result, the two vendors of
 Chapter~\ref{ch:analiza} exercise different geometry paths for masked materials while producing the
 same acceleration-structure query semantics.
 
@@ -213,7 +218,7 @@ The engine enables \texttt{VK_KHR_ray_query} and \texttt{VK_KHR_acceleration_str
 There is no shader binding table: every trace is a \texttt{RayQuery} object created inside an
 otherwise ordinary compute or fragment shader.
 
-Where DXR would dispatch a hit group per geometry, here nothing is dispatched: the shader is handed
+Where DXR would dispatch a hit group per geometry, here nothing is dispatched. Instead, the shader is handed
 three integers and has to find the surface itself, walking the instance index through a
 device-address \texttt{GeoRecord} table to the mesh's index and vertex buffers and its bindless
 material (Figure~\ref{fig:hitresolve}). One routine, \texttt{ResolveHit} in
@@ -260,7 +265,7 @@ surface, with no shader binding table. \texttt{RayQuery} returns only three numb
 All four effects share the same core operation: construct a ray, create a \texttt{RayQuery} against
 the scene TLAS, run its traversal loop, and act on the result. They differ on the four axes of
 Table~\ref{tab:effect-params}, two of which are coupled: an effect that needs only a visibility answer
-can stop at the first hit, which is both the cheaper traversal and the reason it can afford a lower
+can stop at the first hit. That is both the cheaper traversal and the reason it can afford a lower
 ray count than an effect that must shade what it finds.
 
 \begin{table}[tbp]
@@ -292,7 +297,7 @@ table.
 
 Secondary hits are shaded more cheaply, deliberately: \texttt{ShadeSurfaceHit} evaluates a Lambertian
 diffuse term scaled by $(1 - \text{metallic})$, plus the surface's emissive term and an image-based
-ambient fill, with no specular lobe at all, so a conductor seen in a reflection or through a GI bounce
+ambient fill, with no specular lobe at all. Consequently, a conductor seen in a reflection or through a GI bounce
 returns black rather than a mirrored highlight. A second-bounce specular highlight is rare and
 low-contrast once convolved by the denoiser, while a full BRDF evaluation at every hit would roughly
 double the cost of the hit-shading path. The cost of the approximation is that metal-on-metal
@@ -304,7 +309,7 @@ illumination can each also be produced by a screen-space approximation, selected
 setting (\texttt{render.ao.mode}, \texttt{render.reflections.mode}, \texttt{render.gi.mode}). SSAO,
 SSR and SSGI read the same depth+normal G-buffer and write into the same slot their ray-traced
 counterpart does (SSGI marches the depth buffer into the same half-res GI target, then flows through
-the same temporal/denoise/upsample/forward tail), so the two versions of a given effect differ only
+the same temporal/denoise/upsample/forward tail). The two versions of a given effect differ only
 in how the signal is produced. They are the baselines of Section~\ref{sec:poredjenje}. SSGI's gather
 has no device-support check and runs on any GPU, while ray-traced GI (mode 2) is the one that
 degrades to off without ray-tracing support.
@@ -317,7 +322,7 @@ point and spot light (up to four directionals), at full resolution and
 without an intervening denoiser (\texttt{DefaultLit.frag.hlsl} and the shared RT includes, in the
 \texttt{SS_RAYTRACING} permutation). A shadow ray is a pure visibility test, so it uses the cheapest
 traversal, \texttt{ACCEPT_FIRST_HIT_AND_END_SEARCH}. That traversal is not fully fixed-function,
-since cutout geometry must be resolved in the shader: candidate hits on non-opaque triangles come back
+since cutout geometry must be resolved in the shader. Candidate hits on non-opaque triangles come back
 through \texttt{q.Proceed()}, where the material's alpha is tested and the hit committed only if it
 passes, and the first surviving hit marks the surface shadowed. The ray origin is offset along the
 surface normal and toward the light (\texttt{positionWS + Ng*0.02 + L*0.01}) to avoid
@@ -421,14 +426,14 @@ distance. The fraction of unblocked rays gives the penumbra.}
 \end{figure}
 
 Penumbra width is $2H\tan(\theta/2)$ in the occluder-to-receiver distance $H$ and the source's
-angular size $\theta$, which is why Figure~\ref{fig:shadow-hs} frames the sunlit floor strip: the sun
+angular size $\theta$. This is why Figure~\ref{fig:shadow-hs} frames the sunlit floor strip: the sun
 is the only light here with a distant occluder, while the four enabled torches sit a couple of units
 from the walls they light. Even there the true angular diameter gives about 36 pixels of a 2560-wide
 capture, so the figure exaggerates it and says so.
 
 Driving the sun rather than \texttt{render.shadow.source\_radius} is deliberate, for a reason that is
 also a limitation. Cone samples falling below the shading normal's horizon are skipped while the
-average still divides by the full sample count, which is correct in itself (counting them lit is the
+average still divides by the full sample count. That is correct in itself (counting them lit is the
 leak next-event estimation rejects in the path tracer), although it means a wider cone darkens
 grazing surfaces systematically. At a 1.5-unit radius that darkening is about three quarters of the
 frame difference and swamps the penumbra it was meant to show. The near-vertical sun avoids it,
@@ -454,20 +459,22 @@ $80^\circ$ above the horizon nothing in this scene casts one.}
 \paragraph{The stochastic alternative.} Tracing every light at every pixel is exact but scales
 linearly with light count, which does not survive a scene lit by hundreds of sources. The engine
 therefore implements a second strategy, enabled by \texttt{render.shadows.stochastic} and off by
-default, following the MegaLights approach \cite{epic_megalights}: each pixel takes
+default, following the MegaLights approach \cite{epic_megalights}. In it, each pixel takes
 \texttt{render.shadows.rays} independent samples (this CVar drives only this path, not the inline one
-above, whose ray count is the compile-time constant), and each sample separately uses resampled
+above, whose ray count is the compile-time constant). Each sample then separately uses resampled
 importance sampling \cite{talbot2005ris} to pick \emph{one} light with
 probability proportional to its unshadowed contribution and traces a single ray at it. Averaging the
 samples gives one aggregate visibility ratio, so the cost is set by the sample count rather than by
 the light count.
+
 The estimate is unbiased but extremely noisy, since one pixel's samples say nothing about which
-lights its neighbour drew, so this path necessarily runs as its own half-resolution chain,
+lights its neighbour drew. This path therefore necessarily runs as its own half-resolution chain,
 \texttt{RTShadow} $\rightarrow$ \texttt{ShadowTemporal} $\rightarrow$ \texttt{ShadowDenoise0..2}
 $\rightarrow$ \texttt{ShadowUpsample}, reusing the shared denoiser, with a parallel
 demodulated-specular chain for the specular occlusion term. Those passes carry their own GPU timestamp
-scopes, which Section~\ref{sec:cena} accounts for separately from the forward pass. Its cost is
-constant in light count, which is the whole point: the inline path wins for a handful of lights and
+scopes, which Section~\ref{sec:cena} accounts for separately from the forward pass.
+
+Its cost is constant in light count, which is the whole point: the inline path wins for a handful of lights and
 loses for many. Section~\ref{sec:analiza-shadow-strategy} measures the crossover on this scene, and
 the debug views expose the aggregate visibility buffer before and after filtering
 (Figure~\ref{fig:shadow-denoise-ab}), where so few samples per pixel leave the raw ratio nearly
@@ -475,8 +482,8 @@ binary noise.
 
 It stays off by default, and the reason is a tradeoff the reconstruction cannot currently resolve. Its
 per-frame estimate is bimodal, either zero or a rare bright spike depending on which light the pixel
-resampled, and the neighborhood colour clamp that removes moving-edge ghosts from GI and reflections
-is wrong for a signal shaped like that: where two lights overlap, the local range is narrow and dark,
+resampled. The neighborhood colour clamp that removes moving-edge ghosts from GI and reflections,
+meanwhile, is wrong for a signal shaped like that. Where two lights overlap, the local range is narrow and dark,
 so the clamp holds the accumulating history down and leaves a black seam between the two lights that
 no amount of filtering fills. Disabling the clamp there, which is the shipping setting, removes the
 seam and gives back the smearing under camera motion that the clamp existed to prevent. Either
@@ -581,7 +588,9 @@ tolerate the blur that half-res tracing plus upsampling introduces. Pixels whose
 skipped and keep the prefiltered-cube specular, so the traced share of the frame depends on the
 scene's material mix. Each remaining pixel reconstructs world
 position and reflects the view vector about the normal-mapped shading normal (read from a separate
-shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly; cooked normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and the path tracer decodes through the same function). It needs
+shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly). Cooked
+normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and
+the path tracer decodes through the same function. The reflection pass needs
 the closest hit, so unlike the visibility queries it uses a plain \texttt{RayQuery<RAY_FLAG_NONE>}
 and runs traversal to completion.
 
@@ -589,10 +598,12 @@ Glossy reflections are approximated by jittering each ray inside a cone whose ha
 surface roughness (\texttt{roughness * ReflConeScale}), averaged over \texttt{render.reflections.rays}
 (default 1), while a mirror surface (\texttt{roughness == 0}) collapses to one sharp ray. Hits are
 shaded by \texttt{ShadeSurfaceHit} (sun lighting with its own shadow ray, the hit surface's emissive
-term, image-based ambient), and a miss samples the prefiltered sky cube. Unlike the GI pass below,
+term, image-based ambient), and a miss samples the prefiltered sky cube.
+
+Unlike the GI pass below,
 reflections do not sample the scene's local point and spot lights at the hit. The same
 importance-sampled local-light estimator was measured here too and moved no quality metric for twice
-the GI side's cost, so it is compiled out of this pass entirely rather than left behind a disabled
+the GI side's cost. It is therefore compiled out of this pass entirely rather than left behind a disabled
 flag, on the same evidence-first standard that leaves the hit-distance guide above disabled by
 default. The pass writes raw reflected radiance plus hit distance,
 while the Fresnel term, the BRDF weighting, and \texttt{render.reflections.intensity} are applied
@@ -616,8 +627,8 @@ smooth surface gives one sharp ray, while a rough one samples a cone around $R$.
 
 Figure~\ref{fig:refl-onoff} shows the contribution of the pass. Sweeping
 \texttt{render.reflections.cone\_scale} from 0 (a pure mirror ray) to 3 changes the finished frame by
-a mean of only 0.16 levels out of 255, across six camera poses tried, while measured on the reflection
-buffer before compositing the same A/B moves 43.7 levels and drops the buffer's high-frequency energy
+a mean of only 0.16 levels out of 255, across six camera poses tried. Measured on the reflection
+buffer before compositing, however, the same A/B moves 43.7 levels and drops the buffer's high-frequency energy
 from \hfConeSharp{} to \hfConeGlossy{}, a factor of 275 more signal than the composited comparison
 shows. The cause is that the reflection is a small additive term next to direct lighting, so the
 composited image hides it: a term that is small in the final image can still be the whole content of
@@ -660,10 +671,11 @@ AO does, \texttt{render.gi.rays} rays (default 2) out to \texttt{render.gi.range
 what a ray returns. A miss samples the sky cube, and each hit is shaded by
 \texttt{ShadeSurfaceHit}: the sun with its own shadow ray,
 the hit surface's emissive term, an image-based ambient fill, and, when \texttt{render.rt.hit_lights}
-is on (the default), one of the scene's point and spot lights. That light is importance-sampled in
-proportion to its unshadowed contribution at the hit and confirmed with its own shadow ray, an
+is on (the default), one of the scene's point and spot lights.
+
+That light is importance-sampled in proportion to its unshadowed contribution at the hit and confirmed with its own shadow ray, making it an
 unbiased single-sample estimator (the same one \texttt{RTShadowPass} uses, in the spirit of UE5's
-MegaLights) whose cost is constant in the light count, unlike a full next-event-estimation sum over
+MegaLights) whose cost is constant in the light count. This is unlike a full next-event-estimation sum over
 every light, which would multiply the ray budget at every secondary hit. This term is GI-only, and the
 routine does not re-trace beyond these shadow rays, so the evaluation remains one bounce.
 
@@ -726,9 +738,9 @@ drives a temporal accumulation and a spatial \`a-trous filter, with all per-view
 (history, moments, scratch ping-pong textures) in a \texttt{DenoiserInstance} component the caller
 owns. It is instantiated four times, for shadows, GI, AO, and reflections, each with its own
 configuration but identical code (Figure~\ref{fig:svgf}). The reuse is possible because the noisy
-estimate, its variance inputs, and the depth/normal G-buffer are the only signal-specific data. The
-hit-distance
-edge-stopping weight is wired up for every signal but left at zero by default, so that term is a
+estimate, its variance inputs, and the depth/normal G-buffer are the only signal-specific data.
+
+The hit-distance edge-stopping weight is wired up for every signal but left at zero by default, so that term is a
 no-op in the measured configuration. The stochastic shadow path instead sizes its kernel by occluder
 distance directly, in the NRD SIGMA style, through \texttt{render.shadows.denoise.penumbra}.
 Reflections reuse GI's temporal shader, a limitation since a reflection history has view-dependent
@@ -856,12 +868,12 @@ After the forward pass produces the shaded HDR image, a temporal anti-aliasing r
 (\texttt{TemporalResolvePass}, \texttt{TemporalResolve.frag.hlsl}) accumulates it across frames to
 remove aliasing and to converge the residual noise the per-effect denoisers leave behind. The camera
 is sub-pixel jittered each frame on a 16-phase low-discrepancy sequence, so successive frames
-sample different points inside the pixel, and the resolve reprojects the previous output by the motion
+sample different points inside the pixel. The resolve reprojects the previous output by the motion
 vectors and clips it against the current pixel's local neighbourhood, loosely for a static pixel and
-more tightly under motion (the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
+more tightly under motion. Specifically, the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
 so thin features fetch the right velocity and a Catmull-Rom history reconstruction to reduce
 reprojection blur, and the clip is a Karis rounded-box bound over the $3\times3$ neighborhood in
-YCoCg space).
+YCoCg space.
 
 The resolve runs in linear HDR and does accumulation only. This is a deliberate invariant: any
 perceptual or display-space operation (sharpening, contrast) is kept out of this pass and applied
@@ -934,19 +946,23 @@ Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 \label{sec:pathtracer}
 
 The reference is a brute-force unidirectional path tracer built into the
-engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}): next-event estimation to the sun, to the
+engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). It combines next-event estimation to the sun, to the
 point and spot lights and, with multiple importance sampling, to the sky, the same metallic-roughness
 microfacet BSDF as the forward shading, multi-bounce indirect with Russian-roulette termination, and
-progressive accumulation into a persistent HDR buffer while the camera is static. The sun is sampled
-as a finite disk through the same \texttt{SampleCone} routine and the same
+progressive accumulation into a persistent HDR buffer while the camera is static.
+
+The sun is sampled as a finite disk through the same \texttt{SampleCone} routine and the same
 \texttt{render.shadow.sun\_angle\_deg} half-angle as the real-time soft-shadow path, so any penumbra
-difference is attributable to sampling and reconstruction rather than to a different light model (the
-sky on a ray miss is added without the sun disk, to avoid double-counting). Because shadows, ambient
+difference is attributable to sampling and reconstruction rather than to a different light model. The
+sky on a ray miss is added without the sun disk, to avoid double-counting. Because shadows, ambient
 occlusion, reflections, and indirect light all emerge from the same multi-bounce transport, one
-converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}). It
-accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
-at a maximum path length of 8 with Russian-roulette termination, and the capture is held until a
-convergence test passes rather than stopped at a fixed count. Its random numbers are white noise by
+converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}).
+
+It accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
+at a maximum path length of 8 with Russian-roulette termination. The capture is held until a
+convergence test passes rather than stopped at a fixed count.
+
+Its random numbers are white noise by
 default. An Owen-scrambled Sobol sequence can be selected instead (\texttt{render.pathtrace.sampler}),
 which changes the error at low sample counts and not the image it converges to, so the reference does
 not depend on the choice. The gate runs it \emph{unbiased}, with
@@ -980,15 +996,14 @@ Chapter~\ref{ch:analiza}.
     depend on temporal accumulation, and on the spatial SVGF filter for GI and AO, for a usable
     image. The spatial filter is disabled for reflections (Section~\ref{sec:denoise-eval}).
   \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
-    soft rays per light, traced inline and applied directly with no denoiser, so the penumbra is a
+    soft rays per light, traced inline and applied directly with no denoiser. The penumbra is therefore a
     two-sample approximation of an area light cleaned up only by the temporal resolve, not a
     converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility
     through the shared denoiser, at the cost of resolving only one light per pixel per frame.
   \item \textbf{Inline ray queries only.} No ray-tracing pipeline, shader binding table, or
     recursion. All hit lighting is a single bounce evaluated in \texttt{ShadeSurfaceHit}.
   \item \textbf{Single-sample local-light NEE, GI only.} A GI secondary hit adds at most one of the
-    scene's point and spot lights, importance-picked per hit rather than summed over all of them, so
-    it remains a noisy, single-sample estimator of full next-event estimation rather than an exact
+    scene's point and spot lights, importance-picked per hit rather than summed over all of them. It therefore remains a noisy, single-sample estimator of full next-event estimation rather than an exact
     sum. Reflections' hits are not extended with local lights at all (\texttt{render.rt.hit_lights}
     measured no quality gain there for twice the GI-side cost).
   \item \textbf{Full TLAS rebuild per dynamic frame.} The top-level structure is rebuilt, not refit,
