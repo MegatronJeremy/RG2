@@ -176,7 +176,7 @@ ovoj podeli više instanci može da deli jedan BLAS (Slika~\ref{fig:tlasblas}). 
 ponovo se gradi samo mali TLAS, a veliki BLAS ostaje isti. Struktura se može izgraditi iznova, što daje
 najbolje stablo, ili samo osvežiti (eng. refit). Osvežavanje menja granice postojećih kutija, pa je
 jeftinije, ali stablo postepeno gubi na kvalitetu. Dinamičke scene zato u svakoj slici biraju između ta
-dva postupka.
+dva postupka. Mašina u ovom radu TLAS uvek gradi iznova (Odeljak~\ref{sec:accel}).
 
 \begin{figure}[tbp]
 \centering
@@ -235,7 +235,7 @@ Faze senčenja & posebne (generisanje, pogodak, promašaj) & bilo koja postojeć
 Tabela vezivanja & obavezna & nije potrebna \\
 Rekurzija & podržana & nije podržana \\
 Raspoređivanje zraka & radi ga hardver & petlju piše programer \\
-Uklapanje & traži zasebnu protočnu obradu & ubacuje se u postojeći prolaz \\
+Uklapanje & traži zasebnu protočnu obradu & postojeći prolaz ili program za računanje \\
 Pogodno za & potpuno praćenje putanja & ograničene dopune rasterizacije \\
 \bottomrule
 \end{tabularx}
@@ -261,8 +261,8 @@ zraka i ne moraju da važe za posebnu protočnu obradu.
 
 Ovaj rad koristi upit zraka. Njegova mašina za iscrtavanje (eng. rendering engine) zasnovana je na
 rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki objekat senči čim se iscrta.
-Upit zraka se u takav program ubacuje kao obična dopuna jednog prolaza, bez preuređivanja i bez tabele
-vezivanja. Efekti se zato mogu dodavati jedan po jedan, a odeljak~\ref{sec:rendergraph} pokazuje gde se
+Upit zraka može da se pozove iz postojećeg prolaza, kao kod senki, ili iz posebnog programa za računanje, kao
+kod ostala tri efekta. Mašina se zato ne preuređuje, a tabela vezivanja nije potrebna. Efekti se zato mogu dodavati jedan po jedan, a odeljak~\ref{sec:rendergraph} pokazuje gde se
 nalaze. Cena tog izbora je da se rad sa zracima ne može pregrupisati radi boljeg iskorišćenja procesora.
 Efekti ovde prate samo jedno odbijanje, pa nedostatak rekurzije malo smeta.
 
@@ -319,7 +319,7 @@ ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
 \end{tabularx}
 \end{table}
 
-U ovom radu postupci u prostoru ekrana su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
+U ovom radu postupci SSAO, SSR i SSGI su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
 probe metode navode se samo radi pregleda. Prostorno-vremensko ponovno uzorkovanje (ReSTIR) postoji samo kao
 eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van merenja.
 
@@ -333,8 +333,8 @@ mreža različite gustine za velike svetove, i ušla su u biblioteku RTXGI i u m
 
 Sistem Lumen u mašini Unreal Engine 5 prati zrake softverski ili hardverski i kešira osvetljenje površina
 \cite{wright2022lumen}. Softverska putanja postoji zbog kartica bez hardverske podrške i zbog scena sa mnogo
-preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$ prikupljanje indirektne svetlosti
-traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a refleksije 1{,}76~ms i 1{,}79~ms.
+preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$ praćenje zraka za indirektnu svetlost
+traje 1{,}83~ms softverski i 1{,}72~ms hardverski, a praćenje zraka za refleksije 1{,}76~ms i 1{,}79~ms.
 
 Za direktnu svetlost sa mnogo izvora ReSTIR ponovo koristi uzorke susednih piksela i prethodnih slika
 \cite{bitterli2020restir}. Njihov nepristrasni procenitelj postiže istu grešku
@@ -355,7 +355,7 @@ Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}.
 rezoluciji $2560 \times 1440$ svi ti efekti u dve prikazane slike traju 8{,}9~ms od 19~ms i 7{,}1~ms od
 16~ms. Vreme je razloženo na praćenje, senčenje i uklanjanje šuma po efektu, a izgradnja struktura ubrzanja
 nije uračunata. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
-doprinos kvalitetu. To se slaže sa merenjima iz odeljka~\ref{sec:raycount}.
+doprinos kvalitetu. I merenja iz odeljka~\ref{sec:raycount} pokazuju da dodatni zraci malo popravljaju kvalitet.
 
 Vremena iz ovih radova potiču sa različitih scena, kartica i rezolucija. Zato se ne porede neposredno sa
 vremenima ovog rada i ne koriste se za rangiranje.

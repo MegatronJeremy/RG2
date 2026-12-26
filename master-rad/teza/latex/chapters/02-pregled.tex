@@ -227,7 +227,7 @@ Shader stages        & dedicated (raygen, hit, miss) & any existing stage \\
 Shader binding table & required & not required \\
 Recursion            & supported & not supported \\
 Hardware scheduling  & yes & no (the caller writes the loop) \\
-Integration          & requires a separate pipeline & drop-in into an existing pass \\
+Integration          & requires a separate pipeline & an existing pass or a compute pass \\
 Suited for           & full path tracer & bounded effects on a rasterizer \\
 \bottomrule
 \end{tabular}
@@ -244,7 +244,7 @@ the pace of the slowest.
 \label{sec:postojeca}
 
 The effects implemented here have a long line of real-time approximations
-(Table~\ref{tab:postojeca}), in two tiers. The screen-space family is implemented in this engine and
+(Table~\ref{tab:postojeca}), in two tiers. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
 and probe methods are surveyed for positioning only: they are neither implemented nor
 measured here. Spatiotemporal reservoir resampling exists in the engine only as an experimental
@@ -350,4 +350,3 @@ neural denoising and supersampling \cite{thomas2022joint} and an extension of SV
 SSIM on one GPU \cite{granja2021hybrid}, and Souza's abstract describes a comparison of raster, hybrid and
 ray-traced rendering in a custom Vulkan engine \cite{souza2021analysis}. Among the sources reviewed, none
 measures the cost and quality of four ray-query effects with one repeatable method on GPUs of two vendors.
-
