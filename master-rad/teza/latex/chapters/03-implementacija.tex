@@ -336,7 +336,7 @@ atlas of scene-fit tiles, each costing one more scene depth pass, while the ray-
 that budget and traces every casting directional. Cutout (alpha-masked) materials render into the
 map through a separate \texttt{ShadowMasked} pipeline that tests the material's alpha. Intersecting the real geometry needs no
 depth-bias tuning at all, although its price grows with light count where the map amortises over the
-whole frame. Section~\ref{sec:analiza-shadow-strategy} measures that tradeoff. Secondary directionals only light
+whole frame. Section~\ref{sec:cena} measures what the ray-traced path costs over the map. Secondary directionals only light
 and shadow the scene: GI, reflections, the path tracer, the sky disc and image-based ambient read the
 first light alone.
 
