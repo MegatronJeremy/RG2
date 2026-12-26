@@ -26,4 +26,5 @@ Provereno: sva četiri `--sr` alata i parity čisti (0 problema); `pdflatex` 2x 
 
 - Reči iz generisanih makroa (`\perfTopEffect*`, `\perfUnresolved*`) prevodi `main.tex` (`\srTrOne`, `\srTrPair`); engleski oblik ostaje u `\perf...En`. Nov naziv efekta u generatoru traži red u `\srTrOne`.
 - Decimalni znak u generisanim brojevima je tačka; zarez bi zahtevao `--lang sr` u `tools/gen_*.py`.
+- Zaglavlja i nazivi redova u generisanim tabelama (`data/*.tex`) su na engleskom; prevod zahteva `--lang sr` u `tools/gen_*.py`.
 - Prevod nije pregledao Vuk; kalkovi se ne mogu proveriti alatom.

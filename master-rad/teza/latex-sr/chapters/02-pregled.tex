@@ -110,7 +110,7 @@ trouglova (Slika~\ref{fig:bvh}).
 Svaka kutija obuhvata sve ispod sebe, pa zrak koji proma\v{s}i kutiju ne mo\v{z}e pogoditi ni\v{s}ta unutar nje i
 celo podstablo se presko\v{c}i bez ijednog testa trougla. Ovde zrak ulazi u A i B, a proma\v{s}i C, pa testira jedan
 trougao umesto \v{c}etiri. Prave hijerarhije su dublje i \v{s}ire, \v{s}to taj odnos pretvara u pribli\v{z}no
-logaritamsku umesto linearne cene, a dve GPU se razlikuju po tome ko obilazi stablo, a ne po njegovom
+logaritamsku umesto linearne cene, a dva GPU-a se razlikuju po tome ko obilazi stablo, a ne po njegovom
 obliku (Slika~\ref{fig:traversal}).}
 \label{fig:bvh}
 \end{figure} Koliko dobro dato stablo radi zavisi od toga gde su postavljene podele, koje se biraju
@@ -118,11 +118,11 @@ heuristikom cene (naj\v{c}e\v{s}\'ce heuristikom povr\v{s}ine, koja favorizuje p
 ude u oba deteta). Na ovom hardveru stablo gradi drajver i on bira heuristiku, pa to nije parametar koji ovaj rad
 postavlja. Na dana\v{s}njim GPU testovi zrak-kutija i zrak-trougao rade u fiksnoj hardverskoj funkciji, \v{s}to
 \v{c}ini zrak po pikselu pristupa\v{c}nim u realnom vremenu. Koliki je deo \emph{obilaska} oko tih testova tako\dj e
-fiksna funkcija, razlikuje se po proizvo\dj a\v{c}u, a dve GPU ocenjene u glavi~\ref{ch:analiza} nalaze se na
+fiksna funkcija, razlikuje se po proizvo\dj a\v{c}u, a dva GPU-a ocenjena u glavi~\ref{ch:analiza} nalaze se na
 suprotnim stranama te granice (Slika~\ref{fig:traversal}): NVIDIA RT jezgra obilaze hijerarhiju u hardveru
-\cite{nvidia_turing}, dok se na AMD RDNA arhitekturama petlja obilaska izvr\v{s}ava shader instrukcijama koje
+\cite{nvidia_turing}, dok se na AMD RDNA arhitekturama petlja obilaska izvr\v{s}ava \v{s}ejder instrukcijama koje
 izdaju hardverske testove preseka \cite{amd_rdna_isa}, pa obilazak sa sen\v{c}enjem deli iste izvr\v{s}ne resurse.
-To je strukturni razlog da se \emph{o\v{c}ekuje} da isti shader ko\v{s}ta razli\v{c}ito na dva proizvo\dj a\v{c}a, a ne
+To je strukturni razlog da se \emph{o\v{c}ekuje} da isti \v{s}ejder ko\v{s}ta razli\v{c}ito na dva proizvo\dj a\v{c}a, a ne
 pripisivanje uzroka. Odeljak~\ref{sec:cena} meri odnos cene po prolazu AMD/NVIDIA koji u konfiguraciji
 \texttt{+gi} obuhvata raspon od \perfRatioMin{} do \perfRatioMax{}, pa razlika nije jedan globalni faktor
 takta. Ova evaluacija ne izoluje koliki deo te razlike poti\v{c}e od ovog mehanizma, a koliki od takta,
@@ -135,7 +135,7 @@ ke\v{s}a ili drajvera.
   fixed/.style={unit, fill=black!8}]
   \begin{scope}
     \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA (RT jezgra)};
-    \node[unit] (sm) at (1.9,2.5) {SM / shader};
+    \node[unit] (sm) at (1.9,2.5) {SM / \v{s}ejder};
     \node[fixed, below=12mm of sm, minimum height=14mm, text width=2.4cm] (rtc)
       {RT jezgro:\\obilazak \emph{i} preseci};
     \draw[->] ([xshift=-9mm]sm.south) -- node[left, font=\scriptsize] {1 zrak} ([xshift=-9mm]rtc.north);
@@ -143,15 +143,15 @@ ke\v{s}a ili drajvera.
   \end{scope}
   \begin{scope}[xshift=6.6cm]
     \node[font=\small\bfseries] at (1.9,3.5) {AMD RDNA (ray query)};
-    \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU / shader:\\petlja obilaska};
+    \node[unit, text width=2.4cm] (cu) at (1.9,2.5) {CU / \v{s}ejder:\\petlja obilaska};
     \node[fixed, below=12mm of cu, text width=2.4cm] (isect) {jedinica preseka};
     \draw[->] ([xshift=-9mm]cu.south) -- node[left, font=\scriptsize] {po \v{c}voru} ([xshift=-9mm]isect.north);
     \draw[<-] ([xshift=9mm]cu.south) -- node[right, font=\scriptsize] {rezultat} ([xshift=9mm]isect.north);
   \end{scope}
 \end{tikzpicture}
 \caption[Gde se nalazi petlja obilaska]{Preseci zrak-kutija i zrak-trougao su fiksna funkcija na obe
-arhitekture, a razlika je u tome ko vodi petlju obilaska. Na NVIDIA-i je petlja tako\dj e u hardveru, pa shader
-predaje zrak i \v{c}eka pogodak, dok se na RDNA arhitekturama petlja izvr\v{s}ava u shaderu, koji po pose\'cenom \v{c}voru
+arhitekture, a razlika je u tome ko vodi petlju obilaska. Na NVIDIA-i je petlja tako\dj e u hardveru, pa \v{s}ejder
+predaje zrak i \v{c}eka pogodak, dok se na RDNA arhitekturama petlja izvr\v{s}ava u \v{s}ejderu, koji po pose\'cenom \v{c}voru
 poziva jedinicu preseka, pa obilazak tro\v{s}i iste izvr\v{s}ne resurse kao sen\v{c}enje. Dijagram obja\v{s}njava
 za\v{s}to se razlika u ceni o\v{c}ekuje, ne koliko je velika.}
 \label{fig:traversal}
@@ -160,10 +160,10 @@ za\v{s}to se razlika u ceni o\v{c}ekuje, ne koliko je velika.}
 Vulkan izla\v{z}e BVH kao dvonivosku strukturu: struktura ubrzanja donjeg nivoa (BLAS) sadr\v{z}i trouglove
 mre\v{z}e u prostoru objekta, a struktura gornjeg nivoa (TLAS) sadr\v{z}i instance, od kojih je svaka
 transformacija koja upu\'cuje na BLAS. Podela omogu\'cava da vi\v{s}e instanci deli jedan BLAS i da se TLAS, koji
-se menja dok se objekti kre\'cu, ponovo gradi po kadru dok te\v{z}i BLAS ostaje (Slika~\ref{fig:tlasblas}).
+se menja dok se objekti kre\'cu, ponovo gradi po frejmu dok te\v{z}i BLAS ostaje (Slika~\ref{fig:tlasblas}).
 Svaka od njih mo\v{z}e se potpuno izgraditi iznova (najbolji kvalitet obilaska) ili osve\v{z}iti (refit: opsezi
 kutija se a\v{z}uriraju za male deformacije, jeftinije ali slabijeg kvaliteta). Dinami\v{c}ke scene biraju
-izme\dj u to dvoje u svakom kadru.
+izme\dj u to dvoje u svakom frejmu.
 
 \begin{figure}[tbp]
 \centering
@@ -174,7 +174,7 @@ izme\dj u to dvoje u svakom kadru.
   \node[inst, right=10mm of i0] (i1) {Instance 25--28\\\footnotesize \v{c}etiri rotiraju\'ca objekta};
   \begin{scope}[on background layer]
     \node[draw, dashed, rounded corners, fit=(i0)(i1), inner sep=7pt,
-          label=above:{\small TLAS: 29 instanci (ponovna izgradnja u \quotedblbase{}prljavom\textquotedblright{} kadru)}] (tlas) {};
+          label=above:{\small TLAS: 29 instanci (ponovna izgradnja u \quotedblbase{}prljavom\textquotedblright{} frejmu)}] (tlas) {};
   \end{scope}
   \node[blas, below=17mm of i0] (bA) {25 BLAS-ova\\\footnotesize po jedan za svaku mre\v{z}u};
   \node[blas, below=17mm of i1] (bB) {1 BLAS\\\footnotesize deli se 4 puta};
@@ -198,10 +198,10 @@ Pra\'cenje zraka u Vulkanu po\v{c}iva na tri ekstenzije: \texttt{VK_KHR_accelera
 i upravljanje BVH-om, i dva na\v{c}ina da se protiv njega trasira, \texttt{VK_KHR_ray_tracing_pipeline} i
 \texttt{VK_KHR_ray_query} \cite{khronos_rayquery}. Ray tracing pipeline je prirodna struktura za pun path tracer:
 hardversko raspore\dj ivanje zraka i rekurzija, po ceni namenskih stupnjeva (ray generation, closest-hit,
-any-hit, miss, intersection) i tabele vezivanja shadera (shader binding table), pretrage na strani GPU-a koja
-govori hardveru koji hit shader da izvr\v{s}i za svaki komad geometrije, i koja mora da se gradi i usagla\v{s}ava
+any-hit, miss, intersection) i tabele vezivanja \v{s}ejdera (shader binding table), pretrage na strani GPU-a koja
+govori hardveru koji hit \v{s}ejder da izvr\v{s}i za svaki komad geometrije, i koja mora da se gradi i usagla\v{s}ava
 sa scenom. Inline ray query umesto toga izla\v{z}e objekat \texttt{RayQuery} upotrebljiv iz bilo kog postoje\'ceg
-stupnja shadera: shader sam izvr\v{s}ava petlju obilaska, bez tabele vezivanja i bez rekurzije
+stupnja \v{s}ejdera: \v{s}ejder sam izvr\v{s}ava petlju obilaska, bez tabele vezivanja i bez rekurzije
 (Tabela~\ref{tab:pipeline-vs-rayquery}). Ovaj rad koristi ray query jer su efekti ograni\v{c}ena dopuna
 postoje\'ceg rasterizacionog renderera, a ne samostalan tracer, kako je obrazlo\v{z}eno u
 odeljku~\ref{sec:rendergraph}.
@@ -215,7 +215,7 @@ odeljku~\ref{sec:rendergraph}.
 \toprule
 Aspekt & RT pipeline & Ray query \\
 \midrule
-Stupnjevi shadera    & namenski (raygen, hit, miss) & bilo koji postoje\'ci stupanj \\
+Stupnjevi \v{s}ejdera    & namenski (raygen, hit, miss) & bilo koji postoje\'ci stupanj \\
 Tabela vezivanja     & obavezna & nije potrebna \\
 Rekurzija            & podr\v{z}ana & nije podr\v{z}ana \\
 Hardversko raspore\dj ivanje & da & ne (pozivalac pi\v{s}e petlju) \\
@@ -225,9 +225,9 @@ Pogodno za           & pun path tracer & ograni\v{c}ene efekte na rasterizatoru 
 \end{tabular}
 \end{table}
 
-Hardversko raspore\dj ivanje zna\v{c}i da pipeline, a ne shader koji ga poziva, odlu\v{c}uje kada i u kakvom
+Hardversko raspore\dj ivanje zna\v{c}i da pipeline, a ne \v{s}ejder koji ga poziva, odlu\v{c}uje kada i u kakvom
 grupisanju se izvr\v{s}ava sen\v{c}enje pogodaka. NVIDIA izla\v{z}e eksplicitan oblik toga od generacije Ada
-nadalje kao promenu redosleda izvr\v{s}avanja shadera (shader execution reordering) \cite{nvidia_ada}, gde shader
+nadalje kao promenu redosleda izvr\v{s}avanja \v{s}ejdera (shader execution reordering) \cite{nvidia_ada}, gde \v{s}ejder
 predaje rezultat obilaska drajveru i tra\v{z}i da se invokacije pregrupi\v{s}u po pogotku pre sen\v{c}enja.
 Inline upit nema nijedno: pozivalac vodi petlju i sen\v{c}i na licu mesta, pa zraci koji se razilaze unutar
 jednog talasa rade tempom najsporijeg.
@@ -261,7 +261,7 @@ Poslednja dva su kompletni sistemi, a ne pojedina\v{c}ne tehnike.}
 Pristup & Kako radi & \v{S}ta propu\v{s}ta \\
 \midrule
 SSAO / HBAO \cite{mittring2007cryengine, bavoil2008hbao}
-  & uzorkuje bafer dubine oko piksela, ili integrali ugao horizonta
+  & uzorkuje bafer dubine oko piksela, ili integri\v{s}e ugao horizonta
   & sve van ekrana, kao i tanku geometriju koju bafer dubine ne predstavlja \\
 \addlinespace[2pt]
 SSR
@@ -269,8 +269,8 @@ SSR
   & isto, uz disokluziju pri kretanju kamere \\
 \addlinespace[2pt]
 SSGI
-  & vodi zrak po hemisferi kroz bafer dubine i prikuplja boju \emph{prethodnog} kadra
-  & jedan odskok, samo sa ekrana, uz ka\v{s}njenje od jednog kadra i gubitak svetlosti iza kamere \\
+  & vodi zrak po hemisferi kroz bafer dubine i prikuplja boju \emph{prethodnog} frejma
+  & jedan odskok, samo sa ekrana, uz ka\v{s}njenje od jednog frejma i gubitak svetlosti iza kamere \\
 \addlinespace[2pt]
 Voksel GI \cite{crassin2011vxgi}
   & voksel re\v{s}etka sa radijansom, kroz koju se trasira konus
@@ -311,6 +311,6 @@ prostornim \`a-trous filterom vo\dj enim varijansom, \v{c}ija ja\v{c}ina zamu\'c
 po pikselu, pa zagla\dj uje bu\v{c}ne oblasti a \v{c}uva konvergirani detalj. Glavne alternative su njegov adaptivni
 naslednik A-SVGF \cite{schied2018asvgf}, NVIDIA-ini produkcioni Real-Time Denoisers (ReBLUR i ReLAX)
 \cite{nvidia_nrd} i denoiseri ma\v{s}inskog u\v{c}enja kao Intel Open Image Denoise \cite{intel_oidn}. Nad
-uklonjenim \v{s}umom, temporalni anti-aliasing akumulira kadrove sa pomerajem (jitter) da ukloni
+uklonjenim \v{s}umom, temporalni anti-aliasing akumulira frejmove sa pomerajem (jitter) da ukloni
 aliasing i da konvergira preostali \v{s}um \cite{karis2014taa}. Njegova interakcija sa denoiserima po efektu
 deo je implementacije u glavi~\ref{ch:implementacija}.
