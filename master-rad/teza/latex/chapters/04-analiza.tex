@@ -8,8 +8,9 @@ findings are collected here first, each with the section that establishes it.
 \item All four effects together cost \perfFourEffectsAMD{} ms on the RX 9070 XT and
       \perfFourEffectsNV{} ms on the RTX 5070, inside a 60 Hz frame on both
       (Section~\ref{sec:cena}).
-\item The two cards disagree about which effect is the expensive one, and the disagreement reaches
-      the engineering decision: of the two shadow strategies, each is the cheaper on one card
+\item On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
+      illumination. The cards disagree about which of the two shadow strategies is cheaper: each wins
+      on one card
       (Sections~\ref{sec:cena} and \ref{sec:analiza-shadow-strategy}).
 \item More rays buy very little. Eight times the budget returns \rcPsnrGain{} dB of PSNR for
       \rcGpuPct\% more GPU time, so the operating point is one ray per pixel
