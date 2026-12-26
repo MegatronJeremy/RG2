@@ -8,9 +8,10 @@ directly seen from the camera) very efficiently but has no native notion of what
 can see beyond itself. The effects that make an image look real depend on exactly that: indirect
 illumination bouncing between surfaces, contact shadows, glossy reflections, and ambient occlusion
 all answer the question ``what else is visible from here.'' Real-time engines have long approximated
-them. Screen-space methods (SSAO, screen-space reflections and global illumination) are cheap but see only
+them. Screen-space methods (SSAO \cite{mittring2007cryengine, bavoil2008hbao}, screen-space reflections
+and global illumination) are cheap but see only
 what is currently on screen, so they fail wherever the needed geometry is off-screen or newly
-disoccluded \cite{mittring2007cryengine, bavoil2008hbao}. Precomputed methods bake lighting into
+disoccluded. Precomputed methods bake lighting into
 lightmaps or probes and cannot follow dynamic geometry. Voxel approaches such as voxel cone tracing
 are scene-wide but coarse and prone to light leaking \cite{crassin2011vxgi}.
 

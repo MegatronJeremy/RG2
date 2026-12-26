@@ -720,7 +720,7 @@ Chapter~\ref{ch:analiza} shows what this buys: the raw half-resolution GI buffer
 buffer after temporal accumulation and the \`a-trous filter.
 
 Snowstorm implements a variant of Spatiotemporal Variance-Guided Filtering (SVGF)
-\cite{schied2017svgf}, the standard real-time reconstruction filter for path-traced effects, as a
+\cite{schied2017svgf}, a real-time reconstruction filter for path-traced images, as a
 single signal-agnostic component. One \texttt{Denoiser} class (\texttt{Render/Denoiser.\{hpp,cpp\}})
 drives a temporal accumulation and a spatial \`a-trous filter, with all per-viewport GPU state
 (history, moments, scratch ping-pong textures) in a \texttt{DenoiserInstance} component the caller
