@@ -6,7 +6,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 
 | English | Serbian (preferred) | Note |
 |---|---|---|
-| ray tracing | trasiranje zrakova / ray tracing (`keep`) | gloss once, then `ray tracing` |
+| ray tracing | praćenje zraka / ray tracing (`keep`) | `praćenje zraka` kao u naslovu rada |
 | rasterization | rasterizacija | |
 | hybrid rendering | hibridno renderovanje | |
 | inline ray tracing / ray query | inline ray query (`keep`) | `VK_KHR_ray_query` |
@@ -49,3 +49,10 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | entity-component-system (ECS) | ECS (`keep`) | |
 | ladder / rung | lestvica / prečka | konfiguracije koje dodaju po jedan efekat (ch.4) |
 | lag | kašnjenje | quality-motion |
+| frame | frejm | ne `kadar` |
+| shading / shader | senčenje / šejder | ne `šejdiranje`, `shader` |
+| mesh | mreža | |
+| baseline | bazna linija | |
+| gate (benchmark) | kapija | |
+| vendor | proizvođač | u složenicama `međuvendorski`, `cross-vendor` |
+| penumbra | penumbra | ne `polusenka` |
