@@ -1,0 +1,45 @@
+\chapter{Pode\v{s}avanja efekata}
+\label{sec:podesavanja}
+
+U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}uju pona\v{s}anje opisano u Glavi~\ref{ch:implementacija}, sa vredno\v{s}\'cu koju ima program pre primene konfiguracije za merenje.
+
+\begin{table}[htbp]
+\caption[Pode\v{s}avanja efekata]{Pode\v{s}avanja i njihove po\v{c}etne vrednosti u reviziji \texttt{638503a3}. Svako ime po\v{c}inje sa \texttt{render.}}
+\label{tab:podesavanja}
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Ime} & \textbf{Vrednost} & \textbf{Zna\v{c}enje} \\
+\midrule
+\texttt{gpu} & automatski & izbor grafi\v{c}ke kartice, po delu imena ili rednom broju \\
+\texttt{graph.dumpdeps} & 0 & ispis zavisnosti me\dj{}u prolazima \\
+\texttt{omm} & 1 & mape neprozirnosti za ise\v{c}enu geometriju \\
+\texttt{shadow.soft} & 1 & meke senke (dva zraka po svetlu) ili tvrde (jedan) \\
+\texttt{shadow.sun\_angle\_deg} & 0{,}53 & ugaoni pre\v{c}nik sunca u stepenima \\
+\texttt{shadow.source\_radius} & 0{,}1 & polupre\v{c}nik ta\v{c}kastog i reflektorskog izvora \\
+\texttt{shadow.directionals} & 1 & broj usmerenih svetala sa mapom senki (do 4) \\
+\texttt{shadows.stochastic} & 0 & stohasti\v{c}ka varijanta senki \\
+\texttt{shadows.rays} & 4 & uzoraka po pikselu u stohasti\v{c}koj varijanti \\
+\texttt{shadows.scale} & 1{,}0 & udeo rezolucije stohasti\v{c}kih senki \\
+\texttt{shadows.denoise.penumbra} & 0{,}1 & koliko rastojanje do zaklona \v{s}iri filter \\
+\texttt{ao.mode} & 0 & AO: 0 isklju\v{c}en, 1 iz prostora ekrana, 2 zracima \\
+\texttt{ao.scale} & 0{,}5 & udeo rezolucije za AO \\
+\texttt{ao.rays} & 2 & zraka po pikselu (najvi\v{s}e 16) \\
+\texttt{ao.radius} & 0{,}5 & domet zraka u jedinicama scene \\
+\texttt{ao.intensity} & 1{,}0 & ja\v{c}ina zatamnjenja \\
+\texttt{reflections.mode} & 0 & refleksije: 0 isklju\v{c}ene, 1 iz prostora ekrana, 2 zracima \\
+\texttt{reflections.rays} & 1 & zraka po pikselu \\
+\texttt{reflections.max\_roughness} & 0{,}8 & hrapavost od koje se zrak ne prati \\
+\texttt{reflections.cone\_scale} & 1{,}0 & \v{s}irenje konusa sa hrapavo\v{s}\'cu \\
+\texttt{reflections.intensity} & 1{,}0 & ja\v{c}ina refleksija \\
+\texttt{gi.mode} & 0 & GI: 0 isklju\v{c}eno, 1 iz prostora ekrana, 2 zracima \\
+\texttt{gi.scale} & 0{,}5 & udeo rezolucije za GI \\
+\texttt{gi.rays} & 2 & zraka po pikselu \\
+\texttt{gi.range} & 17 & domet zraka u jedinicama scene \\
+\texttt{rt.hit\_lights} & 1 & lokalno svetlo u pogo\dj{}enoj ta\v{c}ki GI \\
+\texttt{taa.depth\_reject} & 0 & provera dubine u TAA (0 isklju\v{c}ena) \\
+\texttt{sharpen} & 0 & izo\v{s}travanje (0 isklju\v{c}eno) \\
+\bottomrule
+\end{tabular}
+\end{table}
