@@ -18,11 +18,11 @@
 
 ## Drafting conventions
 
-- **Draft in English, submit in Serbian.** Translate per-chapter as each is finalized, not in one
-  end pass. Keep terminology consistent via [glossary.md](glossary.md).
-- **`latex/` is the only source of truth.** The per-chapter markdown drafts this file once described
-  are gone: they went stale against the LaTeX and gave a second place to edit by mistake. What
-  remains here is working notes with no counterpart in the thesis itself.
+- **The Serbian edition (`latex-sr/`) is the main one** and may differ from the English one
+  (`latex/`) in structure and text. Keep terminology consistent via [glossary.md](glossary.md).
+- **The LaTeX sources are the only source of truth.** The per-chapter markdown drafts this file once
+  described are gone: they went stale against the LaTeX and gave a second place to edit by mistake.
+  What remains here is working notes with no counterpart in the thesis itself.
 - **Figures and measured numbers are generated, never hand-made.** `tools/` produces every rendered
   figure in `latex/figures/` and the raycount and denoiser tables; see
   [tools/README.md](tools/README.md).
@@ -82,8 +82,8 @@ citation order.
 
 ## Status
 
-Source of truth is the LaTeX project: `latex/` (English) and `latex-sr/` (Serbian). Both are the
-revised edition; `defended/` is the frozen defended text.
+Source of truth is the LaTeX projects: `latex-sr/` (Serbian, main) and `latex/` (English). Both are
+the revised edition; `defended/` is the frozen defended text.
 
 | Part | Written (EN) | Translated (SR) |
 |---|---|---|

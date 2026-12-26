@@ -8,7 +8,7 @@ changes. Judgement calls (is this paragraph clear, is this claim too strong) are
 here, since those cannot be automated and re-litigating them is what makes a review loop endless.
 
     py check_thesis.py            # everything
-    py check_thesis.py --fast     # skip the two pdflatex passes
+    py check_thesis.py --fast     # skip the pdflatex passes
 
 Exit 0 = all gates pass. Exit 1 = at least one failed.
 """
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import os
 import re
 import shutil
 import subprocess
@@ -25,6 +26,9 @@ from pathlib import Path
 TOOLS = Path(__file__).resolve().parent
 LATEX = TOOLS.parent / "latex"
 CHAPTERS = LATEX / "chapters"
+# Serbian is the main edition and may differ from latex/ in structure and text, so every text check
+# runs on each edition by itself.
+EDITIONS = ("latex", "latex-sr")
 GENERATORS = ["gen_perf_tables", "gen_quality_tables", "gen_shader_tables", "gen_perf_plots"]
 
 results: list[tuple[str, bool, str]] = []
@@ -34,16 +38,21 @@ def record(name: str, ok: bool, detail: str = "") -> None:
     results.append((name, ok, detail))
 
 
-def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> tuple[int, str]:
     p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace")
+                       errors="replace", env=env)
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 
-def check_build() -> None:
+def check_build(edition: str) -> None:
     """Two pdflatex passes (cross-references need the second), then read the log, not the console."""
+    root = TOOLS.parent / edition
+    env = None
+    if edition == "latex-sr":
+        # etf.cls, figures/ and data/ are shared with latex/; the trailing separator keeps TeX's path.
+        env = {**os.environ, "TEXINPUTS": os.pathsep.join([".", "../latex", ""])}
     for i in (1, 2):
-        code, out = run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], LATEX)
+        code, out = run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "main.tex"], root, env)
         if code != 0:
             # A PDF viewer holding main.pdf open makes pdflatex fail to write it, which looks
             # identical to a broken document from the exit code alone. It is the normal case while
@@ -54,34 +63,36 @@ def check_build() -> None:
                 # fail on a bogus undefined control sequence pointing into the aux rather than the
                 # source. Clear it here so the lock costs one message instead of a second hunt.
                 for ext in (".aux", ".toc", ".lof", ".lot", ".out"):
-                    (LATEX / f"main{ext}").unlink(missing_ok=True)
-                record("pdflatex", False,
+                    (root / f"main{ext}").unlink(missing_ok=True)
+                record(f"pdflatex ({edition})", False,
                        "main.pdf is LOCKED (close your PDF viewer). The document is fine; "
                        "stale aux files cleared, so just re-run")
             else:
-                record(f"pdflatex pass {i}", False, f"exit {code}")
+                record(f"pdflatex pass {i} ({edition})", False, f"exit {code}")
             return
-    record("pdflatex (2 passes)", True, "exit 0")
+    record(f"pdflatex 2 passes ({edition})", True, "exit 0")
 
-    log = io.open(LATEX / "main.log", encoding="utf-8", errors="replace").read()
+    log = io.open(root / "main.log", encoding="utf-8", errors="replace").read()
     errs = re.findall(r"(?m)^! .*", log)
     undef = re.findall(r"(?i)undefined (reference|citation)", log)
     over = re.findall(r"Overfull", log)
-    record("no LaTeX errors", not errs, f"{len(errs)} found")
-    record("no undefined refs/cites", not undef, f"{len(undef)} found")
-    record("no overfull boxes", not over, f"{len(over)} found")
+    record(f"no LaTeX errors ({edition})", not errs, f"{len(errs)} found")
+    record(f"no undefined refs/cites ({edition})", not undef, f"{len(undef)} found")
+    record(f"no overfull boxes ({edition})", not over, f"{len(over)} found")
 
 
-def check_citations() -> None:
+def check_citations(edition: str) -> None:
     """Every \\bibitem cited and every \\cite defined. LaTeX warns about the second, never the first."""
+    root = TOOLS.parent / edition
+    # Both editions print the one bibliography in latex/.
     bib = set(re.findall(r"\\bibitem\{([^}]+)\}",
                          io.open(CHAPTERS / "99-literatura.tex", encoding="utf-8").read()))
     cited: set[str] = set()
-    for f in list(CHAPTERS.glob("*.tex")) + [LATEX / "main.tex"]:
+    for f in list((root / "chapters").glob("*.tex")) + [root / "main.tex"]:
         for group in re.findall(r"\\cite\{([^}]*)\}", io.open(f, encoding="utf-8").read()):
             cited |= {c.strip() for c in group.split(",") if c.strip()}
-    record("no uncited bibitems", not (bib - cited), ", ".join(sorted(bib - cited)) or "clean")
-    record("no missing bibitems", not (cited - bib), ", ".join(sorted(cited - bib)) or "clean")
+    record(f"no uncited bibitems ({edition})", not (bib - cited), ", ".join(sorted(bib - cited)) or "clean")
+    record(f"no missing bibitems ({edition})", not (cited - bib), ", ".join(sorted(cited - bib)) or "clean")
 
 
 def check_citation_order() -> None:
@@ -103,21 +114,22 @@ def check_citation_order() -> None:
                ("clean" if bib == order else f"{len(bib)} entries, {len(order)} cited"))
 
 
-def check_captions() -> None:
+def check_captions(edition: str) -> None:
     """A float with no short caption puts its whole paragraph in the List of Figures."""
     bare = 0
-    for f in CHAPTERS.glob("*.tex"):
+    for f in (TOOLS.parent / edition / "chapters").glob("*.tex"):
         bare += len(re.findall(r"\\caption\{", io.open(f, encoding="utf-8").read()))
-    record("all captions have a short form", bare == 0, f"{bare} without")
+    record(f"all captions have a short form ({edition})", bare == 0, f"{bare} without")
 
 
-def check_emdash() -> None:
+def check_emdash(edition: str) -> None:
+    root = TOOLS.parent / edition
     hits = []
-    for f in list(CHAPTERS.glob("*.tex")) + [LATEX / "main.tex"]:
+    for f in list((root / "chapters").glob("*.tex")) + [root / "main.tex"]:
         n = io.open(f, encoding="utf-8").read().count("\u2014")
         if n:
             hits.append(f"{f.name}:{n}")
-    record("no em-dashes", not hits, ", ".join(hits) or "clean")
+    record(f"no em-dashes ({edition})", not hits, ", ".join(hits) or "clean")
 
 
 def check_subscript(name: str, script: str, args: list[str] | None = None) -> None:
@@ -145,18 +157,20 @@ def check_generators() -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fast", action="store_true", help="skip the two pdflatex passes")
+    ap.add_argument("--fast", action="store_true", help="skip the pdflatex passes")
     args = ap.parse_args()
 
-    if not args.fast:
-        check_build()
-    check_citations()
     check_citation_order()
-    check_captions()
-    check_emdash()
-    check_subscript("float labels all referenced", "check_float_refs.py")
-    check_subscript("no stray control chars", "scan_control_chars.py")
-    check_subscript("abbreviations sorted", "check_abbrev_order.py")
+    for edition in EDITIONS:
+        if not args.fast:
+            check_build(edition)
+        check_citations(edition)
+        check_captions(edition)
+        check_emdash(edition)
+        flag = ["--sr"] if edition == "latex-sr" else []
+        check_subscript(f"float labels all referenced ({edition})", "check_float_refs.py", flag)
+        check_subscript(f"no stray control chars ({edition})", "scan_control_chars.py", flag)
+        check_subscript(f"abbreviations sorted ({edition})", "check_abbrev_order.py", flag)
     check_generators()
 
     width = max(len(n) for n, _, _ in results)

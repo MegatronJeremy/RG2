@@ -77,9 +77,10 @@ master-rad/          # Vukov master rad
 LaTeX izvor teze (`etf.cls`, ETF-ov template). `main.tex` je glavni fajl (naslov, autor, mentor,
 apstrakt, `\input` poglavlja); poglavlja su u `chapters/*.tex`; slike u `figures/`; tabele/podaci
 merenja u `data/`; literatura je rucno slozena `thebibliography` u `chapters/99-literatura.tex`
-(nema BibTeX koraka, pa nema ni `.bib` fajla koji bi mogao da se razidje sa njom). **LaTeX u `latex/` je jedini izvor
-istine** za predaju: paralelne markdown verzije poglavlja su obrisane jer su zastarevale i pravile
-drugo mesto koje neko moze slucajno da izmeni. U `teza/` ostaju samo radne beleske koje nemaju
+(nema BibTeX koraka, pa nema ni `.bib` fajla koji bi mogao da se razidje sa njom). **Glavno izdanje je
+srpsko, u `teza/latex-sr/`**, i sme da se razlikuje od engleskog. **LaTeX je jedini izvor istine**:
+paralelne markdown verzije poglavlja su obrisane jer su zastarevale i pravile drugo mesto koje neko
+moze slucajno da izmeni. U `teza/` ostaju samo radne beleske koje nemaju
 parnjaka u tezi (`glossary.md`, `notes-implementation.md`, `literatura.md`, `README.md`).
 
 **Slike i brojevi se generisu, ne crtaju.** `teza/tools/` drzi skripte koje proizvode svaku
