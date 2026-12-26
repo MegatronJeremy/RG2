@@ -42,6 +42,13 @@ Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 stran
 - GI slike su posvetljene radi štampe; prolazi u prilogu poređani po vremenu na RX 9070 XT.
 - Literatura: datum pristupa je `\accessed{2026}`, što u srpskom izdanju daje „pristupljeno 2026.“.
 
+## Srpsko izdanje: glava 5 po drugom čitanju
+
+- Zaključak o broju zraka: isplativa su dva (ne jedan), jer drugi zrak popravlja PSNR i FLIP iznad praga, a preporuka 2 to prati. Lista preporuka traži dva zraka samo za globalno osvetljenje (broj zraka meren je samo za njega), a polovinu rezolucije za njega i AO.
+- Uklonjeno: merenje filtra senki po rezolucijama (odnosi 0,66 do 2,66) i pasus o ceni nerazmotane petlje po karticama (bez brojeva); preporuka o proveri na svakoj kartici sada važi samo za postupak za senke.
+- Nezavisnost cene stohastičkog postupka od broja svetala navedena je kao očekivanje iz konstrukcije, ne kao merenje.
+- Dodato: neto priroda cena senki, razlike praćenja zraka i zamena u prostoru ekrana (FLIP 0,198, 0,0069, 0,0027), glavni rezultat u 5.8.
+
 ## Izvor novih brojeva
 
 - **Vremena GPU** (`tools/gen_perf_tables.py`): osnovne vrednosti iz engine revizije `7e63037`, snimljene na `b253f916`.
