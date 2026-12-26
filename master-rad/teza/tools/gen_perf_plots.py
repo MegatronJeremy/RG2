@@ -20,6 +20,7 @@ import json
 import sys
 from pathlib import Path
 
+from gen_perf_tables import vendor_passes
 from sr_terms import tr, with_serbian
 
 HERE = Path(__file__).resolve().parent
@@ -36,8 +37,7 @@ NV = "nvidia-geforce-rtx-5070"
 LADDER = ["rt-off", "shadows", "+ao", "+refl", "+gi"]
 
 # Passes worth plotting: everything the RT effects own, plus Forward (which carries inline shadows) and
-# the temporal resolve. Sub-0.05 ms passes are timestamp noise and are dropped by MIN_MS below.
-MIN_MS = 0.05
+# the temporal resolve. gen_perf_tables.vendor_passes drops the timestamp noise.
 
 # Must stay in the same order as gen_quality_tables.TECHNIQUES: the spread figure's caption claims it
 # plots the same data as the quality table, and the two lists were separately written, so adding a
@@ -82,13 +82,7 @@ def build(lang):
     out = {}
 
     amd, nv = load(AMD, "+gi"), load(NV, "+gi")
-    shared = [n for n in amd["passes"] if n in nv["passes"]]
-    rows = []
-    for n in shared:
-        a, b = pass_ms(amd, n), pass_ms(nv, n)
-        if a is None or b is None or max(a, b) < MIN_MS:
-            continue
-        rows.append((n, a, b))
+    rows = [(n, a, b) for n, (a, b) in vendor_passes(amd["passes"], nv["passes"]).items()]
     rows.sort(key=lambda r: -max(r[1], r[2]))
     lines = ["pass\tamd\tnv\tratio"]
     for n, a, b in rows:

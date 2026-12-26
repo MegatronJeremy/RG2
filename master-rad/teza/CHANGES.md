@@ -24,7 +24,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 ## 2 Pregled
 
 - 2.4: ReSTIR postoji u engine-u kao eksperimentalna GI opcija, isključena i van merenja (tabela `tab:postojeca`, ranije samo budući rad). Lumen je kompletan sistem, ReSTIR način ponovne upotrebe uzoraka.
-- 2.2: raspon odnosa AMD/NVIDIA po prolazima (`+gi`) 0.64 do 1.81 → 0.03 do 2.20 (ovde, u 4.1 i 4.2). Donja granica je iz prolaza `CameraDepthPrepass` (0.0018 ms na 9070 XT).
+- 2.2: raspon odnosa AMD/NVIDIA po prolazima (`+gi`) 0.64 do 1.81 → 0.58 do 2.20 (ovde, u 4.1 i 4.2). Prolaz ulazi u poređenje samo ako na obe kartice traje bar 0.05 ms (ranije: bar na jednoj).
 - Jasnoća: 2.1, 2.2, 2.3, 2.5.
 
 ## 3 Implementacija
@@ -87,7 +87,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 | ostatak, ms | 0.125 → 0.203 |
 | odnos AMD/NVIDIA na `shadows`, `+gi` | 1.71 → 1.64, 1.43 → 1.46 |
 | isti odnos, samo RT deo i frejm bez RT | 1.36 → 1.37, 1.70 → 1.80 |
-| prosečan odnos, prolazi koji prate i ostali | 1.36 i 1.04 → 1.36 i 1.03 |
+| prosečan odnos, prolazi koji prate i ostali | 1.36 i 1.04 → 1.36 i 1.17 |
 | pad odnosa kroz à-trous prolaze | 1.40→0.71 → 1.48→0.70 (GI), 1.48→0.72 (AO) |
 | pad od prvog do trećeg prolaza, GI i AO | 0.51 → 0.48 |
 | rasipanje `rt-off`, AMD i NVIDIA | 12.7% i 2.1% → 14.5% i 0.5% |
@@ -95,7 +95,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 | `GIDenoise0` i `GIDenoise2`, AMD | 0.133 i 0.089 → 0.134 i 0.090 |
 | isto, NVIDIA | 0.095 i 0.127 → 0.091 i 0.129 |
 
-- Slike `fig:ladder` i `fig:vendor-ratio`: novi podaci; `fig:vendor-ratio` ima dva prolaza više (`CameraDepthPrepass`, `AOTemporal`).
+- Slike `fig:ladder` i `fig:vendor-ratio`: novi podaci; `fig:vendor-ratio` ima jedan prolaz manje (`Editor`, ispod praga od 0.05 ms na 9070 XT), a natpis navodi prag i `TemporalResolve` kao najveći odnos. Novo: vreme `TemporalResolve` kroz pet konfiguracija lestvice (0.150 do 0.225 ms na 9070 XT, 0.088 do 0.092 ms na RTX 5070), uzrok nije utvrđen.
 - GI menja sliku za 23.9 → 24.4 nivoa (`tools/image_diffs.py`). Novi opis gde se vide AO (šupljine: lišće, nabori zastava, spojevi) i GI (svetlo pod lukovima i na podu uz rubove zastava, ranije bojenje kamena od zastava).
 
 ### 4.3 do 4.6
@@ -110,7 +110,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). [`latex-sr/`](lat
 - 4.7: screen-space promašuje ono što je van ekrana ili zaklonjeno (ranije „disocclusion”). Slika `fig:rt-vs-ss` pomerena bliže prvom pominjanju.
 - 4.7: SSGI je tačniji od rastera, ali ima veće rasipanje po pogledima (ranije: tehnike sa indirektnim svetlom su i ujednačenije).
 - 4.7: medijana SSAO 255 → 254; RT AO ostaje 255 (merenje sa `fig:ssvsrt-ao` slika).
-- 4.7, `fig:tradeoff`: svaki efekat ima po tačku za obe kartice iz novih vremena. Cena RT prema screen-space metodu 1.6 do 2.7 → 1.5 do 3.4 puta: AO 1.63 / 1.71 → 1.70 / 2.31, refleksije 2.66 / 2.03 → 3.41 / 2.42, GI 2.49 / 2.34 → 2.25 / 1.54. Dobitak FLIP isti.
+- 4.7, `fig:tradeoff`: svaki efekat ima po tačku za obe kartice iz novih vremena. Natpis više ne kaže da su cene slične, nego da im je raspon mnogo uži od raspona dobitaka. Cena RT prema screen-space metodu 1.6 do 2.7 → 1.5 do 3.4 puta: AO 1.63 / 1.71 → 1.70 / 2.31, refleksije 2.66 / 2.03 → 3.41 / 2.42, GI 2.49 / 2.34 → 2.25 / 1.54. Dobitak FLIP isti.
 - 4.8: u `fig:sponza-motion` vide se tri od četiri rotirajuća objekta; BMFR protokol se „koristi” (ranije „uspostavljen”).
 - 4.9: razlike među karticama iste, ali sada piše da potiču iz dve revizije (`188818ee` i `f92e4e56`), sa različitim podrazumevanim filterom stohastičkih senki i prozorom snimanja.
 
