@@ -210,3 +210,12 @@ Englesko izdanje menjano je samo u redu listinga.
 - Sažetak navodi i cenu i dobit filtriranja šuma i pune rezolucije (6,7% i 54%, iz glave 5).
 - Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
 - Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
+
+## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
+
+- 5.7: postupak merenja kretanja opisan u celini (ruta 27,82 m, 2 m/s, 835 slika; četiri tačke po dve slike; kašnjenje je FLIP prema mirnoj slici istog postupka; skala JOD). Izvor: `Scripts/quality-motion.py` i `sponza-bench.json`, engine `638503a3`.
+- Tabela polovine rezolucije je iz zasebnog, ranijeg pokretanja (RG2 `04f953a`), zato je frejm 8,67 ms, a ne 8,99 ms.
+- Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji: nijedno merenje ne razdvaja njen doprinos od TAA.
+- Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
+- Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
+- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
