@@ -20,6 +20,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
 - Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
+- Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
 
 ## Izvor novih brojeva
 
@@ -155,6 +156,20 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
+
+## Glava 4 srpskog izdanja, 4.4 do 4.6
+
+Ispravljene tvrdnje (engine 638503a3, čitano iz koda, bez pokretanja):
+- Stohastičke senke: 4 uzorka po pikselu (`render.shadows.rays`), svaki bira jedno svetlo, u punoj rezoluciji (`render.shadows.scale` 1,0), ne pola. Filtriraju se difuzna direktna svetlost bez albeda i udeo vidljivog odsjaja, ne jedan odnos vidljivosti. Dijagram filtera usklađen.
+- Disokluzija: temporalni korak filtera proverava samo dubinu (ne i normalu); TAA ima proveru dubine, ali je podrazumevano isključena (`render.taa.depth_reject` 0) i oslanja se na odsecanje prema susedima.
+- Piksel sa manje od 4 slike istorije uzima veću od temporalne i prostorne varijanse, ne samo prostornu.
+
+- Listing `lst:atrous`, težina po dubini: član sa `dzdx` ne postoji u engine-u; razlika linearne dubine deli se dubinom piksela i množi konstantom (`GIDenoise.comp.hlsl`). Isti pogrešan red bio je i u `latex/` (stariji od ovog teksta) i ispravljen je u oba izdanja.
+- Nerazmotana petlja u `GIDenoise.comp` je petlja po redovima mreže 5x5, ne po iteracijama (svaka iteracija je zaseban prolaz).
+- Upit zraka vraća i rastojanje do pogotka (tekst i crtež `fig:hitresolve`).
+- Varijansa je drugi momenat umanjen za kvadrat prvog.
+
+Englesko izdanje menjano je samo u redu listinga.
 
 ## Glava 5, odeljci 5.1 do 5.4 (samo srpsko izdanje)
 
