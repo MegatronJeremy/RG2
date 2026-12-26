@@ -84,6 +84,25 @@ def check_citations() -> None:
     record("no missing bibitems", not (cited - bib), ", ".join(sorted(cited - bib)) or "clean")
 
 
+def check_citation_order() -> None:
+    """The ETF format numbers references by first citation. Nothing sorts the hand-written list, so
+    LaTeX prints whatever order it is in. Both editions share the list, so each must agree with it."""
+    bib = re.findall(r"\\bibitem\{([^}]+)\}",
+                     io.open(CHAPTERS / "99-literatura.tex", encoding="utf-8").read())
+    for edition in ("latex", "latex-sr"):
+        root = TOOLS.parent / edition
+        order: list[str] = []
+        # Chapter files carry their number, so sorting by name is document order.
+        for f in sorted((root / "chapters").glob("0*.tex")):
+            text = re.sub(r"(?<!\\)%.*", "", io.open(f, encoding="utf-8").read())
+            for group in re.findall(r"\\cite\{([^}]*)\}", text):
+                order += [k for k in map(str.strip, group.split(",")) if k and k not in order]
+        off = next((f"[{i}] is {b}, cited there: {c}"
+                    for i, (b, c) in enumerate(zip(bib, order), 1) if b != c), "")
+        record(f"bibliography in citation order ({edition})", bib == order, off or
+               ("clean" if bib == order else f"{len(bib)} entries, {len(order)} cited"))
+
+
 def check_captions() -> None:
     """A float with no short caption puts its whole paragraph in the List of Figures."""
     bare = 0
@@ -132,6 +151,7 @@ def main() -> int:
     if not args.fast:
         check_build()
     check_citations()
+    check_citation_order()
     check_captions()
     check_emdash()
     check_subscript("float labels all referenced", "check_float_refs.py")
