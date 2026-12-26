@@ -32,3 +32,36 @@ lišće. To je malo verovatno. Priprema mikromapa je konzervativna: svaki mali t
 slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan test providnosti. Pogodak se zato razrešava
 jednako sa mikromapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
 ipak bi mogao da bude propušten, pa ovaj argument ne zatvara pitanje. Ostatak razlike nije objašnjen.
+
+\paragraph{Sami rezultati dva efekta.} Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju
+ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i praćenjem zraka
+(Odeljak~\ref{sec:poredjenje}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
+\includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
+\caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
+gledišta atrijuma, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
+Tamno je ono što je zaklonjeno. Oba postupka nalaze zaklonjenost na
+spojevima površina i u lišću. Praćenje zraka je u lišću i na naborima zavesa izrazitije, verovatno zato što
+geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
+ne pojedinačni pikseli: dva snimka iste konfiguracije razlikuju se u proseku za 3{,}8 nivoa od 255, a dva
+postupka za 8{,}8.}
+\label{fig:ssvsrt-ao}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
+\end{minipage}
+\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
+istog gledišta i sa istim podešavanjima. Kada SSR ne nađe ništa u dubini slike, uzima boju iz mape
+okruženja. Zbog toga je 9{,}0\% piksela levo skoro belo, a desno 0{,}0\%. Srednja vrednost je 169{,}4
+prema 65{,}99. Na krajnjoj slici razlika se gubi pod direktnim osvetljenjem.}
+\label{fig:ssvsrt-refl}
+\end{figure}

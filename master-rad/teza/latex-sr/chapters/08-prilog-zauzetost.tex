@@ -85,3 +85,16 @@ korakom 8 umesto 24 program sa senkama dobio bi 136 registara umesto 144 i 11 um
 NVIDIA je gornja granica, jer korak dodele za programe za računanje nije objavljen. Prelivanje registara na
 NVIDIA kartici namerno se ne navodi. Drajver vraća vrednost \texttt{Local Memory Size} čiji su gornja 32
 bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.
+
+\paragraph{Vremena po prolazima.} Efekat se sastoji od \emph{prolaza}, to jest koraka iscrtavanja čije vreme
+mašina meri posebno. Tabela~\ref{tab:pass-cost} daje najskuplje prolaze frejma sa sva četiri efekta.
+
+\begin{table}[tbp]
+\caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
+prosek \perfFrames{} frejmova). \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}
+uklanjaju šum iz GI i AO u polovini rezolucije. Refleksije nemaju takav prolaz, jer je za njih filter
+isključen (Odeljak~\ref{sec:denoise-eval}).}
+\label{tab:pass-cost}
+\centering
+\input{data/perf-passes.tex}
+\end{table}
