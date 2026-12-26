@@ -18,7 +18,7 @@ findings are collected here first, each with the section that establishes it.
       (Section~\ref{sec:halfres}).
 \item The spatial denoiser earns its cost in stability rather than in still-frame accuracy: it moves
       the static metrics by less than measurement noise while cutting frame-to-frame flicker by
-      \flickerPct\% (Sections~\ref{sec:denoise-eval} and \ref{sec:motion}).
+      \flickerPct\% (Section~\ref{sec:denoise-eval}).
 \item Ray tracing lifts quality furthest where rasterization has least to work with, taking FLIP from
       \qRasterFlip{} to \qAllRtFlip{}, with global illumination the dominant term
       (Section~\ref{sec:poredjenje}).
@@ -903,7 +903,7 @@ lighting, which is why the two techniques have nearly the same FLIP.}
 Every quality figure so far comes from a static camera, which Section~\ref{sec:denoise-eval} found
 hides most of what the spatial denoiser does: it cuts frame-to-frame flicker by \flickerPct\% while
 moving the static metrics by less than measurement noise, an argument made there only by proxy. This
-section moves the camera.
+section moves the camera, but it compares techniques under motion and does not isolate the filter.
 
 It also changes scene. The static gates run on \texttt{Sponza.world}, which holds still, so a moving
 camera there exercises reprojection but never disocclusion by a moving object. This section uses
