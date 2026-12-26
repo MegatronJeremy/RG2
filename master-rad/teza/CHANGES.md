@@ -222,10 +222,11 @@ Englesko izdanje menjano je samo u redu listinga.
 - Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
 - Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
 
-## Glava 3 posle prvog čitanja (samo srpsko izdanje)
+## Glava 3 posle prvog čitanja
 
 - Ispravljeno: „jedan ili dva zraka po pikselu” nije važilo za senke. Inline senke: 1 ili 2 zraka po svetlu (do 10 sa 5 svetala), stohastičke 4; AO i GI 2, refleksije 1.
-- Ispravljeno: prag ponovljivosti kvaliteta. RT AO koristi izmenjeni prostorni filtar; pet konfiguracija su one bez GI. Prag potiče od SSAO (FLIP 0,0024) i RT refleksija (PSNR 0,06 dB, SSIM 0,0022); SSGI, RT GI i all-RT promenile su se 0,0096, 0,0039 i 0,0007 FLIP (quality-baseline pre i posle engine 1fab18e7).
+- Ispravljeno (oba izdanja): prag ponovljivosti kvaliteta. RT AO koristi izmenjeni prostorni filtar, a inline RT senke ne, pa je pet konfiguracija: raster, SSAO, SSR, RT refleksije, RT senke (inline). FLIP 0,0024 (SSAO) i PSNR 0,06 dB (RT refleksije) ostaju, SSIM je 0,0033 (RT senke) umesto 0,0022 (quality-baseline pre i posle engine 1fab18e7). Ista lista u `repeatability_floors.py`.
+- Izvor za RTX 5070 (oba izdanja): NVIDIA-in whitepaper o Blackwell arhitekturi, Tabela 6 (stranica proizvoda nema propusnost ni broj SM); dodata generacija RT jezgara.
 - Dodato: uslov zaustavljanja referentnog path tracera (najmanje 400 slika, provera na 16 slika, prag 0,0005, najviše 3000; `quality-bench.py`, `QualityCapturePass`).
 - Uklonjeno: „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora). Dodate reference za specifikacije kartica i model Sponza.
 - Slika referentnog path tracera posvetljena za štampu (gama 0,5, `gen_print_variants.py`).

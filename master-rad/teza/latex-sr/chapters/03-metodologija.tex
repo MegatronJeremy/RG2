@@ -49,7 +49,7 @@ Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje 
 \midrule
 Arhitektura            & RDNA4 (Navi 48) & Blackwell (GB205) \\
 Računske jedinice      & 64 CU, 4096 stream procesora & 48 SM, 6144 CUDA jezgra \\
-RT akceleratori        & 64 (3. generacija) & 48 \\
+RT akceleratori        & 64 (3. generacija) & 48 (4. generacija) \\
 Takt (boost)           & 2970 MHz & 2512 MHz \\
 Memorija / propusnost  & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
 TDP (TBP / TGP)        & 304 W & 250 W \\
@@ -164,7 +164,7 @@ Mera & Šta poredi & Bolje & Prag \\
 \midrule
 FLIP  & sliku sa referencom, prema onome što posmatrač primećuje & niže & 0{,}0024 \\
 PSNR  & sliku sa referencom, preko srednje kvadratne greške & više & 0{,}06 dB \\
-SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0022 \\
+SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0033 \\
 \addlinespace[3pt]
 tFLIP & koliko se slika tehnike menja od jedne do druge slike više nego referenca & niže & nije određen \\
 kašnjenje & sliku u pokretu sa mirnom slikom iste tehnike iz istog položaja & niže & nije određen \\
@@ -180,7 +180,7 @@ Dva pokretanja istog programa ne daju potpuno iste brojeve. Zato se za vreme i z
 
 Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
 
-Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle izmene prostornog filtra za uklanjanje šuma. Izmena je ispravila proračun varijanse, od koje zavisi koliko filtar zamućuje sliku. Prag je najveća promena ocene među pet konfiguracija bez globalnog osvetljenja (raster, SSAO, SSR, RT AO i RT refleksije), u ukupno 15 snimaka (tri pogleda po konfiguraciji). Prag za FLIP potiče od SSAO, a pragovi za PSNR i SSIM od RT refleksija, i te dve konfiguracije ne koriste izmenjeni filtar. RT AO ga koristi, ali se promenio manje od praga, pa na njega ne utiče. Konfiguracije SSGI i RT GI promenile su se do 0{,}0096 odnosno 0{,}0039 FLIP, a sve RT za 0{,}0007. Dva snimanja potiču iz dve verzije programa i samo su dva, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
+Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle izmene prostornog filtra za uklanjanje šuma. Izmena je ispravila proračun varijanse, od koje zavisi koliko filtar zamućuje sliku. Prag je najveća promena ocene među pet konfiguracija koje izmenjeni filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka (tri pogleda po konfiguraciji). Prag za FLIP potiče od SSAO, za PSNR od RT refleksija, a za SSIM od RT senki (inline). Među konfiguracijama koje filtar koriste, RT AO se promenio manje od praga. Stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, a sve RT do 0{,}0007 FLIP. Dva snimanja potiču iz dve verzije programa i samo su dva, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
 
 \section{Reproduktivnost i alati}
 \label{sec:alati}
