@@ -6,6 +6,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Daily: a merge does not always get a push run, and artifacts expire.
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,7 +39,19 @@ jobs:
               echo "::error::$1: undefined or multiply defined references"
               exit 1
             fi
+            grep -E "Output written on" main.log
           }
           build latex
           # The Serbian edition shares etf.cls, figures/ and data/ with latex/.
           TEXINPUTS=.:../latex: build latex-sr
+      # The readable copy of the Serbian (main) edition, from main only (about 44 MB a copy).
+      # A refused upload must not fail the build check.
+      - name: Keep the Serbian PDF
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: teza-sr-pdf
+          path: master-rad/teza/latex-sr/main.pdf
+          if-no-files-found: error
+          retention-days: 7
