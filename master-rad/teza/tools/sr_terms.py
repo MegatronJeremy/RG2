@@ -16,7 +16,7 @@ SR = {
     "reflections": r"refleksije",
     "global illumination": r"globalno osvetljenje",
     "global illumination (RT)": r"globalno osvetljenje (RT)",
-    "whole frame at": r"ceo frejm za",
+    "whole frame at": r"cela slika za",
     "ambient occlusion (SSAO)": r"ambijentalna okluzija (SSAO)",
     "reflections (SSR)": r"refleksije (SSR)",
     "global illumination (SSGI)": r"globalno osvetljenje (SSGI)",
