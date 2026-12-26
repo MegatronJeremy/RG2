@@ -296,8 +296,9 @@ a hemisphere because both trace and denoise at half resolution. AO is cheapest o
 casting the most rays per pixel, since its rays are bounded by \texttt{render.ao.radius} and
 terminate on first hit where a reflection ray can cross the scene and then shade what it finds.
 
-Reflections are the only effect still tracing at full resolution, and that they are no longer the
-most expensive is a default change rather than an optimisation: their à-trous measured net-negative
+Reflections and shadows still trace at full resolution: reflections in a compute pass of their own,
+shadows inline in \texttt{Forward}. That reflections are no longer the most
+expensive effect is a default change rather than an optimisation: their à-trous measured net-negative
 and now runs zero iterations (Section~\ref{sec:denoise-eval}), removing a full-resolution three-pass chain.
 
 Every effect with a screen-space alternative is cheaper in that form, on both cards, but not
@@ -462,7 +463,8 @@ frame and roughly a third of the full four-effect one.}
 The quality knee sits at one ray per pixel, although not because the extra rays do nothing. Going
 from 1 to 8 rays costs \rcGpuPct\% more GPU time (\rcGpuLow{} to \rcGpuHigh{} ms) and returns a
 \rcPsnrGain{} dB PSNR gain with FLIP moving from \rcFlipLow{} to \rcFlipHigh{}. Both differences
-clear the floors of Table~\ref{tab:metrics}, so the gain is real rather than noise, and calling it one would overstate the result.
+clear the floors of Table~\ref{tab:metrics}, so the gain is real and
+this is not a null result.
 
 What makes one ray the operating point is
 the exchange rate: eight times the ray budget buys 0.2 dB, roughly three times the measurement floor,
