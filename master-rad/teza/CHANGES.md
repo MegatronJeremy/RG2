@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Dva broja bez izvora
+
+- Potpisi slika AO (`fig:ao-composited`, `fig:ssvsrt-ao`), oba izdanja: uklonjeni 2,4 nivoa (cela slika) i 3,8 / 8,8 nivoa (dva snimka iste konfiguracije / dva postupka). 2,4 i 3,8 postoje samo u porukama commit-a, bez fajla ili izlaza alata; 8,8 bez 3,8 ne govori ništa.
+
 ## Dve šeme u glavama 2 i 3
 
 - Glava 2: šema zraka za četiri efekta u četiri panela (senke, AO, refleksija, GI), u oba izdanja.
