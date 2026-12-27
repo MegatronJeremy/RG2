@@ -17,7 +17,7 @@ nijedan efekat sa praćenjem zraka, a \texttt{+gi} ima sva četiri. Poslednji bl
 ekrana (eng. screen space), koje koriste samo ono što je već na slici. Vremena pojedinačnih koraka
 iscrtavanja su u Prilogu~\ref{sec:occupancy} (Tabela~\ref{tab:pass-cost}).
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
 RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:mere}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
@@ -78,7 +78,7 @@ Koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji? Podrazume
 prati dva zraka po pikselu, u glavnom prolazu (\emph{inline}). \emph{Stohastički} postupak prati četiri zraka
 po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
 \pgfplotsset{costbar/.style={xbar, width=0.74\textwidth, scale only axis, xmin=0, xmax=3.9,
@@ -141,7 +141,7 @@ Da li se isplati pratiti više zraka po pikselu? Meri se globalno osvetljenje sa
 njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i temporalnom akumulacijom
 (spajanjem sa prethodnim slikama).
 
-\begin{table}[htb]
+\begin{table}[!htbp]
 \centering
 \caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
 po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
@@ -174,7 +174,7 @@ Globalno osvetljenje i AO podrazumevano se prate u polovini širine i visine sli
 piksela, a rezultat se zatim uvećava. Ovo je najveća pojedinačna ušteda u mašini
 (Odeljak~\ref{sec:rendergraph}). Šta se time gubi?
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
 (RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri sa gledišta atrijuma prema slici
 dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji mašine, pa se
@@ -214,7 +214,7 @@ ponovljivost merenja: bez filtra su \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}
 Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
 blizu 40\%.
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
@@ -255,7 +255,7 @@ dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slike~\ref{fig:flip-comp
 refleksija prikazani su u Prilogu~\ref{sec:cross-vendor-quality} (Slike~\ref{fig:ssvsrt-ao}
 i~\ref{fig:ssvsrt-refl}).
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \newcommand{\cmpCell}[2]{\begin{minipage}[t]{0.325\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/flip_cmp_#1.png}\\{\small #2}\end{minipage}}
@@ -283,7 +283,7 @@ Tabeli~\ref{tab:quality}, koja je prosek tri gledišta.}
 \label{fig:flip-compare}
 \end{figure}
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Kvalitet svakog postupka naspram reference]{Kvalitet svakog postupka prema referenci dobijenoj
 praćenjem putanja, prosek tri gledišta (atrijum, pod, galerija; RX 9070 XT). Niži FLIP i viši PSNR i SSIM
 su bolji.}
@@ -292,7 +292,7 @@ su bolji.}
 \input{data/quality.tex}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
 \begin{axis}[xbar, width=0.66\textwidth, height=6.2cm, scale only axis, xmin=0, xmax=0.5,

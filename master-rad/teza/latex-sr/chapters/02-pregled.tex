@@ -41,7 +41,7 @@ Rasterizacija lako računa emitovanu svetlost i direktnu svetlost bez senki, dok
 od drugih površina zahtevaju podatak o tome šta se vidi iz tačke. Hibridni pristup zato svaki postupak koristi tamo gde je jak
 \cite{akenine2018rtr}.
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, scale=0.9]
   \begin{scope}
@@ -82,7 +82,7 @@ ubrzanja, najčešće hijerarhija graničnih zapremina (eng. bounding volume hie
 ugnježdenih kutija, u kome svaka kutija obuhvata sve trouglove ispod sebe, pa obilazak stabla ulazi samo u
 kutije koje zrak seče (Slika~\ref{fig:bvh}).
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, font=\small,
   tri/.style={draw, fill=black!12},
@@ -125,7 +125,7 @@ kutije koje zrak seče (Slika~\ref{fig:bvh}).
 \end{tikzpicture}
 \caption[Kako hijerarhija graničnih zapremina štedi rad]{Hijerarhija graničnih zapremina nad četiri trougla.
 Svaka kutija obuhvata sve ispod sebe. Zrak koji promaši kutiju ne može pogoditi ništa unutar nje, pa se ceo
-taj deo stabla preskače. Ovde zrak ulazi u kutije A i B, a promašuje C, pa se testira jedan trougao umesto četiri. Drugi trougao u kutiji B ima sopstvenu kutiju (nije nacrtana), koju zrak takođe promašuje. Prave hijerarhije su dublje, i tada broj testova raste približno logaritamski sa brojem trouglova.}
+taj deo stabla preskače. Ovde zrak ulazi u kutije A i B, a promašuje C. U kutiji B svaki trougao ima i sopstvenu, manju kutiju (nije nacrtana), a zrak seče samo onu oko donjeg. Zato se testira jedan trougao umesto četiri. Prave hijerarhije su dublje, i tada broj testova raste približno logaritamski sa brojem trouglova.}
 \label{fig:bvh}
 \end{figure}
 
@@ -146,7 +146,7 @@ Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To
 izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
 ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
 
-\begin{figure}[tbp]
+\begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, font=\small,
   unit/.style={draw, rounded corners, align=center, minimum width=2.6cm, minimum height=9mm},
@@ -243,7 +243,7 @@ uklanja, jer ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng
 čuvaju svetlost u mreži tačaka (eng. probes). Obe vide celu scenu, ali je opisuju grublje nego
 što efekat traži. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Postojeći pristupi i njihova ograničenja]{Porodice postojećih rešenja za iste efekte.
 Mapa senki je rasterski postupak za senke. Sledeća tri reda ne vide ništa što je van ekrana. Voksel i probe metode vide celu scenu, ali grublje nego što efekat traži. Lumen i ReSTIR su noviji pristupi zasnovani na praćenju zraka.}
 \label{tab:postojeca}
@@ -258,7 +258,7 @@ Mapa senki \cite{williams1978shadows, reeves1987shadows}
   & sitne kontaktne senke; ivice zavise od rezolucije mape \\
 \addlinespace[2pt]
 SSAO / HBAO \cite{mittring2007cryengine, bavoil2008hbao}
-  & uzorkuje dubinu oko piksela ili računa ugao horizonta
+  & uzorkuje dubinu oko piksela ili računa do kog ugla ga okolina zaklanja (ugao horizonta)
   & sve van ekrana i tanke objekte \\
 \addlinespace[2pt]
 SSR
