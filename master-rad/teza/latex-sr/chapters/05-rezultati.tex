@@ -112,7 +112,8 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 \perfShadowInlineAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
 \perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Na mirnoj slici kvalitet im je gotovo isti na
 RX 9070 XT, FLIP \qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}). Pri
-kretanju kamere stohastički postupak razmazuje senke, pa ta jednakost tada ne važi.
+kretanju kamere stohastički postupak razmazuje senke. Mere iz Odeljka~\ref{sec:motion} to ne pokazuju, jer je
+i na ruti kamere FLIP oba postupka gotovo isti. Jednaka ocena zato ne znači da su slike jednako dobre.
 
 \paragraph{Diskusija.} Na sceni sa pet uključenih svetala stohastički postupak prati manje
 zraka (četiri po pikselu prema deset), ali dodaje filtriranje. Prolaz

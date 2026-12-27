@@ -1146,7 +1146,7 @@ Tracing shadow rays inside the forward shader is therefore what pushes it over a
 Section~\ref{sec:cena} sees the Forward pass grow by \perfFwdGrowAMD{} ms, a figure that includes both
 the tracing and any effect of the lower occupancy, whose shares were not measured.
 On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
-Nothing in the table spills registers, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
+On the RX 9070 XT nothing in the table spills registers, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.
 
 Figure~\ref{fig:occupancy-cliff} plots why the two permutations land so far apart for a difference of
