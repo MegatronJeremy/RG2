@@ -481,7 +481,9 @@ scopes, which Section~\ref{sec:cena} accounts for separately from the forward pa
 
 Its ray count does not depend on the light count, which is the whole point, although picking a light
 still walks the whole list. The inline path is therefore expected to lose once a scene has many
-lights, which was not measured. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
+lights, which was not measured. The list holds at most 16 point and 16 spot lights (and four
+directional ones), and the engine ignores any beyond that, so hundreds of sources would also need a
+larger list. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
 lights, and the debug views expose the aggregate visibility buffer before and after filtering
 (Figure~\ref{fig:shadow-denoise-ab}), where so few samples per pixel leave the raw ratio nearly
 binary noise.
@@ -680,8 +682,9 @@ the hit surface's emissive term, an image-based ambient fill, and, when \texttt{
 is on (the default), one of the scene's point and spot lights.
 
 That light is importance-sampled in proportion to its unshadowed contribution at the hit and confirmed with its own shadow ray, making it an
-unbiased single-sample estimator (the same one \texttt{RTShadowPass} uses, in the spirit of UE5's
-MegaLights) whose ray count does not depend on the light count. This is unlike a full next-event-estimation sum over
+unbiased single-sample estimator whose ray count does not depend on the light count (the same one
+\texttt{RTShadowPass} uses, in the spirit of UE5's MegaLights). The pick covers at most 16 point and
+spot lights in total, and further ones do not light the hit. The single pick is unlike a full next-event-estimation sum over
 every light, which would multiply the ray budget at every secondary hit. This term is GI-only, and the
 routine does not re-trace beyond these shadow rays, so the evaluation remains one bounce.
 
