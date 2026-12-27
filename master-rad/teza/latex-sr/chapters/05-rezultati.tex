@@ -19,7 +19,7 @@ iscrtavanja su u Prilogu~\ref{sec:occupancy} (Tabela~\ref{tab:pass-cost}).
 
 \begin{table}[tbp]
 \caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
-RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:metodologija}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
+RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:mere}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
@@ -58,8 +58,8 @@ rasterizaciju. Demonstracija PICA PICA prati refleksije u polovini rezolucije i 
 karticama posebna jedinica (Odeljak~\ref{sec:accel-pregled}). Prolazi koji prate zrake (\texttt{Forward}, \texttt{Reflection}, \texttt{GI} i \texttt{AO}) zaista
 imaju veći prosečan odnos vremena AMD / NVIDIA (\perfVendorTracingMean{}) nego ostali (\perfVendorOtherMean{}). Vreme cele
 slike ipak ne govori da je praćenje razlog što je AMD kartica sporija. Ona je sporija
-\perfLadderRatioBase{} puta i bez ijednog efekta, a \perfLadderRatioGi{} puta sa sva četiri. Razlika u milisekundama raste sa
-\perfGapBase{} na \perfGapGi{}~ms, ali se odnos smanjuje. Među prolazima dužim od \perfRatioFloor{}~ms odnos
+\perfLadderRatioBase{} puta i bez ijednog efekta, a \perfLadderRatioGi{} puta sa sva četiri. Razlika u milisekundama raste, sa \perfGapBase{}~ms
+bez efekata na \perfGapGi{}~ms sa sva četiri, ali se odnos smanjuje. Među prolazima dužim od \perfRatioFloor{}~ms odnos
 vremena po prolazu kreće se od \perfRatioMin{} do \perfRatioMax{}; vremena najskupljih daje
 Tabela~\ref{tab:pass-cost}.
 
@@ -117,11 +117,13 @@ je, obrnuto, inline skuplji, a filtriranje jeftinije. Cene na Slici~\ref{fig:cos
 postupak čini nepotrebnim (mape senki i deo prolaza \texttt{Forward}), pa su manje od zbira praćenja i
 filtriranja. Od \perfStochCardGap{}~ms kojima se cene stohastičkog
 postupka razlikuju po karticama, filtriranje objašnjava \perfStochGapFilter{}~ms. Ostatak uglavnom potiče od
-toga što se na AMD kartici oduzima više nepotrebnog rada (\perfStochGapRemoved{}~ms više). Taj deo se ne može
-pripisati samoj kartici, jer su na njoj i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
+toga što se na AMD kartici oduzima više nepotrebnog rada, za \perfStochGapRemoved{}~ms: mape senki i deo prolaza
+\texttt{Forward} tamo traju \perfStochMapsAMD{} i \perfStochFwdSavedAMD{}~ms, a na RTX 5070
+\perfStochMapsNV{} i \perfStochFwdSavedNV{}~ms. Taj deo se ne može
+pripisati samoj AMD kartici, jer su na RX 9070 XT i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
 nego u merenju sa stohastičkim senkama (\texttt{Velocity}: \perfStochVelocityOffAMD{} prema
 \perfStochVelocityAMD{}~ms). Pošto je na svakoj kartici jeftiniji drugi postupak, mašina koja ima samo jedan od
-njih na jednoj od ove dve kartice koristi skuplji. Merenje na samo jednoj kartici to ne bi pokazalo.
+njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
 
 \paragraph{Ograničenja.} Stohastički postupak po pikselu prati isti broj zraka za svaki broj svetala, mada izbor svetla prolazi
 kroz ceo spisak (Odeljak~\ref{sec:senke}). Zato se očekuje da njegova cena sa brojem svetala raste sporije
@@ -140,7 +142,9 @@ njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i t
 \centering
 \caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
 po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
-isključena, pa je vreme slike manje nego \texttt{+gi} u Tabeli~\ref{tab:cena}.}
+isključena, pa je vreme slike manje nego \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri sa gledišta
+atrijuma prema slici dobijenoj praćenjem putanja, pa se FLIP razlikuje od onog za RT GI u
+Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri gledišta.}
 \label{tab:raycount}
 \input{data/raycount.tex}
 \end{table}
@@ -213,11 +217,12 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
-\paragraph{Diskusija.} Na samom signalu filter radi mnogo (Slika~\ref{fig:gi-denoise-ab}): razlika sivih
-vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Na krajnjoj slici
-se to ne vidi, jer se signal množi bojom površine, dodaje mnogo jačem direktnom osvetljenju i prolazi kroz
-temporalnu akumulaciju. Tri iteracije filtra za globalno osvetljenje (\texttt{GIDenoise}) traju
-\perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070, pa se filter zadržava.
+\paragraph{Diskusija.} Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
+(Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
+samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, jer temporalna akumulacija
+smanjuje šum i bez njega, a signal se množi bojom površine i dodaje mnogo jačem direktnom osvetljenju. Filter
+se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
+\perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
 \paragraph{Isti filter ne pomaže refleksijama.} Bez njega su se sve tri mere refleksija pomerile nabolje:
 FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419. Samo je promena SSIM
@@ -349,7 +354,7 @@ postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu v
 \input{data/motion.tex}
 \end{table}
 
-\paragraph{Rezultat.} Najmanji tFLIP imaju globalno osvetljenje samo (RT GI) i sva četiri efekta, koji su
+\paragraph{Rezultat.} Najmanji tFLIP imaju samo globalno osvetljenje (RT GI) i sva četiri efekta, koji su
 izjednačeni, a najveći sama rasterizacija (Tabela~\ref{tab:motion}). Sva četiri efekta imaju i najbolju ocenu
 JOD i najmanji FLIP. Po kašnjenju je najteže obrtanje smera kretanja, poznat težak slučaj za odbacivanje
 stare slike. Kada kamera miruje, kašnjenje je mnogo manje: za rasterizaciju pada sa 0{,}185 pri obrtanju na 0{,}016, a

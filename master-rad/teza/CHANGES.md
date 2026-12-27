@@ -326,3 +326,11 @@ Ispravke prema srpskom izdanju. Brojevi nisu menjani.
 ## Srpsko izdanje: jedan izraz za iscrtani kadar
 
 - „Frejm” i „kadar” zamenjeni sa „slika”, a gde se misli na vreme, sa „vreme slike”. Brojevi i tvrdnje nisu menjani. Engleski i odbranjeni tekst nisu dirani.
+
+## Srpska glava 5 po trećem čitanju
+
+Brojevi merenja nisu menjani.
+
+- 96% manje razlike susednih piksela pripisano je akumulaciji i filtru zajedno, ne samo filtru.
+- Tabela broja zraka: navedeni referenca i gledište, i zašto se FLIP razlikuje od onog u tabeli kvaliteta.
+- Uz razliku od 0,77 ms u oduzetom radu kod senki navedena su vremena iz kojih sledi.
