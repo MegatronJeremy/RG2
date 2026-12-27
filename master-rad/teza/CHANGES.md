@@ -458,3 +458,16 @@ Obe verzije, osim gde piše drugačije.
 
 - Spisak svetala prima najviše 16 tačkastih, 16 reflektorskih i 4 usmerena (`LightingUniforms.hpp`); ostala mašina zanemaruje. Ranije nenavedeno, iako tekst stohastički postupak obrazlaže scenom sa stotinama izvora.
 - U pogotku GI bira se među ukupno najviše 16 tačkastih i reflektorskih svetala (`RTHitLights.hpp`, `kRTHitMaxLights`).
+
+## GPU run t2 (RX 9060 XT, 2026-12-27)
+
+- Poglavlje o ponovljivosti (`latex-sr/` 3, `latex/` 4): tri snimanja istog programa razlikuju se (najveća minus najmanja ocena) najviše 0,00006 FLIP, 0,0011 dB i 0,0002 SSIM (15 snimaka, `638503a3`). Pragovi u tabeli ostaju. Izvor: [`gpu-runs/`](gpu-runs/).
+
+## Merena i trenutna verzija (2026-12-27)
+
+Obe verzije.
+
+- Refleksije: merena verzija (`b253f916`) pratila je zrak u svakom pikselu; preskakanje hrapavih je iz `62c0351`. Cene refleksija važe za praćenje svih piksela. Preskočeni pikseli su na krajnjoj slici isti.
+- Senke: u merenoj i slikanoj verziji mapa senki nije imala alfa test (`38a72c1`), a sekundarna usmerena svetla nisu imala senku (`7dce21a`, `96f705a`).
+- Slika A.2 zamenjena snimcima iz GPU run-a t2 (RX 9060 XT, `638503a3`); brojevi iz `image_diffs.py`: skoro belo 9,0 → 18,7% i 0,0%, srednja vrednost 169,4/65,99 → 182,7/40,2.
+- `gpu-runs/`: bez slika; u repozitorijum idu samo slike koje neko poglavlje koristi.

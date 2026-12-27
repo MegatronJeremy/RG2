@@ -118,9 +118,15 @@ benchmark run, so a leftover setting cannot silently change the configuration.
 baselines present in engine revision \texttt{7e63037}, all captured earlier: the timings at
 \texttt{b253f916}, the NVIDIA registers at \texttt{202d77d2} and the AMD registers at
 \texttt{463f7028}. The image and motion quality scores, the
-ray-count, half-resolution and denoiser sweeps, and the rendered figures are those of the defended
-edition and describe the engine as it was then. A comparison that sets a timing against a quality
-score therefore spans different engine revisions.
+ray-count, half-resolution and denoiser sweeps, and the rendered figures (all but
+Figure~\ref{fig:ssvsrt-refl}) are those of the defended edition and describe the engine as it was
+then. A comparison that sets a timing against a quality score therefore spans different engine
+revisions.
+
+The measured version traced a reflection ray at every pixel with geometry, while the current one skips
+rough surfaces, so reflections are expected to cost less now; that was not measured on these two
+cards. Its shadow maps also lacked the alpha test, so scores and timings of configurations that use a
+shadow map hold for such maps.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
@@ -193,7 +199,10 @@ the floor, which is the separation the method needs to be worth anything. RT GI 
 and stochastic shadows up to 0.0010 FLIP and 0.0057 SSIM, while RT AO stayed below the floors and
 all-RT moved up to 0.0007 FLIP. It is one recapture rather than
 a repeated-measures study, so read the figures in Table~\ref{tab:metrics} as the right order of
-magnitude and not as confidence intervals.
+magnitude and not as confidence intervals. Later, the same 15 captures (those five
+techniques) were each made three times from one build, on an RX 9060 XT at engine revision
+\texttt{638503a3}. The largest minus the smallest of the three scores of one image was at most
+0.00006 FLIP, 0.0011~dB PSNR and 0.0002 SSIM, far below the floors.
 
 \section{Per-effect cost (GPU ms)}
 \label{sec:cena}
@@ -288,7 +297,9 @@ configurations' run-to-run spread. On the 9070 XT shadows clear that spread, whi
 \perfUnresolvedAMD{} are \perfUnresolvedGapAMD{} ms apart, inside it. On the 5070 shadows do not
 clear it against global illumination (\perfEffGiNV{} ms), since the two are \perfUnresolvedGapNV{} ms apart.
 The top of the 5070 ranking is therefore a tie, and the order of the effects below it (global illumination above
-reflections at \perfEffReflNV{} ms) is the only one it supports.
+reflections at \perfEffReflNV{} ms) is the only one it supports. Every reflection cost here is of a
+ray at every pixel; the current engine's lower cost, and hence its place in this order, is not
+measured.
 
 All four together cost \perfFourEffectsAMD{} and
 \perfFourEffectsNV{} ms, for totals of \perfTotalAMD{} and \perfTotalNV{} ms, both inside the
@@ -896,11 +907,13 @@ light from on-screen geometry, where RT GI also reaches off-screen and behind-ca
 \includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small RT reflections}
 \end{minipage}
 \caption[Raw reflection buffer: SSR versus RT]{The raw reflection buffer (\texttt{render.debugview}
-3), same viewpoint and same defaults. SSR and RT write into the same buffer, so the reflection source
-is the only variable. When the depth-buffer march finds nothing, SSR falls back to the prefiltered
-environment map: 9.0\% of pixels are near white as a result, against 0.0\% on the right, and the
-buffer mean is 169.4 against 65.99. In the composited frame that difference is lost under direct
-lighting, which is why the two techniques have nearly the same FLIP.}
+3), same viewpoint, on an RX 9060 XT at engine revision \texttt{638503a3}. SSR and RT write into the
+same buffer. When the depth-buffer march finds nothing, SSR falls back to the prefiltered environment
+map: 18.7\% of pixels are near white as a result (RGB mean above 200), against 0.0\% on the right. The
+black areas on the right, such as the floor, are largely pixels of roughness 0.8 or more, which trace no
+ray; the composited frame keeps the environment specular there. The two buffer means, 182.7 and 40.2,
+are therefore not directly comparable. In the composited frame the difference is lost under direct
+lighting.}
 \label{fig:ssvsrt-refl}
 \end{figure}
 

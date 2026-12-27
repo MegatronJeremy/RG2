@@ -1,0 +1,517 @@
+{
+ "run": "t2",
+ "complete": false,
+ "failed": {
+  "reflection_denoise_ab": "tools/reflection_denoise_results.json has no value for iterations.0.perFrame.0.flipHdr, iterations.0.perFrame.1.flipHdr, iterations.0.perFrame.2.flipHdr"
+ },
+ "device": "AMD Radeon RX 9060 XT",
+ "driver": "32.0.32031.5009",
+ "adapters": [
+  {
+   "name": "Parsec Virtual Display Adapter",
+   "driver": "0.45.0.0",
+   "driverDate": "2024-01-25"
+  },
+  {
+   "name": "AMD Radeon RX 9060 XT",
+   "driver": "32.0.32031.5009",
+   "driverDate": "2026-12-13"
+  },
+  {
+   "name": "Intel(R) HD Graphics 4600",
+   "driver": "20.19.15.4531",
+   "driverDate": "2016-09-29"
+  }
+ ],
+ "engine": "638503a3c56bdf7a0a9e1c07211b14ad06792323",
+ "rg2": "4aa433d8c3f4ad15baf565156a8c26f728e0732a",
+ "started": "2026-12-27T16:04:13Z",
+ "finished": "2026-12-27T19:46:51Z",
+ "resolution": "1920x1080",
+ "perfResolutions": [
+  "1920x1080"
+ ],
+ "build": "Debug",
+ "headless": true,
+ "noValue": {
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": [
+   "cvvdpJod"
+  ],
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": [
+   "cvvdpJod"
+  ]
+ },
+ "units": {
+  "textures": {
+   "ok": true,
+   "seconds": 2840,
+   "at": "2026-12-27T17:29:01Z",
+   "why": ""
+  },
+  "warm-up:ssao": {
+   "ok": true,
+   "seconds": 24,
+   "at": "2026-12-27T18:12:11Z",
+   "why": ""
+  },
+  "warm-up:rtao": {
+   "ok": true,
+   "seconds": 21,
+   "at": "2026-12-27T18:12:32Z",
+   "why": ""
+  },
+  "warm-up:ssr": {
+   "ok": true,
+   "seconds": 19,
+   "at": "2026-12-27T18:12:50Z",
+   "why": ""
+  },
+  "warm-up:rtrefl": {
+   "ok": true,
+   "seconds": 20,
+   "at": "2026-12-27T18:13:11Z",
+   "why": ""
+  },
+  "warm-up:ssgi": {
+   "ok": true,
+   "seconds": 20,
+   "at": "2026-12-27T18:13:31Z",
+   "why": ""
+  },
+  "warm-up:rtgi": {
+   "ok": true,
+   "seconds": 20,
+   "at": "2026-12-27T18:13:51Z",
+   "why": ""
+  },
+  "warm-up:all-rt": {
+   "ok": true,
+   "seconds": 22,
+   "at": "2026-12-27T18:14:13Z",
+   "why": ""
+  },
+  "warm-up:rtshadow": {
+   "ok": true,
+   "seconds": 16,
+   "at": "2026-12-27T18:14:29Z",
+   "why": ""
+  },
+  "warm-up:megalights": {
+   "ok": true,
+   "seconds": 18,
+   "at": "2026-12-27T18:14:47Z",
+   "why": ""
+  },
+  "warm-up:megalights-nospec": {
+   "ok": true,
+   "seconds": 17,
+   "at": "2026-12-27T18:15:04Z",
+   "why": ""
+  },
+  "fresh-references": {
+   "ok": true,
+   "seconds": 0,
+   "at": "2026-12-27T18:15:04Z",
+   "why": ""
+  },
+  "quality:raster": {
+   "ok": true,
+   "seconds": 84,
+   "at": "2026-12-27T18:16:28Z",
+   "why": ""
+  },
+  "quality:ssao": {
+   "ok": true,
+   "seconds": 25,
+   "at": "2026-12-27T18:16:53Z",
+   "why": ""
+  },
+  "quality:rtao": {
+   "ok": true,
+   "seconds": 31,
+   "at": "2026-12-27T18:17:24Z",
+   "why": ""
+  },
+  "quality:ssr": {
+   "ok": true,
+   "seconds": 28,
+   "at": "2026-12-27T18:17:53Z",
+   "why": ""
+  },
+  "quality:rtrefl": {
+   "ok": true,
+   "seconds": 29,
+   "at": "2026-12-27T18:18:21Z",
+   "why": ""
+  },
+  "quality:ssgi": {
+   "ok": true,
+   "seconds": 29,
+   "at": "2026-12-27T18:18:50Z",
+   "why": ""
+  },
+  "quality:rtgi": {
+   "ok": true,
+   "seconds": 29,
+   "at": "2026-12-27T18:19:19Z",
+   "why": ""
+  },
+  "quality:all-rt": {
+   "ok": true,
+   "seconds": 27,
+   "at": "2026-12-27T18:19:46Z",
+   "why": ""
+  },
+  "quality:rtshadow": {
+   "ok": true,
+   "seconds": 25,
+   "at": "2026-12-27T18:20:11Z",
+   "why": ""
+  },
+  "quality:megalights": {
+   "ok": true,
+   "seconds": 24,
+   "at": "2026-12-27T18:20:35Z",
+   "why": ""
+  },
+  "quality:megalights-nospec": {
+   "ok": true,
+   "seconds": 23,
+   "at": "2026-12-27T18:20:58Z",
+   "why": ""
+  },
+  "motion:raster": {
+   "ok": true,
+   "seconds": 538,
+   "at": "2026-12-27T18:29:56Z",
+   "why": ""
+  },
+  "motion:ssao": {
+   "ok": true,
+   "seconds": 108,
+   "at": "2026-12-27T18:31:44Z",
+   "why": ""
+  },
+  "motion:rtao": {
+   "ok": true,
+   "seconds": 88,
+   "at": "2026-12-27T18:33:12Z",
+   "why": ""
+  },
+  "motion:ssr": {
+   "ok": true,
+   "seconds": 73,
+   "at": "2026-12-27T18:34:25Z",
+   "why": ""
+  },
+  "motion:rtrefl": {
+   "ok": true,
+   "seconds": 83,
+   "at": "2026-12-27T18:35:48Z",
+   "why": ""
+  },
+  "motion:ssgi": {
+   "ok": true,
+   "seconds": 75,
+   "at": "2026-12-27T18:37:03Z",
+   "why": ""
+  },
+  "motion:rtgi": {
+   "ok": true,
+   "seconds": 101,
+   "at": "2026-12-27T19:27:42Z",
+   "why": ""
+  },
+  "motion:all-rt": {
+   "ok": true,
+   "seconds": 106,
+   "at": "2026-12-27T19:29:28Z",
+   "why": ""
+  },
+  "motion:rtshadow": {
+   "ok": true,
+   "seconds": 84,
+   "at": "2026-12-27T19:30:52Z",
+   "why": ""
+  },
+  "motion:megalights": {
+   "ok": true,
+   "seconds": 92,
+   "at": "2026-12-27T19:32:24Z",
+   "why": ""
+  },
+  "motion:megalights-nospec": {
+   "ok": true,
+   "seconds": 89,
+   "at": "2026-12-27T19:33:53Z",
+   "why": ""
+  },
+  "perf:rt-off": {
+   "ok": true,
+   "seconds": 18,
+   "at": "2026-12-27T19:34:11Z",
+   "why": ""
+  },
+  "perf:shadows": {
+   "ok": true,
+   "seconds": 20,
+   "at": "2026-12-27T19:34:32Z",
+   "why": ""
+  },
+  "perf:+ao": {
+   "ok": true,
+   "seconds": 18,
+   "at": "2026-12-27T19:34:49Z",
+   "why": ""
+  },
+  "perf:+refl": {
+   "ok": true,
+   "seconds": 20,
+   "at": "2026-12-27T19:35:09Z",
+   "why": ""
+  },
+  "perf:+gi": {
+   "ok": true,
+   "seconds": 23,
+   "at": "2026-12-27T19:35:32Z",
+   "why": ""
+  },
+  "perf:ssao": {
+   "ok": true,
+   "seconds": 17,
+   "at": "2026-12-27T19:35:49Z",
+   "why": ""
+  },
+  "perf:ssr": {
+   "ok": true,
+   "seconds": 19,
+   "at": "2026-12-27T19:36:08Z",
+   "why": ""
+  },
+  "perf:ssgi": {
+   "ok": true,
+   "seconds": 21,
+   "at": "2026-12-27T19:36:29Z",
+   "why": ""
+  },
+  "perf:shadows-stoch": {
+   "ok": true,
+   "seconds": 17,
+   "at": "2026-12-27T19:36:45Z",
+   "why": ""
+  },
+  "raycount_denoise_sweep": {
+   "ok": true,
+   "seconds": 127,
+   "at": "2026-12-27T19:38:53Z",
+   "why": ""
+  },
+  "halfres_sweep": {
+   "ok": true,
+   "seconds": 27,
+   "at": "2026-12-27T19:39:20Z",
+   "why": ""
+  },
+  "exposure_check": {
+   "ok": true,
+   "seconds": 8,
+   "at": "2026-12-27T19:39:28Z",
+   "why": ""
+  },
+  "thesis_shots": {
+   "ok": true,
+   "seconds": 201,
+   "at": "2026-12-27T19:42:49Z",
+   "why": ""
+  },
+  "repeatability_floors": {
+   "ok": true,
+   "seconds": 127,
+   "at": "2026-12-27T19:44:57Z",
+   "why": ""
+  },
+  "reflection_denoise_ab": {
+   "ok": false,
+   "seconds": 57,
+   "at": "2026-12-27T19:46:51Z",
+   "why": "tools/reflection_denoise_results.json has no value for iterations.0.perFrame.0.flipHdr, iterations.0.perFrame.1.flipHdr, iterations.0.perFrame.2.flipHdr"
+  }
+ },
+ "files": {
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/+ao.json": "0571da5fcd770b9672ad3c50c2b2d47c94311cf8e9400294cab3b4d38c640edd",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/+gi.json": "b1d97856594d06990acf0f88b293a544c5f9c7de9f56909ff5f60a537df6f58d",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/+refl.json": "da50af6d8b9b77f2348f173f955b927925c25016fd3873164b23f82321298293",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/rt-off.json": "1d304b5a085e9082ec10c6e16a051fb9adb7c07cdcf9ae7b8b33d9fc223ddd78",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/shadows-stoch.json": "370195dff91769fc425e03fd4dfcb4355233764dc09e169aacfc43d0689c2961",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/shadows.json": "4771de6e0d58d68d0cc219dd1d2e4497cc40047429bda5aead061fbccf1463f6",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/ssao.json": "7e23f66415a6e97bb3b7c9dc44aea013da9ff89fb03b00659b719b532adcd42d",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/ssgi.json": "57c753d45f5085a58a46067629f1663a69e4450443dc56fb6f34029f262e2506",
+  "engine/perf-baseline/amd-radeon-rx-9060-xt/ssr.json": "9a9926e4a76a407724afa7b1fcc73b0ac5cbb9838210c636a57ccb41148c3b69",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__all-rt.json": "e881c74f822741d101c04b01f361f31eb1d4c457ef2689d78b65d866af1b8053",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__megalights-nospec.json": "e52048d9e6a9549c9853a012101359f113e5cbf2215e979994303447235b1c7c",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__megalights.json": "f72bb689b12fbb7dfd5395415c060e436f233a2efc8aed0573158ce7d59ee846",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__raster.json": "c26fcc360195b08df8644b40a712c9b4931c5f8302624a807c4015a2f87c23bd",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__rtao.json": "061025e69b7075b20daa26386a1b4b8db26866d4729d5c2072e1a6a87c85804c",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__rtgi.json": "1a221974580e78766b413690395ea097111e1294d3866b2c89080d99458ad204",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__rtrefl.json": "5820338969e4667a47d3d9cdeec09a85a2c8a1970851111d08b3263b3743ffd5",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__rtshadow.json": "2deabfe9835c7ebac83c2410d8812bf3319514194889fcaac0c8f42579710989",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__ssao.json": "86ced21a88ebb5bf8c9c8cdc63072c57c6d1c44762488203fea0b71f7c66b583",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__ssgi.json": "1442d8108f063f0f2802bee21b6b699c6b0e40f9702024f0a9266f465ff1916e",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/atrium__ssr.json": "307a14752fb0f7f6c9b1a398371abfe73269cf5a3055c76865bbbcb37c131959",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__all-rt.json": "da264a96fd86b82ea1b9e9e6afc808492d89883345f6d41321adc375ab358b17",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__megalights-nospec.json": "0ab439f6a8f80402964806eba31a677d3dc13ed0abdad520bc16b66090d257a7",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__megalights.json": "9c6628f30b40a233e362e24b55f7d301f799ea2d025be07995888a5d56af292c",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__raster.json": "70128c80daa60de2d6f97dfd54db536cd80d24be10fc0e2387207fe20694b622",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__rtao.json": "36daafe289c38a8d5c71135357672dd7d1f81c776085268024e5da56d7682327",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__rtgi.json": "0a2ae8e40a95391f9f9ac8576abc4821c0f0e078485bab023abccc6eca7bff47",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__rtrefl.json": "03892e41946d65d365262b208091bc2a8b7e874285f6d2886fa18d8b7aa99e2b",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__rtshadow.json": "1e8af67976ed355b4905b8192ddb2336a01fcd9f5dc90d71632ac5336b866bf7",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__ssao.json": "261a1ee0d2de887a094cbd008964d570e88478e387102c3bdb5b2b584af36e39",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__ssgi.json": "e4f6ad0d0f686ffb2b3375cab9f49b0e19bc3da00c11bf689fc7bf3f93897d59",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/floor__ssr.json": "6ba5ddef1093d549c5d278d64c1eb8cb7cffef79ac4760796278a59d17051582",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__all-rt.json": "8335fece443d20b55d12b9ad6b3a126fffd32de03d08a637b79d9621b2da2627",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__megalights-nospec.json": "fe9da1395c8f9c35efa9503ff3964c683047acb00ada07be9b7e85da53ba7a9c",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__megalights.json": "c07a34aa6db68167a3b8b831d031f5901c3592081135396fa4d276fc6d5e2571",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__raster.json": "b26021266ff1a2457e52e0bc8200c186a6e4c85cfc0e4294dbf91297ea640cdf",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__rtao.json": "54d75d052b334d3e9066b69d6641f9d28cd5c599485bfda27098cfb7b42ecba4",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__rtgi.json": "7c596f61c082efdd971403da93ba1d8090d1c1bba0dbaff04a332d51d18e0387",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__rtrefl.json": "ba7a86fa3961ca537919dab001269055453cd7ee58105185f225a208544c72bb",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__rtshadow.json": "ac31186c0d1332864c54c81719bb1c6bf07b6cd304cae8f180ea36f7042193f4",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__ssao.json": "34aa16f0a59f3e504d9356e3f6468091ee41a0c5296ddf675d4fc220370b7071",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__ssgi.json": "8689d117626c30fee4b338cb5cfab20a0b6e355809368ac1050a022aad0e8889",
+  "engine/quality-baseline/amd-radeon-rx-9060-xt/gallery__ssr.json": "5ad106d4354617068a911ec9d1aa2be5a1b79ba36a208a1fe8bf37674cf5a1b1",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": "9bc89fede26eeab4df54a38e198296e204540d869bf1c5edfa8a402cac3fb2b5",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": "439f0f8ca5359d57e9c208669cadbbe750f060b4c498c211bc1151fa8e6c5d20",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": "a5928b584b1b99ecf0d8ef3d5f007107b2dc76d8008ef5d5b397f9f8af440d42",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": "cdb55dd9d5df5e806f207c87b831d469da85b051e70f325da792ed03f00eebf8",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": "fcf9b8dbe5180f31839e81094209a969f1ec7ca3d28fcad8672c9c708e209ecb",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": "61594aed2f3d7423fa5176120213dc06e390458f6c9868ec11d4d213e25a5450",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": "4418a69c4f571d4e1f5cdd6356fee2e5c370360b8c9da7200b9a16ea771924a1",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": "c400514b634079c4dd25de338d51f37cf40fefd32238f64a28382221fe95f51c",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": "fd40618de193962cf1d27f1b6f3c97b35ec0b32e3a7690ce012ec1e130b158a1",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": "ce5d482a810fea7261656f005b812c9e95a39e6f30eb04f8cb9b48179fd1377e",
+  "engine/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": "7ff0e26266f86801bf7d3e60bfc6f657f7c8629bda6f42055aac7744b119c925",
+  "figures/ao_off.png": "bf1c354a330642bcc42bad8d85c4db52567865fb51ee650c20016a6736dbe964",
+  "figures/ao_on.png": "59ffe61c1be7fbd156a744fa7eabd05246d94a52416c6127bbdf76259524ade2",
+  "figures/cone_glossy.png": "16bcc7e35a170206bf331f57b21b58c53c55ed8b0f2745cfa6056bda8f40422b",
+  "figures/cone_sharp.png": "83fae1b65f43c03683107de98c0d870da616c863d78a7e621dddfc54bd6045aa",
+  "figures/dbg_ao.png": "fedc915d9048a586a0662c739acacfa97245153c4d2dc1d9dcfb63afe0ff37cb",
+  "figures/dbg_gi.png": "a28464e6ec358188ecf6bad29edba73ad87fa26727eb8afeb29248244b5ea44b",
+  "figures/dbg_gi_denoised.png": "a25eeb56df1603ca66a23ff04c780940b5b087f5ea8b1194173f3398c949c7ee",
+  "figures/dbg_gi_raw.png": "7faaf1d684d4cf3663af9621c3efc7af51b08f93ceacf404d51ff76d5c245c73",
+  "figures/dbg_motion.png": "938f92cbe15757896360fdd7fb9db429c7e00db546724e5f42ba9a122bba4e4c",
+  "figures/dbg_normals.png": "f6d60bcca6341c2591a0a2f577106f2b8cd61aa55ae3bcea4968dfce4807a283",
+  "figures/dbg_refl.png": "3cb836e67cff5a1861c131b0cec03408cd3b2562a61262f285f3921b2fba4fd8",
+  "figures/dbg_shadow_denoised.png": "01b5545689ac81446e29ce2b9f124f5cb9dc4a25ba8af0f97ac6cf00b8b8ce5b",
+  "figures/dbg_shadow_raw.png": "6c9881babe40fbe22a76dc300d3d92cf1c52d6cdea873629f2781dec5c912697",
+  "figures/denoise_compare_denoised.png": "c535b50126f6c441b93c6bf7a3194662fa2846088efca6dfb6f56311b07b649f",
+  "figures/denoise_compare_noisy.png": "2de1e742fa98f42093d1d2499a97949da15b7e2ef1d8b9e49b9c7fd9e7dfbf0c",
+  "figures/denoise_compare_reference.png": "56bb5f527ede5ad6aff18c680988a74d1b1bc39677dfba008fdb911fea703726",
+  "figures/gi_fullres.png": "3e58656acf8a947d2b9cce2f47952f794ec36f14f17902d126ab2cc018058715",
+  "figures/gi_halfres.png": "3033554959f1f5e005f8451bacb8811a6058e9be124653f7911b330e71859117",
+  "figures/gi_off.png": "21de8b151e2ece659da06a52f26d15c4f5ae9fe4acfc2e4f6abc66d1d32948a4",
+  "figures/gi_on.png": "32e9e8ec7c8cf329788a915bd9e454e5d06be296cfa0147bc7a72ccad735fbc9",
+  "figures/pt_ref.png": "56bb5f527ede5ad6aff18c680988a74d1b1bc39677dfba008fdb911fea703726",
+  "figures/refl_off.png": "6704561d4633b5d5cda28b39321de34190e084d795f6056a104b153acf32e5c8",
+  "figures/refl_rt.png": "5511f3ba63a308f43700d1dfd748bda44af969c2f6ef4fd83bee0609279eafa5",
+  "figures/rt_all.png": "252ccf435270a9294e5b383475bffc07d33032180398b02a9727d85f4c9ead72",
+  "figures/shadow_hard.png": "a6b5fb071c47728b1ee84feecce808ec427430abf4a8eb89c03368e8d26b29a3",
+  "figures/shadow_map.png": "e9c74cc2bed882518bbfced48a95cc2eec1da2be932ffb81190535a1c5fc4ddf",
+  "figures/shadow_rt.png": "72c3a9cf1cac45ff63e570953252a52345ae564174ac808951fd507c5c3b9d1d",
+  "figures/shadow_soft.png": "c3891eb608965a105145439e4ca0f5c9acaed3feb9c1f97b24a76047c023b514",
+  "figures/sponza_motion.png": "c1037fa8da9c172a86c704992d0db06432213922633a71dafad141c843f5e7ee",
+  "figures/spp_sweep_1.png": "378fcf1a9b61c6172b44b6e724f43aba8f72b5c57c40efbaa1ae83670e32e43a",
+  "figures/spp_sweep_2.png": "2de1e742fa98f42093d1d2499a97949da15b7e2ef1d8b9e49b9c7fd9e7dfbf0c",
+  "figures/spp_sweep_4.png": "251b32f0f4ea708898d04d067cf50f66d3a86790eed39b64eafa97d0302b9a77",
+  "figures/spp_sweep_8.png": "afd101c432c89b548ded569a52baf79507bd4d051df54c03fbe381a94bb9aeab",
+  "figures/ss_all.png": "c2abc90d2c2f7a78e6d59ece81ae9f35d66a83f4f0e8df37d0c86e524867b6bd",
+  "figures/ssvsrt_rtao.png": "1d22c9ab90b3a745e12af60eebec094f015ad8901cc06b8fac577903946e3b0f",
+  "figures/ssvsrt_rtrefl.png": "f4f86850d8c3a5f49607359a3a8418d27a5aba84b0bef2afd0fd5836f3a07956",
+  "figures/ssvsrt_ssao.png": "14c833b60e04b03697f89bf493b77f3b1b79a849b5fa6af31e8a12b231c7acb3",
+  "figures/ssvsrt_ssr.png": "29e30510ec5d7441cfe6611a25fd6b50d6f365d8acc5269230e7bb5d8bd7b6e4",
+  "figures/teaser.png": "47130e9b8a1bba6fafb0ac9ed77356040c2b2e1b91c5abb9eacd6b772b29ae42",
+  "figures/teaser_print.png": "aff88e91a28fc0c1c857a802f4cf47c3ec43b6318f9c501280848e915cf118ab",
+  "figures/teaser_raster.png": "ab50a6e2dcc730291964b49558d26fde18fb75d0c791e454e83a288088f8149d",
+  "figures/teaser_raster_print.png": "9ac1b01664cd6b4e3cc356e218afc0b94699d1a411b21c3046ec894111755b09",
+  "logs/exposure_check.log": "0432c68c1782f422d09355e06876b6d11f23a070deeeae7380def3a0262df30e",
+  "logs/halfres_sweep.log": "5c7457f2ee42bb6d7917be7a49d5287785fd31aa4aa13e421689af81d2b758e5",
+  "logs/motion-all-rt.log": "9e4e812f8110b6f9d552b9e47782473ec81c96c0d3a7fa20ab41cda3d7ef60e2",
+  "logs/motion-megalights-nospec.log": "3d0100275ad4b107091d344b0367ba597e29ecabcdc535a1ef1a4e3f2a350433",
+  "logs/motion-megalights.log": "7b43f4c0149da14531732130a8c5476f2296d97d1a8c439f507546c562a56ef2",
+  "logs/motion-raster.log": "c93af3765f8fed888a7a5c7d664d96aee611db97f8a4b2d499768f7240d18873",
+  "logs/motion-rtao.log": "cccc8b0161ee9979dbfce93506b641399fc0992150ef129b5bd57a9f95b46116",
+  "logs/motion-rtgi.log": "1d93cf4d93e7002cf2b16ae5012c941a7f04b8340eca62354aa807ff7218829a",
+  "logs/motion-rtrefl.log": "d1623d928c1d3880c86da4f43272b5691319bb33cfada608ac19f68f4eefd772",
+  "logs/motion-rtshadow.log": "ee25eb3cc0c401fb1fd11198a57022f65bcfb98059aae975b1f1c364c8050114",
+  "logs/motion-ssao.log": "232b556ae805f4654ad8ee10c28a7bd957d970fb70b9b0fedd071c45d5bbfbc2",
+  "logs/motion-ssgi.log": "bf28dca23a0253f5a81f4936dd62d57b7e60ceb7d32e99dc3b238a9b70ad7fee",
+  "logs/motion-ssr.log": "b17193a71cc93c58a6774247486473f7cb088d8da853aa978353acb1a76ff337",
+  "logs/perf-+ao.log": "37955a5f9a554891c2d17fd9b76426e71b5c828187c70663e388082d06d5007c",
+  "logs/perf-+gi.log": "3bd1a0fe87ed0f63f0b81c1a1d258b64b73cc0ea9fd14134dcf1284d2a9b55f3",
+  "logs/perf-+refl.log": "2067dcc2a36a2eb5f18018d078af4692e4cc008a318f553e259e0fb5f9b9627e",
+  "logs/perf-rt-off.log": "f2415ccf5e9a4cb320848df03a80b649d77f30246f186b34aa15de23ccec0bab",
+  "logs/perf-shadows-stoch.log": "2e5c48fecb124244d0f066d1afa7a8e47beaa2b09c3d99549ebbd96fdfda897a",
+  "logs/perf-shadows.log": "de49ea2bdcf2b6c1742325af1b22598bfc3a0433463c5c646446f512f3fa0276",
+  "logs/perf-ssao.log": "04d89330e86fff15dc16cdb6428facec13528da9119d1c91dd7d643d2fa08618",
+  "logs/perf-ssgi.log": "56110a600116fbac3eab7e21359578c88be69365377da3097eda4d62d2c67ab7",
+  "logs/perf-ssr.log": "3173a72fd84d973694ea87dfaeceba65e3ef597b9deb44fbed22179ccef05d4d",
+  "logs/quality-all-rt.log": "cf29b50777e4fb29cfd68ceedea3915a449ea5bbc086507204fc097aee5c2c05",
+  "logs/quality-megalights-nospec.log": "9b37b7f8615e644840c29f7c3eebb860c1555f41fe060fa9af0921fafbd8886f",
+  "logs/quality-megalights.log": "36a1c50bfb1fa22daae95ff0c320b9b27802aea2afaf6b0fe0847107e6d3aa67",
+  "logs/quality-raster.log": "423a87c2454c4f3b87701c509ff0c5c8fbfaa6581be092b5754c8c789b0c490b",
+  "logs/quality-rtao.log": "09070369e95845759221299359d039bf5cda6e8aaa5becd9758c0ba78a975d45",
+  "logs/quality-rtgi.log": "54c63703c17a682735127ee375416d83529b75e23f58fb50b322f55a532c3d6f",
+  "logs/quality-rtrefl.log": "ec747dab5ec3461fe38fd56637683b1c8086d75c30652859384c3fe54127b4c6",
+  "logs/quality-rtshadow.log": "13efc179899fabd61ab823fd82ec17f08872fac8e09c7d5b05b48dc590ad2b7d",
+  "logs/quality-ssao.log": "bc069719ef032db6e1f5907d5172fb804bb4b44c4f3747c38ae10a4b1b840b50",
+  "logs/quality-ssgi.log": "fec00477faabc399b56f48baf960d6c5ba2526494101fab6603618b9b6f12759",
+  "logs/quality-ssr.log": "799cea21219aecf8571046f9ee3a90b3234485dba8744f1e5d695c4122f5576f",
+  "logs/raycount_denoise_sweep.log": "3091f3f9b114de7a24940714aa53fefab235a78a7872df162e052ba858cc9722",
+  "logs/reflection_denoise_ab.log": "4522b3c77b37b3a638040fd29a27219ea19e31d039a19c78df2f796639cd3e19",
+  "logs/repeatability_floors.log": "0f24f4da19b80b4cc2fc329e67f68d37a764c477f6b12db8a3273f2a193e6418",
+  "logs/textures.log": "700cf96ddde4aff15b75a38d4cf9d168df896f2cff06e4176f54a068d359d8a2",
+  "logs/thesis_shots.log": "897c93082d1626a117eca72e12259aa388e0ca8138b4b88c4e256d3d426fb9d5",
+  "logs/warm-up-all-rt.log": "10dfa6386ec58ea182687e63c86f29973c82d7be9d0faff2ca1dd956e474aa3c",
+  "logs/warm-up-megalights-nospec.log": "268f31aed5a753fecbc4112bede414b037de3d67c02e4199595edf8ab501cbe3",
+  "logs/warm-up-megalights.log": "d0e1e7721054eaa655b27b71276be3a7979a427b33470dcec501eca3f59f575b",
+  "logs/warm-up-rtao.log": "37e988048adb833dbf24cab6bf68d0462c4d8901f7fab78c5eab081d9effc211",
+  "logs/warm-up-rtgi.log": "be9c391a8e4047ef5d778f1d52168cc6163612eeb74f69bc5faf52dc155e9ecd",
+  "logs/warm-up-rtrefl.log": "e44b6468678251a3d9d0dd1f17f2c6be2a25576978eba86192a365c4dc5b25c2",
+  "logs/warm-up-rtshadow.log": "a68d199c134e6434d8ef3a7dc2d3170a70e590a13b824b96d0bb32792718efc0",
+  "logs/warm-up-ssao.log": "e508266b7547261486c0f123abdb768455eaa173ca95006cd15166edc2000d20",
+  "logs/warm-up-ssgi.log": "c1ec1b9ea0f7603e9cc288f04610419acd97bbe61adc46023e29954754b30903",
+  "logs/warm-up-ssr.log": "c4bc23c0f539a8c06e663c6455a7111d045da15be926a4c3e8d9d629f3d8acfc",
+  "tools/exposure_results.json": "e2398bafa72c0e7ce162f7b8817b15d0e608879ad877dbe8f3dc472a9e080aa7",
+  "tools/halfres_results.json": "ff8813214811700bd4589efa80d2dc195382f98a68e93da58231fc6efe34780c",
+  "tools/image_diff_results.json": "e101c017f00c846f682d90600c3d7054571548e2501dac5a9fc7e9a90ee6793a",
+  "tools/raycount_denoise_results.json": "1ebf1e9c92ec3c50baf283803bbbf6b908210e7059c870f7bee0db30462c4db7",
+  "tools/repeatability_results.json": "795a3a9678cc49887eb265c2a6f4a73afa7554bda645bf9de5731e98bd878bf0"
+ }
+}
