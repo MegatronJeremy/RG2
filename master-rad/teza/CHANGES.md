@@ -446,3 +446,10 @@ Obe verzije, osim gde piše drugačije.
 - 5: jednakost kvaliteta dva postupka za senke važi samo za mirnu sliku i RX 9070 XT.
 - 6 i sažetak: 54% označeno kao starije merenje; ograničenja rezolucije, memorije i vremena procesora; „istim kodom” važi za vremena.
 - Prilog B: `GIDenoise` i `AODenoise` imaju po jedan red sa zbirom tri iteracije.
+
+## Drugi krug: čitanje celog teksta 1 (2026-12-27)
+
+- `latex-sr/`, 1: Slika 1.1 premeštena na vrh str. 2; naslov 1.3, uvodna rečenica i spisak doprinosa ostaju zajedno.
+- 5.4 (i `latex/`): uklonjena nepotkrepljena tvrdnja da je polovina rezolucije najveća pojedinačna ušteda.
+- Prilog A (i `latex/`): uklonjeno „bez ograde o kvalitetu”, jer poređenje kartica važi za stariju verziju mašine.
+- `latex-sr/`: 54% u odgovoru 5 označeno kao starije merenje; „drajver” zamenjen sa „upravljački program”.

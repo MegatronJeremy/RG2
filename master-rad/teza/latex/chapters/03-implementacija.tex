@@ -146,8 +146,8 @@ the alternative stochastic path of Section~\ref{sec:senke} exists to address.
 
 GI and AO are traced at half resolution (\texttt{render.gi.scale}, \texttt{render.ao.scale}, both
 0.5 by default) and bilaterally upsampled before the forward pass samples them, while reflections are
-traced at full resolution. Half-res tracing is the single biggest cost lever for the two hemispheric
-gather effects since it quarters the ray count, and Section~\ref{sec:cena} quantifies what it buys.
+traced at full resolution. Half-res tracing quarters the ray count of the two hemispheric
+gather effects, and Section~\ref{sec:cena} quantifies what it buys.
 
 Which effects tolerate it is not arbitrary: reconstructing three pixels in four from their neighbours
 is only safe when the signal varies slowly across the surface. Ambient occlusion and diffuse global

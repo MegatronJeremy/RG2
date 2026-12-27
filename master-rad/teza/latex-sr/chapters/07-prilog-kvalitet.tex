@@ -11,7 +11,7 @@ postupka. Najveća apsolutna razlika u FLIP između kartica je \textbf{0{,}0037}
 0{,}10~dB, a SSIM nikad za više od 0{,}0045. Razlika koja ovaj rad zanima, između rasterizacije i sva
 četiri efekta, iznosi FLIP \qRasterFlip{} prema \qAllRtFlip{}. To je dva reda veličine više od neslaganja
 kartica. Zato se vremena po efektu (Odeljak~\ref{sec:cena}) i obrnut redosled postupaka za senke
-(Odeljak~\ref{sec:analiza-shadow-strategy}) mogu čitati kao razlike u brzini, bez ograde o kvalitetu.
+(Odeljak~\ref{sec:analiza-shadow-strategy}) mogu čitati kao razlike u brzini.
 
 \paragraph{Kako je mereno.} Obe kartice ocenjuju se prema \emph{istoj} referentnoj slici, dobijenoj
 praćenjem putanja. Sačuvana referenca određuje se scenom, položajem kamere, brojem slika i kodom za
@@ -29,8 +29,8 @@ Oba skupa su starija od ispravke proračuna varijanse u prostornom filtru i od p
 Sunca. Tabela~\ref{tab:quality} daje novije ocene za RX 9070 XT, snimljene posle tih izmena, pa se one ne
 porede sa skupom za RTX 5070. Zaključak o dve kartice zato važi za stariju verziju mašine.
 
-\paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Prvo
-objašnjenje koje pada na pamet je razlika u podršci za mikromape neprozirnosti
+\paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Moguće
+objašnjenje je razlika u podršci za mikromape neprozirnosti
 (Odeljak~\ref{sec:metodologija}), jer su to efekti čiji zraci prolaze kroz isečenu geometriju, na primer
 lišće. To je malo verovatno. Priprema mikromapa je konzervativna: svaki mali trougao čiji se uzorci ne
 slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan test providnosti. Pogodak se zato razrešava

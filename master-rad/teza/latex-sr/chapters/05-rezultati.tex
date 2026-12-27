@@ -173,8 +173,7 @@ na mirnoj slici.
 \label{sec:halfres}
 
 Globalno osvetljenje i AO podrazumevano se prate u polovini širine i visine slike, to jest na četvrtini
-piksela, a rezultat se zatim uvećava. Ovo je najveća pojedinačna ušteda u mašini
-(Odeljak~\ref{sec:rendergraph}). Šta se time gubi?
+piksela, a rezultat se zatim uvećava. Šta se time gubi?
 
 \begin{table}[!htbp]
 \caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
@@ -404,7 +403,7 @@ menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT
 RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
-za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
+za \hrDeltaPct\% (starije merenje) bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
 \item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije. Tako je stohastički postupak za senke jeftiniji od inline postupka na RX 9070 XT, a skuplji na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
