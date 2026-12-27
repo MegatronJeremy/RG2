@@ -160,7 +160,7 @@ iz prethodnih slika).
 
 Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
 dobijenom praćenjem putanja (eng. path tracing), sporim postupkom koji za svaki piksel prati mnogo putanja
-svetlosti kroz scenu. Isti kod i ista scena mereni su na karticama AMD Radeon
+svetlosti kroz scenu. Isti kod i samo jedna scena (model atrijuma Sponza) mereni su na karticama AMD Radeon
 RX 9070 XT i NVIDIA GeForce RTX 5070, pri rezoluciji $\perfWidth \times \perfHeight$.
 
 Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
@@ -173,7 +173,8 @@ osvetljenjem.
 
 Filter globalnog osvetljenja traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
 Njegovo usrednjavanje susednih piksela smanjuje treperenje između uzastopnih slika za \flickerPct\% (jedno
-merenje), a mirnu sliku ne menja merljivo. Kada se zraci za globalno
+merenje), a mirnu sliku ne menja merljivo. Drugi zrak po pikselu za globalno osvetljenje još merljivo
+popravlja sliku, a preko dva dobitak je na granici praga uz znatno duže vreme. Kada se zraci za globalno
 osvetljenje i ambijentalnu okluziju prate u punoj umesto u polovini rezolucije, vreme slike na kartici
 RX 9070 XT raste za \hrDeltaPct\%, a razlika u kvalitetu krajnje slike manja je od praga
 ponovljivosti merenja.
@@ -183,8 +184,8 @@ uključenih svetala. Prvi postupak prati po dva zraka ka svakom od njih, dakle d
 traži filtriranje. Drugi prati samo četiri zraka po pikselu, svaki ka jednom nasumično izabranom svetlu,
 pa zatim uklanja šum. Drugi postupak je eksperimentalan: podrazumevano je isključen, jer se senke
 razmazuju dok se kamera kreće. Na AMD kartici je jeftiniji od prvog, dok je na NVIDIA kartici
-\perfShadowRatioNV{} puta skuplji. Zbog toga program koji unapred izabere jedan postupak greši na jednoj
-od ove dve kartice, što merenje na samo jednoj ne bi otkrilo.
+\perfShadowRatioNV{} puta skuplji. Zato se jeftiniji postupak ne može izabrati
+unapred za obe kartice, što merenje na samo jednoj ne bi otkrilo.
 \end{abstract}
 
 \begin{keywords}

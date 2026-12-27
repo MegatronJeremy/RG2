@@ -34,7 +34,7 @@ reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sač
 16{,}7~ms, koliko je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke
 (\perfEffShadowsAMD{}~ms i \perfEffShadowsNV{}~ms), na RTX 5070 izjednačene sa globalnim osvetljenjem,
 a najjeftinija je ambijentalna okluzija. Ostale efekte
-merenje ne ređa potpuno, jer svaka cena nosi rasipanje dva pokretanja. Na RX 9070 XT refleksije i globalno
+merenje ne ređa potpuno, jer svaka cena nosi rasipanje dve konfiguracije. Na RX 9070 XT refleksije i globalno
 osvetljenje deli samo \perfUnresolvedGapAMD{}~ms. Na RTX 5070 senke i globalno osvetljenje
 (\perfEffGiNV{}~ms) deli samo \perfUnresolvedGapNV{}~ms, a globalno osvetljenje je pouzdano
 skuplje od refleksija (\perfEffReflNV{}~ms). Svaka zamena u prostoru ekrana jeftinija je od efekta sa
@@ -176,7 +176,7 @@ piksela, a rezultat se zatim uvećava. Ovo je najveća pojedinačna ušteda u ma
 \caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
 (RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri sa gledišta atrijuma prema slici
 dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji mašine, pa se
-vreme slike razlikuje od onog u Tabeli~\ref{tab:cena}.}
+vreme i ocene razlikuju od ostalih tabela.}
 \label{tab:halfres}
 \centering
 \input{data/halfres.tex}
@@ -366,9 +366,9 @@ postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu v
 
 \paragraph{Rezultat.} Najmanji tFLIP imaju samo globalno osvetljenje (RT GI) i sva četiri efekta, koji su
 izjednačeni, a najveći sama rasterizacija (Tabela~\ref{tab:motion}). Sva četiri efekta imaju i najbolju ocenu
-JOD i najmanji FLIP. Po kašnjenju je najteže obrtanje smera kretanja, poznat težak slučaj za odbacivanje
-stare slike. Kada kamera miruje, kašnjenje je mnogo manje: za rasterizaciju pada sa 0{,}185 pri obrtanju na 0{,}016, a
-za sva četiri efekta sa 0{,}166 na 0{,}024.
+JOD i najmanji FLIP. Na ovoj ruti kašnjenje je najveće u tački obrtanja smera kretanja, poznatom teškom
+slučaju za odbacivanje stare slike. U tački mirovanja mnogo je manje: za rasterizaciju 0{,}016 prema 0{,}185,
+a za sva četiri efekta 0{,}024 prema 0{,}166.
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Zamućenje je najjeftiniji način da uzastopne slike liče.
 Dva postupka za senke imaju na ovoj ruti isti FLIP, \mRtShadowFlip{} i \mMegalightsFlip{}, a tFLIP je bolji
@@ -376,7 +376,8 @@ kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Upravo stohasti�
 lanca se od punog stohastičkog postupka jedva razlikuje (FLIP 0{,}328 prema 0{,}330), pa taj lanac na ovoj
 ruti ne popravlja sliku primetno.
 
-\paragraph{Ograničenja.} Brojevi različitih tačaka rute ne porede se, jer svaka gleda drugi sadržaj. Pragovi
+\paragraph{Ograničenja.} Tačke rute gledaju različit sadržaj, pa razlika među njima delom potiče od onoga što je na
+ekranu, a ne samo od vrste kretanja. Pragovi
 ponovljivosti za mere kretanja nisu mereni, jer je svaka snimljena jednom (Tabela~\ref{tab:metrics}).
 
 \section{Odgovori na istraživačka pitanja i preporuke}
