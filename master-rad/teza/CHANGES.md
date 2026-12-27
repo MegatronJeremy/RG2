@@ -388,3 +388,12 @@ Brojevi merenja nisu menjani.
 
 - SR sažetak: dodat odgovor na pitanje o broju zraka i ograničenje na jednu scenu; poslednja rečenica više ne tvrdi da je izbor jednog postupka za senke greška, nego da se jeftiniji ne može izabrati unapred za obe kartice.
 - SR 5.7: razlika kašnjenja među tačkama rute navodi se za ovu rutu; umesto zabrane poređenja tačaka kaže se da razlika delom potiče od sadržaja ekrana.
+
+## Sažetak, glava 1 i 5 posle četvrtog odnosno sedmog čitanja
+
+Brojevi merenja nisu menjani.
+
+- 5.3, 5.4, 5.5 i `latex/` 4.x: direktno osvetljenje više nije „(mnogo) jače“ od indirektnog (odnos nije meren, a 5.6 pokazuje da globalno osvetljenje najviše menja sliku); u 5.5 je uzrok naveden kao verovatan.
+- SR 5.2, 6.3 i `latex/`: stohastičke senke se pri kretanju kamere razmazuju svuda, jer je odsecanje isključeno zbog crnog šava na preklopu dva svetla; ranije su greške vezane samo za preklop.
+- SR sažetak i 5.8: preko dva zraka dobitak je „jedva merljiv“; zaključak o karticama: nijedan postupak za senke nije jeftiniji na obe.
+- SR 5.6: navedene JOD ocene (4,81 prema 3,05). Skraćenice: dodat GPU.

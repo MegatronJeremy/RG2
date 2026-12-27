@@ -467,8 +467,9 @@ two cards, which a single-vendor evaluation could not show.
 
 Two caveats bound the claim. The stochastic path's cost is nearly independent of light count while the
 inline path's grows with it, so five lights is one point on two curves that must cross somewhere,
-although this scene cannot show where. And the stochastic producer is experimental and off by default, with known
-artifacts under camera motion where two point lights overlap, so these are the numbers of a prototype
+although this scene cannot show where. And the stochastic producer is experimental and off by default: its shadows smear
+under camera motion, because the history clamp is disabled to avoid a black seam where two point lights
+overlap, so these are the numbers of a prototype
 rather than of a shipping technique.
 
 \section{Ray count versus quality and speed}
@@ -501,7 +502,7 @@ Going from two to four rays changes both measures by less than the floors while 
 4.28 ms. The likely reason is that the denoiser and temporal accumulation already recover most of the
 achievable quality from very few rays, which is consistent with the SVGF design goal (spatiotemporal
 filtering to make 1 sample per pixel viable) \cite{schied2017svgf}. The result is also multiplied by
-the surface albedo and added to much stronger direct lighting; the share of each step was not measured.
+the surface albedo and added to direct lighting; the share of each step was not measured.
 Only global illumination was
 swept, on one card, with one run per setting and a static view.
 
@@ -555,7 +556,7 @@ distinguish them at all}.
 The extra samples are likely lost in later processing. Temporal accumulation averages over frames,
 and both configurations feed the same \`a-trous filter, whose edge-stopping kernel blurs over a
 neighbourhood wider than the factor of two separating them. The result is then multiplied by the
-surface albedo and added to much stronger direct lighting. The share of each step was not measured.
+surface albedo and added to direct lighting. The share of each step was not measured.
 The half-resolution plus bilateral-upsample pattern is therefore close to free in this measurement
 rather than a quality compromise accepted for speed.
 
@@ -645,8 +646,8 @@ share), while the mean level rises because the pixels where every ray happened t
 So accumulation and the filter together transform the intermediate buffer almost completely, and yet
 removing the filter leaves the finished image unchanged to within measurement noise. Temporal accumulation
 reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer is
-upsampled from half resolution, multiplied by surface albedo, added to direct lighting that dominates
-it, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
+upsampled from half resolution, multiplied by surface albedo, added to direct
+lighting, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
 temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
 for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
 reflections, for the reason given next.
