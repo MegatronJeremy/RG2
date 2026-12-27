@@ -27,7 +27,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
             texlive-fonts-recommended texlive-pictures texlive-lang-cyrillic \
-            texlive-lang-other lmodern cm-super
+            texlive-lang-other lmodern cm-super poppler-utils
       - name: Build both editions
         run: |
           build() {
@@ -56,3 +56,11 @@ jobs:
           path: master-rad/teza/latex-sr/main.pdf
           if-no-files-found: error
           retention-days: 7
+      # A forced page break can leave a near-empty page that pdflatex never warns about.
+      # Last, so a failure still leaves the Serbian PDF above to look at.
+      - name: Check for near-empty pages
+        run: |
+          status=0
+          python3 master-rad/teza/tools/check_page_fill.py || status=1
+          python3 master-rad/teza/tools/check_page_fill.py --sr || status=1
+          exit $status
