@@ -438,7 +438,7 @@ Obe verzije, osim gde piše drugačije.
 
 ## Kraj prvog kruga: čitanje celog teksta i pitanja za odbranu (2026-12-27)
 
-- Prilog A (`latex/`, `latex-sr/`): poređenje dve kartice koristilo je AMD skup od pre ispravke varijanse (najviše 0,0037 FLIP i 0,10 dB). Sada se porede samo pet konfiguracija koje taj filtar ne koriste (15 parova: FLIP najviše 0,0021, medijana 0,0004; PSNR 0,07 dB; SSIM 0,0042); za ostalih šest (do 0,0089 FLIP i 0,45 dB) razlika kartica nije odvojiva od ispravke. [`defended/`](defended/) zadržava stare brojeve.
+- Prilog A (`latex/`, `latex-sr/`): brojevi poređenja kartica ostaju (oba skupa, `f92e4e56` i `188818ee`, starija su od ispravke varijanse i promene veličine Sunca); dodato da Tabela ocena potiče iz novije verzije i da zaključak o karticama važi za stariju.
 - Ostale promene su samo u `latex-sr/`, osim `latex/` sažetka (ista mašinska obrada važi za vremena) i 2.6 („can slow”).
 - Uvod: novo istraživačko pitanje 2 (koliko efekti popravljaju sliku), ostala prenumerisana; pitanje o broju zraka ograničeno na globalno osvetljenje; providnost, prelamanje i kaustike izričito van obima.
 - 3: dodat broj trouglova scene (262 267, `Sponza.gltf`); Prilog A „poredi ocene”, ne „daje sve ocene”.

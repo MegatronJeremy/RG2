@@ -5,40 +5,42 @@ Poređenje vremena dve kartice ima smisla samo ako one daju istu sliku. Kada bi 
 razlika u vremenu mogla bi da potiče od toga što kartice ne rade isti posao. U ovom prilogu se zato
 proverava da li je kvalitet slike na obe kartice isti.
 
-\paragraph{Šta može da se poredi.} Cela matrica kvaliteta snimljena je i na RTX 5070, što daje 33 para
-gledišta i postupka. Porede se sačuvani rezultati dve kartice, a ne vrednosti iz Tabele~\ref{tab:quality}.
-Skup za RTX 5070 snimljen je u reviziji \texttt{188818ee} koda mašine, pre ispravke proračuna varijanse u
-prostornom filtru, a skup za RX 9070 XT ponovljen je posle nje (\texttt{1fab18e7}). Zato se kartice porede
-samo u pet konfiguracija koje taj filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)),
-to jest u 15 parova.
-
-\paragraph{Rezultat.} Najveća apsolutna razlika u FLIP među tih 15 parova je \textbf{0{,}0021}, a medijana
-\textbf{0{,}0004}, što je ispod praga ponovljivosti od 0{,}0024 (Tabela~\ref{tab:metrics}). PSNR se razlikuje
-za najviše 0{,}07~dB, a SSIM za najviše 0{,}0042, pa obe mere svoje pragove (0{,}06~dB i 0{,}0033) prelaze za
-malo. Razlika koja ovaj rad zanima, između rasterizacije i sva četiri efekta, iznosi FLIP \qRasterFlip{}
-prema \qAllRtFlip{} i za dva reda veličine je veća od neslaganja kartica.
-
-U preostalih šest konfiguracija (RT AO, stohastičke senke, sa zasebnim spekularnim lancem i bez njega, SSGI,
-RT GI i sve RT) razlike dostižu 0{,}0089 FLIP i 0{,}45~dB, ali mešaju razliku kartica sa ispravkom filtra. Za
-njih se ne zna da li dve kartice daju istu sliku, pa se ni njihova vremena ne mogu sasvim odvojiti od kvaliteta.
+\paragraph{Rezultat.} Cela matrica kvaliteta snimljena je i na RTX 5070, što daje 33 para gledišta i
+postupka. Najveća apsolutna razlika u FLIP između kartica je \textbf{0{,}0037}, medijana je
+\textbf{0{,}0007}, a u 24 od 33 para razlika je manja od 0{,}001. PSNR se nikad ne razlikuje za više od
+0{,}10~dB, a SSIM nikad za više od 0{,}0045. Razlika koja ovaj rad zanima, između rasterizacije i sva
+četiri efekta, iznosi FLIP \qRasterFlip{} prema \qAllRtFlip{}. To je dva reda veličine više od neslaganja
+kartica. Zato se vremena po efektu (Odeljak~\ref{sec:cena}) i obrnut redosled postupaka za senke
+(Odeljak~\ref{sec:analiza-shadow-strategy}) mogu čitati kao razlike u brzini, bez ograde o kvalitetu.
 
 \paragraph{Kako je mereno.} Obe kartice ocenjuju se prema \emph{istoj} referentnoj slici, dobijenoj
 praćenjem putanja. Sačuvana referenca određuje se scenom, položajem kamere, brojem slika i kodom za
 praćenje putanja, a namerno ne karticom. Zato druga kartica koristi referencu prve. Da svaka ima svoju,
 svako poređenje sadržalo bi i razliku dva nezavisno konvergirana praćenja putanja, koja se ne mora
-zanemariti. Deljenje reference je moguće zato što su obe kartice merene na istom računaru. Da su bile u dva
-računara, referencu bi trebalo preneti.
+zanemariti. Ovako je greška reference zajednička za obe strane i poništava se. Deljenje reference je moguće zato što su obe
+kartice merene na istom računaru. Da su bile u dva računara, referencu bi trebalo preneti.
 
-\paragraph{Ograničenja.} Dva skupa potiču iz dve revizije, pa preostala razlika sadrži i ostale izmene koda
-među njima. Najveća je kod senki praćenjem zraka (0{,}0021 FLIP), ali razliku sličnog reda ima i sama
-rasterizacija (0{,}0016), koja ne prati zrake. Zato se ona teško može pripisati različitoj podršci za mape
-neprozirnosti (Odeljak~\ref{sec:metodologija}). Njen uzrok nije utvrđen.
+Ove razlike nisu izračunate iz Tabele~\ref{tab:quality}. Porede se sačuvani rezultati dve kartice. Skup za
+RTX 5070 dodat je u reviziji \texttt{188818ee} koda mašine, a skup za RX 9070 XT snimljen je ranije, u
+reviziji \texttt{f92e4e56}. Između njih je podrazumevani filter stohastičkih senki promenjen sa nula na tri
+iteracije, a snimanje slike u realnom vremenu učinjeno je ponovljivim. Zato razlike pored kartice sadrže i te izmene.
+Oba skupa su starija od ispravke proračuna varijanse u prostornom filtru i od promene podrazumevane veličine
+Sunca. Tabela~\ref{tab:quality} daje novije ocene za RX 9070 XT, snimljene posle tih izmena, pa se one ne
+porede sa skupom za RTX 5070. Zaključak o dve kartice zato važi za stariju verziju mašine.
+
+\paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Prvo
+objašnjenje koje pada na pamet je razlika u podršci za mikromape neprozirnosti
+(Odeljak~\ref{sec:metodologija}), jer su to efekti čiji zraci prolaze kroz isečenu geometriju, na primer
+lišće. To je malo verovatno. Priprema mikromapa je konzervativna: svaki mali trougao čiji se uzorci ne
+slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan test providnosti. Pogodak se zato razrešava
+jednako sa mikromapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
+ipak bi mogao da bude propušten, pa ovaj argument ne zatvara pitanje. Ostatak razlike nije objašnjen.
 
 \paragraph{Sami rezultati dva efekta.} Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju
 ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i praćenjem zraka
 (Odeljak~\ref{sec:poredjenje}).
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
 \includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
@@ -52,7 +54,7 @@ postupka za 8{,}8.}
 \label{fig:ssvsrt-ao}
 \end{figure}
 
-\begin{figure}[!htbp]
+\begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}

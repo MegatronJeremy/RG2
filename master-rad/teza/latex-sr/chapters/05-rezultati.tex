@@ -4,7 +4,7 @@
 U ovoj glavi su izneti rezultati merenja i njihovo tumačenje, po istraživačkim pitanjima
 (Tabela~\ref{tab:pitanja}). Uz njih, Odeljak~\ref{sec:analiza-shadow-strategy} poredi dva postupka za senke, a
 Odeljak~\ref{sec:motion} meri stabilnost pod kretanjem. Na kraju su kratki odgovori i preporuke
-(Odeljak~\ref{sec:odgovori}). Tamo gde se ocene dve kartice mogu porediti, kvalitet slike praktično je isti
+(Odeljak~\ref{sec:odgovori}). Kvalitet slike na dve kartice praktično je isti
 (Prilog~\ref{sec:cross-vendor-quality}), pa se kartice porede po vremenu.
 
 Cene se čitaju sa \emph{lestvice} konfiguracija, u kojoj svaka sledeća uključuje još jedan efekat, pa je cena
@@ -339,7 +339,7 @@ Tamo gde svetlost stiže direktno rasterizacija malo zaostaje za praćenjem zrak
 ciljevima, pa se sa njima ne poredi po brojevima. Doprinos ovog rada je objedinjena i izmerena implementacija
 sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
 
-\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} pokazuje da se na RTX 5070, u pet konfiguracija koje se mogu porediti, gotovo ne razlikuju. Referenca je program za
+\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} pokazuje da se na RTX 5070, na starijoj verziji mašine, gotovo nisu razlikovale. Referenca je program za
 praćenje putanja iste mašine, pa njegove greške dele svi postupci.
 
 \section{Stabilnost pod kretanjem}
@@ -405,7 +405,7 @@ RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
-\item \textbf{Dva proizvođača.} Kvalitet slike, gde se može porediti, praktično je isti, a vreme nije. Tako je stohastički postupak za senke jeftiniji od inline postupka na RX 9070 XT, a skuplji na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije. Tako je stohastički postupak za senke jeftiniji od inline postupka na RX 9070 XT, a skuplji na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
 Za onoga ko dodaje praćenje zraka u postojeću mašinu iz merenja slede ove preporuke, za scenu i kartice ovog
