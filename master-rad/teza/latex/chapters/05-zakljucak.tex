@@ -53,7 +53,7 @@ The second ray still improves PSNR and FLIP by more than the measurement floors,
 changes are at the edge of the floor: going from one to eight rays costs \rcGpuPct\% more GPU time for a
 \rcPsnrGain{} dB PSNR gain. The likely reason is that the denoiser and temporal accumulation already
 recover most of the achievable quality from very few rays (Section~\ref{sec:raycount}). Spatial sample density behaves the same way: tracing GI and AO
-at full rather than half resolution costs \hrDeltaMs{} ms, a \hrDeltaPct\% increase on an
+at full rather than half resolution on the RX 9070 XT costs \hrDeltaMs{} ms, a \hrDeltaPct\% increase on an
 \hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB (Section~\ref{sec:halfres}).
 
 The spatial

@@ -359,3 +359,13 @@ Brojevi nisu menjani.
 
 - `latex/` glave 1, 4 (pregled nalaza i odeljak o broju zraka) i 5: isplativa su dva zraka globalnog osvetljenja (drugi: +0,13 dB PSNR, -0,0037 FLIP, iznad praga), kao 5.3 i 5.8 u `latex-sr/`; ranije jedan. Brojevi merenja nisu menjani.
 - `latex/` 4.x (filtar): pad razlike susednih piksela od 96% pripisan akumulaciji i filtru zajedno; 200. i 201. slika su iz dva odvojena pokretanja, a istorija se briše čim se scena učita.
+
+## Zaključak po drugom čitanju (glava 6 SR)
+
+Brojevi nisu menjani, samo su navedeni uz tvrdnje.
+
+- 6.1: imenovana dva postupka za senke sa vremenima na obe kartice (makroi `perfShadow*`).
+- 6.1 i 5.8 (odgovor 4): +54% za punu rezoluciju važi za GI i AO na RX 9070 XT; `latex/` 5 navodi karticu.
+- 6.1: dobitak drugog zraka je sa RX 9070 XT i jednog pogleda.
+- 6.2: na jednom pogledu mirne slike meren je filtar na globalnom osvetljenju, ne filtar uopšte; tri pogleda važe za mirnu sliku.
+- 6.3: za DirectX 12 put prvo treba napisati (mašina radi samo preko Vulkana).
