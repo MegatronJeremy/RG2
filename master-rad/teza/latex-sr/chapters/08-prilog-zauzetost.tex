@@ -90,7 +90,7 @@ bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje
 mašina meri posebno. Tabela~\ref{tab:framegraph} navodi sve prolaze, a Tabela~\ref{tab:pass-cost} daje najskuplje prolaze pri iscrtavanju slike sa sva četiri efekta.
 
 \begin{table}[!htbp]
-\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po tri vremena, po jedno za svaku iteraciju filtra, a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
+\caption[Prolazi jedne slike, redom]{Prolazi jedne slike u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po jedan red sa zbirom tri iteracije filtra (zvezdica u imenu), a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
 \label{tab:framegraph}
 \centering
 \small

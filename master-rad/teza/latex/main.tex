@@ -149,8 +149,8 @@ information. The noisy signals are reconstructed by one SVGF denoiser shared bet
 stabilized by temporal anti-aliasing, while ray-traced shadows need no denoise pass on the inline path and
 resolve their visibility during shading. The per-effect GPU cost is isolated with an A/B configuration matrix, and
 reconstruction quality is measured with FLIP, PSNR, and SSIM against a converged path-traced
-reference across several viewpoints, on two vendors' hardware (AMD RDNA4 and NVIDIA Blackwell)
-running identical code. All four effects together cost \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms on
+reference across several viewpoints. Timings are taken on two vendors' hardware (AMD RDNA4 and
+NVIDIA Blackwell) running identical code. All four effects together cost \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms on
 the two cards, for whole frames of \perfTotalAMD{} ms and \perfTotalNV{} ms inside a 60 Hz budget, and lift reconstruction quality from FLIP
 \qRasterFlip{} to \qAllRtFlip{} and PSNR \qRasterPsnr{} to \qAllRtPsnr{} dB against the reference.
 On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
