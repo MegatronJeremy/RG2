@@ -12,8 +12,9 @@ findings are collected here first, each with the section that establishes it.
       illumination. The cards disagree about which of the two shadow strategies is cheaper: each wins
       on one card
       (Sections~\ref{sec:cena} and \ref{sec:analiza-shadow-strategy}).
-\item More rays buy very little. Eight times the budget returns \rcPsnrGain{} dB of PSNR for
-      \rcGpuPct\% more GPU time, so one ray per pixel is what is worth paying for
+\item Two GI rays per pixel are worth paying for, and more than two buy very little. The second
+      ray still improves PSNR and FLIP by more than the measurement floors, whereas eight rays instead
+      of one return \rcPsnrGain{} dB of PSNR for \rcGpuPct\% more GPU time
       (Section~\ref{sec:raycount}). Tracing at half resolution behaves the same way
       (Section~\ref{sec:halfres}).
 \item The spatial denoiser earns its cost in stability rather than in still-frame accuracy: it moves
@@ -488,22 +489,19 @@ frame and roughly a third of the full four-effect one.}
 \input{data/raycount.tex}
 \end{table}
 
-The quality knee sits at one ray per pixel, although not because the extra rays do nothing. Going
-from 1 to 8 rays costs \rcGpuPct\% more GPU time (\rcGpuLow{} to \rcGpuHigh{} ms) and returns a
+Going from 1 to 8 rays costs \rcGpuPct\% more GPU time (\rcGpuLow{} to \rcGpuHigh{} ms) and returns a
 \rcPsnrGain{} dB PSNR gain with FLIP moving from \rcFlipLow{} to \rcFlipHigh{}. Both differences
-clear the floors of Table~\ref{tab:metrics}, so the gain is real and
-this is not a null result.
+clear the floors of Table~\ref{tab:metrics}, so the gain is real, although small. FLIP also fails to
+improve monotonically along the sweep, rising from 0.1449 at two rays to 0.1458 at four before falling
+again, so the ordering between those two settings is not resolved.
 
-What makes one ray the point worth paying for (the engine still traces two by default) is
-the exchange rate: eight times the ray budget buys 0.2 dB, roughly three times the measurement floor,
-for \rcGpuPct\% of the frame. FLIP also fails to improve monotonically along the sweep, rising from
-0.1449 at two rays to 0.1458 at four before falling again, so the ordering between adjacent
-settings is not resolved even where the endpoints are.
-
-The denoiser and temporal accumulation already recover most of the achievable quality
-from a single ray, so additional samples per pixel are not where this engine's ray budget should go.
-This is consistent with the SVGF design goal (spatiotemporal
-filtering to make 1 sample per pixel viable) rather than a property specific to this implementation.
+Two rays per pixel, which is also the engine's default, are worth paying for. The second ray improves
+PSNR by 0.13 dB and FLIP by 0.0037, both above the floors, for a GPU total of 3.85 instead of 3.51 ms.
+Going from two to four rays changes both measures by less than the floors while the total rises to
+4.28 ms. The likely reason is that the denoiser and temporal accumulation already recover most of the
+achievable quality from very few rays, which is consistent with the SVGF design goal (spatiotemporal
+filtering to make 1 sample per pixel viable) \cite{schied2017svgf}. Only global illumination was
+swept, on one card, with one run per setting and a static view.
 
 Figure~\ref{fig:spp-sweep} shows the raw noise this filtering masks, captured with the
 GI spatial denoiser, the GI temporal accumulation and TAA disabled, at a fixed 30-frame cap.
@@ -614,8 +612,8 @@ Table~\ref{tab:metrics}. Figure~\ref{fig:denoise-compare} shows what the whole r
 chain does to the same frame. The temporal history is doing essentially all of
 the visible convergence at this settled frame, and the filter's own contribution shows up in temporal stability instead.
 
-A frame-to-frame RMS delta on the same static view (frame $N$ against $N{+}1$ at
-steady state, a flicker proxy under a static camera, not motion) drops from \flickerOff{} with
+A frame-to-frame RMS delta on the same static view (frames 200 and 201, captured in two separate
+engine runs, a flicker proxy under a static camera, not motion) drops from \flickerOff{} with
 the denoiser off to \flickerOn{} with it on, a \flickerPct\% reduction. That proxy is the only
 denoiser-specific stability number here, and it likely understates the filter, since a static camera
 cannot exercise a temporal one. Section~\ref{sec:motion} measures stability properly under motion,
@@ -623,7 +621,7 @@ but it varies the technique rather than the filter, so it bounds what the whole 
 achieves and not what this pass contributes to it.
 
 The flicker reduction is sensitive to
-one protocol detail. Unless temporal history is cleared before sampling, the unfiltered case is
+one protocol detail. Unless temporal history is cleared once the scene has loaded, the unfiltered case is
 credited with noise that accumulated while assets were still streaming, which inflates the apparent
 reduction to near 40\%, so figures captured with and without that clear are not comparable.
 
@@ -634,15 +632,16 @@ milliseconds. They are cheap partly because they run at half resolution. Togglin
 in the ray-count sweep moves the whole-frame total by 0.16 ms (3.69 to 3.85 ms). That is one pair of
 runs from an earlier engine revision than the scope timings, so the scopes are the figure quoted.
 
-Debug views 6 and 7 isolate the filter from everything else in the image, showing the half-resolution
+Debug views 6 and 7 isolate the signal from everything else in the image, showing the half-resolution
 GI irradiance buffer as the trace leaves it and after temporal accumulation plus the à-trous, before
 either is upsampled or composited (Figure~\ref{fig:gi-denoise-ab}). The high-frequency energy defined
-in Section~\ref{sec:raycount} falls from \hfGiRaw{} to \hfGiDenoised{} between the two, some 96\% of
-it, while the mean level rises because the filter fills in the pixels where every ray happened to
-miss.
+in Section~\ref{sec:raycount} falls from \hfGiRaw{} to \hfGiDenoised{} between the two, a drop of some 96\%
+that belongs to temporal accumulation and the filter together (this measure does not show the filter's own
+share), while the mean level rises because the pixels where every ray happened to miss are filled in.
 
-So the filter transforms the intermediate buffer almost completely, and yet the finished image is
-unchanged to within measurement noise. The pipeline downstream absorbs the work: the buffer is
+So accumulation and the filter together transform the intermediate buffer almost completely, and yet
+removing the filter leaves the finished image unchanged to within measurement noise. Temporal accumulation
+reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer is
 upsampled from half resolution, multiplied by surface albedo, added to direct lighting that dominates
 it, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
 temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
