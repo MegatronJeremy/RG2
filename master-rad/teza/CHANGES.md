@@ -341,3 +341,8 @@ Brojevi merenja nisu menjani.
 - 96% manje razlike susednih piksela pripisano je akumulaciji i filtru zajedno, ne samo filtru.
 - Tabela broja zraka: navedeni referenca i gledište, i zašto se FLIP razlikuje od onog u tabeli kvaliteta.
 - Uz razliku od 0,77 ms u oduzetom radu kod senki navedena su vremena iz kojih sledi.
+
+## Zaključak (glava 6 SR, 5 EN) po prvom čitanju
+
+- Samo srpsko izdanje: zaključak navodi kvalitet (FLIP 0,435 → 0,086, sam GI 0,139), brojeve uz broj zraka (kao odgovor 2 u 5.8: isplativa su dva, koliko mašina i prati), punu rezoluciju i prostorni filter GI sa vremenom. Izbačena tvrdnja da ReSTIR GI po beleškama mašine radi lošije.
+- Oba izdanja: merenja kretanja koriste jednu putanju kamere, ne dve. ITU-T P.910 (10/2023, 7.7) preporučuje najmanje četiri različite vrste scena za testove sa gledaocima; ranije „četiri izvorne sekvence različite prostorne i vremenske složenosti”.

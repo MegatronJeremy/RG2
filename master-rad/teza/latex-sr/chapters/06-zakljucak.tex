@@ -8,16 +8,25 @@ navedena ograničenja rešenja. Na kraju su predloženi pravci daljeg rada.
 
 Cilj rada je ostvaren. U sopstvenoj mašini za iscrtavanje napravljene su senke, ambijentalna okluzija,
 refleksije i difuzno globalno osvetljenje, a programi za senčenje prate zrake upitom zraka. Efekti su dodati
-postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike. Refleksije i globalno osvetljenje
-dele postupak za senčenje pogođene tačke. Za uklanjanje šuma ambijentalna okluzija, refleksije, globalno
-osvetljenje i stohastički postupak za senke koriste isti kod.
+postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike.
+
+Efekti primetno popravljaju sliku. Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0
+znači da razlike nema), pada sa \qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta.
+Najviše doprinosi globalno osvetljenje, jer sa njim kao jedinim efektom FLIP iznosi \qRtGiFlip{}. To su
+proseci tri gledišta na kartici RX 9070 XT.
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na RTX 5070.
 Cela slika sa njima iscrtava se za \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms, što je manje od 16{,}7~ms, koliko
-je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke, na RTX 5070 izjednačene sa globalnim
-osvetljenjem, koje ujedno najviše popravlja sliku. Za globalno osvetljenje dovoljni su jedan do dva zraka po
-pikselu. Više zraka, kao i puna rezolucija, znatno produžavaju vreme, a kvalitet popravljaju vrlo malo ili
-nemerljivo. Prostorni filter je u jednom merenju smanjio treperenje, ali mirnu sliku ne menja merljivo.
+je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke. Na RTX 5070 su po ceni izjednačene sa
+globalnim osvetljenjem.
+
+Za globalno osvetljenje isplate se dva zraka po pikselu, koliko mašina i prati podrazumevano. Drugi zrak još
+merljivo popravlja sliku: PSNR za 0{,}13~dB, a FLIP za 0{,}0037. Kada je od efekata uključeno samo
+globalno osvetljenje, vreme slike pri tome raste sa \rcGpuLow{} na 3{,}85~ms. Prelaz sa dva na četiri zraka menja
+obe mere manje od praga, a vreme slike raste na 4{,}28~ms. Puna rezolucija umesto polovine produžava vreme slike
+za \hrDeltaPct\% bez merljive razlike u krajnjoj slici. Prostorni filter globalnog osvetljenja u jednom merenju
+smanjio je treperenje za \flickerPct\%, a mirnu sliku ne menja merljivo. Taj filter traje \perfDenoiseAMD{}~ms na
+RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
 Kvalitet slike na dva proizvođača praktično je isti, a vreme nije. Posebno se to vidi kod senki, gde je
 postupak koji je jeftiniji na jednoj kartici skuplji na drugoj. Zato se on ne može izabrati unapred, nego
@@ -26,14 +35,14 @@ ga treba izmeriti na ciljnoj kartici. Potpuni odgovori i preporuke dati su u Ode
 \section{Ograničenja}
 \label{sec:ogranicenja}
 
-Zaključci važe za jednu scenu (Sponza) sa malim brojem svetala, po jednu karticu dva proizvođača i jednu mašinu za iscrtavanje. U svetlijoj sceni, sa mnogo svetala, na drugom hardveru ili sa posebnom protočnom obradom brojevi i redosled cena mogu biti drugačiji. Vreme je mereno iz jednog položaja kamere, a kvalitet iz tri pogleda iz iste tačke. Uticaj broja zraka, filtra i polovine rezolucije na kvalitet meren je samo na jednom pogledu i samo na kartici RX 9070 XT. Referentna slika koristi isti model površine i svetla kao ocenjivane tehnike, pa ne proverava tačnost samog modela. Ocena sa posmatračima nije rađena. Standard za ocenu video-kvaliteta ITU-T P.910 \cite{itu_p910} traži najmanje četiri izvorne sekvence različite složenosti, a ovde postoje jedna scena i dve putanje kamere.
+Zaključci važe za jednu scenu (Sponza) sa malim brojem svetala, po jednu karticu dva proizvođača i jednu mašinu za iscrtavanje. U svetlijoj sceni, sa mnogo svetala, na drugom hardveru ili sa posebnom protočnom obradom brojevi i redosled cena mogu biti drugačiji. Vreme je mereno iz jednog položaja kamere, a kvalitet iz tri pogleda iz iste tačke. Uticaj broja zraka, filtra i polovine rezolucije na kvalitet meren je samo na jednom pogledu i samo na kartici RX 9070 XT. Referentna slika koristi isti model površine i svetla kao ocenjivane tehnike, pa ne proverava tačnost samog modela. Ocena sa posmatračima nije rađena. Postoje samo jedna scena i jedna putanja kamere, pa artefakt koji bi se javio samo na drugom sadržaju ne bi bio otkriven. I preporuka ITU-T P.910, za testove u kojima video ocenjuju gledaoci, predviđa najmanje četiri različite vrste scena \cite{itu_p910}.
 
 Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za
 uklanjanje šuma. Pri brzom kretanju zato mogu da nastanu kašnjenje i tragovi (eng. ghosting). Refleksije su
 tome posebno izložene, jer koriste postupak napravljen za difuznu svetlost, a odraz se pomera drugačije od
 površine na kojoj leži. Struktura ubrzanja najvišeg nivoa (TLAS) gradi se cela u svakoj slici u kojoj se scena
-promenila, iako bi osvežavanje bilo jeftinije. Upit zraka je jednostavan za ugradnju, ali hardver tada ne može
-da pregrupiše zrake radi boljeg iskorišćenja grafičkog procesora. Kod više odbijanja, gde se zraci razilaze,
+promenila, iako bi osvežavanje bilo jeftinije. Upit zraka je jednostavan za ugradnju, ali se tada poslovi
+senčenja ne mogu pregrupisati radi boljeg iskorišćenja grafičkog procesora. Kod više odbijanja, gde se zraci razilaze,
 to bi verovatno bilo važnije.
 
 \section{Dalji pravci}
@@ -41,11 +50,11 @@ to bi verovatno bilo važnije.
 Prvi pravac je bolji izbor uzoraka. Stohastički postupak za senke još ne preuzima izbor svetla od susednih
 piksela i prethodnih slika, što je osnovna ideja metode ReSTIR \cite{bitterli2020restir}. Objavljeni
 rezultati pokazuju da ta metoda u scenama sa veoma mnogo svetala daje bolji kvalitet za isto vreme. Da bi
-ovaj postupak postao podrazumevan, treba ukloniti i greške pri kretanju kamere tamo gde se preklapaju dva
+stohastički postupak postao podrazumevan, treba ukloniti i greške pri kretanju kamere tamo gde se preklapaju dva
 tačkasta svetla. Za globalno osvetljenje mašina već ima varijantu ReSTIR GI \cite{ouyang2021restirgi}.
-Ona je eksperimentalna, po beleškama uz mašinu radi lošije od podrazumevanog postupka i u ovom radu nije merena.
+Ona je eksperimentalna i u ovom radu nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
-zameni SVGF. Naučeno uvećanje slike (\texttt{render.upscaler}) postoji, ali je eksperimentalno, nema
-istreniran model i nije mereno. Treći pravac je šira provera, pa merenja treba ponoviti na više scena, na više
+zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
+eksperimentalno, nema istreniran model i nije mereno. Treći pravac je šira provera, pa merenja treba ponoviti na više scena, na više
 kartica i preko interfejsa DirectX 12.
