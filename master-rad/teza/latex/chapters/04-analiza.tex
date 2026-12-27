@@ -534,8 +534,8 @@ proportionally higher cost (Table~\ref{tab:raycount}).}
 \section{Half versus full resolution}
 \label{sec:halfres}
 
-Tracing the two hemispheric gather effects at half resolution is the single largest cost decision in
-the renderer (Section~\ref{sec:rendergraph}). Setting \texttt{render.gi.scale} and \texttt{render.ao.scale} to 1.0 turns it off, changing nothing else, so
+Tracing the two hemispheric gather effects at half resolution quarters their ray count
+(Section~\ref{sec:rendergraph}). Setting \texttt{render.gi.scale} and \texttt{render.ao.scale} to 1.0 turns it off, changing nothing else, so
 the two configurations differ in exactly one variable.
 
 \begin{table}[tbp]
@@ -1045,8 +1045,7 @@ disagreement.
 Technique quality is therefore effectively vendor-independent here, so the entire
 cross-vendor story of this thesis is cost rather than image quality:
 the per-effect timings in Section~\ref{sec:cena} and the shadow-strategy inversion in
-Section~\ref{sec:analiza-shadow-strategy} can be read as pure performance differences, with no
-accompanying quality caveat.
+Section~\ref{sec:analiza-shadow-strategy} can be read as performance differences.
 
 Both adapters are scored against the \emph{same} path-traced reference, and the obvious alternative
 would have destroyed the result. The

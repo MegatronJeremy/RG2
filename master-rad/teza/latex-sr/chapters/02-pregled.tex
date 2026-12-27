@@ -132,7 +132,7 @@ taj deo stabla preskače. Ovde zrak ulazi u kutije A i B, a promašuje C. U kuti
 Koliko je stablo dobro zavisi od toga kako su trouglovi podeljeni po kutijama. Podele se obično biraju
 heuristikom površine (eng. surface area heuristic, SAH). Ona iz površine kutija potomaka i broja trouglova u njima
 procenjuje koliko testova zrak očekivano izvede, pa od mogućih podela bira najjeftiniju \cite{wald2007sah}. Na hardveru koji se
-ovde koristi stablo gradi drajver, pa heuristika nije parametar ovog rada.
+ovde koristi stablo gradi upravljački program, pa heuristika nije parametar ovog rada.
 
 Savremeni grafički procesori testove zraka sa kutijom i sa trouglom izvode u posebnom hardveru \cite{nvidia_turing, amd_rdna_isa}. Zbog toga
 je u realnom vremenu moguć bar jedan zrak po pikselu. Proizvođači se razlikuju po tome koliko je posebnim
@@ -144,7 +144,7 @@ brzinu testova preseka i koristi čvorove sa osam kutija, ali obilaskom i dalje 
 
 Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To je očekivanje, a ne objašnjenje
 izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
-ne razdvaja uticaj obilaska od uticaja takta, keš memorije i drajvera.
+ne razdvaja uticaj obilaska od uticaja takta, keš memorije i upravljačkog programa.
 
 \begin{figure}[!htbp]
 \centering
@@ -215,7 +215,7 @@ za interfejs DirectX navodi da upit zraka najbolje radi u programima za računan
 dva uputstva ne navodi merenja.
 
 Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa bloga kompanije Traverse Research, autora programa Evolve za merenje performansi \cite{oomen2025inline}. Na karticama RTX 5070 Ti i Arc B580 oba načina daju slične rezultate. Na RX 9070 XT,
-sa drajverom 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Blog nije recenziran, ali ukazuje na to da AMD vremena iz ovog rada, merena upitom zraka, ne moraju
+sa upravljačkim programom verzije 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Blog nije recenziran, ali ukazuje na to da AMD vremena iz ovog rada, merena upitom zraka, ne moraju
 da važe za posebnu protočnu obradu.
 
 Ovaj rad koristi upit zraka. Njegova mašina za iscrtavanje (eng. rendering engine) zasnovana je na

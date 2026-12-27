@@ -7,7 +7,7 @@ kako to ograničava broj grupa niti koje grafički procesor drži aktivnim istov
 Grafički procesor izvršava niti u grupama, koje AMD naziva talas (eng. wave), a NVIDIA warp. Svaka
 jedinica (SIMD kod AMD, SM kod NVIDIA) drži više grupa istovremeno, pa dok jedna čeka memoriju, druga
 radi. Skup registara je zajednički, pa program koji traži više registara po niti ostavlja mesta za manje
-grupa. To je \emph{zauzetost} (eng. occupancy). Warp ima 32 niti, a AMD drajver za sve programe za
+grupa. To je \emph{zauzetost} (eng. occupancy). Warp ima 32 niti, a AMD upravljački program za sve programe za
 računanje (eng. compute shader) ove mašine bira talas od 64 niti. Tabela~\ref{tab:occupancy} ipak i kod AMD-a broji
 talase od 32 niti. To ne menja zaključke, jer talas od 64 niti koristi dvostruko veći skup registara i ima
 dvostruko više niti. Na primer, pri 87 i 130 registara talasi od 32 niti daju 16 i 10 talasa, a od 64 niti 8 i 5.
@@ -16,8 +16,8 @@ senčenje piksela (eng. fragment shader), čiju širinu talasa ovaj rad ne utvr�
 
 Zauzetost se ovde dobija iz koda, ne iz merenja u radu. Za AMD program za analizu (eng. offline
 analyzer) prevodi svaki program i sve njegove varijante, pa je pokrivenost potpuna i ponovljiva. Na njemu se
-zasniva automatska provera projekta. Za NVIDIA takvog alata nema, jer registre raspoređuje drajver pri
-pokretanju, pa se vrednosti čitaju iz drajvera preko proširenja
+zasniva automatska provera projekta. Za NVIDIA takvog alata nema, jer registre raspoređuje upravljački program pri
+pokretanju, pa se vrednosti čitaju iz upravljačkog programa preko proširenja
 \texttt{VK\_KHR\_pipeline\_executable\_properties}. Gde dele iste programe, dva izvora na AMD daju iste
 brojeve. Zato se nazivi varijanti iz analize mogu primeniti i na brojeve iz pokretanja, gde obe varijante
 \texttt{DefaultLit} imaju isto ime.
