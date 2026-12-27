@@ -151,6 +151,8 @@ resampled to a canonical $1024 \times 576$ first, so a window-size difference be
 silently change a score. Quality figures elsewhere in this chapter are
 the RX 9070 XT's, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
 RTX 5070 as well.
+The exception is the reflection-filter pair in Section~\ref{sec:denoise-eval}: it was measured on the
+camera route of Section~\ref{sec:motion}, and its card is not recorded.
 
 This chapter uses six measures in all, three for a still frame and three that need motion.
 Table~\ref{tab:metrics} collects them, with the direction each improves in and the smallest
@@ -643,12 +645,14 @@ So the filter transforms the intermediate buffer almost completely, and yet the 
 unchanged to within measurement noise. The pipeline downstream absorbs the work: the buffer is
 upsampled from half resolution, multiplied by surface albedo, added to direct lighting that dominates
 it, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
-temporal accumulation already active, the spatial à-trous does not measurably improve a static frame,
-for global illumination or for reflections. It is kept at three iterations for the former, where it
-reduces flicker, and disabled for the latter rather than applied uniformly.
+temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
+for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
+reflections, for the reason given next.
 
 \paragraph{The same filter does not help reflections.} The same à-trous can run on the reflection
-signal, and there it is disabled by default. Turning it off moved all three spatial metrics for the
+signal, and there it is disabled by default. This pair was measured under camera motion
+(\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), while the floors come from
+the still image. Turning it off moved all three spatial metrics for the
 better, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM 0.6473 against 0.6419, although only
 the SSIM change exceeds its floor in Table~\ref{tab:metrics}. The filter therefore brings no measurable
 gain there and slightly harms the image's structure.
@@ -900,7 +904,8 @@ lighting, which is why the two techniques have nearly the same FLIP.}
 \section{Stability under motion}
 \label{sec:motion}
 
-Every quality figure so far comes from a static camera, which Section~\ref{sec:denoise-eval} found
+Except for the reflection-filter pair in Section~\ref{sec:denoise-eval}, every quality figure so far
+comes from a static camera. That section found that a static camera
 hides most of what the spatial denoiser does: it cuts frame-to-frame flicker by \flickerPct\% while
 moving the static metrics by less than measurement noise, an argument made there only by proxy. This
 section moves the camera, but it compares techniques under motion and does not isolate the filter.
