@@ -351,11 +351,10 @@ first light alone.
 \includegraphics[width=\linewidth]{figures/shadow_rt.png}\\{\small ray-traced shadows}
 \end{minipage}
 \caption[Shadow map versus ray-traced shadows]{The same pose and the same light,
-\texttt{render.shadows.mode} 1 versus 2. The urns standing on the sunlit floor are where to look: the
-raster map has finite resolution and a depth bias, so their contact shadows detach from the base and
-smear, while the traced version anchors them against the real geometry. The captures are
-deterministic (two consecutive captures of one configuration are bit-identical), so every difference
-between the panels is real.}
+\texttt{render.shadows.mode} 1 versus 2. The long shadow edge on the right side of the floor is where to
+look: it is sharp in the raster map and soft in the traced version, whose two rays per light sample the
+disc of the sun. The captures are deterministic (two consecutive captures of one configuration are
+bit-identical), so every difference between the panels is real.}
 \label{fig:shadow-vs-map}
 \end{figure}
 
@@ -633,10 +632,9 @@ Figure~\ref{fig:refl-onoff} shows the contribution of the pass. Sweeping
 \texttt{render.reflections.cone\_scale} from 0 (a pure mirror ray) to 3 changes the finished frame by
 a mean of only 0.16 levels out of 255, across six camera poses tried. Measured on the reflection
 buffer before compositing, however, the same A/B moves 43.7 levels and drops the buffer's high-frequency energy
-from \hfConeSharp{} to \hfConeGlossy{}, a factor of 275 more signal than the composited comparison
-shows. The cause is that the reflection is a small additive term next to direct lighting, so the
-composited image hides it: a term that is small in the final image can still be the whole content of
-its own intermediate. The cone figure (Figure~\ref{fig:refl-cone}) therefore uses the isolated buffer,
+from \hfConeSharp{} to \hfConeGlossy{}. The composited frame hides almost all of this because the
+reflection is a small additive term next to direct lighting: a term that is small in the final image can
+still be the whole content of its own intermediate. The cone figure (Figure~\ref{fig:refl-cone}) therefore uses the isolated buffer,
 for the same reason the effect gallery in Section~\ref{sec:cena} does.
 
 \begin{figure}[tbp]

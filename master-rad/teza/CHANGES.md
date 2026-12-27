@@ -404,3 +404,8 @@ Brojevi merenja nisu menjani.
 
 - Sažetak: 0,333 / 0,313 ms je cena samo prostornog dela filtra SVGF za globalno osvetljenje, ne celog filtra.
 - 3.4: merenje čeka da se vremena slika ujednače; uslov je (najduže − najkraće) / prosek ≤ 5% u poslednjih 30 slika (`SteadyStateDetector`), najduže 600 slika.
+
+## Englesko izdanje: senke i konus refleksija u glavi 3
+
+- 3.4.3: izbačen „faktor 275“ (odnos izmerenih 43,7 i 0,16 nivoa nije mera signala; 0,16 nijedna skripta ne računa). Ostaju obe izmerene vrednosti i pad visokofrekventne energije.
+- Potpis `fig:shadow-vs-map`: odvajanje i razmazivanje kontaktnih senki urni ne vidi se na slici; upućuje na dugu ivicu senke na podu desno (oštra kod mape, meka kod zraka).
