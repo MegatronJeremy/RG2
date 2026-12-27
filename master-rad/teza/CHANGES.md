@@ -427,3 +427,11 @@ Brojevi nisu menjani; `defended/` nije menjan.
 - Granica između dva postupka za senke i nezavisnost cene od broja svetala navedene kao očekivanje, ne merenje.
 - Uklonjeno: hardverska podrška RDNA4 za mape neprozirnosti, „physically accurate area shadows”, tvrdnja da ReSTIR GI po beleškama meri lošije, godine uz RTX i RDNA2, „indoor/interior” scena.
 - Prostorni filtar: nalazi sa mirne slike i nemerenost pri kretanju važe za globalno osvetljenje; dobitak drugog zraka je sa RX 9070 XT i jednog pogleda.
+
+## Provera citata prema izvorima (2026-12-27)
+
+Obe verzije, osim gde piše drugačije.
+
+- 1.1: tvrdnja da unapred izračunato osvetljenje ne prati pomeranje objekata dobila je izvor (Majercik i saradnici, DDGI); literatura je zato prenumerisana.
+- 2.5 (`latex-sr/`): „SVGF uz praćenje putanja traje oko 10 ms” → sam filtar, bez praćenja putanja (rad SVGF meri samo rekonstrukciju).
+- 2.3 (`latex-sr/`), 2.6 (`latex/`): NVIDIA ne preporučuje izričito upit zraka za jednolično senčenje, već upozorava da ga raznoliko senčenje usporava i tada preporučuje posebnu protočnu obradu.
