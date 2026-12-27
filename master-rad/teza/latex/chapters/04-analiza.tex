@@ -17,7 +17,7 @@ findings are collected here first, each with the section that establishes it.
       of one return \rcPsnrGain{} dB of PSNR for \rcGpuPct\% more GPU time
       (Section~\ref{sec:raycount}). Tracing at half resolution behaves the same way
       (Section~\ref{sec:halfres}).
-\item The spatial denoiser earns its cost in stability rather than in still-frame accuracy: it moves
+\item The spatial denoiser on global illumination earns its cost in stability rather than in still-frame accuracy: it moves
       the static metrics by less than measurement noise while cutting frame-to-frame flicker by
       \flickerPct\% (Section~\ref{sec:denoise-eval}).
 \item Ray tracing lifts quality furthest where rasterization has least to work with, taking FLIP from
@@ -77,7 +77,7 @@ single hardware figure can produce.
 \paragraph{The OMM support mismatch.} Sponza carries three MASK-mode (alpha-cutout) materials, which
 trace through the opacity-micromap BLAS on a device exposing \texttt{VK\_EXT\_opacity\_micromap} and
 through the any-hit alpha-test fallback otherwise (Section~\ref{sec:accel}). The RTX 5070 driver
-exposes the extension and the 9070 XT driver does not, despite comparable hardware capability, so the
+exposes the extension and the 9070 XT driver does not, so the
 two vendors resolve masked geometry through genuinely different acceleration-structure code here. The
 disparity only changes how a masked microtriangle is classified during traversal, not ray direction,
 hit position or shading. It is therefore a poor candidate for a quality-metric difference.
@@ -91,7 +91,7 @@ It is a small,
 one-directional, driver-dependent contributor to the per-effect GPU-ms gap wherever a ray hits cutout
 geometry, and this evaluation does not isolate it further.
 
-\paragraph{Scene and controls.} The test scene is Sponza, a standard interior with strong indirect
+\paragraph{Scene and controls.} The test scene is Sponza, a standard scene with strong indirect
 bounce, lit by five enabled lights: four point torches and one directional sun. Three spot lights and
 two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
@@ -465,8 +465,8 @@ added is cheaper, so the swap pays. The slower traversal on the AMD card
 practice, an engine that has only one of the two strategies does not use the cheaper one on one of these
 two cards, which a single-vendor evaluation could not show.
 
-Two caveats bound the claim. The stochastic path's cost is nearly independent of light count while the
-inline path's grows with it, so five lights is one point on two curves that must cross somewhere,
+Two caveats bound the claim. By construction the stochastic path's ray count does not depend on the light count, so its cost is
+expected to grow far more slowly than the inline path's (not measured), so five lights is one point on two curves that are expected to cross somewhere,
 although this scene cannot show where. And the stochastic producer is experimental and off by default: its shadows smear
 under camera motion, because the history clamp is disabled to avoid a black seam where two point lights
 overlap, so these are the numbers of a prototype
@@ -911,7 +911,8 @@ Except for the reflection-filter pair in Section~\ref{sec:denoise-eval}, every q
 comes from a static camera. That section found that a static camera
 hides most of what the spatial denoiser does: it cuts frame-to-frame flicker by \flickerPct\% while
 moving the static metrics by less than measurement noise, an argument made there only by proxy. This
-section moves the camera, but it compares techniques under motion and does not isolate the filter.
+section moves the camera, but it compares techniques under motion and does not isolate the filter on
+global illumination.
 
 It also changes scene. The static gates run on \texttt{Sponza.world}, which holds still, so a moving
 camera there exercises reprojection but never disocclusion by a moving object. This section uses
@@ -955,8 +956,8 @@ changes over the same interval, so that motion inherent to the scene is subtract
 Subtracting matters: on this route the reference itself moves by a FLIP of about
 0.09 between adjacent frames, which a naive frame difference would report as instability. Ranked by
 it (Table~\ref{tab:motion}), the fully reconstructed configurations are the most stable and plain
-rasterization the least. This ranks techniques, not the spatial filter, which was not varied under
-motion. The two temporal metrics disagree usefully:
+rasterization the least. This ranks techniques, not the spatial filter on global illumination, which
+was not varied under motion. The two temporal metrics disagree usefully:
 \texttt{rtgi} has the best tFLIP while \texttt{all-rt} has the best JOD, because tFLIP isolates
 temporal excess alone where ColorVideoVDP is spatio-temporal and \texttt{all-rt} is far more accurate
 spatially.

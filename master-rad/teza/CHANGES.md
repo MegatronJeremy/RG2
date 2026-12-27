@@ -19,8 +19,8 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Tekst je premešten; novi su uvodni pasusi glava i priloga, pasus o strukturi rada i upućivanja.
 - Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
 - Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
-- Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
-- Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
+- Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. Isto je ispravljeno u `latex/` (dole); [`defended/`](defended/) i dalje piše da sva četiri efekta koštaju 8.62 / 6.01 ms i ne menja se.
+- Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. Isto u `latex/` (dole).
 - Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
 - Glava 4 posle prvog čitanja (engine `638503a3`): meke senke su podrazumevane, dva zraka po svetlu; tabela prolaza usklađena sa izmerenim frejmom (`CameraDepthPrepass`, `Sky`, `Editor`; `Compare` i `Metrics` nisu u njemu); slabljenje AO po rastojanju je približno, jer zrak staje kod prvog nađenog preseka; granica između dva postupka za senke nije merena (poređeni su samo sa pet svetala), a kod stohastičkog od broja svetala ne zavisi broj zraka, dok izbor svetla prolazi kroz sva; šav isključenog odsecanja ne postoji u merenoj postavci, mera stabilnosti ne vidi razmazivanje; asinhroni red je meren na trećoj kartici (RX 9060 XT). Demodulacija boje površine nije odstupanje od SVGF (rad to radi isto), pa su odstupanja tri, i u `latex/` 3.9.
 - Glava 4: slike 4.4, 4.7, 4.8, 4.11 i vektori kretanja imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
@@ -415,3 +415,15 @@ Brojevi merenja nisu menjani.
 - 6.1: pasusi o broju zraka, polovini rezolucije i filtru spojeni; vrednosti po broju zraka (0,13 dB, 0,0037, 3,85 i 4,28 ms) i trajanje filtra ostaju u glavi 5.
 - 6.1: vremena dva postupka za senke (5.2) zamenjena zaključkom ko je gde jeftiniji. 6.3: izbačena rečenica o objavljenim rezultatima za ReSTIR (glava 2).
 - 6.2: izbačeno ponavljanje o TLAS-u i pregrupisavanju poslova (odeljci 4.1 i 2).
+
+## Englesko izdanje: ispravke činjenica iz srpskog
+
+Brojevi nisu menjani; `defended/` nije menjan.
+
+- Sažetak (oba jezika) i tabela u glavi 5: 8.99 / 6.15 ms je ceo frejm, a sva četiri efekta koštaju 6.62 / 4.84 ms (makroi `perfFourEffects*`).
+- Senčenje pogotka (`ShadeSurfaceHit`) koriste samo refleksije i GI; upit zraka vraća i rastojanje, ne samo tri broja (3.3, crtež `fig:hitresolve`, glava 5).
+- 3.x: tabela prolaza dobila `CameraDepthPrepass`, `Sky` i `Editor`; `Compare` i `Metrics` samo pri poređenju.
+- 3.4: mape senki imaju i do dva tačkasta i četiri reflektorska svetla; slabljenje AO po rastojanju je približno; proba lokalnih svetala u refleksijama nije merenje ovog rada; broj zraka (ne cena) ne zavisi od broja svetala; „below the materiality floor” uklonjeno.
+- Granica između dva postupka za senke i nezavisnost cene od broja svetala navedene kao očekivanje, ne merenje.
+- Uklonjeno: hardverska podrška RDNA4 za mape neprozirnosti, „physically accurate area shadows”, tvrdnja da ReSTIR GI po beleškama meri lošije, godine uz RTX i RDNA2, „indoor/interior” scena.
+- Prostorni filtar: nalazi sa mirne slike i nemerenost pri kretanju važe za globalno osvetljenje; dobitak drugog zraka je sa RX 9070 XT i jednog pogleda.
