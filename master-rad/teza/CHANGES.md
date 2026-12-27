@@ -409,3 +409,9 @@ Brojevi merenja nisu menjani.
 
 - 3.4.3: izbačen „faktor 275“ (odnos izmerenih 43,7 i 0,16 nivoa nije mera signala; 0,16 nijedna skripta ne računa). Ostaju obe izmerene vrednosti i pad visokofrekventne energije.
 - Potpis `fig:shadow-vs-map`: odvajanje i razmazivanje kontaktnih senki urni ne vidi se na slici; upućuje na dugu ivicu senke na podu desno (oštra kod mape, meka kod zraka).
+
+## Srpsko izdanje: glava 6 skraćena (PPK: zaključak 1 do 1,5 strana)
+
+- 6.1: pasusi o broju zraka, polovini rezolucije i filtru spojeni; vrednosti po broju zraka (0,13 dB, 0,0037, 3,85 i 4,28 ms) i trajanje filtra ostaju u glavi 5.
+- 6.1: vremena dva postupka za senke (5.2) zamenjena zaključkom ko je gde jeftiniji. 6.3: izbačena rečenica o objavljenim rezultatima za ReSTIR (glava 2).
+- 6.2: izbačeno ponavljanje o TLAS-u i pregrupisavanju poslova (odeljci 4.1 i 2).
