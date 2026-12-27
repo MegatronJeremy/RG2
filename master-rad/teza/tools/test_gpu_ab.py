@@ -73,6 +73,9 @@ class ReflectionAB(unittest.TestCase):
         self.assertAlmostEqual(r["iterations"]["0"]["flip"], 2 / 255)
         self.assertAlmostEqual(r["iterations"]["3"]["flip"], 4 / 255)
         self.assertGreater(r["iterations"]["0"]["psnr"], r["iterations"]["3"]["psnr"])
+        # SkyNet's run refuses a result file with an empty value
+        self.assertTrue(all(v is not None for arm in r["iterations"].values()
+                            for row in arm["perFrame"] for v in row.values()))
         (a, scene), (b, _) = seen
         self.assertEqual({k for k in a if a[k] != b[k]}, {"SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS"})
         self.assertTrue(scene.endswith("Sponza-Motion.world"))

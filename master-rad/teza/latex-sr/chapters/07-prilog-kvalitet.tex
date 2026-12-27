@@ -64,8 +64,11 @@ postupka za 8{,}8.}
 \includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
 \end{minipage}
 \caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
-istog gledišta i sa istim podešavanjima. Kada SSR ne nađe ništa u dubini slike, uzima boju iz mape
-okruženja. Zbog toga je 9{,}0\% piksela levo skoro belo, a desno 0{,}0\%. Srednja vrednost je 169{,}4
-prema 65{,}99. Na krajnjoj slici razlika se gubi pod direktnim osvetljenjem.}
+istog gledišta, na kartici RX 9060 XT u reviziji \texttt{638503a3}. Kada SSR ne nađe ništa u dubini slike,
+uzima boju iz mape okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
+a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
+prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i
+srednje vrednosti, 182{,}7 levo i 40{,}2 desno, ne porede neposredno. Na krajnjoj slici razlika se gubi pod
+direktnim osvetljenjem.}
 \label{fig:ssvsrt-refl}
 \end{figure}
