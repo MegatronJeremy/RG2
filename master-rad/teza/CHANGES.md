@@ -369,3 +369,11 @@ Brojevi nisu menjani, samo su navedeni uz tvrdnje.
 - 6.1: dobitak drugog zraka je sa RX 9070 XT i jednog pogleda.
 - 6.2: na jednom pogledu mirne slike meren je filtar na globalnom osvetljenju, ne filtar uopšte; tri pogleda važe za mirnu sliku.
 - 6.3: za DirectX 12 put prvo treba napisati (mašina radi samo preko Vulkana).
+
+## Glava 4 po četvrtom čitanju
+
+Brojevi merenja nisu menjani.
+
+- SR 4.4.1: mape senki imaju, osim sunca i do tri usmerena svetla, i do dva tačkasta (šest prolaza po svetlu) i do četiri reflektorska (engine `638503a3`); ranije samo usmerena.
+- SR 4.5.3 i `latex/` 3.x: spisak odstupanja od SVGF više nije naveden kao potpun. Dodato: 3 à-trous iteracije (refleksije 0) prema 5; istorija je izlaz temporalnog koraka, a ne prve iteracije filtra; disokluzija samo po dubini, bez normala i oznake mreže. Izbačena stavka o isključivom testu po varijansi.
+- SR 4.2: dobit polovine rezolucije upućuje na 5.4, ne na 5.1.

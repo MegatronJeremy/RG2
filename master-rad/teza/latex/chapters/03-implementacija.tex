@@ -850,12 +850,15 @@ wSum += w;
 
 \subsection{Departures from SVGF, and their cost}
 
-The implementation departs from the paper in three places, all noted so Chapter~\ref{ch:analiza}'s
-quality numbers are read correctly:
+The implementation departs from the paper in the following places, among others, noted so that
+Chapter~\ref{ch:analiza}'s quality numbers are read correctly:
 \begin{itemize}
 \item the extra temporal color clamp above is not in SVGF,
 \item GI and AO are filtered at half resolution, where SVGF is full-resolution,
-\item the variance edge-stop is optional.
+\item the spatial filter runs three iterations by default (none for reflections), where SVGF runs five,
+\item the history is the output of the temporal pass, where SVGF feeds back the output of its first
+wavelet iteration,
+\item disocclusion is tested by depth only, where SVGF also compares normals and mesh IDs.
 \end{itemize}
 
 A source-level choice that cannot change the output image, whether one loop is unrolled, decides

@@ -53,7 +53,7 @@ Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timesta
 
 Senke su namerni izuzetak. Zrak senke prati se unutar samog prolaza unapred (eng. inline), za svako svetlo i svaki piksel, u punoj rezoluciji i bez filtriranja. Odgovor je samo da li je svetlo zaklonjeno: jeftino ga je izra\v{c}unati ta\v{c}no, a te\v{s}ko rekonstruisati iz manjeg broja uzoraka. Mana je \v{s}to cena raste linearno sa brojem svetala.
 
-GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine. Ivica senke ume da bude vrlo o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:cena}.
+GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine. Ivica senke ume da bude vrlo o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:halfres}.
 
 \section{Izgradnja struktura ubrzanja}
 \label{sec:accel}
@@ -64,7 +64,7 @@ BLAS se gradi kad mre\v{z}a prvi put zatreba i zatim \v{c}uva uz nju, sa predno\
 
 TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad se predmet pomeri, a pre toga procesor \v{c}eka da grafi\v{c}ka kartica zavr\v{s}i zapo\v{c}eti posao. U mirnoj sceni se ne gradi, jer pomeranje kamere nije promena. Cena toga nije merena, jer se vremena mere na nepomi\v{c}noj sceni. Osve\v{z}avanje postoje\'ce strukture (eng. refit) nije napravljeno, jer su test scene uglavnom nepomi\v{c}ne.
 
-\paragraph{Mape neprozirnosti za ise\v{c}enu geometriju.} Alfa test prekida obilazak, jer program mora sam da pro\v{c}ita teksturu. Ekstenzija \texttt{VK\_EXT\_opacity\_micromap} smanjuje broj takvih prekida mapom neprozirnosti (eng. opacity micromap, OMM): svaki trougao se deli na mikrotrouglove, a za svaki se unapred zapi\v{s}e da li je neproziran, proziran ili nepoznat. Alfa test se izvr\v{s}ava samo za nepoznate, na ivici rupe (Slika~\ref{fig:omm}), pa mapa ne menja rezultat. Koliko ubrzava obilazak nije mereno. Mapu pravi compute program jednom po mre\v{z}i, tek kad se tekstura u\v{c}ita: privremena tekstura je neprozirna, pa bi mapa trajno zapamtila trougao bez rupa. Na kartici RDNA4 kori\v{s}\'cenoj u radu Vulkan drajver ne nudi ovu ekstenziju, dok je kartica Blackwell kompanije NVIDIA nudi. Zato dve kartice razli\v{c}ito obra\dj{}uju ise\v{c}ene materijale, ali daju isti odgovor na isti zrak.
+\paragraph{Mape neprozirnosti za ise\v{c}enu geometriju.} Alfa test prekida obilazak, jer program mora sam da pro\v{c}ita teksturu. Ekstenzija \texttt{VK\_EXT\_opacity\_micromap} smanjuje broj takvih prekida mapom neprozirnosti (eng. opacity micromap, OMM): svaki trougao se deli na mikrotrouglove, a za svaki se unapred zapi\v{s}e da li je neproziran, proziran ili nepoznat. Alfa test se izvr\v{s}ava samo za nepoznate, na ivici rupe (Slika~\ref{fig:omm}), pa mapa ne menja rezultat. Koliko ubrzava obilazak nije mereno. Mapu pravi compute program jednom po mre\v{z}i, tek kad se tekstura u\v{c}ita: privremena tekstura je neprozirna, pa bi mapa trajno zapamtila trougao bez rupa. Na kartici RX 9070 XT (RDNA4), kori\v{s}\'cenoj u radu, Vulkan drajver ne nudi ovu ekstenziju, dok je kartica Blackwell kompanije NVIDIA nudi. Zato dve kartice razli\v{c}ito obra\dj{}uju ise\v{c}ene materijale, ali daju isti odgovor na isti zrak.
 
 \begin{figure}[tbp]
 \centering
@@ -129,7 +129,7 @@ while (q.Proceed())                       // alpha-test cutout candidates
 bool shadowed = (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT);
 \end{lstlisting}
 
-Ma\v{s}ina zadr\v{z}ava i senke dobijene mapom senki (eng. shadow map), to jest slikom dubine scene gledane iz svetla. One su podrazumevane i jedine na karticama bez podr\v{s}ke za pra\'cenje zraka (Slika~\ref{fig:shadow-vs-map}). Mapu ima sunce i, po pode\v{s}avanju, jo\v{s} najvi\v{s}e tri usmerena svetla, a svako od njih ko\v{s}ta jo\v{s} jedan prolaz kroz scenu. Zraci nemaju to ograni\v{c}enje, a mali pomak po\v{c}etka zraka (Listing~\ref{lst:shadow}) je stalan i ne pode\v{s}ava se po sceni kao pomeraj dubine (eng. depth bias). Cena im ipak raste sa brojem svetala. Odeljak~\ref{sec:cena} meri razliku u vremenu slike izme\dj{}u mape senki i zraka senki. GI, refleksije, pra\'cenje putanja i nebo \v{c}itaju samo prvo usmereno svetlo.
+Ma\v{s}ina zadr\v{z}ava i senke dobijene mapom senki (eng. shadow map), to jest slikom dubine scene gledane iz svetla. One su podrazumevane i jedine na karticama bez podr\v{s}ke za pra\'cenje zraka (Slika~\ref{fig:shadow-vs-map}). Mapu ima sunce i, po pode\v{s}avanju, jo\v{s} najvi\v{s}e tri usmerena svetla, a mogu je imati i najvi\v{s}e dva ta\v{c}kasta i \v{c}etiri reflektorska svetla. Svaka mapa ko\v{s}ta dodatni prolaz kroz scenu, a kod ta\v{c}kastog svetla \v{s}est, po jedan za svaku stranu kocke oko njega. Zraci nemaju to ograni\v{c}enje, a mali pomak po\v{c}etka zraka (Listing~\ref{lst:shadow}) je stalan i ne pode\v{s}ava se po sceni kao pomeraj dubine (eng. depth bias). Cena im ipak raste sa brojem svetala. Odeljak~\ref{sec:cena} meri razliku u vremenu slike izme\dj{}u mape senki i zraka senki. GI, refleksije, pra\'cenje putanja i nebo \v{c}itaju samo prvo usmereno svetlo.
 
 \begin{figure}[tbp]
 \centering
@@ -255,11 +255,13 @@ Prostorni korak je \`a-trous filter iz SVGF. Svaka iteracija uzima 25 uzoraka u 
 
 \subsection{Odstupanja od SVGF}
 
-Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje na tri mesta:
+Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje, izme\dj{}u ostalog, na slede\'cim mestima:
 \begin{itemize}
-\item odsecanje istorije prema susedima ne postoji u SVGF,
+\item istorija se odseca prema susedima, \v{c}ega u SVGF nema,
 \item GI i AO filtriraju se u polovini rezolucije, a SVGF u punoj,
-\item provera ivica po varijansi mo\v{z}e da se isklju\v{c}i (u merenjima je uklju\v{c}ena).
+\item prostorni filter podrazumevano ima tri iteracije (kod refleksija nijednu), a SVGF pet,
+\item kao istorija se \v{c}uva rezultat temporalnog koraka, a SVGF \v{c}uva rezultat prve iteracije prostornog filtera,
+\item nova povr\v{s}ina se prepoznaje samo po dubini, a SVGF proverava i normale i oznaku mre\v{z}e (eng. mesh ID).
 \end{itemize}
 
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
