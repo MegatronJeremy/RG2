@@ -114,29 +114,28 @@ that are timing artifacts. The shader cache is cleared before any GPU metric is 
 stale cache produces nondeterministic results, and persisted console variables are ignored during a
 benchmark run, so a leftover setting cannot silently change the configuration.
 
-\paragraph{Engine revisions.} GPU timings and shader register figures are generated from the
-baselines present in engine revision \texttt{7e63037}, all captured earlier: the timings at
-\texttt{b253f916}, the NVIDIA registers at \texttt{202d77d2} and the AMD registers at
-\texttt{463f7028}. The image and motion quality scores, the
-ray-count, half-resolution and denoiser sweeps, and the rendered figures (all but
-Figure~\ref{fig:ssvsrt-refl}) are those of the defended
-edition and describe the engine as it was then: the RX 9070 XT still-image scores are stored in revision
-\texttt{1fab18e7} and the motion scores in \texttt{dc8ec1ff}, the ray-count and denoiser sweeps were saved
-against \texttt{650cc54} and the half-resolution sweep against \texttt{2141628b}. Those sweeps predate
-\texttt{b253f916}, which pins the timing resolution, so their times were taken at the size of the editor
-viewport, which was not recorded. A comparison that sets a timing against a quality
-score therefore spans different engine revisions.
+\paragraph{Engine revisions.} The numbers in this chapter do not come from one engine revision: the
+timings and register figures are newer than the quality scores, so a comparison that sets a timing against
+a score spans different versions. Not recorded are the build the timings were taken with, the render
+resolution of the quality captures and of the ray-count, half-resolution and denoiser sweeps, and the card
+of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revision and method behind each
+number.
 
-The measured version traced a reflection ray at every pixel with geometry, while the current one skips
-rough surfaces, so reflections are expected to cost less now; that was not measured on these two
-cards. Its shadow maps also lacked the alpha test, so scores and timings of configurations that use a
-shadow map hold for such maps.
+The text distinguishes the \emph{measured} version of the engine, which produced the numbers and figures,
+from the \emph{current} one. The measured version traced a reflection ray at every pixel with geometry,
+while the current one skips rough surfaces; the final image is the same there, since the forward pass
+weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
+two cards. Its shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the
+whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the
+ray-traced shadows are compared against. Only the first directional light had a shadow, which changes
+nothing on a scene with one such light.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
-steady state has been detected rather than assumed. Each configuration is run five times
-(\texttt{-{}-repeat 5}; the default is three) and the median is reported. The script launches the Debug build
-by default, with Vulkan validation on; the stored baselines do not record the build. Detection matters because frame time takes about fifty frames to settle on this scene. A fixed short warmup would average part of the clock ramp into the result, by an
+steady state has been detected rather than assumed. Each configuration is run five times and the
+median is reported. The script launches the Debug build by default, with Vulkan validation on. That slows
+the CPU side, while shaders are compiled optimized in that build too and GPU-assisted validation is off, so
+the GPU times in the tables are not expected to change much; this was not measured. Detection matters because frame time takes about fifty frames to settle on this scene. A fixed short warmup would average part of the clock ramp into the result, by an
 amount depending on how warm the machine already was and with nothing in the output to indicate it.
 
 The benchmark sweeps a fixed matrix of configurations, enabling one more effect at each step, so an
@@ -160,13 +159,7 @@ and structure rather than individual pixel values, so all three are reported and
 Scores are averaged over three fixed orientations from one interior position (down the nave, tilted
 to the floor, tilted to the upper gallery), chosen to stress ambient occlusion, global illumination
 and reflections differently, so a single framing cannot bias the result. Each capture is bilinearly
-resampled to a canonical $1024 \times 576$ first. A real-time technique is captured at the 200th frame
-after scene loading has finished. The runtime opens a maximised window and the script sets no render
-resolution, so that resolution depends on the machine and was not recorded. SSIM is computed by
-scikit-image when installed and otherwise by the script's own variant ($11 \times 11$ window on luminance);
-the two differ by about 0.01 to 0.03 on pairs of images from this thesis, more than the floor below. The
-printed still-image scores match the script's own variant; this was not recorded at capture time but
-established by recomputing three of the scores from the saved images. Quality figures elsewhere in this chapter are
+resampled to a canonical $1024 \times 576$ first. Quality figures elsewhere in this chapter are
 the RX 9070 XT's, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
 RTX 5070 as well.
 The exception is the reflection-filter pair in Section~\ref{sec:denoise-eval}: it was measured on the
@@ -196,7 +189,7 @@ SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \
 \addlinespace[3pt]
 tFLIP & how much a technique changes between adjacent frames, in excess of how much the reference changes over the same interval & lower & -- \\
 lag   & a moving frame against this renderer's own converged still at the same pose & lower & -- \\
-JOD   & ColorVideoVDP on each pair of adjacent frames against the reference pair, averaged over the four pairs (\texttt{standard\_4k} display, 60 frames per second); the one measure here that models temporal contrast sensitivity directly, where 1 JOD is roughly a 75\% population preference & higher & -- \\
+JOD   & ColorVideoVDP on each pair of adjacent frames against the reference pair; the one measure here that models temporal contrast sensitivity directly, where 1 JOD is roughly a 75\% population preference & higher & -- \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1146,7 +1139,7 @@ Tracing shadow rays inside the forward shader is therefore what pushes it over a
 Section~\ref{sec:cena} sees the Forward pass grow by \perfFwdGrowAMD{} ms, a figure that includes both
 the tracing and any effect of the lower occupancy, whose shares were not measured.
 On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
-Nothing in the table spills registers, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
+Nothing in the table spills registers on the RX 9070 XT, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.
 
 Figure~\ref{fig:occupancy-cliff} plots why the two permutations land so far apart for a difference of

@@ -4,6 +4,13 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Čitljivost glave 3 (metodologija) i zapis merenja
+
+- Ono što je zapisnik merenja (opcije komandne linije, varijanta SSIM, 200. slika, rezolucija prozora, model ekrana za JOD, revizije) premešteno je u `latex-sr/` prilog C, „Zapis merenja” (tabela i dva pasusa), a u `latex/` u novi prilog A. Sve ograde su zadržane; glava 3 jednom rečenicom navodi šta nije zabeleženo.
+- Rečenica o Debug verziji kaže šta ona usporava: procesor. U engine-u `b253f916` programi za senčenje se optimizuju u svakoj verziji (`-Od` samo uz `render.shaders.debug`), a `validation.gpu` je podrazumevano isključen. Uticaj na vremena nije meren.
+- Razlika merene i trenutne verzije objašnjena je na jednom mestu (kraj odeljka 3.6); drugde je kratka napomena sa upućivanjem.
+- Popravke trećeg čitanja: prelivanje registara ograničeno na RX 9070 XT; 5.2 i 5.7 se više ne suprotstavljaju oko kretanja; pasus o `GIDenoise.comp` pre „Ograničenja” u prilogu B.
+
 ## Srpsko izdanje: struktura
 
 | `latex/` | `latex-sr/` |
