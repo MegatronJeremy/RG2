@@ -153,7 +153,7 @@ Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle isprav
 \section{Reproduktivnost i alati}
 \label{sec:alati}
 
-Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju: traže podešavanja, mere konvergenciju reference i vreme na procesoru (Tracy).
+Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju: pretražuju podešavanja, mere konvergenciju reference i vreme na procesoru (Tracy).
 
 Brojevi u ovom izdanju ne potiču iz jedne revizije programa. Vremena i podaci o registrima uzeti su iz osnovnih vrednosti koje se čuvaju u reviziji \texttt{7e63037}, a snimljeni su ranije:
 \begin{itemize}
@@ -184,7 +184,7 @@ Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavlj
   \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu. U svim merenjima senke su meke.
   \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije podrazumevano ne, kao ni senke prvog postupka.
   \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
-  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije (\texttt{render.rt.hit_lights}) isprobano je tokom razvoja: sliku nije merljivo popravilo, a koštalo je oko dvostruko više nego u globalnom osvetljenju. Ta proba nije deo merenja ovog rada.
+  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Nasumični izbor jednog svetla (u globalnom osvetljenju ga uključuje \texttt{render.rt.hit_lights}) isproban je tokom razvoja i na pogotku refleksije: sliku nije merljivo popravio, a koštao je oko dvostruko više nego u globalnom osvetljenju. Ta proba nije deo merenja ovog rada.
 \end{itemize}
 
 Granice do kojih zaključci važe navedene su u Odeljku~\ref{sec:ogranicenja}.
