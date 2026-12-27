@@ -453,3 +453,8 @@ Obe verzije, osim gde piše drugačije.
 - 5.4 (i `latex/`): uklonjena nepotkrepljena tvrdnja da je polovina rezolucije najveća pojedinačna ušteda.
 - Prilog A (i `latex/`): uklonjeno „bez ograde o kvalitetu”, jer poređenje kartica važi za stariju verziju mašine.
 - `latex-sr/`: 54% u odgovoru 5 označeno kao starije merenje; „drajver” zamenjen sa „upravljački program”.
+
+## Ograničenje broja svetala (`latex-sr/` 4.4, `latex/` 3; engine `638503a3`)
+
+- Spisak svetala prima najviše 16 tačkastih, 16 reflektorskih i 4 usmerena (`LightingUniforms.hpp`); ostala mašina zanemaruje. Ranije nenavedeno, iako tekst stohastički postupak obrazlaže scenom sa stotinama izvora.
+- U pogotku GI bira se među ukupno najviše 16 tačkastih i reflektorskih svetala (`RTHitLights.hpp`, `kRTHitMaxLights`).
