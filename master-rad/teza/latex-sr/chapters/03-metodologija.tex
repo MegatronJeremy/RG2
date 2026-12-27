@@ -73,7 +73,7 @@ Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima,
 
 Konfiguracija je skup vrednosti konzolnih promenljivih (CVar) koje uključuju ili isključuju efekte. Ne menja se kod programa. Sve konfiguracije koriste vremensko uklanjanje nazubljenih ivica (eng. temporal anti-aliasing, TAA), jer efekti sa praćenjem zraka od njega zavise.
 
-Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Uz to se senke prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
+Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
 
 \begin{table}[tbp]
 \caption[Konfiguracije za merenje cene]{Konfiguracije za merenje cene. Imena su ista kao u tabelama Glave~\ref{ch:analiza}. Prvih pet čine niz u kome se efekti sabiraju. Ostale menjaju način na koji se jedan efekat računa i porede se sa istom osnovom kao njegova osnovna varijanta.}
@@ -107,7 +107,7 @@ Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko raster
 
 Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa referentnom slikom i promena slike kroz vreme.
 
-\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka dok se vreme poslednjih 30 slika razlikuje za manje od 5\% od njihovog proseka, a najviše 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Kartice vremenske oznake beleže u sopstvenim jedinicama, pa se one preračunavaju u milisekunde pomoću perioda koji prijavljuje svaki uređaj.
+\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka da se vremena slika ujednače, to jest da razlika najdužeg i najkraćeg vremena u poslednjih 30 slika ne bude veća od 5\% njihovog proseka, a najduže 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Svaka kartica vremenske oznake beleži u svojim jedinicama, pa se one preračunavaju u milisekunde pomoću perioda koji prijavljuje svaki uređaj.
 
 \paragraph{Kvalitet.} Slika koju daje tehnika u realnom vremenu poredi se sa referentnom slikom iz Odeljka~\ref{sec:pathtracer}. Obe prolaze isto preslikavanje tonova (eng. tone mapping), kojim se veliki raspon osvetljenosti svodi na raspon ekrana. Koriste se tri mere: FLIP \cite{andersson2020flip}, PSNR i SSIM \cite{wang2004ssim} (Tabela~\ref{tab:metrics}).
 
