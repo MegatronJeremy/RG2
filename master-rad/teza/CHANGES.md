@@ -471,3 +471,13 @@ Obe verzije.
 - Senke: u merenoj i slikanoj verziji mapa senki nije imala alfa test (`38a72c1`), a sekundarna usmerena svetla nisu imala senku (`7dce21a`, `96f705a`).
 - Slika A.2 zamenjena snimcima iz GPU run-a t2 (RX 9060 XT, `638503a3`); brojevi iz `image_diffs.py`: skoro belo 9,0 → 18,7% i 0,0%, srednja vrednost 169,4/65,99 → 182,7/40,2.
 - `gpu-runs/`: bez slika; u repozitorijum idu samo slike koje neko poglavlje koristi.
+
+## Uslovi merenja (`latex-sr/` 3, `latex/` 4)
+
+Obe verzije.
+
+- JOD: ranije „ceo video sa referentnim“, odnosno bez opisa; skripta poredi četiri para uzastopnih slika (`standard_4k`, 60 sl/s) i uzima prosek.
+- Vreme: 5 pokretanja je `--repeat 5` (podrazumevano 3); skripta pokreće Debug uz provere Vulkan interfejsa, a uz sačuvane vrednosti verzija nije zapisana.
+- Kvalitet: snimak je 200. slika; rezolucija iscrtavanja nije zadata ni zabeležena.
+- SSIM: ocene mirne slike odgovaraju sopstvenoj varijanti skripte (tri ocene preračunate iz sačuvanih slika); scikit-image daje 0,01 do 0,03 drugačije. SSIM kretanja nije proveren.
+- Navedene revizije sačuvanih ocena i merenja; merenja broja zraka, rezolucije i filtra starija su od zadate rezolucije (`b253f916`).
