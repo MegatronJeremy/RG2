@@ -112,7 +112,7 @@ istorije i koda:
 | Broj | Gde | Sta nedostaje |
 |---|---|---|
 | 2.1 do 2.5 (senke, AO, refleksije pojedinacno) | ch4 `sec:cena` | osnovna konfiguracija od koje se efekat ukljucuje; snimci nisu committovani |
-| 0.16 (i odnos 275 koji iz njega sledi) | ch3, `cone_scale` | sest poza kamere |
+| 0.16 | ch3, `cone_scale` | sest poza kamere |
 | 9.0% naspram 0.0% skoro belih piksela | ch4 `fig:ssvsrt-refl` | prag za "skoro belo" (srednja vrednost kanala >= 200 daje 9.4%) |
 | 5.9 (visokofrekventna energija uz TAA) | ch4 `sec:raycount` | snimak nije sacuvan |
 | 36 piksela polusenke | ch3 `sec:senke` | postupak merenja sirine |

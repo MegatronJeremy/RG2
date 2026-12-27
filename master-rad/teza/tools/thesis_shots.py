@@ -52,12 +52,12 @@ FLOOR = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "r
 # Shallow pitch: the arcade recedes across most of the frame, which maximises the grazing-angle
 # specular where RT reflections differ most from the prefiltered-environment fallback.
 GRAZING = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "rot": [0.22, 1.496, 0.0]}
-# Further down the nave and lower, so two urns stand ON the sunlit floor rather than beside it. The
-# shadow-map-versus-traced comparison needs objects resting on a lit receiver: that is where a depth
-# bias detaches the contact shadow and finite map resolution smears its edge, which is what the
-# caption claims. Chosen by measuring six candidate poses for the share of pixels differing strongly
-# between render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's
-# 2.3%), and the extra difference sits on the urn bases rather than on a global brightness shift.
+# Further down the nave and lower, so two urns stand ON the sunlit floor rather than beside it. Chosen
+# by measuring six candidate poses for the share of pixels differing strongly between
+# render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's 2.3%), and
+# the extra difference sits on the urn bases rather than on a global brightness shift. The difference
+# that reads in print is the long shadow edge on the floor (sharp with the map, soft when traced), not
+# a detached or smeared contact shadow at the urns, so the caption of fig:shadow-vs-map claims only that.
 NAVE_URNS = {"pos": [4.0, 1.30, -0.4308139383792877], "rot": [-0.32, 1.496, 0.0]}
 
 BASE_ENV = {"SS_RENDER_AA": "2"}
