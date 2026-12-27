@@ -397,3 +397,10 @@ Brojevi merenja nisu menjani.
 - SR 5.2, 6.3 i `latex/`: stohastičke senke se pri kretanju kamere razmazuju svuda, jer je odsecanje isključeno zbog crnog šava na preklopu dva svetla; ranije su greške vezane samo za preklop.
 - SR sažetak i 5.8: preko dva zraka dobitak je „jedva merljiv“; zaključak o karticama: nijedan postupak za senke nije jeftiniji na obe.
 - SR 5.6: navedene JOD ocene (4,81 prema 3,05). Skraćenice: dodat GPU.
+
+## Sažetak i 3.4 posle petog odnosno osmog čitanja (samo srpsko izdanje)
+
+Brojevi merenja nisu menjani.
+
+- Sažetak: 0,333 / 0,313 ms je cena samo prostornog dela filtra SVGF za globalno osvetljenje, ne celog filtra.
+- 3.4: merenje čeka da se vremena slika ujednače; uslov je (najduže − najkraće) / prosek ≤ 5% u poslednjih 30 slika (`SteadyStateDetector`), najduže 600 slika.
