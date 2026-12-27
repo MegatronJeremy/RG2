@@ -30,7 +30,7 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \end{tabularx}
 \end{table}
 
-Pitanja 2 i 4, kao i kvalitet u pitanju 3, mere se samo na kartici RX 9070 XT.
+Pitanja 2 i 4, kao i kvalitet u pitanju 3, mere se samo na kartici RX 9070 XT. Izuzetak je uticaj filtra na refleksije, za koji kartica nije zabeležena.
 
 Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici. Zato se ambijentalna okluzija, refleksije i globalno osvetljenje dodatno porede i sa tim rešenjem (Odeljak~\ref{sec:poredjenje}).
 
@@ -113,7 +113,7 @@ Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa refe
 
 FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
 
-Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Izuzetak je uticaj filtra na refleksije, meren na putanji kamere iz Odeljka~\ref{sec:motion}; za njega kartica nije zabeležena.
+Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}; za njega kartica nije zabeležena.
 
 \paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Mera je koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
 
@@ -182,7 +182,7 @@ Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavlj
 \setlength{\itemsep}{0pt}
   \item Globalno osvetljenje računa jedno difuzno odbijanje, a sjajnu indirektnu svetlost ne obuhvata.
   \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu. U svim merenjima senke su meke.
-  \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije i senke prvog postupka ne.
+  \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije podrazumevano ne, kao ni senke prvog postupka.
   \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
   \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije (\texttt{render.rt.hit_lights}) isprobano je tokom razvoja: sliku nije merljivo popravilo, a koštalo je oko dvostruko više nego u globalnom osvetljenju. Ta proba nije deo merenja ovog rada.
 \end{itemize}
