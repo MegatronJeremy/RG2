@@ -115,7 +115,7 @@ FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve t
 
 Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum.
 
-\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda uzimaju dve uzastopne slike i računa koren srednje kvadratne razlike njihovih piksela, u nivoima od 255. Pre snimanja se briše temporalna istorija. Snima se samo jedan par slika. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
+\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Mera je koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
 
 \paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
 
@@ -132,7 +132,7 @@ FLIP  & sliku sa referencom, prema onome što posmatrač primećuje pri naizmeni
 PSNR  & sliku sa referencom, logaritamski preko srednje kvadratne greške & više & 0{,}06 dB \\
 SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0033 \\
 \addlinespace[3pt]
-razlika uzastopnih slika & dve uzastopne slike istog nepomičnog pogleda međusobno & niže & nije određen \\
+razlika uzastopnih slika & 200. i 201. sliku istog nepomičnog pogleda, iz dva pokretanja & niže & nije određen \\
 \addlinespace[3pt]
 tFLIP & koliko se slika tehnike menja od jedne do druge slike više nego referenca & niže & nije određen \\
 kašnjenje & sliku u pokretu sa mirnom slikom iste tehnike iz istog položaja (FLIP) & niže & nije određen \\

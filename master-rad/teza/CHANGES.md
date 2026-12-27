@@ -332,3 +332,12 @@ Ispravke prema srpskom izdanju. Brojevi nisu menjani.
 - Uz cenu i sličnost sa referencom navedena je treća mera: razlika uzastopnih slika (odeljak 3.4 i tabela mera), po definiciji iz 5.5.
 - Navedeno je da su u svim merenjima senke meke (podrazumevano `render.shadow.soft = 1`; merne skripte ga ne menjaju).
 - Proba sa lokalnim svetlima u pogotku refleksije više se ne opisuje kao merenje ovog rada (usklađeno sa 4.4.3).
+- Treperenje mirne slike (3.4, tabela mera, 5.5): 200. i 201. slika iz dva odvojena pokretanja, sa istorijom obrisanom po učitavanju scene, a ne uzastopne slike jednog pokretanja. Brojevi nisu menjani.
+
+## Srpska glava 5 po trećem čitanju
+
+Brojevi merenja nisu menjani.
+
+- 96% manje razlike susednih piksela pripisano je akumulaciji i filtru zajedno, ne samo filtru.
+- Tabela broja zraka: navedeni referenca i gledište, i zašto se FLIP razlikuje od onog u tabeli kvaliteta.
+- Uz razliku od 0,77 ms u oduzetom radu kod senki navedena su vremena iz kojih sledi.
