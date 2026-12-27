@@ -8,7 +8,7 @@ U ovoj glavi se opisuje kako su dobijeni rezultati iz Glave~\ref{ch:analiza}. Na
 
 Istraživanje je eksperimentalno. U sopstvenoj mašini za iscrtavanje (eng. rendering engine) menja se jedno po jedno podešavanje, a meri se posledica po vreme i po izgled slike. Jedna slika na ekranu iscrtava se u više koraka, koji se zovu prolazi (eng. render pass). Tabela~\ref{tab:pitanja} za svako pitanje iz uvoda navodi šta se poredi, kojom merom i gde je odgovor.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Istraživačka pitanja i merenja]{Istraživačka pitanja i merenja koja na njih odgovaraju. FLIP, PSNR i SSIM su mere razlike od referentne slike (Odeljak~\ref{sec:mere}).}
 \label{tab:pitanja}
 \centering
@@ -39,7 +39,7 @@ Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje 
 
 \paragraph{Dve grafičke kartice.} Poređenje se radi na karticama aktuelne generacije dva proizvođača, AMD Radeon RX 9070 XT (arhitektura RDNA4) i NVIDIA GeForce RTX 5070 (arhitektura Blackwell). Njihove osobine date su u Tabeli~\ref{tab:gpus}. Na obe se pokreću isti izvršni program, isti prevedeni programi za senčenje (eng. shader) i ista scena sa istim podešavanjima. Menja se samo izabrani uređaj, pa razlika u vremenu potiče od hardvera i upravljačkog programa (eng. driver). Jedini izuzetak je opisan u nastavku, kod mapa neprozirnosti.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Grafičke kartice u međuvendorskom poređenju]{Dve poređene grafičke kartice, prema specifikacijama proizvođača \cite{amd_rx9070xt, nvidia_rtx5070} i verzijama upravljačkih programa na računaru za merenje. CU i SM su osnovne računske jedinice jedne i druge arhitekture, a RT akceleratori su jedinice za praćenje zraka. TBP i TGP su nazivi dva proizvođača za ukupnu potrošnju kartice.}
 \label{tab:gpus}
 \centering
@@ -75,7 +75,7 @@ Konfiguracija je skup vrednosti konzolnih promenljivih (CVar) koje uključuju il
 
 Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
 
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Konfiguracije za merenje cene]{Konfiguracije za merenje cene. Imena su ista kao u tabelama Glave~\ref{ch:analiza}. Prvih pet čine niz u kome se efekti sabiraju. Ostale menjaju način na koji se jedan efekat računa i porede se sa istom osnovom kao njegova osnovna varijanta.}
 \label{tab:konfiguracije}
 \centering
@@ -111,15 +111,7 @@ Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa refe
 
 \paragraph{Kvalitet.} Slika koju daje tehnika u realnom vremenu poredi se sa referentnom slikom iz Odeljka~\ref{sec:pathtracer}. Obe prolaze isto preslikavanje tonova (eng. tone mapping), kojim se veliki raspon osvetljenosti svodi na raspon ekrana. Koriste se tri mere: FLIP \cite{andersson2020flip}, PSNR i SSIM \cite{wang2004ssim} (Tabela~\ref{tab:metrics}).
 
-FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
-
-Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}; za njega kartica nije zabeležena.
-
-\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Mera je koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
-
-\paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
-
-\begin{table}[tbp]
+\begin{table}[!htbp]
 \caption[Mere korišćene u evaluaciji]{Mere korišćene u evaluaciji. Prag je najmanja razlika koju postupak pouzdano razlikuje. Razlika uzastopnih slika i mere kretanja snimljene su samo jednom, pa za njih prag nije određen.}
 \label{tab:metrics}
 \centering
@@ -140,6 +132,14 @@ JOD   & ceo video sa referentnim (mera ColorVideoVDP \cite{mantiuk2024cvvdp}); r
 \bottomrule
 \end{tabularx}
 \end{table}
+
+FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
+
+Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}; za njega kartica nije zabeležena.
+
+\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Mera je koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
+
+\paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
 
 \section{Ponovljivost i pragovi razlikovanja}
 \label{sec:ponovljivost}
