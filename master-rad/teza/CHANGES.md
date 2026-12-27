@@ -49,6 +49,11 @@ Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 stran
 - Nezavisnost cene stohastičkog postupka od broja svetala navedena je kao očekivanje iz konstrukcije, ne kao merenje.
 - Dodato: neto priroda cena senki, razlike praćenja zraka i zamena u prostoru ekrana (FLIP 0,198, 0,0069, 0,0027), glavni rezultat u 5.8.
 
+## Srpsko izdanje: glava 3 posle drugog čitanja
+
+- 3.2: praćene senke idu u korist kvaliteta, a na štetu cene, jer senče svih pet uključenih svetala, a mape senki tri. Brojevi 15,69 dB i 0,349 su navedeni kao dobici nad rasterom.
+- 3.5: promene ocena kod konfiguracija sa prostornim filtrom sadrže dejstvo ispravke, pa ne ulaze u prag.
+
 ## Izvor novih brojeva
 
 - **Vremena GPU** (`tools/gen_perf_tables.py`): osnovne vrednosti iz engine revizije `7e63037`, snimljene na `b253f916`.
