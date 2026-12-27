@@ -648,7 +648,9 @@ for global illumination or for reflections. It is kept at three iterations for t
 reduces flicker, and disabled for the latter rather than applied uniformly.
 
 \paragraph{The same filter does not help reflections.} The same à-trous can run on the reflection
-signal, and there it is disabled by default. Turning it off moved all three spatial metrics for the
+signal, and there it is disabled by default. This pair was measured under camera motion
+(\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), while the floors come from
+the still image. Turning it off moved all three spatial metrics for the
 better, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM 0.6473 against 0.6419, although only
 the SSIM change exceeds its floor in Table~\ref{tab:metrics}. The filter therefore brings no measurable
 gain there and slightly harms the image's structure.

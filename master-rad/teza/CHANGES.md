@@ -346,3 +346,10 @@ Brojevi merenja nisu menjani.
 
 - Samo srpsko izdanje: zaključak navodi kvalitet (FLIP 0,435 → 0,086, sam GI 0,139), brojeve uz broj zraka (kao odgovor 2 u 5.8: isplativa su dva, koliko mašina i prati), punu rezoluciju i prostorni filter GI sa vremenom. Izbačena tvrdnja da ReSTIR GI po beleškama mašine radi lošije.
 - Oba izdanja: merenja kretanja koriste jednu putanju kamere, ne dve. ITU-T P.910 (10/2023, 7.7) preporučuje najmanje četiri različite vrste scena za testove sa gledaocima; ranije „četiri izvorne sekvence različite prostorne i vremenske složenosti”.
+
+## Srpska glava 5 po četvrtom čitanju
+
+Brojevi nisu menjani.
+
+- 5.5: brojevi filtra na refleksijama mereni su pri kretanju kamere (`Sponza-Motion.world`, sva četiri efekta, prosek tačaka rute), a prag SSIM na mirnoj slici. „Ograničenja” više ne kažu da doprinos filtra pri kretanju nije mereno; to važi samo za globalno osvetljenje. `latex/` 4.x navodi isto uz taj par brojeva.
+- Preformulisano: najskuplji efekat na RTX 5070, „isto toliko zraka” kod GI, izbor postupka senki po kartici, mera tLP; iz opisa slike uklonjeno `render.debugview`.

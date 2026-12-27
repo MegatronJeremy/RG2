@@ -31,18 +31,19 @@ reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sač
 
 \paragraph{Rezultat.} Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i
 \perfFourEffectsNV{}~ms na RTX 5070 (Tabela~\ref{tab:cena}, Slika~\ref{fig:cost}). Cela slika se iscrtava za \perfTotalAMD{}~ms i \perfTotalNV{}~ms, što je manje od
-16{,}7~ms, koliko je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplji efekat su senke,
-\perfEffShadowsAMD{}~ms i \perfEffShadowsNV{}~ms, a najjeftinija je ambijentalna okluzija. Ostale efekte
+16{,}7~ms, koliko je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke
+(\perfEffShadowsAMD{}~ms i \perfEffShadowsNV{}~ms), na RTX 5070 izjednačene sa globalnim osvetljenjem,
+a najjeftinija je ambijentalna okluzija. Ostale efekte
 merenje ne ređa potpuno, jer svaka cena nosi rasipanje dva pokretanja. Na RX 9070 XT refleksije i globalno
-osvetljenje deli samo \perfUnresolvedGapAMD{}~ms. Na RTX 5070 su senke i globalno osvetljenje
-(\perfEffGiNV{}~ms) izjednačeni, jer ih deli \perfUnresolvedGapNV{}~ms, a globalno osvetljenje je pouzdano
+osvetljenje deli samo \perfUnresolvedGapAMD{}~ms. Na RTX 5070 senke i globalno osvetljenje
+(\perfEffGiNV{}~ms) deli samo \perfUnresolvedGapNV{}~ms, a globalno osvetljenje je pouzdano
 skuplje od refleksija (\perfEffReflNV{}~ms). Svaka zamena u prostoru ekrana jeftinija je od efekta sa
 praćenjem zraka, od \perfSsFactorGiNV{} puta (globalno osvetljenje, RTX 5070) do \perfSsFactorReflAMD{} puta
 (refleksije, RX 9070 XT).
 
 \paragraph{Diskusija.} Redosled cena uglavnom prati broj zraka po pikselu slike (Tabela~\ref{tab:effect-params}). Senke prate najviše
 zraka, i to u punoj rezoluciji. Zrak ambijentalne okluzije je kratak i staje na prvom pogotku. Globalno
-osvetljenje prati isto toliko zraka, ali u svakoj pogođenoj tački računa i njeno osvetljenje.
+osvetljenje prati isto toliko zraka po pikselu slike kao okluzija (0{,}5), ali u svakoj pogođenoj tački računa i njeno osvetljenje.
 
 Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u glavnom prolazu
 (\texttt{Forward}) i nemaju sopstveno vreme. Ta razlika je neto: praćene senke ukidaju prolaze koji crtaju
@@ -122,7 +123,7 @@ toga što se na AMD kartici oduzima više nepotrebnog rada, za \perfStochGapRemo
 \perfStochMapsNV{} i \perfStochFwdSavedNV{}~ms. Taj deo se ne može
 pripisati samoj AMD kartici, jer su na RX 9070 XT i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
 nego u merenju sa stohastičkim senkama (\texttt{Velocity}: \perfStochVelocityOffAMD{} prema
-\perfStochVelocityAMD{}~ms). Pošto je na svakoj kartici jeftiniji drugi postupak, mašina koja ima samo jedan od
+\perfStochVelocityAMD{}~ms). Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, mašina koja ima samo jedan od
 njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
 
 \paragraph{Ograničenja.} Stohastički postupak po pikselu prati isti broj zraka za svaki broj svetala, mada izbor svetla prolazi
@@ -195,7 +196,7 @@ sporo menjaju preko površine. Senke i refleksije bi uvećavanjem verovatno izgu
 \label{sec:denoise-eval}
 
 Meri se prostorni deo filtra SVGF \mbox{(eng. denoiser)}, to jest tri iteracije à-trous
-\cite{schied2017svgf}. Temporalna akumulacija uključena je i sa njim i bez njega. Mereno je sa dva zraka po
+\cite{schied2017svgf}. Temporalna akumulacija uključena je i sa njim i bez njega. Na globalnom osvetljenju mereno je sa dva zraka po
 pikselu, na RX 9070 XT.
 
 \paragraph{Rezultat.} Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
@@ -213,7 +214,7 @@ blizu 40\%.
 \includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
 \caption[Globalno osvetljenje pre i posle filtriranja]{Indirektno osvetljenje u polovini rezolucije posle
 praćenja zraka (levo) i posle temporalne akumulacije i filtra à-trous (desno), pre uvećanja i spajanja sa
-ostatkom slike (\texttt{render.debugview} 6 i 7). Levo je zrnast signal od dva zraka, a desno isti
+ostatkom slike. Levo je zrnast signal od dva zraka, a desno isti
 sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 \label{fig:gi-denoise-ab}
 \end{figure}
@@ -225,14 +226,18 @@ smanjuje šum i bez njega, a signal se množi bojom površine i dodaje mnogo ja�
 se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
 \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
-\paragraph{Isti filter ne pomaže refleksijama.} Bez njega su se sve tri mere refleksija pomerile nabolje:
+\paragraph{Isti filter ne pomaže refleksijama.} Ovde je mereno pri kretanju kamere (scena
+\texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}).
+Bez filtra su se sve tri mere pomerile nabolje:
 FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419. Samo je promena SSIM
-veća od praga, pa je zaključak da filter tu ne donosi dobitak i da blago kvari strukturu slike. On susedne
+veća od praga, a pragovi su određeni na mirnoj slici (Odeljak~\ref{sec:ponovljivost}). Zato je zaključak da filter tu ne donosi dobitak i da blago kvari strukturu slike. On susedne
 piksele bira po normali i dubini površine. Na ravnoj sjajnoj površini one su iste i tamo gde odraz ima
 detalje, pa ih filter razmazuje. Zato je za refleksije isključen.
 
-\paragraph{Ograničenja.} Mereno je jedno gledište i jedna kartica, a mera treperenja iz po jednog para slika,
-bez praga ponovljivosti. Šta prostorni filter doprinosi pri kretanju nije mereno.
+\paragraph{Ograničenja.} Uticaj filtra na globalno osvetljenje meren je na jednom gledištu mirne slike,
+a na refleksije na jednoj putanji kamere, za koju kartica nije zabeležena. Mera treperenja dobijena je iz po
+jednog para slika, bez praga ponovljivosti. Šta filter doprinosi globalnom osvetljenju pri kretanju nije
+mereno.
 
 \section{Praćenje zraka naspram postupaka u prostoru ekrana}
 \label{sec:poredjenje}
@@ -339,7 +344,7 @@ praćenjem putanja za isti trenutak, kao u radu o filtru BMFR \cite{koskela2019b
 FLIP pojedinačnih slika u kretanju gotovo potpuno prati FLIP nepomične kamere ($r = +0{,}99$ preko jedanaest
 postupaka), jer ne meri kako se slika menja \cite{ikkala2024kdop}. Zato se koriste i dve mere kroz vreme, a
 kod obe je manje bolje. \emph{tFLIP} je razlika između toga koliko se metrikom FLIP menja slika postupka i
-koliko se menja referenca između dve uzastopne slike, slično meri tLP \cite{chu2020tecogan}. \emph{Kašnjenje}
+koliko se menja referenca između dve uzastopne slike, po uzoru na meru tLP iz \cite{chu2020tecogan}. \emph{Kašnjenje}
 je FLIP između slike u kretanju i konvergirane mirne slike istog postupka iz istog položaja. Navodi se i
 ocena ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
 znači da se slika ne razlikuje od reference.
