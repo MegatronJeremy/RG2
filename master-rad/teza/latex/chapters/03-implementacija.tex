@@ -119,11 +119,11 @@ AO (1/2 res.) & \texttt{AO} $\rightarrow$ \texttt{AOTemporal} $\rightarrow$ \tex
 \addlinespace[2pt]
 Reflections (full) & \texttt{Reflection} $\rightarrow$ \texttt{ReflectionTemporal} (the a-trous filter for reflections is off by default) \\
 \addlinespace[2pt]
-Shading & \texttt{Forward} (\texttt{DefaultLit}): a depth-only prepass, so the lit shader runs once per visible pixel, sky, inline shadow rays, and the combine with GI/AO/reflections \\
+Shading & \texttt{CameraDepthPrepass} (depth of opaque surfaces, so the lit shader runs once per visible pixel) $\rightarrow$ \texttt{Forward} (\texttt{DefaultLit}): inline shadow rays and the combine with GI/AO/reflections, and the sky (\texttt{Sky}) \\
 \addlinespace[2pt]
-Post & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (tonemap). \texttt{Upscale} (including the DLAA path), \texttt{FXAA} and \texttt{Sharpen} exist but do not run in any configuration measured here \\
+Post & \texttt{TemporalResolve} (TAA) $\rightarrow$ \texttt{PostProcess} (tonemap) $\rightarrow$ \texttt{Editor} (tool UI). \texttt{Upscale} (including the DLAA path), \texttt{FXAA} and \texttt{Sharpen} exist but do not run in any configuration measured here \\
 \addlinespace[2pt]
-Measurement & \texttt{Compare}, \texttt{Metrics} (PSNR, SSIM) \\
+Measurement (only when comparing) & \texttt{Compare}, \texttt{Metrics} (PSNR, SSIM) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -140,8 +140,8 @@ passes from hit lighting.
 Shadows are the deliberate exception: the shadow ray is traced \emph{inline} inside the forward
 shader, for every enabled light at every pixel, at full resolution and with no denoiser in between
 (Section~\ref{sec:senke}). A visibility test is a single bit that is cheap to compute exactly and
-expensive to reconstruct approximately, so for a handful of lights answering it in place beats
-writing a buffer, filtering it, and reading it back. The cost is linear growth in light count, which
+expensive to reconstruct approximately, so answering it in place avoids writing a buffer,
+filtering it, and reading it back. The cost is linear growth in light count, which
 the alternative stochastic path of Section~\ref{sec:senke} exists to address.
 
 GI and AO are traced at half resolution (\texttt{render.gi.scale}, \texttt{render.ao.scale}, both
@@ -196,7 +196,7 @@ cached alongside the plain BLAS. Because it samples the resident albedo texture,
 that texture has finished streaming in (an async load's placeholder is opaque, and baking against it
 would cache a solid cutout permanently), with the any-hit fallback used meanwhile. Support is
 driver-dependent as well as hardware-dependent. On the RDNA4 GPU used here the Vulkan driver does not
-expose the extension despite the hardware, while the Blackwell NVIDIA GPU does. As a result, the two vendors of
+expose the extension, while the Blackwell NVIDIA GPU does. As a result, the two vendors of
 Chapter~\ref{ch:analiza} exercise different geometry paths for masked materials while producing the
 same acceleration-structure query semantics.
 
@@ -221,12 +221,13 @@ There is no shader binding table: every trace is a \texttt{RayQuery} object crea
 otherwise ordinary compute or fragment shader.
 
 Where DXR would dispatch a hit group per geometry, here nothing is dispatched. Instead, the shader is handed
-three integers and has to find the surface itself, walking the instance index through a
+the instance index, the triangle index, the hit distance and the barycentric coordinates, and has to find the surface itself, walking the instance index through a
 device-address \texttt{GeoRecord} table to the mesh's index and vertex buffers and its bindless
 material (Figure~\ref{fig:hitresolve}). One routine, \texttt{ResolveHit} in
 \texttt{RTHitShading.hlsli}, therefore resolves \emph{any} mesh in the scene with no per-geometry
-shader and no descriptor rebinding, which is what makes a single \texttt{ShadeSurfaceHit} usable from
-all four effects.
+shader and no descriptor rebinding. The alpha test that reads this table is used by all four effects,
+while the colour of the hit surface is computed, in \texttt{ShadeSurfaceHit}, only by reflections and
+GI.
 
 \begin{figure}[tbp]
 \centering
@@ -234,7 +235,7 @@ all four effects.
   box/.style={draw, rounded corners, align=left, inner sep=4pt, text width=4.4cm},
   src/.style={box, fill=black!7}]
   \node[src] (hit) {\textbf{Hit triangle}\\\footnotesize \texttt{instanceId}, \texttt{prim},
-    \texttt{bary}};
+    \texttt{t}, \texttt{bary}};
   \node[box, below=8mm of hit] (rec) {\textbf{\texttt{GeoRecord}}\\\footnotesize vertex and index
     buffer addresses, texture index, material};
   \node[box, right=16mm of rec] (idx) {\textbf{Index buffer}\\\footnotesize three indices at
@@ -254,7 +255,8 @@ all four effects.
   \draw[->] (vtx) -- (out);
 \end{tikzpicture}
 \caption[Hit resolution through the bindless geometry table]{From the hit triangle to the shaded
-surface, with no shader binding table. \texttt{RayQuery} returns only three numbers, and from them
+surface, with no shader binding table. \texttt{RayQuery} returns only the two indices, the distance and
+the barycentrics, and from them
 \texttt{ResolveHit} reaches the geometry and the material through a table indexed by
 \texttt{instanceCustomIndex}. The texture index is not uniform within a wave, so it has to go through
 \texttt{NonUniformResourceIndex}.}
@@ -334,7 +336,8 @@ already resolved, which is what the call site passes despite the parameter's nam
 The alternative the engine keeps is the raster shadow map, also the default and the only option on a
 device without ray tracing (Figure~\ref{fig:shadow-vs-map}). The sun keeps a dedicated map, and
 \texttt{render.shadow.directionals} (default 1) lets up to three further directionals share an
-atlas of scene-fit tiles, each costing one more scene depth pass, while the ray-traced path ignores
+atlas of scene-fit tiles, and up to two point lights and four spot lights can have maps too. Each map
+costs one more scene depth pass (six for a point light), while the ray-traced path ignores
 that budget and traces every casting directional. Cutout (alpha-masked) materials render into the
 map through a separate \texttt{ShadowMasked} pipeline that tests the material's alpha. Intersecting the real geometry needs no
 depth-bias tuning at all, although its price grows with light count where the map amortises over the
@@ -398,8 +401,7 @@ light, spreading the two-sample penumbra across frames for the temporal accumula
 image cannot show: a hash re-rolled every frame is white in time, leaving the accumulator nothing to
 average down, and deriving both cone coordinates from one scalar collapses the cone to a curve. Per-light
 dimensions also decorrelate the lights from each other, so their error falls with light count instead
-of reinforcing. The cost is \(+0.088\) ms on the Forward pass, below the materiality floor of
-Section~\ref{sec:cena}.
+of reinforcing. The cost is \(+0.088\) ms on the Forward pass.
 
 \begin{figure}[tbp]
 \centering
@@ -465,8 +467,8 @@ default, following the MegaLights approach \cite{epic_megalights}. In it, each p
 above, whose ray count is the compile-time constant). Each sample then separately uses resampled
 importance sampling \cite{talbot2005ris} to pick \emph{one} light with
 probability proportional to its unshadowed contribution and traces a single ray at it. Averaging the
-samples gives one aggregate visibility ratio, so the cost is set by the sample count rather than by
-the light count.
+samples gives one aggregate visibility ratio, so the ray count is set by the sample count rather than
+by the light count.
 
 The estimate is unbiased but extremely noisy, since one pixel's samples say nothing about which
 lights its neighbour drew. This path therefore needs its own reconstruction chain, at full resolution
@@ -477,8 +479,9 @@ $\rightarrow$ \texttt{ShadowUpsample}, reusing the shared denoiser, with a paral
 demodulated-specular chain for the specular occlusion term. Those passes carry their own GPU timestamp
 scopes, which Section~\ref{sec:cena} accounts for separately from the forward pass.
 
-Its cost is constant in light count, which is the whole point: the inline path wins for a handful of lights and
-loses for many. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
+Its ray count does not depend on the light count, which is the whole point, although picking a light
+still walks the whole list. The inline path is therefore expected to lose once a scene has many
+lights, which was not measured. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
 lights, and the debug views expose the aggregate visibility buffer before and after filtering
 (Figure~\ref{fig:shadow-denoise-ab}), where so few samples per pixel leave the raw ratio nearly
 binary noise.
@@ -522,7 +525,8 @@ reconstructs world position from the depth G-buffer and casts \texttt{render.ao.
 rotated per pixel by interleaved gradient noise, using the same
 \texttt{ACCEPT_FIRST_HIT_AND_END_SEARCH} visibility traversal as shadows. Rays are limited to
 \texttt{render.ao.radius}, and a hit contributes \texttt{1 - saturate(t / AORadius)}, so nearer occluders
-darken more, and the result is scaled by \texttt{render.ao.intensity} (Listing~\ref{lst:ao}).
+darken more (only approximately, since the ray stops at the first hit found, which need not be the
+nearest), and the result is scaled by \texttt{render.ao.intensity} (Listing~\ref{lst:ao}).
 Figure~\ref{fig:ao-composited} shows what that contributes to the finished image, and
 Figure~\ref{fig:ssvsrt-ao} shows the term on its own against the screen-space alternative.
 
@@ -605,10 +609,10 @@ term, image-based ambient), and a miss samples the prefiltered sky cube.
 
 Unlike the GI pass below,
 reflections do not sample the scene's local point and spot lights at the hit. The same
-importance-sampled local-light estimator was measured here too and moved no quality metric for twice
-the GI side's cost. It is therefore compiled out of this pass entirely rather than left behind a disabled
-flag, on the same evidence-first standard that leaves the hit-distance guide above disabled by
-default. The pass writes raw reflected radiance plus hit distance,
+importance-sampled local-light estimator was tried here during development: it cost about twice as much
+as on the GI side and did not improve the image measurably. That trial is not among this thesis's
+measurements. The estimator is compiled out of this pass entirely rather than left behind a disabled
+flag. The pass writes raw reflected radiance plus hit distance,
 while the Fresnel term, the BRDF weighting, and \texttt{render.reflections.intensity} are applied
 afterward in the forward pass (Figure~\ref{fig:refl}).
 
@@ -677,7 +681,7 @@ is on (the default), one of the scene's point and spot lights.
 
 That light is importance-sampled in proportion to its unshadowed contribution at the hit and confirmed with its own shadow ray, making it an
 unbiased single-sample estimator (the same one \texttt{RTShadowPass} uses, in the spirit of UE5's
-MegaLights) whose cost is constant in the light count. This is unlike a full next-event-estimation sum over
+MegaLights) whose ray count does not depend on the light count. This is unlike a full next-event-estimation sum over
 every light, which would multiply the ray budget at every secondary hit. This term is GI-only, and the
 routine does not re-trace beyond these shadow rays, so the evaluation remains one bounce.
 
@@ -722,7 +726,7 @@ fills the shadows, while one traced diffuse bounce leaves the enclosed parts dar
 \section{Denoising (SVGF)}
 \label{sec:denoising}
 
-Each effect here estimates an integral over incoming directions from one or two samples, and
+Each effect here estimates an integral over incoming directions from a few samples, and
 $\sqrt{n}$ convergence means samples alone cannot buy a clean image inside a frame budget. The
 missing samples do exist, just not in this pixel and this frame: neighbouring pixels usually look at
 nearly the same surface, and the previous frame usually contains the same surface one small camera
@@ -1012,8 +1016,8 @@ Chapter~\ref{ch:analiza}.
     recursion. All hit lighting is a single bounce evaluated in \texttt{ShadeSurfaceHit}.
   \item \textbf{Single-sample local-light NEE, GI only.} A GI secondary hit adds at most one of the
     scene's point and spot lights, importance-picked per hit rather than summed over all of them. It therefore remains a noisy, single-sample estimator of full next-event estimation rather than an exact
-    sum. Reflections' hits are not extended with local lights at all (\texttt{render.rt.hit_lights}
-    measured no quality gain there for twice the GI-side cost).
+    sum. Reflections' hits are not extended with local lights at all (a trial during development, not
+    part of these measurements, showed no measurable gain for about twice the GI-side cost).
   \item \textbf{Full TLAS rebuild per dynamic frame.} The top-level structure is rebuilt, not refit,
     on any frame the scene changes, although a fully static scene skips the rebuild.
 \end{itemize}

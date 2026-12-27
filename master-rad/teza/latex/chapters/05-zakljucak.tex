@@ -6,8 +6,8 @@
 
 The assignment's goal, four ray-traced lighting effects (shadows, ambient occlusion, reflections,
 and diffuse global illumination) through inline ray queries in a custom Vulkan engine, characterized
-for cost and quality, is met. All four share one hit-shading routine over a bindless geometry table,
-and the three that produce a noisy buffer share one reusable SVGF denoiser. All of them sit inside an
+for cost and quality, is met. Reflections and GI share one hit-shading routine over a bindless
+geometry table, and the three that produce a noisy buffer share one reusable SVGF denoiser. All of them sit inside an
 existing rasterizing forward renderer rather than a standalone tracer
 (Chapter~\ref{ch:implementacija}). Shadows are the exception that shows the design works: on the
 inline path two rays per light resolve visibility during shading, cheaply enough to need no
@@ -39,7 +39,7 @@ AO (ms)                 & \perfEffAoAMD{}       & \perfEffAoNV{} \\
 reflections (ms)        & \perfEffReflAMD{}     & \perfEffReflNV{} \\
 GI (ms)                 & \perfEffGiAMD{}       & \perfEffGiNV{} \\
 \midrule
-total, all four (ms)    & \perfTotalAMD{}       & \perfTotalNV{} \\
+whole frame, all on (ms) & \perfTotalAMD{}       & \perfTotalNV{} \\
 \midrule
 FLIP: raster $\rightarrow$ all RT  & \multicolumn{2}{c}{\qRasterFlip{} $\rightarrow$ \qAllRtFlip{}} \\
 PSNR (dB): raster $\rightarrow$ all RT & \multicolumn{2}{c}{\qRasterPsnr{} $\rightarrow$ \qAllRtPsnr{}} \\
@@ -49,7 +49,8 @@ SSIM: raster $\rightarrow$ all RT  & \multicolumn{2}{c}{\qRasterSsim{} $\rightar
 \end{table}
 
 For global illumination two rays per pixel are worth paying for, which is also the engine's default.
-The second ray still improves PSNR and FLIP by more than the measurement floors, whereas beyond two the
+The second ray still improves PSNR and FLIP by more than the measurement floors (measured on the
+RX 9070 XT from one viewpoint), whereas beyond two the
 changes are at the edge of the floor: going from one to eight rays costs \rcGpuPct\% more GPU time for a
 \rcPsnrGain{} dB PSNR gain. The likely reason is that the denoiser and temporal accumulation already
 recover most of the achievable quality from very few rays (Section~\ref{sec:raycount}). Spatial sample density behaves the same way: tracing GI and AO
@@ -57,7 +58,7 @@ at full rather than half resolution on the RX 9070 XT costs \hrDeltaMs{} ms, a \
 \hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB (Section~\ref{sec:halfres}).
 
 The spatial
-denoiser's own contribution is likewise not where a static metric can see it: it moves PSNR, SSIM and
+filter's own contribution on global illumination is likewise not where a static metric can see it: it moves PSNR, SSIM and
 FLIP by less than run-to-run noise. On a static view it cuts frame-to-frame RMS from
 \flickerOff{} to \flickerOn{}, a \flickerPct\% reduction, for \perfDenoiseAMD{} ms
 (Section~\ref{sec:denoise-eval}). At two rays per pixel the temporal history does the reconstruction
@@ -82,8 +83,7 @@ not be found by this protocol. Even for tests with human viewers, ITU-T P.910 \c
 least four different types of scene should be chosen.
 
 Global illumination is limited to a
-single diffuse bounce, and shadows are hard or lightly softened rather than physically accurate area
-shadows. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per
+single diffuse bounce. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per
 effect, two per light for inline shadows and four per pixel for stochastic ones).
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
 under fast motion, particularly for reflections, which reuse the diffuse-tuned temporal reprojection.
@@ -100,8 +100,8 @@ frame but carries no reservoir over to neighbouring pixels or later frames, so w
 still lacks is that reuse (ReSTIR \cite{bitterli2020restir}). The published results show better
 quality at equal cost, for ReSTIR in scenes with very many lights. For global illumination the engine
 already has such a path (ReSTIR GI \cite{ouyang2021restirgi}, with temporal and spatial reuse), but
-it is experimental and off by default: the engine's own notes record that it measures worse than the
-average it replaces. This thesis has not measured it, and making it pay off remains open. The
+it is experimental and off by default. This thesis has not measured it, and making it pay off remains
+open. The
 hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, the engine has no
 learned denoiser, so one replacing or augmenting SVGF is a natural next step. It does have a learned
 upscaler (\texttt{render.upscaler}), but that one is experimental, off by default, ships without a
