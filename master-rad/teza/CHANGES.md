@@ -327,6 +327,13 @@ Ispravke prema srpskom izdanju. Brojevi nisu menjani.
 
 - „Frejm” i „kadar” zamenjeni sa „slika”, a gde se misli na vreme, sa „vreme slike”. Brojevi i tvrdnje nisu menjani. Engleski i odbranjeni tekst nisu dirani.
 
+## Srpsko izdanje: glava 3 po trećem čitanju
+
+- Uz cenu i sličnost sa referencom navedena je treća mera: razlika uzastopnih slika (odeljak 3.4 i tabela mera), po definiciji iz 5.5.
+- Navedeno je da su u svim merenjima senke meke (podrazumevano `render.shadow.soft = 1`; merne skripte ga ne menjaju).
+- Proba sa lokalnim svetlima u pogotku refleksije više se ne opisuje kao merenje ovog rada (usklađeno sa 4.4.3).
+- Treperenje mirne slike (3.4, tabela mera, 5.5): 200. i 201. slika iz dva odvojena pokretanja, sa istorijom obrisanom po učitavanju scene, a ne uzastopne slike jednog pokretanja. Brojevi nisu menjani.
+
 ## Srpska glava 5 po trećem čitanju
 
 Brojevi merenja nisu menjani.

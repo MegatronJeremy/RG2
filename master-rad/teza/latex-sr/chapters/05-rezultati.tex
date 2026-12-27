@@ -201,9 +201,10 @@ pikselu, na RX 9070 XT.
 \paragraph{Rezultat.} Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
 ponovljivost merenja: bez filtra su \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
 \deSsimOn{} i \deFlipOn{}. Razlika se vidi kroz vreme. Na istom mirnom pogledu
-uzastopne slike se bez filtra razlikuju za \flickerOff{}, a sa filtrom za \flickerOn{} (koren srednje
-kvadratne razlike, u nivoima od 255). To je \flickerPct\% manje treperenja. Broj važi samo ako se temporalna
-istorija obriše pre snimanja. Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
+200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
+\flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
+\flickerPct\% manje treperenja. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
+Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
 blizu 40\%.
 
 \begin{figure}[tbp]
