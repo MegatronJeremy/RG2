@@ -1,4 +1,4 @@
-\chapter{Pode\v{s}avanja efekata}
+\chapter{Pode\v{s}avanja i zapis merenja}
 \label{sec:podesavanja}
 
 U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}uju pona\v{s}anje opisano u Glavi~\ref{ch:implementacija}, sa vredno\v{s}\'cu koju ima program pre primene konfiguracije za merenje.
@@ -44,3 +44,42 @@ U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Zapis merenja}
+\label{sec:zapis}
+
+U Tabeli~\ref{tab:zapis} je za svako merenje navedeno iz koje revizije programa potiče, na kojoj je kartici izvedeno i kako.
+
+\begin{table}[!htbp]
+\caption[Zapis merenja]{Poreklo brojeva u radu. Revizija je oznaka stanja koda u repozitorijumu, a RX 9060 XT je kartica koja ne ulazi u poređenje dve kartice.}
+\label{tab:zapis}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Merenje} & \textbf{Revizija} & \textbf{Kartica} & \textbf{Kako je mereno} \\
+\midrule
+vreme po efektu i prolazu & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, medijana pet pokretanja (\texttt{perf-bench -{}-repeat 5}; podrazumevano je tri), svako prosek \perfFrames{} slika; nije zapisano da li je verzija Debug ili Release \\
+\addlinespace
+registri & \texttt{202d77d2} (NVIDIA), \texttt{463f7028} (AMD) & obe & iz prevedenih programa \\
+\addlinespace
+ocene mirne slike & \texttt{1fab18e7} & RX 9070 XT & 200. slika posle učitavanja scene \\
+\addlinespace
+ocene dve kartice & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & obe & Prilog~\ref{sec:cross-vendor-quality} \\
+\addlinespace
+mere kretanja & \texttt{dc8ec1ff} & RX 9070 XT & snimljene jednom; JOD kao prosek četiri para slika, sa modelom ekrana \texttt{standard\_4k} i 60 slika u sekundi \\
+\addlinespace
+broj zraka, filtar & \texttt{650cc54} & RX 9070 XT & jedno pokretanje po podešavanju; za filtar na refleksijama kartica nije zabeležena \\
+\addlinespace
+polovina rezolucije & \texttt{2141628b} & RX 9070 XT & jedno pokretanje po podešavanju \\
+\addlinespace
+kontrola pragova & \texttt{638503a3} & RX 9060 XT & tri snimanja iz istog programa (Odeljak~\ref{sec:ponovljivost}) \\
+\addlinespace
+Slika~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & isti pogled za SSR i RT refleksije \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Vremena i podaci o registrima uzeti su iz osnovnih vrednosti sačuvanih u reviziji \texttt{7e63037}. Ocene kvaliteta i kretanja, merenja broja zraka, rezolucije i filtra, kao i slike osim Slike~\ref{fig:ssvsrt-refl}, potiču iz odbranjenog izdanja rada. Merenja broja zraka, rezolucije i filtra starija su od revizije \texttt{b253f916}, koja zadaje rezoluciju merenja vremena, pa su njihova vremena merena pri veličini prikaza u editoru, koja nije zabeležena.
+
+\paragraph{Ocene mirne slike.} Program za samo izvršavanje otvara prozor uvećan preko ekrana, a rezolucija iscrtavanja nije zadata, pa zavisi od računara i nije zabeležena. Pre poređenja se slike svode na $1024 \times 576$ piksela. SSIM skripta računa bibliotekom scikit-image ako je instalirana, a inače sopstvenom varijantom (prozor $11 \times 11$ po osvetljenosti). Na istim parovima slika iz rada te dve varijante razlikuju se za oko 0{,}01 do 0{,}03, što je više od praga. Ocene u radu odgovaraju sopstvenoj varijanti. To nije zapisano pri snimanju, već je utvrđeno ponovnim računanjem tri ocene iz sačuvanih slika.

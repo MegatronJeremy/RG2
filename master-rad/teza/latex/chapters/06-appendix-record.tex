@@ -1,0 +1,50 @@
+\chapter{Record of measurements}
+\label{sec:record}
+
+Table~\ref{tab:record} lists, for each measurement, the engine revision it comes from, the card it ran on
+and how it was taken.
+
+\begin{table}[!htbp]
+\caption[Record of measurements]{Where the numbers in this thesis come from. The RX 9060 XT is not one of
+the two compared cards.}
+\label{tab:record}
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Measurement} & \textbf{Revision} & \textbf{Card} & \textbf{Method} \\
+\midrule
+time per effect and pass & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, median of five runs (\texttt{perf-bench -{}-repeat 5}; the default is three), each an average of \perfFrames{} frames; the build (Debug or Release) was not recorded \\
+\addlinespace
+registers & \texttt{202d77d2} (NVIDIA), \texttt{463f7028} (AMD) & both & from the compiled shaders \\
+\addlinespace
+still-image scores & \texttt{1fab18e7} & RX 9070 XT & 200th frame after scene loading \\
+\addlinespace
+scores on two cards & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & both & Section~\ref{sec:cross-vendor-quality} \\
+\addlinespace
+motion measures & \texttt{dc8ec1ff} & RX 9070 XT & captured once; JOD with the \texttt{standard\_4k} display model at 60 frames per second, averaged over the four frame pairs \\
+\addlinespace
+ray count, denoiser & \texttt{650cc54} & RX 9070 XT; card of the reflection-filter pair not recorded & one run per setting \\
+\addlinespace
+half resolution & \texttt{2141628b} & RX 9070 XT & one run per setting \\
+\addlinespace
+control of the floors & \texttt{638503a3} & RX 9060 XT & three captures from one build \\
+\addlinespace
+Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint for SSR and RT reflections \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
+quality and motion scores, the ray-count, half-resolution and denoiser sweeps and the rendered figures (all
+but Figure~\ref{fig:ssvsrt-refl}) are those of the defended edition.
+
+\paragraph{Still-image scores.} The runtime opens a maximised window and the script sets no render
+resolution, so that resolution depends on the machine and was not recorded. Each capture is resampled to
+$1024 \times 576$ before scoring. SSIM is computed by scikit-image when installed and otherwise by the
+script's own variant ($11 \times 11$ window on luminance); the two differ by about 0.01 to 0.03 on pairs of
+images from this thesis, more than the floor. The printed scores match the script's own variant; this was not
+recorded at capture time but established by recomputing three of the scores from the saved images.
+
+\paragraph{Sweeps.} The ray-count, half-resolution and denoiser sweeps predate \texttt{b253f916}, which pins
+the timing resolution, so their times were taken at the size of the editor viewport, which was not recorded.

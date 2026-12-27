@@ -345,11 +345,7 @@ whole frame. Section~\ref{sec:cena} measures what the ray-traced path costs over
 and shadow the scene: GI, reflections, the path tracer, the sky disc and image-based ambient read the
 first light alone.
 
-This describes the current engine. In the measured and photographed version only the first directional
-light had a shadow, by ray or by map (the test scene has just one), and the maps did not test alpha, so
-cutout materials such as foliage cast the shadow of the whole triangle. That affects
-Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the ray-traced shadows
-are compared against.
+This describes the current engine (Section~\ref{sec:metodologija}).
 
 \begin{figure}[tbp]
 \centering
@@ -601,8 +597,7 @@ Reflections are a compute pass (\texttt{Reflection.comp.hlsl}) run at full resol
 half-resolution GI and AO gathers, since reflection detail is view-dependent and does not
 tolerate the blur that half-res tracing plus upsampling introduces. Pixels whose roughness is at or above \texttt{render.reflections.max\_roughness} (default 0.8) are
 skipped and keep the prefiltered-cube specular, so the traced share of the frame depends on the
-scene's material mix. The measured and photographed version traced those pixels too and the forward
-pass weighted the result by zero, so those pixels are the same in the final image. Each remaining pixel reconstructs world
+scene's material mix. That is the current engine; the measured version traced those pixels too (Section~\ref{sec:metodologija}). Each remaining pixel reconstructs world
 position and reflects the view vector about the normal-mapped shading normal (read from a separate
 shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly). Cooked
 normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and
