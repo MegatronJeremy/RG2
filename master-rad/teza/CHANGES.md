@@ -488,3 +488,10 @@ Obe verzije.
 - Kvalitet: snimak je 200. slika; rezolucija iscrtavanja nije zadata ni zabeležena.
 - SSIM: ocene mirne slike odgovaraju sopstvenoj varijanti skripte (tri ocene preračunate iz sačuvanih slika); scikit-image daje 0,01 do 0,03 drugačije. SSIM kretanja nije proveren.
 - Navedene revizije sačuvanih ocena i merenja; merenja broja zraka, rezolucije i filtra starija su od zadate rezolucije (`b253f916`).
+
+## Senke pri kretanju (`latex-sr/` 5.2) i uvod glave 3 (`latex-sr/` 3)
+
+Samo srpsko izdanje.
+
+- 5.2: „mere to ne hvataju“ važilo je samo za FLIP. Kašnjenje (0,127 prema 0,120) i JOD (3,16 prema 3,22) su kod stohastičkih senki na ruti kamere malo lošiji (Tabela stabilnosti pod kretanjem).
+- 3: uvod glave skraćen na jednu rečenicu.
