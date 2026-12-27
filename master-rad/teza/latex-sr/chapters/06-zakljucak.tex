@@ -57,8 +57,8 @@ to bi verovatno bilo važnije.
 Prvi pravac je bolji izbor uzoraka. Stohastički postupak za senke još ne preuzima izbor svetla od susednih
 piksela i prethodnih slika, što je osnovna ideja metode ReSTIR \cite{bitterli2020restir}. Objavljeni
 rezultati pokazuju da ta metoda u scenama sa veoma mnogo svetala daje bolji kvalitet za isto vreme. Da bi
-stohastički postupak postao podrazumevan, treba ukloniti i greške pri kretanju kamere tamo gde se preklapaju dva
-tačkasta svetla. Za globalno osvetljenje mašina već ima varijantu ReSTIR GI \cite{ouyang2021restirgi}.
+stohastički postupak postao podrazumevan, treba ukloniti i razmazivanje senki pri kretanju kamere, a da se pritom ne
+vrati crni šav tamo gde se preklapaju dva tačkasta svetla. Za globalno osvetljenje mašina već ima varijantu ReSTIR GI \cite{ouyang2021restirgi}.
 Ona je eksperimentalna i u ovom radu nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
