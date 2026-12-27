@@ -381,3 +381,10 @@ Brojevi merenja nisu menjani.
 ## Glava 5 po petom čitanju
 
 - 5.3 i 5.4: dobitak od više zraka i od pune rezolucije više se ne objašnjava samo filtrom (5.5: na mirnoj slici bez merljivog uticaja), nego verovatnim zajedničkim uticajem akumulacije, filtra i spajanja, uz napomenu da udeli nisu mereni. Isto u `latex/` 4.3 i 4.4.
+
+## Sažetak, glava 1 i 5 posle čitanja (main `fa612ae`)
+
+Brojevi merenja nisu menjani.
+
+- SR sažetak: dodat odgovor na pitanje o broju zraka i ograničenje na jednu scenu; poslednja rečenica više ne tvrdi da je izbor jednog postupka za senke greška, nego da se jeftiniji ne može izabrati unapred za obe kartice.
+- SR 5.7: razlika kašnjenja među tačkama rute navodi se za ovu rutu; umesto zabrane poređenja tačaka kaže se da razlika delom potiče od sadržaja ekrana.
