@@ -13,12 +13,12 @@ findings are collected here first, each with the section that establishes it.
       on one card
       (Sections~\ref{sec:cena} and \ref{sec:analiza-shadow-strategy}).
 \item More rays buy very little. Eight times the budget returns \rcPsnrGain{} dB of PSNR for
-      \rcGpuPct\% more GPU time, so the operating point is one ray per pixel
+      \rcGpuPct\% more GPU time, so one ray per pixel is what is worth paying for
       (Section~\ref{sec:raycount}). Tracing at half resolution behaves the same way
       (Section~\ref{sec:halfres}).
 \item The spatial denoiser earns its cost in stability rather than in still-frame accuracy: it moves
       the static metrics by less than measurement noise while cutting frame-to-frame flicker by
-      \flickerPct\% (Sections~\ref{sec:denoise-eval} and \ref{sec:motion}).
+      \flickerPct\% (Section~\ref{sec:denoise-eval}).
 \item Ray tracing lifts quality furthest where rasterization has least to work with, taking FLIP from
       \qRasterFlip{} to \qAllRtFlip{}, with global illumination the dominant term
       (Section~\ref{sec:poredjenje}).
@@ -46,7 +46,7 @@ to the identical-code-path claim is opacity micromap support.
 
 \begin{table}[tbp]
 \caption[GPUs in the cross-vendor comparison]{GPUs in the cross-vendor comparison, per the vendors' official specifications
-(AMD, NVIDIA) and the driver versions on the test machine.}
+\cite{amd_rx9070xt, nvidia_rtx5070} and the driver versions on the test machine.}
 \label{tab:gpus}
 \centering
 \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
@@ -55,7 +55,7 @@ to the identical-code-path claim is opacity micromap support.
 \midrule
 Architecture           & RDNA4 (Navi 48) & Blackwell (GB205) \\
 Compute units / SMs    & 64 CU, 4096 stream processors & 48 SM, 6144 CUDA cores \\
-RT accelerators        & 64 (3rd generation) & 48 \\
+RT accelerators        & 64 (3rd generation) & 48 (4th generation) \\
 Clock (boost)          & 2970 MHz & 2512 MHz \\
 Memory / bandwidth     & 16 GB GDDR6, 640 GB/s & 12 GB GDDR7, 672 GB/s \\
 TDP (TBP / TGP)        & 304 W & 250 W \\
@@ -67,9 +67,8 @@ Driver / OS            & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0.15
 The two rows that look most like a ranking are the ones that compare least well. A stream processor
 and a CUDA core are not the same unit of work, so 4096 against 6144 is not a factor of 1.5 in
 anything, and an RT accelerator count means something different on each vendor precisely because the
-two split traversal differently (Section~\ref{sec:accel-pregled}). The cards are matched on the
-things that are comparable: memory bandwidth within 5\%, the same process generation, and adjacent
-positions in their vendors' product stacks. Where they diverge in the measurements that follow, the
+two split traversal differently (Section~\ref{sec:accel-pregled}). The cards are matched on
+memory bandwidth, within 5\%. Where they diverge in the measurements that follow, the
 structural candidate is that traversal split rather than any single number in this table, and
 Section~\ref{sec:cena} shows the per-pass ratio spanning \perfRatioMin{} to \perfRatioMax{}, which no
 single hardware figure can produce.
@@ -173,7 +172,7 @@ Measure & What it compares & Better & Floor \\
 \midrule
 FLIP  & the frame against the path-traced reference, weighted by what an observer notices & lower & 0.0024 \\
 PSNR  & the same, as log mean-squared error, which favours a blurrier image & higher & 0.06 dB \\
-SSIM  & the same, as local luminance, contrast and structure & higher & 0.0022 \\
+SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \\
 \addlinespace[3pt]
 tFLIP & how much a technique changes between adjacent frames, in excess of how much the reference changes over the same interval & lower & -- \\
 lag   & a moving frame against this renderer's own converged still at the same pose & lower & -- \\
@@ -184,10 +183,12 @@ JOD   & ColorVideoVDP, the one measure here that models temporal contrast sensit
 
 Several results below turn on a difference being too small to read, so those floors need to come from
 somewhere. Recapturing the whole matrix after a denoiser change supplies them without a dedicated
-experiment: five techniques (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtao},
-\texttt{rtrefl}) do not run the filter that changed, so whatever their scores moved by is
-repeatability rather than effect. The three that do run it moved up to 0.0096 FLIP, four times the
-floor, which is the separation the method needs to be worth anything. It is one recapture rather than
+experiment: five techniques (\texttt{raster}, \texttt{ssao}, \texttt{ssr}, \texttt{rtrefl},
+\texttt{rtshadow}) do not run the filter that changed, so whatever their scores moved by is
+repeatability rather than effect. Of those that do run it, SSGI moved up to 0.0096 FLIP, four times
+the floor, which is the separation the method needs to be worth anything. RT GI moved up to 0.0039
+and stochastic shadows up to 0.0010 FLIP and 0.0057 SSIM, while RT AO stayed below the floors and
+all-RT moved up to 0.0007 FLIP. It is one recapture rather than
 a repeated-measures study, so read the figures in Table~\ref{tab:metrics} as the right order of
 magnitude and not as confidence intervals.
 
@@ -292,15 +293,17 @@ All four together cost \perfFourEffectsAMD{} and
 Figure~\ref{fig:ladder} plots the ladder and Figure~\ref{fig:effect-gallery} shows what each effect
 contributes to the image.
 
-Three of the four rankings follow from where the rays go. GI and AO stay cheap despite gathering over
-a hemisphere because both trace and denoise at half resolution. AO is cheapest of all despite
-casting the most rays per pixel, since its rays are bounded by \texttt{render.ao.radius} and
-terminate on first hit where a reflection ray can cross the scene and then shade what it finds.
+Three of the four rankings follow from where the rays go. Shadows trace the most rays, up to ten per
+pixel (two per light for five enabled lights), at full resolution. AO is cheapest because it traces only
+half a ray per image pixel (two rays at half resolution), its rays are bounded by
+\texttt{render.ao.radius}, and they stop at the first hit. GI also traces half a ray per image pixel but
+shades every point it hits, with further rays towards the lights. A reflection ray can cross the scene
+and then shade what it finds.
 
 Reflections and shadows still trace at full resolution: reflections in a compute pass of their own,
 shadows inline in \texttt{Forward}. That reflections are no longer the most
-expensive effect is a default change rather than an optimisation: their à-trous measured net-negative
-and now runs zero iterations (Section~\ref{sec:denoise-eval}), removing a full-resolution three-pass chain.
+expensive effect is a default change rather than an optimisation: their à-trous brought no measurable
+gain and now runs zero iterations (Section~\ref{sec:denoise-eval}), removing a full-resolution three-pass chain.
 
 Every effect with a screen-space alternative is cheaper in that form, on both cards, but not
 by one factor: \perfSsFactorMin{} to \perfSsFactorMax{} times (Table~\ref{tab:cena}), from
@@ -354,17 +357,18 @@ shader. The three a-trous rows in Figure~\ref{fig:vendor-ratio} are one shader d
 with a widening tap stride, and the ratio falls across them from \perfAtrousGIFirst{} to \perfAtrousGILast{} on the GI chain (\perfAtrousAOFirst{} to \perfAtrousAOLast{} on AO).
 
 A controlled experiment on the shadow denoise chain, which runs that same shader, separates the two things that
-differ between those rows. Holding the kernel uniform and varying only the internal resolution, the
-ratio between the first and third iteration is \(1.02\) at full resolution and \(0.47\) at half, and
-with the penumbra-sized kernel it is \(1.20\) and \(0.65\). Both full-resolution arms are flat and
-both half-resolution arms invert, so what drives it is the resolution the chain runs at rather than
-the kernel. In addition, the half-resolution uniform arm reproduces the GI and AO chains (\(0.47\) against
-\perfAtrousGIDrop{} and \perfAtrousAODrop{}, the same first-to-third drop read from the \texttt{+gi} baselines).
+differ between those rows: resolution and kernel. Dividing the AMD / NVIDIA ratio of the third iteration
+by that of the first gives \(1.02\) at full resolution and \(0.47\) at half with a uniform kernel, and
+\(1.20\) and \(0.65\) with the penumbra-sized kernel. The fall across iterations therefore appears only
+at half resolution, and the kernel does not cause it. The half-resolution uniform arm also reproduces the
+GI and AO chains (\(0.47\) against \perfAtrousGIDrop{} and \perfAtrousAODrop{}, the same third-to-first
+quotient read from the \texttt{+gi} baselines).
 
-Why a smaller working set should reverse the vendor ordering is not isolated here and
-would need hardware counters rather than timestamps. What the experiment does establish is that a
-per-pass vendor ratio has to be quoted with the resolution it was measured at, since the same code
-inverts across that one variable (three runs per arm, medians, RX 9070 XT against RTX 5070).
+Resolution also changes which card is faster. With the uniform kernel the AMD / NVIDIA ratio per
+iteration is \(0.66\) to \(0.68\) at full resolution, so the AMD card is faster, while at half resolution
+it falls from \(2.66\) to \(1.26\), so the NVIDIA card is faster in all three iterations. Why is not
+isolated here and would need hardware counters rather than timestamps. A per-pass vendor ratio therefore
+has to be quoted with the resolution it was measured at (three runs per arm, medians).
 
 The second bounds the traversal argument itself. Section~\ref{sec:accel-pregled} offers the
 shader-driven traversal loop as the structural reason to expect ray work to cost more on RDNA, and
@@ -388,9 +392,11 @@ rungs either side of it spread at most \perfSpreadNeighbourMax{}\% on either car
 \label{sec:analiza-shadow-strategy}
 
 The two shadow strategies of Section~\ref{sec:senke} have differently shaped cost curves. The
-inline path traces two rays per light per pixel inside the forward shader, while the stochastic path
-picks one light per pixel by resampled importance sampling and reconstructs the result with the
-shared denoiser. Table~\ref{tab:shadow-strategy} measures both on the same scene.
+inline path traces two rays per light per pixel inside the forward shader. The stochastic path traces
+four rays per pixel (\texttt{render.shadows.rays}), each towards one light picked by resampled importance
+sampling, and reconstructs the noisy result with the shared denoiser in two separate chains, one for the
+diffuse and one for the specular part (\texttt{render.shadows.specular.demodulated}, on by default).
+Both paths run at full resolution. Table~\ref{tab:shadow-strategy} measures both on the same scene.
 
 \begin{table}[tbp]
 \caption[Inline versus stochastic shadow cost]{Two shadow strategies on the same scene with five enabled lights (GPU ms, delta over
@@ -426,21 +432,35 @@ lines crossing. On the RX 9070 XT the stochastic path wins,
 \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms. On the RTX 5070 it loses badly,
 \perfShadowStochNV{} ms against \perfShadowInlineNV{} ms, a factor of \perfShadowRatioNV{}.
 
-The stochastic path replaces per-light rays with one importance-sampled ray plus a reconstruction
-chain, trading ray count for filter cost, which pays exactly when rays are expensive relative to
-filtering. On the 5070 they evidently are not, since paying a temporal pass, three à-trous
-iterations, and an upsample to avoid ten coherent inline rays is a net loss there, while on the
-9070 XT the same trade pays. That ordering is what the traversal split of
-Section~\ref{sec:accel-pregled} would predict, since driving traversal from shader instructions makes
-a ray compete with shading for the same execution resources where dedicated traversal hardware does
-not. Two whole-frame timings per card cannot separate that mechanism from clocks, cache, driver
-scheduling, or the vendor behaviour of the denoise chain itself, which this chapter shows inverts
-with resolution. The inversion is the measured result, and the mechanism is only the expected
-explanation for it.
+The stochastic path replaces up to ten inline rays with four, but adds filtering. The per-pass times show
+that the two cards barely differ in tracing: the \texttt{RTShadow} pass, which picks lights and traces the
+rays, takes \perfStochTraceAMD{} ms on the RX 9070 XT and \perfStochTraceNV{} ms on the RTX 5070. All the
+passes that then denoise and upsample the result take \perfStochFilterAMD{} ms and \perfStochFilterNV{}
+ms. On the RTX 5070 the filtering alone costs more than the whole inline path (\perfShadowInlineNV{} ms).
+Part of that is the second, specular chain, at \perfStochSpecAMD{} and \perfStochSpecNV{} ms. Without it
+the stochastic path would still take about \perfStochNoSpecNV{} ms on the RTX 5070 (estimated by
+subtraction, not measured), so inline would remain cheaper.
 
-The choice of shadow technique is therefore a property of the target architecture: a renderer that
-hard-codes either strategy is wrong on one of these two cards, and a single-vendor evaluation cannot
-see that.
+Tracing and filtering together take more than the strategy costs, because it also removes work present in
+\texttt{rt-off}. The passes that draw the shadow maps disappear and return \perfStochMapsAMD{} ms on the
+RX 9070 XT and \perfStochMapsNV{} ms on the RTX 5070, and \texttt{Forward} shortens by
+\perfStochFwdSavedAMD{} and \perfStochFwdSavedNV{} ms. Of the \perfStochCardGap{} ms by which the
+stochastic path's cost differs between the cards, filtering explains \perfStochGapFilter{} ms. The saving
+is \perfStochGapRemoved{} ms larger on the AMD card, but that part cannot be attributed to the card: in the
+\texttt{rt-off} measurement on the RX 9070 XT, passes the strategy does not change are slower as well
+(\texttt{Velocity} takes \perfStochVelocityOffAMD{} ms, against \perfStochVelocityAMD{} ms with stochastic
+shadows, while on the RTX 5070 it is almost unchanged). A lower clock under light load is the likely
+reason, which was not measured. The choice of the cheaper strategy on one card does not depend on it, since
+the same \texttt{rt-off} is subtracted from both.
+
+Which strategy wins on a card also depends on the cost of the inline path itself, \perfShadowInlineAMD{} ms
+on the RX 9070 XT and \perfShadowInlineNV{} ms on the RTX 5070. The shadow maps do not affect this, since
+both strategies remove them. On the AMD card the path being replaced is dearer and the filtering being
+added is cheaper, so the swap pays. The slower traversal on the AMD card
+(Section~\ref{sec:accel-pregled}) could contribute to the dearer inline path, but that was not measured:
+\texttt{Forward} mixes tracing with shading, and \texttt{RTShadow} mixes tracing with light selection. In
+practice, an engine that has only one of the two strategies does not use the cheaper one on one of these
+two cards, which a single-vendor evaluation could not show.
 
 Two caveats bound the claim. The stochastic path's cost is nearly independent of light count while the
 inline path's grows with it, so five lights is one point on two curves that must cross somewhere,
@@ -472,7 +492,7 @@ from 1 to 8 rays costs \rcGpuPct\% more GPU time (\rcGpuLow{} to \rcGpuHigh{} ms
 clear the floors of Table~\ref{tab:metrics}, so the gain is real and
 this is not a null result.
 
-What makes one ray the operating point is
+What makes one ray the point worth paying for (the engine still traces two by default) is
 the exchange rate: eight times the ray budget buys 0.2 dB, roughly three times the measurement floor,
 for \rcGpuPct\% of the frame. FLIP also fails to improve monotonically along the sweep, rising from
 0.1449 at two rays to 0.1458 at four before falling again, so the ordering between adjacent
@@ -623,16 +643,15 @@ So the filter transforms the intermediate buffer almost completely, and yet the 
 unchanged to within measurement noise. The pipeline downstream absorbs the work: the buffer is
 upsampled from half resolution, multiplied by surface albedo, added to direct lighting that dominates
 it, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
-temporal accumulation already active, the spatial à-trous is close to redundant for global
-illumination and worse than redundant for reflections. That is why it is kept at three iterations
-for the former and disabled for the latter rather than applied uniformly. The result also argues for spending
-a reconstruction budget on the temporal side before the spatial one.
+temporal accumulation already active, the spatial à-trous does not measurably improve a static frame,
+for global illumination or for reflections. It is kept at three iterations for the former, where it
+reduces flicker, and disabled for the latter rather than applied uniformly.
 
-\paragraph{The same filter is harmful on reflections.} The same à-trous runs on the reflection signal,
-and there it measured net-negative, which is why it is now disabled by default. Turning it off
-improved every spatial metric at once, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM
-0.6473 against 0.6419. That all three move the same way is what separates this from metric gaming,
-since the signature of merely deleting blur is FLIP and PSNR improving while SSIM drops.
+\paragraph{The same filter does not help reflections.} The same à-trous can run on the reflection
+signal, and there it is disabled by default. Turning it off moved all three spatial metrics for the
+better, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM 0.6473 against 0.6419, although only
+the SSIM change exceeds its floor in Table~\ref{tab:metrics}. The filter therefore brings no measurable
+gain there and slightly harms the image's structure.
 
 The structural reason is that the filter is guided by the receiving surface's normal and depth, which is correct
 for a diffuse gather although wrong for reflections. Reflected radiance is view-dependent, so on a
@@ -644,7 +663,8 @@ full-resolution pass chain out of the reflection cost in
 Table~\ref{tab:cena}. A roughness-driven kernel remains the structurally right fix, although it now
 has to beat filtering off rather than beat three iterations.
 
-\paragraph{The filter's cost is not the same on both vendors.} Rolling the à-trous outer loop, done to
+\paragraph{The filter's cost is not the same on both vendors.} Keeping the loop over the rows of the filter's
+$5 \times 5$ taps rolled, done to
 cut the shader's register pressure (Section~\ref{sec:occupancy}), paid asymmetrically. On the RTX
 5070 every stride got faster, while on the RX 9070 XT it was close to a wash on the half-resolution
 GI and AO chains (first iteration slower, last one faster) and paid only on the full-resolution ones.
@@ -846,8 +866,8 @@ configuration the pair sits on and the two gates' different baselines do not hav
 \caption[Screen-space against ray-traced ambient occlusion]{The isolated occlusion term at the atrium
 viewpoint, SSAO (left) against ray-traced AO (right). Both panels show $1-\mathrm{AO}$ at a gain of
 4, the same transform on each side, so bright is occluded and the near-white raw buffers become
-legible. SSAO resolves only a thin rim where two surfaces meet in the depth buffer, which is all it
-can see, while the traced term gives the drapes, vault soffits and foliage occlusion with body to it,
+legible. Both find occlusion where surfaces
+meet and in the foliage. The traced term is stronger in the foliage and the drape folds, probably
 because the occluding geometry need not be on screen. Read it structurally rather than per pixel: a
 raw stochastic buffer does not reproduce bit for bit, and two captures of one configuration differ by
 a mean of 3.8 of 255 against the 8.8 between the techniques.}
@@ -883,7 +903,7 @@ lighting, which is why the two techniques have nearly the same FLIP.}
 Every quality figure so far comes from a static camera, which Section~\ref{sec:denoise-eval} found
 hides most of what the spatial denoiser does: it cuts frame-to-frame flicker by \flickerPct\% while
 moving the static metrics by less than measurement noise, an argument made there only by proxy. This
-section moves the camera.
+section moves the camera, but it compares techniques under motion and does not isolate the filter.
 
 It also changes scene. The static gates run on \texttt{Sponza.world}, which holds still, so a moving
 camera there exercises reprojection but never disocclusion by a moving object. This section uses
@@ -926,10 +946,9 @@ changes over the same interval, so that motion inherent to the scene is subtract
 
 Subtracting matters: on this route the reference itself moves by a FLIP of about
 0.09 between adjacent frames, which a naive frame difference would report as instability. Ranked by
-it (Table~\ref{tab:motion}), the techniques order exactly as the flicker proxy predicted, the fully
-reconstructed configurations most stable and plain rasterization least, which is
-Section~\ref{sec:denoise-eval}'s conclusion reached under motion instead of by proxy: the spatial
-filter buys stability rather than static fidelity. The two temporal metrics disagree usefully:
+it (Table~\ref{tab:motion}), the fully reconstructed configurations are the most stable and plain
+rasterization the least. This ranks techniques, not the spatial filter, which was not varied under
+motion. The two temporal metrics disagree usefully:
 \texttt{rtgi} has the best tFLIP while \texttt{all-rt} has the best JOD, because tFLIP isolates
 temporal excess alone where ColorVideoVDP is spatio-temporal and \texttt{all-rt} is far more accurate
 spatially.
@@ -1087,8 +1106,9 @@ better than a third of the pool of work available to cover memory latency.
 
 Compiled without the
 inline shadow query it drops to 87 VGPRs and full occupancy.
-This locates the cost precisely: tracing shadow rays inside the forward shader is what pushes it over a
-wave boundary, the same effect Section~\ref{sec:cena} sees as a Forward pass that grows by \perfFwdGrowAMD{} ms.
+Tracing shadow rays inside the forward shader is therefore what pushes it over a wave boundary.
+Section~\ref{sec:cena} sees the Forward pass grow by \perfFwdGrowAMD{} ms, a figure that includes both
+the tracing and any effect of the lower occupancy, whose shares were not measured.
 On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
 Nothing in the table spills registers, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.

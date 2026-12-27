@@ -4,6 +4,7 @@ A generator builds its output once per language. Only the files whose text diffe
 latex-sr/data/, where they shadow latex/data/ because latex-sr builds with TEXINPUTS=.:../latex:.
 Numbers come from the same code path, so the editions cannot disagree.
 """
+import re
 
 SR = {
     # performance
@@ -15,7 +16,7 @@ SR = {
     "reflections": r"refleksije",
     "global illumination": r"globalno osvetljenje",
     "global illumination (RT)": r"globalno osvetljenje (RT)",
-    "whole frame at": r"ceo frejm za",
+    "whole frame at": r"cela slika za",
     "ambient occlusion (SSAO)": r"ambijentalna okluzija (SSAO)",
     "reflections (SSR)": r"refleksije (SSR)",
     "global illumination (SSGI)": r"globalno osvetljenje (SSGI)",
@@ -23,7 +24,7 @@ SR = {
     "includes inline shadows": r"sa inline senkama",
     "Strategy": r"Strategija",
     "inline, per light (default)": r"inline, po svetlu (podrazumevano)",
-    "stochastic, RIS + denoiser": r"stohasti\v{c}ke, RIS + denoiser",
+    "stochastic, RIS + denoiser": r"stohasti\v{c}ke, RIS + filter",
     # quality and motion
     "Technique": r"Tehnika",
     "raster": r"raster",
@@ -34,7 +35,7 @@ SR = {
     "RT AO": "RT AO",
     "RT GI": "RT GI",
     "RT reflections": r"RT refleksije",
-    "RT shadows": r"RT senke",
+    "RT shadows": r"RT senke (inline)",
     "RT shadows (inline)": r"RT senke (inline)",
     "RT shadows (stochastic)": r"RT senke (stohasti\v{c}ke)",
     "stochastic shadows": r"stohasti\v{c}ke senke",
@@ -48,7 +49,7 @@ SR = {
     "parked": r"mirovanje",
     "Rays/pixel": r"Zraka/piksel",
     "GPU total (ms)": r"GPU ukupno (ms)",
-    "Denoiser": "Denoiser",
+    "Denoiser": "Filter",
     "off": r"isklju\v{c}en",
     "on": r"uklju\v{c}en",
     "half": r"polovina",
@@ -57,11 +58,11 @@ SR = {
     "Total GPU (ms)": r"GPU ukupno (ms)",
     "pass": r"prolaz",
     # opacity micromap figure (plain text: matplotlib, not TeX)
-    "opaque: hardware": "neprozirno: hardver",
-    "transparent: hardware": "prozirno: hardver",
-    "unknown: any-hit test": "nepoznato: any-hit test",
+    "opaque: hardware": "neprozirno",
+    "transparent: hardware": "prozirno",
+    "unknown: any-hit test": "nepoznato: alfa test",
     # shader occupancy
-    "Shader": r"\v{S}ejder",
+    "Shader": "Program",
     "waves/SIMD": r"talasa/SIMD",
     "registers": r"registri",
     "warps/SM": r"warp-ova/SM",
@@ -75,9 +76,22 @@ def tr(lang, text):
     return text if lang == "en" else SR[text]
 
 
+def decimal_comma(text):
+    """Decimal points become Serbian decimal commas; {,} adds no spacing in text or math mode."""
+    return re.sub(r"(?<=\d)\.(?=\d)", "{,}", text)
+
+
+def _serbian(build):
+    return [(n, decimal_comma(t) if n.endswith(".tex") else t) for n, t in build("sr").items()]
+
+
 def with_serbian(build):
-    """build("en") plus the Serbian files that differ, keyed relative to latex/data/."""
+    """build("en") plus the Serbian files that differ, keyed relative to latex/data/.
+
+    Serbian .tex files get decimal commas. .dat files keep points because pgfplots parses them; latex-sr
+    sets the comma for printing in its preamble.
+    """
     out = build("en")
     out.update({f"../../latex-sr/data/{name}": text
-                for name, text in build("sr").items() if text != out[name]})
+                for name, text in _serbian(build) if text != out[name]})
     return out

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Emit pgfplots data files for the performance chapter from the committed perf baselines.
 
-A table is read one cell at a time; these three shapes are the ones the numbers only show as a shape:
+A table is read one cell at a time; these files feed figures that show the shape instead:
 
   passcost-vendor.dat   per-pass ms on both adapters, and the AMD/NVIDIA ratio. The chapter's claim is
                         that the two vendors rank the effects differently, which is a per-pass pattern
@@ -10,6 +10,8 @@ A table is read one cell at a time; these three shapes are the ones the numbers 
                         ladder for both adapters, so the divergence point is visible.
   quality-spread.dat    FLIP per technique with the min/max across the three viewpoints, which says
                         whether a technique's ranking is stable or an artifact of one frame.
+  shadow-cards.dat      the two shadow methods with the method as the row (grouped bars per card).
+  flip-rank.dat         mean FLIP per technique, best first, for the ranking chart.
 
 No GPU run: everything here is read from Scripts/{perf,quality}-baseline/.
 
@@ -44,6 +46,12 @@ LADDER = ["rt-off", "shadows", "+ao", "+refl", "+gi"]
 # technique to one silently made the figure show a different set from the table it points at.
 TECHNIQUES = ["raster", "ssao", "rtao", "ssr", "rtrefl", "rtshadow", "megalights",
               "ssgi", "rtgi", "all-rt"]
+
+# Row names of the FLIP ranking chart: the names the quality table uses.
+FLIP_LABELS = {"raster": "raster (no effects)", "ssao": "SSAO", "rtao": "RT AO", "ssr": "SSR",
+               "rtrefl": "RT reflections", "rtshadow": "RT shadows (inline)",
+               "megalights": "RT shadows (stochastic)", "ssgi": "SSGI", "rtgi": "RT GI",
+               "all-rt": "all RT (all-RT)"}
 
 # (label, screen-space config, shared baseline config, ray-traced config, SS technique, RT technique).
 # The first four name perf configs, the last two quality ones.
@@ -107,6 +115,19 @@ def build(lang):
         lines.append(f"{i}\t{name}\t{inline:.4f}\t{stoch:.4f}")
     out["shadow-strategy.dat"] = "\n".join(lines) + "\n"
 
+    # The same pairs as shadow-strategy.dat with the strategy as the row, for the grouped bar chart.
+    lines = ["strategy\tms9070\tms5070"]
+    for cfg, name in (("shadows", "inline"), ("shadows-stoch", "stochastic")):
+        a, b = (total(s, cfg) - total(s, "rt-off") for s in (AMD, NV))
+        lines.append(f"{name}\t{a:.4f}\t{b:.4f}")
+    out["shadow-cards.dat"] = "\n".join(lines) + "\n"
+    # FLIP per technique, best first; kind 1 marks the two ends the reader compares (raster, all effects).
+    lines = ["i\tflip\tkind\tlabel"]
+    for i, t in enumerate(sorted(TECHNIQUES, key=flip_mean)):
+        label = tr(lang, FLIP_LABELS[t])
+        # Three decimals, as the bar prints: rounding twice (4, then 3) can disagree with the quality table.
+        lines.append(f"{i}\t{flip_mean(t):.3f}\t{int(t in ('raster', 'all-rt'))}\t{{{label}}}")
+    out["flip-rank.dat"] = "\n".join(lines) + "\n"
     lines = ["i\ttech\tflip\tlo\thi"]
     for i, t in enumerate(TECHNIQUES):
         files = sorted((QUALITY / AMD).glob(f"*__{t}.json"))

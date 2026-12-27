@@ -5,7 +5,7 @@ Glavno izdanje teze; strukturom i tekstom sme da se razlikuje od engleskog u `..
 - Deli sa `../latex/`: `etf.cls`, `LogoETF.png`, `figures/` (osim slika sa tekstom), `data/` (makroi brojeva i tabele). Brojevi se ne kucaju u tekstu, uvek makro.
 - `data/` ovde drži samo generisane fajlove koji sadrže reči (zaglavlja, nazivi redova, oznake na grafiku). Zbog `TEXINPUTS=.:../latex:` imaju prednost nad istoimenim u `../latex/data/`. Ne menjaju se ručno: `tools/gen_*.py` ih piše zajedno sa engleskim, a termini su u `tools/sr_terms.py`.
 - `figures/` ovde drži samo slike sa tekstom (`omm_classify.png`, piše je `tools/gen_omm_figure.py`); ostale dolaze iz `../latex/figures/`.
-- Poglavlja: uvod, pregled literature, metodologija, realizacija, rezultati i diskusija, zaključak (`01` do `06`), pa prilozi (`07`, `08`).
+- Poglavlja: uvod, pregled literature, metodologija, realizacija, rezultati i diskusija, zaključak (`01` do `06`), pa prilozi (`07` do `09`; `09` je tabela podešavanja iz glave 4).
 - `chapters/99-literatura.tex` ima iste stavke kao u `../latex/`, redom prvog citiranja u ovom izdanju. Nova ili ispravljena stavka se unosi u oba; `check_thesis.py` to proverava.
 
 ## Build

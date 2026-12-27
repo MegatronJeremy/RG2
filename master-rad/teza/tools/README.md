@@ -36,18 +36,24 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | Skripta | GPU | Sta proizvodi |
 |---|---|---|
 | `thesis_shots.py` | da | 33 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, screen-space naspram RT parovi i `Sponza-Motion` scena. Pise i `image_diff_results.json` (dva snimka se ponavljaju radi razlike izmedju pokretanja). Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
+| `gen_teaser_print.py` | ne | `figures/teaser_print.png` i `teaser_raster_print.png`: Slika 1.1 srpskog izdanja, iste dve slike isecene i jednako posvetljene radi crno-bele stampe. `thesis_shots.py` ga poziva posle snimanja |
+| `gen_flip_compare.py` | ne | `latex-sr/figures/flip_cmp_*.png` i `latex-sr/data/flip-compare-macros.tex`: slika poređenja sa referencom i mape greške FLIP, iz `latex/figures/` (`--check`; treba `flip_evaluator`) |
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
 | `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
-| `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (ista slika, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
+| `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni, isečeni ili invertovani renderi iz `latex/figures/`) |
+| `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (isti pikseli geometrije; srpska varijanta je za štampu: tamno = neprozirno i u teksturi i u mikrotrouglovima, nepoznati šrafirani, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
+| `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, vektori kretanja razdvojeni po osama, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
-| `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,tradeoff,tradeoff-seg}.dat` za pgfplots |
+| `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,shadow-cards,flip-rank,tradeoff,tradeoff-seg}.dat` za pgfplots |
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
 | `gen_shader_tables.py` | ne | `data/shader-occupancy.tex`, `data/rga-macros.tex` i `data/occupancy-{curve,marks}.dat` iz RGA baseline-a |
 
 Generatori tabela i `gen_perf_plots.py` uz `latex/data/` pisu i `latex-sr/data/`: iste brojeve sa
 srpskim zaglavljima i nazivima redova (`sr_terms.py`; termin bez prevoda je greska). Tamo idu samo
-fajlovi koji se od engleskih razlikuju.
+fajlovi koji se od engleskih razlikuju. Srpski `.tex` izlaz ima decimalni zarez
+(`{,}`); `.dat` fajlovi zadrzavaju tacku jer ih parsira pgfplots, a zarez na osama postavlja preambula
+`latex-sr/main.tex`.
 
 Svaki generator ima `--check` (pokriva oba izdanja), koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
 odnosu na baseline. To je kapija: ako `--check` prijavi STALE, brojevi u tezi vise ne odgovaraju

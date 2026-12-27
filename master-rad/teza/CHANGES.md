@@ -18,7 +18,41 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - Tekst je premešten; novi su uvodni pasusi glava i priloga, pasus o strukturi rada i upućivanja.
 - Literatura ima iste stavke, redom citiranja u ovom izdanju (`latex-sr/chapters/99-literatura.tex`).
+- Sažetak i uvod su napisani iznova, jednostavnijim jezikom. Uvod ima pet istraživačkih pitanja i tri ključna doprinosa (ranije pet), a tri „odgovora protivna intuiciji” nisu više u uvodu (nalazi su u glavi 5 i prilogu B). Sažetak navodi da su FLIP i PSNR sa RX 9070 XT i da je stohastički postupak za senke eksperimentalan.
 - Sažetak: 8.99 / 6.15 ms je ceo frejm sa sva četiri efekta, a sami efekti su 6.62 / 4.84 ms. Isto u redu „ukupno” tabele u zaključku. `latex/` i [`defended/`](defended/) i dalje pišu da sva četiri efekta koštaju 8.99 / 6.15 (odnosno odbranjeni brojevi 8.62 / 6.01) ms; `defended/` se ne menja.
+- Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. `latex/` ima stari tekst.
+- Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
+- Glava 4 posle prvog čitanja (engine `638503a3`): meke senke su podrazumevane, dva zraka po svetlu; tabela prolaza usklađena sa izmerenim frejmom (`CameraDepthPrepass`, `Sky`, `Editor`; `Compare` i `Metrics` nisu u njemu); slabljenje AO po rastojanju je približno, jer zrak staje kod prvog nađenog preseka; granica između dva postupka za senke nije merena (poređeni su samo sa pet svetala), a kod stohastičkog od broja svetala ne zavisi broj zraka, dok izbor svetla prolazi kroz sva; šav isključenog odsecanja ne postoji u merenoj postavci, mera stabilnosti ne vidi razmazivanje; asinhroni red je meren na trećoj kartici (RX 9060 XT). Demodulacija boje površine nije odstupanje od SVGF (rad to radi isto), pa su odstupanja tri, i u `latex/` 3.9.
+- Glava 4: slike 4.4, 4.7, 4.8, 4.11 i vektori kretanja imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
+
+## Srpsko izdanje: skraćena glava 4
+
+Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 strana, glave 1 do 6 41, prilozi 6. `latex/` nije menjan.
+
+- Novi prilog C: podešavanja `render.*` iz glave 4, sa početnim vrednostima u `638503a3`. Iz teksta su uklonjena ta imena, osim nekoliko potrebnih čitaocu.
+- Izbačene slike: konus meke senke, signal stohastičkih senki pre i posle filtra, polulopta AO, pravac odraza i konus, međurezultat refleksija sa dve širine konusa, polulopta GI, tri à-trous iteracije, vektori kretanja. Ostalih devet slika ima kraće potpise.
+- Izbačena dva listinga (AO, težine à-trous filtra); ostaje listing zraka senke.
+- Izbačeno iz teksta: biblioteke (EnTT, volk, Vulkan Memory Allocator, spirv-reflect, ImGui), slojevi izvornog koda, pomoćne ekstenzije, zašto se mekoća na slici podešava uglom sunca a ne poluprečnikom izvora (i zatamnjenje od širokog konusa), formula širine polusenke i njenih 36 piksela, imena prolaza stohastičkih senki, finoća detalja refleksija (srednja razlika susednih piksela), SSGI bez hardverske podrške, prozori varijanse 7×7, izbor najbliže dubine za vektore kretanja u TAA, iznosi srednjeg i najvećeg pomeraja.
+- Zauzeće registara prostornog filtra (58 naspram 191) premešteno u prilog B.
+
+## Srpsko izdanje: grafikoni i pregled slika i tabela
+
+- Glava 5: dva nova grafikona iz sačuvanih merenja (`tools/gen_perf_plots.py`): cena efekata i oba postupka za senke na obe kartice (zamenjuje tabelu dva postupka za senke) i postupci poređani po FLIP (isti podaci kao tabela kvaliteta).
+- Uklonjeno: crtež puta od pogotka do površine, tabele protočne obrade i upita zraka, broja zraka i doprinosa filtra. Ono što tekst nije imao prešlo je u tekst ili u kolonu tabele parametara efekata. Tabela prolaza je u prilogu B.
+- GI slike su posvetljene radi štampe; prolazi u prilogu poređani po vremenu na RX 9070 XT.
+- Literatura: datum pristupa je `\accessed{2026}`, što u srpskom izdanju daje „pristupljeno 2026.“.
+
+## Srpsko izdanje: glava 5 po drugom čitanju
+
+- Zaključak o broju zraka: isplativa su dva (ne jedan), jer drugi zrak popravlja PSNR i FLIP iznad praga, a preporuka 2 to prati. Lista preporuka traži dva zraka samo za globalno osvetljenje (broj zraka meren je samo za njega), a polovinu rezolucije za njega i AO.
+- Uklonjeno: merenje filtra senki po rezolucijama (odnosi 0,66 do 2,66) i pasus o ceni nerazmotane petlje po karticama (bez brojeva); preporuka o proveri na svakoj kartici sada važi samo za postupak za senke.
+- Nezavisnost cene stohastičkog postupka od broja svetala navedena je kao očekivanje iz konstrukcije, ne kao merenje.
+- Dodato: neto priroda cena senki, razlike praćenja zraka i zamena u prostoru ekrana (FLIP 0,198, 0,0069, 0,0027), glavni rezultat u 5.8.
+
+## Srpsko izdanje: glava 3 posle drugog čitanja
+
+- 3.2: praćene senke idu u korist kvaliteta, a na štetu cene, jer senče svih pet uključenih svetala, a mape senki tri. Brojevi 15,69 dB i 0,349 su navedeni kao dobici nad rasterom.
+- 3.5: promene ocena kod konfiguracija sa prostornim filtrom sadrže dejstvo ispravke, pa ne ulaze u prag.
 
 ## Izvor novih brojeva
 
@@ -53,6 +87,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - 3.7, `tab:tooling`: zaštitnih alata sa baseline-om 4 → 5 (`shader-stats` sada jeste); novi `speed-tune` i `pt-convergence`; dopunjeni opisi; LPIPS i HDR-FLIP se ne gejtuju.
 - 3.8: path tracer radi NEE ka suncu, tačkastim i spot svetlima i, uz MIS, ka nebu (ranije samo sunce). Uzorkovanje je beli šum, opciono Owen-scrambled Sobol (`render.pathtrace.sampler`).
 - Jasnoća: 3.1, 3.2 do 3.4, 3.5 (SVGF više nije „standardni” filter), 3.6, 3.9.
+- Ispravljen broj zraka (3.9): stohastičke senke prate četiri zraka po pikselu, ne jedan („jedno svetlo po pikselu”), a senke ukupno do deset.
+- Senke (3.1, 3.4.1): inline zrak se prati za svako uključeno svetlo u svakom pikselu, podrazumevano po dva zraka po svetlu (ne „jednom po svetlu po pikselu”).
+- 3.4.1: stohastički lanac radi podrazumevano u punoj rezoluciji (ne pola); 4.3 poredi dva postupka na pet svetala ove scene, ne meri tačku preseka.
+- 3.9: prostorni SVGF filter rade GI, AO i stohastičke senke; inline senke nemaju denoiser, samo temporalni resolve. Dijagram `fig:svgf` i natpis usklađeni (stohastičke senke: puna rezolucija, 3 iteracije).
 
 ## 4 Analiza
 
@@ -134,9 +172,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - **Ograničenje zauzetošću:** `DefaultLit.frag` je jedini takav na 9070 XT; na RTX 5070 su svi šejderi iz tabele ispod 48 warp-ova (ranije: isti jedini šejder na obe kartice).
 - Kuvanih šejdera 47 → 48; donja granica VGPR u ravnom delu 59 → 58 (baseline zauzetosti).
+- Ispravljene netačne tvrdnje o broju zraka (4.2 i 4.3): AO ne prati najviše zraka po pikselu nego pola zraka po pikselu slike (senke do deset); stohastički postupak prati četiri zraka, ne jedan.
+- Diskusija o dva postupka za senke prepisana prema vremenima po prolazima, kao u srpskom izdanju. Odnosi 1.02 / 0.47 / 1.20 / 0.65 opisani su kao količnik treće i prve iteracije.
 
 ## 5 Zaključak
 
+- Ograničenja: uz brojeve zraka navedena su i četiri zraka po pikselu za stohastičke senke.
 - 5.1: ista izmena kao u 4.2 i 4.10 (slaganje oko senki, izjednačenje na RTX 5070, zauzetost samo za 9070 XT). Vremena po efektu, ukupno i bez RT kao u `tab:cena`, sva četiri efekta kao u 4.2, strategije za senke i denoiser kao u 4.3 i 4.6.
 - 5.3, **budući rad prepisan:** ReSTIR ostaje za direktno svetlo; ReSTIR GI postoji kao eksperiment koji po beleškama engine-a meri lošije; naučeni upscaler postoji bez istreniranog modela, naučeni denoiser ne postoji; deljeni denoiser već skalira jezgro senki prema udaljenosti zaklona.
 - Jasnoća: 5.1, 5.2.
@@ -145,6 +186,158 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 31 stavka kao i ranije, redosled usklađen sa redosledom citiranja. Ispravljene: `ikkala2024kdop` (autori i naslov), `nvidia_ada` (V2.01, 2022 → V2.02, 2023), `schied2018asvgf` (naziv zbornika), URL-ovi za `nvidia_rtxgi`, `epic_lumen`, `nvidia_nrd`.
 
+## Glava 2 i literatura: dopune srodnih radova
+
+- `latex-sr/`, glava 2: napisana iznova i proširena. Nova su poređenja proizvođačkih uputstava za upit zraka, jedino nađeno poređenje dva načina na RX 9070 XT (blog, nerecenziran, ukazuje da AMD vremena upita zraka ne moraju da važe za protočnu obradu), objavljena vremena po efektu i po filtru (Tabela filtara), srodne studije i iskazana praznina. Ponovljeni odeljak o izboru upita zraka spojen je sa odeljkom o Vulkanu. Dodata je mapa senki sa PCF filtriranjem (pasus i red tabele).
+- `latex/`, glava 2: kratak odeljak „Related measurements and studies” i rečenica o mapi senki.
+- 15 novih stavki literature u oba izdanja (ukupno 46).
+
 ## Prelom
 
 Natpisi tabela imaju razmak iznad tabele.
+
+## Glava 4 srpskog izdanja, 4.4 do 4.6
+
+Ispravljene tvrdnje (engine 638503a3, čitano iz koda, bez pokretanja):
+- Stohastičke senke: 4 uzorka po pikselu (`render.shadows.rays`), svaki bira jedno svetlo, u punoj rezoluciji (`render.shadows.scale` 1,0), ne pola. Filtriraju se difuzna direktna svetlost bez albeda i udeo vidljivog odsjaja, ne jedan odnos vidljivosti. Dijagram filtera usklađen.
+- Disokluzija: temporalni korak filtera proverava samo dubinu (ne i normalu); TAA ima proveru dubine, ali je podrazumevano isključena (`render.taa.depth_reject` 0) i oslanja se na odsecanje prema susedima.
+- Piksel sa manje od 4 slike istorije uzima veću od temporalne i prostorne varijanse, ne samo prostornu.
+
+- Listing `lst:atrous`, težina po dubini: član sa `dzdx` ne postoji u engine-u; razlika linearne dubine deli se dubinom piksela i množi konstantom (`GIDenoise.comp.hlsl`). Isti pogrešan red bio je i u `latex/` (stariji od ovog teksta) i ispravljen je u oba izdanja.
+- Nerazmotana petlja u `GIDenoise.comp` je petlja po redovima mreže 5x5, ne po iteracijama (svaka iteracija je zaseban prolaz).
+- Upit zraka vraća i rastojanje do pogotka (tekst i crtež `fig:hitresolve`).
+- Varijansa je drugi momenat umanjen za kvadrat prvog.
+
+Englesko izdanje menjano je samo u redu listinga.
+
+## Glava 5, odeljci 5.1 do 5.4 (samo srpsko izdanje)
+
+- Ispravljeno: ambijentalna okluzija ne prati najviše zraka po pikselu (0,5 naspram do 10 za inline senke); Tabela brojeva zraka po efektu je iz podrazumevanih CVar vrednosti.
+- Ispravljeno: stohastičke senke prate četiri zraka po pikselu, ne jedan (engine `b253f916`, `render.shadows.rays`).
+- Dodato: poređenje sa objavljenim merenjima (Control, PICA PICA), pretnja validnosti za upit zraka na AMD (Evolve, AMD), ograničenja po pitanju.
+- Objašnjenje razlike kod senki prepisano prema vremenima po prolazima: kartice se razilaze u filtriranju, ne u praćenju; stohastički postupak ima dva lanca filtera. Novi makroi `perfStoch*` (`gen_perf_tables.py`).
+
+## Glava 5, odeljci 5.5 do 5.8 i prilozi (samo srpsko izdanje)
+
+- Napisani iznova sa rezultatom, diskusijom i ograničenjima. Novi odeljak 5.8: odgovori na pet istraživačkih pitanja, preporuke i pretnje valjanosti.
+- Ispravljeno: odmotavanje petlje à-trous. Mašina petlju ostavlja neodmotanu da bi trošila manje registara (tekst je tvrdio suprotno).
+- Ublaženo: kod filtra na refleksijama samo je promena SSIM veća od praga ponovljivosti; FLIP i PSNR su unutar njega.
+- Uklonjena tvrdnja da je redosled tFLIP po postupcima predvideo proksi treperenja (proksi je meren samo sa filtrom i bez njega).
+- Dodato poređenje cene filtra sa objavljenim (SVGF, NRD).
+
+## Asinhroni red i redosled prolaza (SR 4.1, EN pogl. 3)
+
+- Uklonjeno 1,1%: poruka engine commit-a 44a85e2d kaže "of frame", a opis CVar-a `render.async_compute` iz istog commit-a "of raster work"; sama analiza nije sačuvana. Umesto toga: 91% proračuna i 1,46 ms rasterizacije (engine 9a336660).
+- 0,2% od novog redosleda izmereno je na RX 9070 XT (RG2 3c36f32), a +0,675 ms asinhronog reda na RX 9060 XT (engine 44a85e2d); obe kartice su sada imenovane.
+
+## Glava 6 (samo srpsko izdanje)
+
+- Napisana iznova, kraća: zaključak sa kratkim odgovorima (potpuni su u 5.8), ograničenja, dalji pravci. Tabela „Rezime izmerenih rezultata” je izbačena, jer su njeni brojevi u glavi 5.
+- Ispravke prema glavama 4 i 5: postupak za senčenje pogotka dele samo refleksije i GI (ne sva četiri efekta); isti kod za uklanjanje šuma koriste AO, refleksije, GI i stohastičke senke. Izbačena tvrdnja da meke senke nisu fizički tačne senke od površinskih izvora, jer 4. glava navodi istu polusenku kao referenca.
+
+## Sažetak, uvod i spisak skraćenica posle prvog čitanja (samo srpsko izdanje)
+
+- Poređenje senki navodi šta se poredi: 5 svetala, po 2 zraka ka svakom (10 po pikselu) naspram 4. Obe kartice sada u ms (1,737 / 2,292 i 3,340 / 1,526), ranije jedna u ms, druga kao odnos.
+- Sažetak navodi i cenu i dobit filtriranja šuma i pune rezolucije (6,7% i 54%, iz glave 5).
+- Slika 1.1: isečene i jednako posvetljene verzije istih snimaka (`tools/gen_teaser_print.py`).
+- Dodate adrese koda i modela Sponza; uklonjene godine uz RTX i RDNA2 (bez izvora).
+
+## Sažetak, uvod i spisak skraćenica posle drugog čitanja (samo srpsko izdanje)
+
+- Sažetak navodi cenu filtra globalnog osvetljenja (0,333 / 0,313 ms, `perf-macros.tex`) i da kod refleksija SVGF spaja samo prethodne slike.
+- Praćenje putanja objašnjeno u sažetku i 1.1. Spisak skraćenica dobio srpska objašnjenja; uklonjene stavke koje se u radu ne koriste (disokluzija, tonemap).
+- Uvod scenu više ne zove „zatvorenom” (atrijum je otvoren ka nebu, Slika 1.1).
+
+## Glava 5 i prilozi po prvom čitanju (samo srpsko izdanje)
+
+- 5.7: postupak merenja kretanja opisan u celini (ruta 27,82 m, 2 m/s, 835 slika; četiri tačke po dve slike; kašnjenje je FLIP prema mirnoj slici istog postupka; skala JOD). Izvor: `Scripts/quality-motion.py` i `sponza-bench.json`, engine `638503a3`.
+- Tabela polovine rezolucije je iz zasebnog, ranijeg pokretanja (RG2 `04f953a`), zato je frejm 8,67 ms, a ne 8,99 ms.
+- Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji: nijedno merenje ne razdvaja njen doprinos od TAA.
+- Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
+- Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
+- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
+
+## Glava 3 posle prvog čitanja
+
+- Ispravljeno: „jedan ili dva zraka po pikselu” nije važilo za senke. Inline senke: 1 ili 2 zraka po svetlu (do 10 sa 5 svetala), stohastičke 4; AO i GI 2, refleksije 1.
+- Ispravljeno (oba izdanja): prag ponovljivosti kvaliteta. RT AO koristi izmenjeni prostorni filtar, a inline RT senke ne, pa je pet konfiguracija: raster, SSAO, SSR, RT refleksije, RT senke (inline). FLIP 0,0024 (SSAO) i PSNR 0,06 dB (RT refleksije) ostaju, SSIM je 0,0033 (RT senke) umesto 0,0022 (quality-baseline pre i posle engine 1fab18e7). Ista lista u `repeatability_floors.py`.
+- Izvor za RTX 5070 (oba izdanja): NVIDIA-in whitepaper o Blackwell arhitekturi, Tabela 6 (stranica proizvoda nema propusnost ni broj SM); dodata generacija RT jezgara.
+- Dodato: uslov zaustavljanja referentnog path tracera (najmanje 400 slika, provera na 16 slika, prag 0,0005, najviše 3000; `quality-bench.py`, `QualityCapturePass`).
+- Uklonjeno: „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora). Dodate reference za specifikacije kartica i model Sponza.
+- Slika referentnog path tracera posvetljena za štampu (gama 0,5, `gen_print_variants.py`).
+
+## Srpsko izdanje: skraćena glava 5
+
+Engleski i odbranjeni tekst nisu menjani. Brojevi nisu menjani.
+
+- U priloge: tabela vremena po prolazima (prilog B), slike samih rezultata okluzije i refleksija (prilog A).
+- Izostavljene slike: lestvica, galerija međurezultata, odnos AMD / NVIDIA po prolazu, grafik dva postupka za senke, šum sa 1 i 8 zraka, sirovo GI u dve rezolucije, sirov signal/rekonstrukcija/referenca, FLIP sa rasponom po gledištima, cena naspram dobitka, scena sa kretanjem.
+- Izostavljena tabela: kašnjenje i tFLIP po tački rute (ostaje zaključak o obrtanju i mirovanju).
+- Izostavljeno iz teksta: spisak glavnih nalaza na početku glave; ostatak razlike po prolazima kod senki; nestabilnost prolaza TemporalResolve; detalji ogleda sa jezgrom i korakom filtra (ostaje zaključak o rezoluciji); mera hrapavosti po broju zraka; procena stohastičkog postupka bez spekularnog lanca i uloga takta; ponovljivost mere hrapavosti i razlike sirovih slika po pikselu; poređenje cene filtra sa SVGF i NRD; rasipanje susednih prečki; medijane izolovane okluzije i raspon FLIP po gledištima; tFLIP po tačkama rute.
+
+## Glava 2: rasterizacija, SAH i Slika 2.3 (oba jezika)
+
+- Rasterizacija lako računa emitovanu svetlost i direktnu svetlost **bez senki**; ranije „emitovanu i direktnu”.
+- Heuristika površine: iz površine kutija potomaka i broja trouglova procenjuje očekivani broj testova i bira najjeftiniju podelu (Wald 2007, nova stavka literature); ranije „retko ulazi u obe kutije”.
+- Slika 2.3: naslovi kolona kažu ko vodi petlju obilaska; ranije je „upit zraka” stajao samo uz AMD, a koriste ga obe kartice.
+- Samo srpsko izdanje: kod Voorhuisa navedeno šta je urađeno za refleksije (preslikavanje i filtriranje geometrije iz odraza, prema sažetku rada).
+
+## Srpsko izdanje: slika poređenja sa referencom (5.6)
+
+Engleski i odbranjeni tekst nisu menjani. Brojevi iz tabela nisu menjani.
+
+- Nova slika: rasterizacija, sva četiri efekta i referenca, ispod prve dve mape greške FLIP (`tools/gen_flip_compare.py`, `--check` u `check_thesis.py`). FLIP prikazanih slika (atrijum): 0,383 i 0,082; u tabeli (tri gledišta) 0,435 i 0,086.
+- Uklonjene: slika zamena u prostoru ekrana naspram praćenja zraka (glava 5) i posebna slika reference (glava 3, sada deo nove slike). Sastavljena slika zamena u prostoru ekrana više nije prikazana; njene ocene su u tabeli kvaliteta, a okluzija i refleksije u prilogu A. Posvetljena kopija reference i `gen_print_variants.py` uklonjeni.
+
+## Srpska glava 4 po drugom čitanju
+
+Brojevi merenja nisu menjani.
+
+- Slika 4.2 (srpska varijanta): tamno je neprozirno i u teksturi i u mikrotrouglovima, nepoznati su šrafirani.
+- Slika 4.6: treći panel, razlika bez AO i sa njim, pojačana šest puta. Slike 4.5 do 4.7 dobile oznake ispod panela.
+- Uklonjeno: pasus o rastojanju do zaklona kao težini filtera (isključena mogućnost), rečenica o širini konusa refleksija, prag od 0,10 ms.
+- Rečeno šta nije mereno: ubrzanje od mapa neprozirnosti, cena ponovne izgradnje TLAS-a. Bez tvrdnje da RDNA4 hardver podržava mape.
+- Literatura (oba izdanja): Cook i Torrance, Walter i dr. (GGX), Smith, Schlick.
+
+## Srpsko izdanje: skraćene glave 2 i 3 i spisak skraćenica
+
+Engleski i odbranjeni tekst nisu menjani. Nijedan citat ni makro nije izgubljen.
+
+- Izostavljene slike: dvonivoska struktura TLAS/BLAS (ostaju brojevi 29 instanci i 26 BLAS u rečenici), tok merenja cene i kvaliteta (ostaje u tekstu odeljka 3.4).
+- Izostavljene tabele: objavljena vremena filtara (ostaju SVGF oko 10 ms i NRD REBLUR 2,55 ms), srodne studije (ostaje u tekstu), alati (ostaje pasus), revizije (ostaju četiri revizije u pasusu).
+- Izostavljena vremena iz literature: PICA PICA na predserijskoj Turing kartici, njene senke sa dva i četiri uzorka (2,98 i 5,89 ms) i refleksije na toj kartici (1,45 ms); Lumen refleksije (1,76 i 1,79 ms); ostala vremena filtara iz izostavljene tabele; broj trouglova i zraka uz ReSTIR.
+- Glava 3: spisak mera spojen sa tabelom mera; iz pragova ponovljivosti izostavljeno od koje konfiguracije potiče koji prag; pojednostavljenja sažeta.
+- Ograničenja zaključaka su na jednom mestu, u 6.2: uklonjen drugi spisak iz 3.8, „Pretnje valjanosti” iz 5.8 i ponovljene rečenice iz 5.1 i 5.6.
+- Spisak skraćenica: samo skraćenice koje tekst koristi, po jedan red. Izostavljeni pojmovi (à-trous, bindless, blue noise, disokluzija, G-bafer, kašnjenje, penumbra, radijansa, reprojekcija, visokofrekventna energija, Vulkan, wave, zauzetost) i nekorišćene LDS, RIS, spp; dodate CU, SM, PCF, SAH.
+
+## Englesko izdanje: netačne tvrdnje u glavi analize (`latex/chapters/04-analiza.tex`, `01-uvod.tex`, `03-implementacija.tex`)
+
+Ispravke prema srpskom izdanju. Brojevi nisu menjani.
+
+- Filtar na refleksijama: samo je promena SSIM veća od praga; ranije „sve tri mere” i „štetan”.
+- tFLIP: uklonjeno da je redosled predvideo proksi treperenja i da potvrđuje prostorni filtar.
+- Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji.
+- Rast prolaza `Forward` obuhvata praćenje zraka i uticaj manje zauzetosti; udeli nisu mereni.
+- Slika SSAO naspram RT AO: oba nalaze okluziju na spojevima i u lišću, RT izrazitije u lišću i naborima; uklonjeni svodovi.
+- Uklonjeno „ista generacija proizvodnog procesa i susedna mesta u ponudi” (bez izvora).
+- Petlja koja ostaje nerazmotana je po redovima mreže 5x5, ne spoljna petlja à-trous iteracija.
+- Uz isplativ jedan zrak navedeno da mašina podrazumevano prati dva.
+
+## Srpsko izdanje: jedan izraz za iscrtani kadar
+
+- „Frejm” i „kadar” zamenjeni sa „slika”, a gde se misli na vreme, sa „vreme slike”. Brojevi i tvrdnje nisu menjani. Engleski i odbranjeni tekst nisu dirani.
+
+## Srpsko izdanje: glava 3 po trećem čitanju
+
+- Uz cenu i sličnost sa referencom navedena je treća mera: razlika uzastopnih slika (odeljak 3.4 i tabela mera), po definiciji iz 5.5.
+- Navedeno je da su u svim merenjima senke meke (podrazumevano `render.shadow.soft = 1`; merne skripte ga ne menjaju).
+- Proba sa lokalnim svetlima u pogotku refleksije više se ne opisuje kao merenje ovog rada (usklađeno sa 4.4.3).
+- Treperenje mirne slike (3.4, tabela mera, 5.5): 200. i 201. slika iz dva odvojena pokretanja, sa istorijom obrisanom po učitavanju scene, a ne uzastopne slike jednog pokretanja. Brojevi nisu menjani.
+
+## Srpska glava 5 po trećem čitanju
+
+Brojevi merenja nisu menjani.
+
+- 96% manje razlike susednih piksela pripisano je akumulaciji i filtru zajedno, ne samo filtru.
+- Tabela broja zraka: navedeni referenca i gledište, i zašto se FLIP razlikuje od onog u tabeli kvaliteta.
+- Uz razliku od 0,77 ms u oduzetom radu kod senki navedena su vremena iz kojih sledi.

@@ -1,0 +1,11 @@
+i	flip	kind	label
+0	0.086	1	{sve RT (all-RT)}
+1	0.139	0	{RT GI}
+2	0.337	0	{SSGI}
+3	0.411	0	{RT senke (inline)}
+4	0.413	0	{RT senke (stohasti\v{c}ke)}
+5	0.415	0	{RT AO}
+6	0.417	0	{SSAO}
+7	0.423	0	{RT refleksije}
+8	0.430	0	{SSR}
+9	0.435	1	{raster (bez efekata)}

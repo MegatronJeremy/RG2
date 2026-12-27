@@ -84,7 +84,7 @@ used here. An artifact specific to other content would therefore not be found by
 Global illumination is limited to a
 single diffuse bounce, and shadows are hard or lightly softened rather than physically accurate area
 shadows. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per
-effect, and two per light for inline shadows).
+effect, two per light for inline shadows and four per pixel for stochastic ones).
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
 under fast motion, particularly for reflections, which reuse the diffuse-tuned temporal reprojection.
 

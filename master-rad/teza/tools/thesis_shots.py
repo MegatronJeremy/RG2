@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+import gen_teaser_print
 import image_diffs
 
 THESIS_DIR = Path(__file__).resolve().parents[1]           # master-rad/teza
@@ -357,6 +358,9 @@ def main() -> int:
         out_png = FIG_DIR / f"{name}.png"
         save_png(imgs[route_frame], out_png)
         print(f"  OK -> {out_png} (device={device})")
+
+    if all((FIG_DIR / f"{n}.png").exists() for n in gen_teaser_print.NAMES):
+        gen_teaser_print.main(FIG_DIR)
 
     results = image_diffs.compute(frames_by_name)
     out_json = THESIS_DIR / "tools" / "image_diff_results.json"
