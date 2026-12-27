@@ -453,3 +453,7 @@ Obe verzije, osim gde piše drugačije.
 - 5.4 (i `latex/`): uklonjena nepotkrepljena tvrdnja da je polovina rezolucije najveća pojedinačna ušteda.
 - Prilog A (i `latex/`): uklonjeno „bez ograde o kvalitetu”, jer poređenje kartica važi za stariju verziju mašine.
 - `latex-sr/`: 54% u odgovoru 5 označeno kao starije merenje; „drajver” zamenjen sa „upravljački program”.
+
+## GPU run t2 (RX 9060 XT, 2026-12-27)
+
+- Poglavlje o ponovljivosti (`latex-sr/` 3, `latex/` 4): dva snimanja istog programa razlikuju se najviše 0,000006 FLIP, 0,0006 dB i 0,0002 SSIM (15 snimaka, `638503a3`). Pragovi u tabeli ostaju. Izvor: [`gpu-runs/`](gpu-runs/).

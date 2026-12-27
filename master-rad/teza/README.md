@@ -25,7 +25,8 @@
   What remains here is working notes with no counterpart in the thesis itself.
 - **Figures and measured numbers are generated, never hand-made.** `tools/` produces every rendered
   figure in `latex/figures/` and the raycount and denoiser tables; see
-  [tools/README.md](tools/README.md).
+  [tools/README.md](tools/README.md). `gpu-runs/` holds whole GPU runs on other adapters as sets of their own;
+  no generator reads them.
 - **Writing rules (global AGENTS.md):** maximal info / minimal text; no em-dashes anywhere; no
   "not just X but Y"; no rule-of-three padding; keep Vuk's voice. Every measured number must be
   produced, never estimated and stated as fact (mark assumptions).
