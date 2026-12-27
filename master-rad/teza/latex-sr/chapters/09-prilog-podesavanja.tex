@@ -51,7 +51,7 @@ U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}
 U Tabeli~\ref{tab:zapis} je za svako merenje navedeno iz koje revizije programa potiče, na kojoj je kartici izvedeno i kako.
 
 \begin{table}[!htbp]
-\caption[Zapis merenja]{Poreklo brojeva u radu. Revizija je oznaka stanja koda u repozitorijumu, a RX 9060 XT je kartica korišćena samo za kontrolna snimanja.}
+\caption[Zapis merenja]{Poreklo brojeva u radu. Revizija je oznaka stanja koda u repozitorijumu, a RX 9060 XT je kartica koja ne ulazi u poređenje dve kartice.}
 \label{tab:zapis}
 \centering
 \small
@@ -59,7 +59,7 @@ U Tabeli~\ref{tab:zapis} je za svako merenje navedeno iz koje revizije programa 
 \toprule
 \textbf{Merenje} & \textbf{Revizija} & \textbf{Kartica} & \textbf{Kako je mereno} \\
 \midrule
-vreme po efektu i prolazu & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, medijana pet pokretanja (\texttt{perf-bench -{}-repeat 5}; podrazumevano je tri), svako prosek \perfFrames{} slika; verzija programa nije zapisana \\
+vreme po efektu i prolazu & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, medijana pet pokretanja (\texttt{perf-bench -{}-repeat 5}; podrazumevano je tri), svako prosek \perfFrames{} slika; nije zapisano da li je verzija Debug ili Release \\
 \addlinespace
 registri & \texttt{202d77d2} (NVIDIA), \texttt{463f7028} (AMD) & obe & iz prevedenih programa \\
 \addlinespace
@@ -74,6 +74,8 @@ broj zraka, filtar & \texttt{650cc54} & RX 9070 XT & jedno pokretanje po podeša
 polovina rezolucije & \texttt{2141628b} & RX 9070 XT & jedno pokretanje po podešavanju \\
 \addlinespace
 kontrola pragova & \texttt{638503a3} & RX 9060 XT & tri snimanja iz istog programa (Odeljak~\ref{sec:ponovljivost}) \\
+\addlinespace
+Slika~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & isti pogled za SSR i RT refleksije \\
 \bottomrule
 \end{tabularx}
 \end{table}

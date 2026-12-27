@@ -5,8 +5,8 @@ Table~\ref{tab:record} lists, for each measurement, the engine revision it comes
 and how it was taken.
 
 \begin{table}[!htbp]
-\caption[Record of measurements]{Where the numbers in this thesis come from. The RX 9060 XT was used only
-for control captures.}
+\caption[Record of measurements]{Where the numbers in this thesis come from. The RX 9060 XT is not one of
+the two compared cards.}
 \label{tab:record}
 \centering
 \small
@@ -14,7 +14,7 @@ for control captures.}
 \toprule
 \textbf{Measurement} & \textbf{Revision} & \textbf{Card} & \textbf{Method} \\
 \midrule
-time per effect and pass & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, median of five runs (\texttt{perf-bench -{}-repeat 5}; the default is three), each an average of \perfFrames{} frames; the build was not recorded \\
+time per effect and pass & \texttt{b253f916} & RX 9070 XT, RTX 5070 & $\perfWidth \times \perfHeight$, median of five runs (\texttt{perf-bench -{}-repeat 5}; the default is three), each an average of \perfFrames{} frames; the build (Debug or Release) was not recorded \\
 \addlinespace
 registers & \texttt{202d77d2} (NVIDIA), \texttt{463f7028} (AMD) & both & from the compiled shaders \\
 \addlinespace
@@ -29,6 +29,8 @@ ray count, denoiser & \texttt{650cc54} & RX 9070 XT; card of the reflection-filt
 half resolution & \texttt{2141628b} & RX 9070 XT & one run per setting \\
 \addlinespace
 control of the floors & \texttt{638503a3} & RX 9060 XT & three captures from one build \\
+\addlinespace
+Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint for SSR and RT reflections \\
 \bottomrule
 \end{tabularx}
 \end{table}

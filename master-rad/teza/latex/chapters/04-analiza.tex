@@ -116,12 +116,12 @@ benchmark run, so a leftover setting cannot silently change the configuration.
 
 \paragraph{Engine revisions.} The numbers in this chapter do not come from one engine revision: the
 timings and register figures are newer than the quality scores, so a comparison that sets a timing against
-a score spans different versions. Not recorded are the build the timings were taken with, the render
+a score spans different versions. Not recorded are whether the timings were taken with a Debug or a Release build, the render
 resolution of the quality captures and of the ray-count, half-resolution and denoiser sweeps, and the card
 of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revision and method behind each
 number.
 
-The text distinguishes the \emph{measured} version of the engine, which produced the numbers and figures,
+The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}),
 from the \emph{current} one. The measured version traced a reflection ray at every pixel with geometry,
 while the current one skips rough surfaces; the final image is the same there, since the forward pass
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
