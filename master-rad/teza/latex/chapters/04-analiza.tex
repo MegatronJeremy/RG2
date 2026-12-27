@@ -466,8 +466,8 @@ practice, an engine that has only one of the two strategies does not use the che
 two cards, which a single-vendor evaluation could not show.
 
 Two caveats bound the claim. By construction the stochastic path's ray count does not depend on the light count, so its cost is
-expected to grow far more slowly than the inline path's (not measured), so five lights is one point on two curves that are expected to cross somewhere,
-although this scene cannot show where. And the stochastic producer is experimental and off by default: its shadows smear
+expected to grow far more slowly than the inline path's, which was not measured. Five lights is
+therefore one point on two curves that are expected to cross somewhere, although this scene cannot show where. And the stochastic producer is experimental and off by default: its shadows smear
 under camera motion, because the history clamp is disabled to avoid a black seam where two point lights
 overlap, so these are the numbers of a prototype
 rather than of a shipping technique.
