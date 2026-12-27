@@ -19,18 +19,20 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \midrule
 1. Koliko vremena troši svaki efekat? & konfiguracije koje se razlikuju po jednom efektu & vreme grafičkog procesora (ms) & \ref{sec:cena} \\
 \addlinespace
-2. Kako utiče broj zraka po pikselu? & isti efekat sa različitim brojem zraka & ms, PSNR, FLIP & \ref{sec:raycount} \\
+2. Koliko efekti popravljaju sliku? & rasterizacija, zamene u prostoru ekrana i praćenje zraka, prema referenci & FLIP, PSNR, SSIM & \ref{sec:poredjenje} \\
 \addlinespace
-3. Šta donosi uklanjanje šuma i koliko košta? & sa prostornim filtrom i bez njega & ms, FLIP, razlika uzastopnih slika & \ref{sec:denoise-eval} \\
+3. Kako utiče broj zraka po pikselu globalnog osvetljenja? & globalno osvetljenje sa različitim brojem zraka & ms, PSNR, FLIP & \ref{sec:raycount} \\
 \addlinespace
-4. Šta se gubi, a šta dobija kada se zraci prate u polovini rezolucije? & polovina i puna rezolucija & ms, PSNR & \ref{sec:halfres} \\
+4. Šta donosi uklanjanje šuma i koliko košta? & sa prostornim filtrom i bez njega & ms, FLIP, razlika uzastopnih slika & \ref{sec:denoise-eval} \\
 \addlinespace
-5. Kako se isti kod ponaša na karticama dva proizvođača? & cena svih konfiguracija i kvalitet mirne slike, na dve kartice & ms po prolazu, FLIP, PSNR, SSIM & \ref{sec:cena}, \ref{sec:cross-vendor-quality} \\
+5. Šta se gubi, a šta dobija kada se zraci prate u polovini rezolucije? & polovina i puna rezolucija & ms, PSNR & \ref{sec:halfres} \\
+\addlinespace
+6. Kako se isti kod ponaša na karticama dva proizvođača? & cena svih konfiguracija i kvalitet mirne slike, na dve kartice & ms po prolazu, FLIP, PSNR, SSIM & \ref{sec:cena}, \ref{sec:analiza-shadow-strategy}, \ref{sec:cross-vendor-quality} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Pitanja 2 i 4, kao i kvalitet u pitanju 3, mere se samo na kartici RX 9070 XT. Izuzetak je uticaj filtra na refleksije, za koji kartica nije zabeležena.
+Pitanja 2, 3 i 5, kao i kvalitet u pitanju 4, mere se samo na kartici RX 9070 XT. Izuzetak je uticaj filtra na refleksije, za koji kartica nije zabeležena.
 
 Tri efekta imaju i starije rešenje u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici. Zato se ambijentalna okluzija, refleksije i globalno osvetljenje dodatno porede i sa tim rešenjem (Odeljak~\ref{sec:poredjenje}).
 
@@ -60,7 +62,7 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 
 Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%.
 
-\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
+\paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Model ima oko 262 hiljade trouglova. Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
 Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje. Pri poređenju kvaliteta to ide u njihovu korist, a pri poređenju cene na njihovu štetu, jer se računaju za svih pet uključenih svetala, a mape senki samo za tri (sunce i dva tačkasta). Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Poređenja radi, sva četiri efekta zajedno povećavaju PSNR za \qRtLiftPsnr{}~dB i smanjuju FLIP za 0{,}349 (Tabela~\ref{tab:quality}).
 
@@ -133,7 +135,7 @@ JOD   & ceo video sa referentnim (mera ColorVideoVDP \cite{mantiuk2024cvvdp}); r
 \end{tabularx}
 \end{table}
 
-FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} daje sve ocene i za RTX 5070.
+FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
 
 Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}; za njega kartica nije zabeležena.
 
@@ -146,7 +148,7 @@ Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte 
 
 Dva pokretanja istog programa ne daju potpuno iste brojeve. Zato se za vreme i za kvalitet određuje prag ispod koga se razlika ne tumači.
 
-Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
+Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% za istu konfiguraciju na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
 
 Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle ispravke proračuna varijanse u prostornom filtru. Prag je najveća promena ocene među pet konfiguracija koje taj filtar ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka. Kod konfiguracija koje ga koriste promene sadrže i dejstvo same ispravke, pa ne ulaze u prag: stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, sve RT do 0{,}0007 FLIP, a RT AO manje od praga. Dva snimanja su iz dve verzije programa, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja.
 

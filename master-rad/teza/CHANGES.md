@@ -435,3 +435,14 @@ Obe verzije, osim gde piše drugačije.
 - 1.1: tvrdnja da unapred izračunato osvetljenje ne prati pomeranje objekata dobila je izvor (Majercik i saradnici, DDGI); literatura je zato prenumerisana.
 - 2.5 (`latex-sr/`): „SVGF uz praćenje putanja traje oko 10 ms” → sam filtar, bez praćenja putanja (rad SVGF meri samo rekonstrukciju).
 - 2.3 (`latex-sr/`), 2.6 (`latex/`): NVIDIA ne preporučuje izričito upit zraka za jednolično senčenje, već upozorava da ga raznoliko senčenje usporava i tada preporučuje posebnu protočnu obradu.
+
+## Kraj prvog kruga: čitanje celog teksta i pitanja za odbranu (2026-12-27)
+
+- Prilog A (`latex/`, `latex-sr/`): brojevi poređenja kartica ostaju (oba skupa, `f92e4e56` i `188818ee`, starija su od ispravke varijanse i promene veličine Sunca); dodato da Tabela ocena potiče iz novije verzije i da zaključak o karticama važi za stariju.
+- Ostale promene su samo u `latex-sr/`, osim `latex/` sažetka (ista mašinska obrada važi za vremena) i 2.6 („can slow”).
+- Uvod: novo istraživačko pitanje 2 (koliko efekti popravljaju sliku), ostala prenumerisana; pitanje o broju zraka ograničeno na globalno osvetljenje; providnost, prelamanje i kaustike izričito van obima.
+- 3: dodat broj trouglova scene (262 267, `Sponza.gltf`); Prilog A „poredi ocene”, ne „daje sve ocene”.
+- 4: SSAO nema temporalni deo ni SVGF (tvrdnja „razlikuju se samo po signalu” bila je netačna); podešavanja SSAO/SSR/SSGI; zaseban spekularni lanac stohastičkih senki; NRD nije poređen.
+- 5: jednakost kvaliteta dva postupka za senke važi samo za mirnu sliku i RX 9070 XT.
+- 6 i sažetak: 54% označeno kao starije merenje; ograničenja rezolucije, memorije i vremena procesora; „istim kodom” važi za vremena.
+- Prilog B: `GIDenoise` i `AODenoise` imaju po jedan red sa zbirom tri iteracije.

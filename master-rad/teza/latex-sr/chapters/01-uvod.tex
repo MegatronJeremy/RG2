@@ -42,7 +42,8 @@ odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istra
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
 \item Koliko vremena grafičkog procesora troši svaki efekat?
-\item Kako broj zraka po pikselu utiče na kvalitet slike i na vreme?
+\item Koliko efekti sa praćenjem zraka popravljaju sliku u odnosu na rasterizaciju i na zamene u prostoru ekrana?
+\item Kako broj zraka po pikselu globalnog osvetljenja utiče na kvalitet slike i na vreme?
 \item Šta uklanjanje šuma donosi i koliko košta?
 \item Šta se gubi, a šta dobija kada se zraci prate u polovini rezolucije?
 \item Kako se isti kod ponaša na grafičkim karticama dva proizvođača, AMD (arhitektura RDNA4) i NVIDIA
@@ -50,7 +51,7 @@ odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istra
 \end{enumerate}
 
 Obim je namerno ograničen na jednu scenu, dve kartice sličnog ranga (Tabela~\ref{tab:gpus}) i difuzno
-globalno osvetljenje. Scena je Sponza, javno dostupan model unutrašnjeg dvorišta (atrijuma) sa
+globalno osvetljenje. Providnost, prelamanje svetlosti i kaustike nisu obuhvaćeni. Scena je Sponza, javno dostupan model unutrašnjeg dvorišta (atrijuma) sa
 arkadama.\footnote{Prvu verziju modela izradio je Marko
 Dabrović, a kasnije su ga preradili drugi autori, među njima kompanija Crytek:
 \url{https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Sponza}.} Kvalitet se meri prema slici koju daje praćenje

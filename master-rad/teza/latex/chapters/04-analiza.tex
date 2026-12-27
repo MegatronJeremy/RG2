@@ -1034,7 +1034,10 @@ These paired differences are not computed from Table~\ref{tab:quality}: they com
 committed in engine revision \texttt{188818ee}, where the RTX 5070 set was added and the
 RX 9070 XT set had been captured earlier, at \texttt{f92e4e56}. Between the two revisions
 the default spatial filter of the stochastic shadows went from zero to three iterations and the
-capture window was made exact, so the differences include those changes as well as the vendor. For scale,
+capture window was made exact, so the differences include those changes as well as the vendor. Both sets
+predate the variance fix in the spatial filter and the change of the default sun diameter.
+Table~\ref{tab:quality} holds newer RX 9070 XT scores, recorded after them, so it is not compared with the
+RTX 5070 set, and the cross-vendor result holds for the older engine version. For scale,
 the difference this chapter is actually interested in, between raster and all effects enabled, is in
 that table a FLIP of \qRasterFlip{} against \qAllRtFlip{}, two orders of magnitude larger than the vendor
 disagreement.
@@ -1053,7 +1056,8 @@ the first produced rather than tracing its own. Had each been scored against a r
 itself, every comparison would have carried the difference between two independently converged path
 traces, and there is no reason to assume that difference is small next to the technique difference
 being measured. Sharing the reference makes the reference error common to both sides, where it
-cancels.
+cancels. The path-tracing shaders and the default sun diameter are the same in both engine
+revisions the compared sets come from.
 
 Two limits bound the claim. The residual disagreement is not zero, and the largest of it sits on the
 ambient-occlusion and shadow rows. The opacity-micromap disparity of

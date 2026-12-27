@@ -1,8 +1,10 @@
 \chapter{Rezultati i diskusija}
 \label{ch:analiza}
 
-U ovoj glavi su izneti rezultati merenja i njihovo tumačenje, po jedan odeljak za svako pitanje. Na kraju su
-kratki odgovori i preporuke (Odeljak~\ref{sec:odgovori}). Kvalitet slike na dve kartice praktično je isti
+U ovoj glavi su izneti rezultati merenja i njihovo tumačenje, po istraživačkim pitanjima
+(Tabela~\ref{tab:pitanja}). Uz njih, Odeljak~\ref{sec:analiza-shadow-strategy} poredi dva postupka za senke, a
+Odeljak~\ref{sec:motion} meri stabilnost pod kretanjem. Na kraju su kratki odgovori i preporuke
+(Odeljak~\ref{sec:odgovori}). Kvalitet slike na dve kartice praktično je isti
 (Prilog~\ref{sec:cross-vendor-quality}), pa se kartice porede po vremenu.
 
 Cene se čitaju sa \emph{lestvice} konfiguracija, u kojoj svaka sledeća uključuje još jedan efekat, pa je cena
@@ -74,8 +76,8 @@ računanje \cite{amd2023rdnaguide}, dok se zraci za senke ovde prate iz programa
 \section{Dva postupka za senke}
 \label{sec:analiza-shadow-strategy}
 
-Koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji? Podrazumevani postupak za svako svetlo
-prati dva zraka po pikselu, u glavnom prolazu (\emph{inline}). \emph{Stohastički} postupak prati četiri zraka
+Koji je od dva postupka za senke iz Odeljka~\ref{sec:senke} jeftiniji? Osnovni postupak (\emph{inline}) prati po dva
+zraka ka svakom svetlu (deset po pikselu), u glavnom prolazu. \emph{Stohastički} postupak prati četiri zraka
 po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
 \begin{figure}[!htbp]
@@ -106,9 +108,9 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 
 \paragraph{Rezultat.} Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema
 \perfShadowInlineAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
-\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Kvalitet im je gotovo isti, FLIP
-\qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}), pa je razlika između kartica razlika cene, a ne zamena kvaliteta za
-vreme.
+\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Na mirnoj slici kvalitet im je gotovo isti na
+RX 9070 XT, FLIP \qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}). Pri
+kretanju kamere stohastički postupak razmazuje senke, pa ta jednakost tada ne važi.
 
 \paragraph{Diskusija.} Na sceni sa pet uključenih svetala stohastički postupak prati manje
 zraka (četiri po pikselu prema deset), ali dodaje filtriranje. Prolaz
@@ -337,7 +339,7 @@ Tamo gde svetlost stiže direktno rasterizacija malo zaostaje za praćenjem zrak
 ciljevima, pa se sa njima ne poredi po brojevima. Doprinos ovog rada je objedinjena i izmerena implementacija
 sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
 
-\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} pokazuje da se na RTX 5070 gotovo ne razlikuju. Referenca je program za
+\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} pokazuje da se na RTX 5070, na starijoj verziji mašine, gotovo nisu razlikovale. Referenca je program za
 praćenje putanja iste mašine, pa njegove greške dele svi postupci.
 
 \section{Stabilnost pod kretanjem}
@@ -386,13 +388,14 @@ ponovljivosti za mere kretanja nisu mereni, jer je svaka snimljena jednom (Tabel
 \section{Odgovori na istraživačka pitanja i preporuke}
 \label{sec:odgovori}
 
-Glavni rezultat je da sva četiri efekta zajedno smanjuju FLIP prema referenci sa \qRasterFlip{} na
-\qAllRtFlip{}. Prednost praćenja zraka nad zamenama u prostoru ekrana velika je kod globalnog osvetljenja, a
-mala kod refleksija i okluzije (Odeljak~\ref{sec:poredjenje}). Na pitanja iz uvoda odgovori su sledeći.
+Na pitanja iz uvoda odgovori su sledeći.
 
 \begin{enumerate}
 \item \textbf{Vreme po efektu.} Cela slika sa sva četiri efekta iscrtava se dovoljno brzo za 60 slika u
 sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070. Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna okluzija (Odeljak~\ref{sec:cena}).
+\item \textbf{Poboljšanje slike.} Ovo je glavni rezultat rada: sva četiri efekta zajedno smanjuju FLIP prema
+referenci sa \qRasterFlip{} na \qAllRtFlip{}. Prednost praćenja zraka nad zamenama u prostoru ekrana velika je
+kod globalnog osvetljenja, a mala kod refleksija i okluzije (Odeljak~\ref{sec:poredjenje}).
 \item \textbf{Broj zraka.} Drugi zrak globalnog osvetljenja još merljivo popravlja sliku, a preko dva zraka dobitak je jedva merljiv,
 uz znatno duže vreme. Isplativa su dva, koliko mašina i prati
 (Odeljak~\ref{sec:raycount}).
@@ -402,7 +405,7 @@ RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
-\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti, a vreme nije. Tako je stohastički postupak za senke jeftiniji od inline postupka na RX 9070 XT, a skuplji na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije. Tako je stohastički postupak za senke jeftiniji od inline postupka na RX 9070 XT, a skuplji na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
 Za onoga ko dodaje praćenje zraka u postojeću mašinu iz merenja slede ove preporuke, za scenu i kartice ovog
