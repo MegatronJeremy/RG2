@@ -107,7 +107,7 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 \paragraph{Rezultat.} Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema
 \perfShadowInlineAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
 \perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Kvalitet im je gotovo isti, FLIP
-\qRtShadowFlip{} i \qMegalightsFlip{}, pa je razlika između kartica razlika cene, a ne zamena kvaliteta za
+\qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}), pa je razlika između kartica razlika cene, a ne zamena kvaliteta za
 vreme.
 
 \paragraph{Diskusija.} Stohastički postupak prati manje zraka, ali dodaje filtriranje. Prolaz
@@ -158,7 +158,9 @@ zraka je 0{,}1449, a sa četiri 0{,}1458), pa se ta dva podešavanja ne mogu pou
 \paragraph{Diskusija.} Isplativa su dva zraka po pikselu, koliko mašina i prati podrazumevano. Drugi zrak
 popravlja PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme produžava sa 3{,}51 na
 3{,}85~ms. Prelaz sa dva na četiri zraka menja obe mere manje od praga, a vreme raste na 4{,}28~ms. Verovatan
-razlog je to što filter već iz malog broja zraka izvuče najveći deo kvaliteta \cite{schied2017svgf}.
+razlog je to što temporalna akumulacija i filter za uklanjanje šuma zajedno već iz malog broja zraka izvuku
+najveći deo kvaliteta \cite{schied2017svgf}. Uz to se rezultat množi bojom površine i dodaje jačem direktnom
+osvetljenju (Odeljak~\ref{sec:denoise-eval}). Koliki je udeo svakog od ovih koraka, nije mereno.
 
 \paragraph{Ograničenja.} Mereno je samo globalno osvetljenje, na jednoj kartici, sa po jednim pokretanjem i
 na mirnoj slici.
@@ -184,8 +186,10 @@ vreme slike razlikuje od onog u Tabeli~\ref{tab:cena}.}
 \hrHalfTotal{}~ms. PSNR se pri tome menja za \hrPsnrGain{}~dB, a SSIM i FLIP za 0{,}0008 i 0{,}0002, što je
 manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne razlikuje dve slike.
 
-\paragraph{Diskusija.} Filter za uklanjanje šuma svaki piksel uprosečava sa okolinom koja je veća od razmaka
-uzoraka u polovini rezolucije, pa se dodatni uzorci u tom proseku izgube. Na sirovom rezultatu, pre filtra,
+\paragraph{Diskusija.} Dodatni uzorci se verovatno izgube u kasnijoj obradi. Temporalna akumulacija
+uprosečava više slika, a filter za uklanjanje šuma okolinu veću od razmaka uzoraka u polovini rezolucije.
+Zatim se rezultat množi bojom površine i dodaje jačem direktnom osvetljenju. Koliki je udeo svakog od ovih
+koraka, nije mereno. Na sirovom rezultatu, pre filtra,
 razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
 rezolucije je 44\% veća (41{,}68 prema 28{,}91).
 
@@ -349,7 +353,7 @@ je FLIP između slike u kretanju i konvergirane mirne slike istog postupka iz is
 ocena ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
 znači da se slika ne razlikuje od reference.
 
-\begin{table}[tbp]
+\begin{table}[bp]
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
 (RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjeni su u tekstu. ,,sve RT (all-RT)'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički

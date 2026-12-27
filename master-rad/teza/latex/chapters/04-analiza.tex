@@ -500,7 +500,9 @@ PSNR by 0.13 dB and FLIP by 0.0037, both above the floors, for a GPU total of 3.
 Going from two to four rays changes both measures by less than the floors while the total rises to
 4.28 ms. The likely reason is that the denoiser and temporal accumulation already recover most of the
 achievable quality from very few rays, which is consistent with the SVGF design goal (spatiotemporal
-filtering to make 1 sample per pixel viable) \cite{schied2017svgf}. Only global illumination was
+filtering to make 1 sample per pixel viable) \cite{schied2017svgf}. The result is also multiplied by
+the surface albedo and added to much stronger direct lighting; the share of each step was not measured.
+Only global illumination was
 swept, on one card, with one run per setting and a static view.
 
 Figure~\ref{fig:spp-sweep} shows the raw noise this filtering masks, captured with the
@@ -550,11 +552,12 @@ to the second decimal. SSIM and FLIP move by 0.0008 and 0.0002, both far inside 
 spread. The reading is not \rqt{full resolution is slightly better} but \rqt{the measurement cannot
 distinguish them at all}.
 
-The reason is that the denoiser is the binding constraint, not the sample grid. Both configurations
-feed the same à-trous filter, whose edge-stopping kernel already blurs over a neighbourhood wider than
-the factor of two separating them, so the extra samples are averaged away by the very filter that makes
-the half-resolution result usable. The half-resolution plus bilateral-upsample pattern is therefore
-close to free rather than a quality compromise accepted for speed.
+The extra samples are likely lost in later processing. Temporal accumulation averages over frames,
+and both configurations feed the same \`a-trous filter, whose edge-stopping kernel blurs over a
+neighbourhood wider than the factor of two separating them. The result is then multiplied by the
+surface albedo and added to much stronger direct lighting. The share of each step was not measured.
+The half-resolution plus bilateral-upsample pattern is therefore close to free in this measurement
+rather than a quality compromise accepted for speed.
 
 Figure~\ref{fig:halfres-buffer} shows the raw GI irradiance under both settings, taken through the
 debug view that bypasses the upsample, denoiser and composite. The half-resolution buffer carries
@@ -565,7 +568,7 @@ first by 18.3 grey levels per pixel simply because the two traces drew different
 the per-pixel gap of 35.4 between the half- and full-resolution buffers is only about twice the
 run-to-run floor and carries little information, whereas the roughness gap is far outside it. Four
 times the rays do produce a measurably cleaner buffer, although what Table~\ref{tab:halfres} shows is that
-nothing downstream of the filter preserves it.
+the difference does not reach the finished image.
 
 \begin{figure}[tbp]
 \centering
