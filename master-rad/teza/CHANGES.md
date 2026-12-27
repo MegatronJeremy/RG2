@@ -352,4 +352,5 @@ Brojevi merenja nisu menjani.
 Brojevi nisu menjani.
 
 - 5.5: brojevi filtra na refleksijama mereni su pri kretanju kamere (`Sponza-Motion.world`, sva četiri efekta, prosek tačaka rute), a prag SSIM na mirnoj slici. „Ograničenja” više ne kažu da doprinos filtra pri kretanju nije mereno; to važi samo za globalno osvetljenje. `latex/` 4.x navodi isto uz taj par brojeva.
+- 3.x i 5.7: tvrdnje da su sve dosadašnje ocene dobijene sa nepomičnom kamerom, i da su ocene filtra iz pogleda niz atrijum, izuzimaju taj par; 3.x navodi da za njega kartica nije zabeležena. `latex/` 4.x više ne tvrdi da je filtar na refleksijama meren na mirnoj slici.
 - Preformulisano: najskuplji efekat na RTX 5070, „isto toliko zraka” kod GI, izbor postupka senki po kartici, mera tLP; iz opisa slike uklonjeno `render.debugview`.
