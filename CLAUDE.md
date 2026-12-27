@@ -46,7 +46,7 @@ master-rad/          # Vukov master rad
    kaže, izmišljen broj je gori od "još nisam izmerio".
    - **Izmena izvora ≠ regenerisan artefakt.** Menjanje `.tex`/`.md`/koda ne znači da je PDF/build
      ažuran. Nakon svake izmene LaTeX izvora u `master-rad/teza/latex/`, ponovo kompajliraj
-     (`pdflatex` dvaput, radi unakrsnih referenci) i proveri
+     (`pdflatex` triput, radi unakrsnih referenci i sadržaja) i proveri
      **exit kod** komande (ne grepovan log — može promaći pravu grešku) i da je `main.pdf` **noviji**
      od svih izmenjenih `.tex` fajlova pre nego što tvrdiš da je teza ažurirana. Isto važi za svaki
      drugi generisani artefakt (kompajliran kod, build izlaz): proveri da je stvarno rebuild-ovan
@@ -92,7 +92,8 @@ Snowstorm-Engine submodule-a, nikad obrnuto), pa endzin ostaje samostalan projek
 ```
 cd master-rad/teza/latex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
-pdflatex -interaction=nonstopmode -halt-on-error main.tex   # 2x, radi TOC-a i unakrsnih referenci
+pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error main.tex   # 3x: 2. za unakrsne reference i sadržaj, 3. za brojeve strana uvodnog dela
 ```
 `-halt-on-error` čini da neuspeh vrati **ne-nulti exit kod** umesto da nastavi i proizvede
 nepotpun PDF; proveri taj exit kod, i pregledaj `main.log` za `! ` greške i `Undefined

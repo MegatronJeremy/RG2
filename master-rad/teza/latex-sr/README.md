@@ -12,7 +12,7 @@ Glavno izdanje teze; strukturom i tekstom sme da se razlikuje od engleskog u `..
 
 ```
 cd master-rad/teza/latex-sr
-TEXINPUTS=.:../latex: pdflatex -interaction=nonstopmode -halt-on-error main.tex   # 2x
+TEXINPUTS=.:../latex: pdflatex -interaction=nonstopmode -halt-on-error main.tex   # 3x: tek treći prolaz daje tačne brojeve strana uvodnog dela u sadržaju
 ```
 
 Potreban je TeX Live sa srpskim babel-om (Debian: `texlive-lang-cyrillic` i `texlive-lang-european`, uz `texlive-latex-extra`, `texlive-pictures`, `texlive-science`); bez toga `babel` javlja `Unknown option 'serbian'`. Lokalno nema pdflatex u WSL-u, pa je build proveren u Daytona sandboxu (Debian, TeX Live iz apt-a).
