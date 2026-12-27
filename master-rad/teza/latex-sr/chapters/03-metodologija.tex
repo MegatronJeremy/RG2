@@ -105,7 +105,7 @@ Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko raster
 \section{Mere i postupak merenja}
 \label{sec:mere}
 
-Mere se dve stvari, cena u vremenu grafičkog procesora i sličnost slike sa referentnom slikom.
+Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa referentnom slikom i promena slike kroz vreme.
 
 \paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka dok se vreme poslednjih 30 slika razlikuje za manje od 5\% od njihovog proseka, a najviše 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Kartice vremenske oznake beleže u sopstvenim jedinicama, pa se one preračunavaju u milisekunde pomoću perioda koji prijavljuje svaki uređaj.
 
@@ -115,10 +115,12 @@ FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve t
 
 Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum.
 
-\paragraph{Kretanje.} Mirna slika ne pokazuje treperenje ni kašnjenje slike za pokretom. Zato se uz tri prethodne koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
+\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda uzimaju dve uzastopne slike i računa koren srednje kvadratne razlike njihovih piksela, u nivoima od 255. Pre snimanja se briše temporalna istorija. Snima se samo jedan par slika. Ova mera služi samo za ocenu prostornog filtra (Odeljak~\ref{sec:denoise-eval}).
+
+\paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
 
 \begin{table}[tbp]
-\caption[Mere korišćene u evaluaciji]{Mere korišćene u evaluaciji. Prag je najmanja razlika koju postupak pouzdano razlikuje. Mere kretanja snimljene su samo jednom, pa za njih prag nije određen.}
+\caption[Mere korišćene u evaluaciji]{Mere korišćene u evaluaciji. Prag je najmanja razlika koju postupak pouzdano razlikuje. Razlika uzastopnih slika i mere kretanja snimljene su samo jednom, pa za njih prag nije određen.}
 \label{tab:metrics}
 \centering
 \small
@@ -130,8 +132,10 @@ FLIP  & sliku sa referencom, prema onome što posmatrač primećuje pri naizmeni
 PSNR  & sliku sa referencom, logaritamski preko srednje kvadratne greške & više & 0{,}06 dB \\
 SSIM  & sliku sa referencom, po osvetljenosti, kontrastu i strukturi & više & 0{,}0033 \\
 \addlinespace[3pt]
+razlika uzastopnih slika & dve uzastopne slike istog nepomičnog pogleda međusobno & niže & nije određen \\
+\addlinespace[3pt]
 tFLIP & koliko se slika tehnike menja od jedne do druge slike više nego referenca & niže & nije određen \\
-kašnjenje & sliku u pokretu sa mirnom slikom iste tehnike iz istog položaja & niže & nije određen \\
+kašnjenje & sliku u pokretu sa mirnom slikom iste tehnike iz istog položaja (FLIP) & niže & nije određen \\
 JOD   & ceo video sa referentnim (mera ColorVideoVDP \cite{mantiuk2024cvvdp}); razlika od 1 JOD znači da bi oko 75\% ljudi izabralo bolji snimak & više & nije određen \\
 \bottomrule
 \end{tabularx}
@@ -177,10 +181,10 @@ Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavlj
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item Globalno osvetljenje računa jedno difuzno odbijanje, a sjajnu indirektnu svetlost ne obuhvata.
-  \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu.
+  \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu. U svim merenjima senke su meke.
   \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filtar SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije i senke prvog postupka ne.
   \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
-  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije u merenju nije popravilo kvalitet, a koštalo je dvostruko više nego kod globalnog osvetljenja (\texttt{render.rt.hit_lights}).
+  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Dodavanje lokalnih svetala pogotku refleksije (\texttt{render.rt.hit_lights}) isprobano je tokom razvoja: sliku nije merljivo popravilo, a koštalo je oko dvostruko više nego u globalnom osvetljenju. Ta proba nije deo merenja ovog rada.
 \end{itemize}
 
 Granice do kojih zaključci važe navedene su u Odeljku~\ref{sec:ogranicenja}.
