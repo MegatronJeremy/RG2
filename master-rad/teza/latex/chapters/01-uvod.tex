@@ -12,7 +12,7 @@ them. Screen-space methods (SSAO \cite{mittring2007cryengine, bavoil2008hbao}, s
 and global illumination) are cheap but see only
 what is currently on screen, so they fail wherever the needed geometry is off-screen or newly
 disoccluded. Precomputed methods bake lighting into
-lightmaps or probes and cannot follow dynamic geometry. Voxel approaches such as voxel cone tracing
+lightmaps or probes and cannot follow dynamic geometry \cite{majercik2019ddgi}. Voxel approaches such as voxel cone tracing
 are scene-wide but coarse and prone to light leaking \cite{crassin2011vxgi}.
 
 Hardware ray tracing changes what is affordable. GPUs since NVIDIA RTX and AMD RDNA2
