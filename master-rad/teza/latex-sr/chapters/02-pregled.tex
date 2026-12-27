@@ -207,8 +207,9 @@ shader execution reordering), kojom se pogoci istog materijala grupišu pre sen�
 upita zraka program senči odmah, a pošto grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
 wave), zraci različite dužine u istoj grupi čekaju na najsporiji.
 
-Uputstva proizvođača govore kada koji način odgovara. NVIDIA preporučuje upit zraka kada senčenje nije
-raznoliko, a posebnu protočnu obradu kada postoji više modela senčenja \cite{sjoholm2022bestpractices}. AMD
+Uputstva proizvođača govore kada koji način odgovara. NVIDIA upozorava da upit zraka
+usporava senčenje koje se razlikuje od pogotka do pogotka, pa za više modela senčenja preporučuje posebnu
+protočnu obradu \cite{sjoholm2022bestpractices}. AMD
 za interfejs DirectX navodi da upit zraka najbolje radi u programima za računanje (eng. compute shader)
 \cite{amd2023rdnaguide}, to jest u programima koji ne crtaju geometriju, već samo računaju. Nijedno od ova
 dva uputstva ne navodi merenja.
@@ -350,7 +351,7 @@ Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećav
 \cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
 koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
 
-Objavljena vremena pokazuju red veličine: SVGF uz praćenje putanja traje oko 10~ms na kartici Titan X
+Objavljena vremena pokazuju red veličine: sam filtar SVGF, bez praćenja putanja, traje oko 10~ms na kartici Titan X
 (Pascal) u rezoluciji $1920 \times 1080$ \cite{schied2017svgf}, a REBLUR za difuzni i spekularni signal
 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 

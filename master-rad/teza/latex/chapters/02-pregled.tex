@@ -335,8 +335,9 @@ with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:i
 \label{sec:related-studies}
 
 Traversal on RDNA4 has faster intersection tests and eight-wide box nodes, but a shader still drives it
-\cite{clamchowder2025rdna4}. Vendor guidance favours ray query for coherent shading and compute work, and
-the pipeline where several shading models meet \cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
+\cite{clamchowder2025rdna4}. Vendor guidance favours the pipeline where several
+shading models meet, because divergent shading slows ray query, and favours ray query in compute shaders
+\cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
 non-reviewed post by Traverse Research, maker of the Evolve benchmark, reports the pipeline much faster than ray query on the RX 9070 XT
 \cite{oomen2025inline}, so the AMD timings here need not carry over to a pipeline implementation.
 
