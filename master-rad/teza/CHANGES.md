@@ -4,9 +4,15 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Stohastička varijanta senki
+
+- `latex/` 3 je i dalje opisivao raniji oblik (jedan zbirni udeo vidljivosti). Merena verzija računa difuzno direktno svetlo sa senkama, bez boje površine, i udeo nezaklonjenog odsjaja; tekst i potpis slike `fig:shadow-denoise-ab` (prikazuje crveni kanal tog svetla) su ispravljeni prema programu u reviziji `b253f916`.
+- Oba izdanja: u toj varijanti prolaz unapred na difuznom delu izostavlja činilac $1-F$ iz jednačine modela materijala.
+
 ## Sažetak: zamene u prostoru ekrana
 
 - Sažetak (oba izdanja, u `latex/` i srpski) odgovara i na drugu polovinu drugog istraživačkog pitanja: prema zamenama u prostoru ekrana prednost praćenja zraka velika je kod globalnog osvetljenja, a mala kod refleksija i okluzije. U `latex-sr/` je sažetak uz to malo skraćen, da ostane na jednoj strani.
+- Isto poređenje navodi i zaključak (`latex-sr/` 6.1, `latex/` 5.1).
 
 ## Dva broja bez izvora
 
