@@ -345,7 +345,7 @@ Brojevi merenja nisu menjani.
 ## Zaključak (glava 6 SR, 5 EN) po prvom čitanju
 
 - Samo srpsko izdanje: zaključak navodi kvalitet (FLIP 0,435 → 0,086, sam GI 0,139), brojeve uz broj zraka (kao odgovor 2 u 5.8: isplativa su dva, koliko mašina i prati), punu rezoluciju i prostorni filter GI sa vremenom. Izbačena tvrdnja da ReSTIR GI po beleškama mašine radi lošije.
-- Oba izdanja: merenja kretanja koriste jednu putanju kamere, ne dve. ITU-T P.910 (10/2023, 7.7) preporučuje najmanje četiri različite vrste scena za testove sa gledaocima; ranije „četiri izvorne sekvence različite prostorne i vremenske složenosti”.
+- Oba izdanja: merenja kretanja koriste jednu putanju kamere, ne dve. ITU-T P.910 (10/2023, 7.8) preporučuje najmanje četiri različite vrste scena za testove sa gledaocima; ranije „četiri izvorne sekvence različite prostorne i vremenske složenosti”.
 
 ## Srpska glava 5 po četvrtom čitanju
 
@@ -354,3 +354,8 @@ Brojevi nisu menjani.
 - 5.5: brojevi filtra na refleksijama mereni su pri kretanju kamere (`Sponza-Motion.world`, sva četiri efekta, prosek tačaka rute), a prag SSIM na mirnoj slici. „Ograničenja” više ne kažu da doprinos filtra pri kretanju nije mereno; to važi samo za globalno osvetljenje. `latex/` 4.x navodi isto uz taj par brojeva.
 - 3.x i 5.7: tvrdnje da su sve dosadašnje ocene dobijene sa nepomičnom kamerom, i da su ocene filtra iz pogleda niz atrijum, izuzimaju taj par; 3.x navodi da za njega kartica nije zabeležena. `latex/` 4.x više ne tvrdi da je filtar na refleksijama meren na mirnoj slici.
 - Preformulisano: najskuplji efekat na RTX 5070, „isto toliko zraka” kod GI, izbor postupka senki po kartici, mera tLP; iz opisa slike uklonjeno `render.debugview`.
+
+## Englesko izdanje: broj zraka kao u srpskom
+
+- `latex/` glave 1, 4 (pregled nalaza i odeljak o broju zraka) i 5: isplativa su dva zraka globalnog osvetljenja (drugi: +0,13 dB PSNR, -0,0037 FLIP, iznad praga), kao 5.3 i 5.8 u `latex-sr/`; ranije jedan. Brojevi merenja nisu menjani.
+- `latex/` 4.x (filtar): pad razlike susednih piksela od 96% pripisan akumulaciji i filtru zajedno; 200. i 201. slika su iz dva odvojena pokretanja, a istorija se briše čim se scena učita.
