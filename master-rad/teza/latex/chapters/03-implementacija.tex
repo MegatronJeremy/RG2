@@ -746,12 +746,13 @@ Snowstorm implements a variant of Spatiotemporal Variance-Guided Filtering (SVGF
 single signal-agnostic component. One \texttt{Denoiser} class (\texttt{Render/Denoiser.\{hpp,cpp\}})
 drives a temporal accumulation and a spatial \`a-trous filter, with all per-viewport GPU state
 (history, moments, scratch ping-pong textures) in a \texttt{DenoiserInstance} component the caller
-owns. It is instantiated four times, for shadows, GI, AO, and reflections, each with its own
-configuration but identical code (Figure~\ref{fig:svgf}). The reuse is possible because the noisy
+owns. It is instantiated for four effects, shadows, GI, AO, and reflections, each with its own
+configuration but identical code (Figure~\ref{fig:svgf}); stochastic shadows use a second instance
+for their separate specular signal. The reuse is possible because the noisy
 estimate, its variance inputs, and the depth/normal G-buffer are the only signal-specific data.
 
-The hit-distance edge-stopping weight is wired up for every signal but left at zero by default, so that term is a
-no-op in the measured configuration. The stochastic shadow path instead sizes its kernel by occluder
+A hit-distance edge-stopping weight can be set for AO and reflections; both settings default to zero, so
+the term is a no-op in the measured configuration. The stochastic shadow path instead sizes its kernel by occluder
 distance directly, in the NRD SIGMA style, through \texttt{render.shadows.denoise.penumbra}.
 Reflections reuse GI's temporal shader, a limitation since a reflection history has view-dependent
 content that a diffuse-tuned reprojection does not perfectly handle.
@@ -786,14 +787,17 @@ relative-depth test rejects disoccluded pixels. The blend follows SVGF's history
 per-pixel accumulated history length, capped at 32 frames, sets the blend weight
 \texttt{max(alphaMin, 1 / historyLength)}, so a freshly disoccluded pixel weights the current frame
 heavily while a long-lived pixel averages many frames. First and second luminance moments accumulate
-with the same weight, and their difference is the temporal variance that guides the spatial filter.
+with the same weight, and the second minus the square of the first is the temporal variance that guides
+the spatial filter. The smallest weight \texttt{alphaMin} is $0.03$, and $0.05$ for reflections, whose
+effective history is therefore 20 frames.
 Pixels too young for a stable temporal variance (history under four frames) fall back to a
 $7\times7$ spatial variance estimate.
 
 A neighborhood color clamp is added over stock SVGF: the reprojected history is clipped toward the
 mean of a $3\times3$ current-frame neighborhood, weakened when the pixel is static and tightened when
-it moves. This TAA-style clamp suppresses ghosting on moving edges and in reflections, where
-depth/normal rejection alone is insufficient.
+it moves. This TAA-style clamp suppresses ghosting on moving edges and in reflections, where the
+depth test alone is insufficient. Stochastic shadows skip it: their per-frame estimate is bimodal, and
+clamping would darken the history where lights overlap.
 
 \subsection{The spatial \`a-trous filter}
 
@@ -856,7 +860,7 @@ wSum += w;
 The implementation departs from the paper in the following places, among others, noted so that
 Chapter~\ref{ch:analiza}'s quality numbers are read correctly:
 \begin{itemize}
-\item the extra temporal color clamp above is not in SVGF,
+\item the extra temporal color clamp above (skipped for stochastic shadows) is not in SVGF,
 \item GI and AO are filtered at half resolution, where SVGF is full-resolution,
 \item the spatial filter runs three iterations by default (none for reflections), where SVGF runs five,
 \item the history is the output of the temporal pass, where SVGF feeds back the output of its first
@@ -894,13 +898,16 @@ off by default (\texttt{render.sharpen} 0), so nothing measured in Chapter~\ref{
 Motion vectors are the shared prerequisite of three consumers: the SVGF temporal pass, the TAA
 resolve, and the screen-space effects that gather last frame's colour. The velocity pass
 (Figure~\ref{fig:motion}) renders the scene a second time and writes per pixel the screen-space
-displacement of a surface point between the previous and current view-projection matrices.
+displacement of a surface point between the previous and current view-projection and object transforms.
 
 The failure mode this exposes is disocclusion. A pixel revealed from behind an occluder this frame
 has no previous position to point at, so its history is meaningless and reusing it would smear the
-occluder's colour across the newly visible surface. Every temporal stage in the engine therefore
-pairs the reprojection with a rejection test on depth and normal, and where that test fires the pixel
-falls back to the current frame alone, which is noisier but correct.
+occluder's colour across the newly visible surface. The denoiser's temporal pass therefore
+pairs the reprojection with a depth test, and where that test fires the pixel falls back to the current
+frame alone, which is noisier but correct. The TAA resolve has a depth test too, but it is off by default,
+because no threshold tried on the animated scene scored better in ColorVideoVDP than no test; that trial
+was run during development and is not among this thesis's measurements. The resolve relies on the
+neighbourhood clip instead.
 
 \begin{figure}[tbp]
 \centering

@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Uklanjanje šuma i TAA: provera prema programu (`b253f916`)
+
+- Oba izdanja: odsecanje istorije prema susedima ne važi za stohastičke senke (isključeno po podrazumevanim podešavanjima); kod refleksija težina nove vrednosti prestaje da opada posle 20 slika, a ne 32.
+- `latex/` 3: temporalni koraci proveravaju samo dubinu (ne i normalu), a u TAA je i ta provera isključena; varijansa je drugi momenat minus kvadrat prvog; težina po udaljenosti pogotka postoji za AO i refleksije; filter stohastičkih senki ima i drugu instancu za odsjaj; vektori kretanja obuhvataju i pomeranje objekata.
+
 ## Literatura: provera unosa
 
 - Oba izdanja: unosi su upoređeni sa zapisom izdavača (DOI) ili samim dokumentom; dodati su tom, broj, strane i izdavač gde postoje, a veb-izvorima i dokumentima na vebu adresa i pun datum pristupa. Spisak, redosled i ključevi citata su isti; spisak je za stranu duži.
