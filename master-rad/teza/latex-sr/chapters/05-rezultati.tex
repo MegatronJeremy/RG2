@@ -19,7 +19,7 @@ iscrtavanja su u Prilogu~\ref{sec:occupancy} (Tabela~\ref{tab:pass-cost}).
 
 \begin{table}[tbp]
 \caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
-RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:metodologija}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
+RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:mere}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
@@ -120,7 +120,7 @@ postupka razlikuju po karticama, filtriranje objašnjava \perfStochGapFilter{}~m
 toga što se na AMD kartici oduzima više nepotrebnog rada, za \perfStochGapRemoved{}~ms: mape senki i deo prolaza
 \texttt{Forward} tamo traju \perfStochMapsAMD{} i \perfStochFwdSavedAMD{}~ms, a na RTX 5070
 \perfStochMapsNV{} i \perfStochFwdSavedNV{}~ms. Taj deo se ne može
-pripisati samoj kartici, jer su na njoj i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
+pripisati samoj AMD kartici, jer su na RX 9070 XT i prolazi koje postupak ne menja bili sporiji u merenju \texttt{rt-off}
 nego u merenju sa stohastičkim senkama (\texttt{Velocity}: \perfStochVelocityOffAMD{} prema
 \perfStochVelocityAMD{}~ms). Pošto je na svakoj kartici jeftiniji drugi postupak, mašina koja ima samo jedan od
 njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
