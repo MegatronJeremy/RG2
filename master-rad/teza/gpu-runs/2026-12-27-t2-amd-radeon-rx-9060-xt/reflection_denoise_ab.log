@@ -1,0 +1,5 @@
+=== all-rt, reflection a-trous iterations 0 ===
+  FLIP=0.2040 PSNR=18.88 SSIM=0.6757
+=== all-rt, reflection a-trous iterations 3 ===
+  FLIP=0.2042 PSNR=18.88 SSIM=0.6735
+Results JSON: C:\SkyNet\pc-gpu\thesis\work\teza\tools\reflection_denoise_results.json

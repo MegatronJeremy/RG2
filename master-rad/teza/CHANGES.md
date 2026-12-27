@@ -446,3 +446,38 @@ Obe verzije, osim gde piše drugačije.
 - 5: jednakost kvaliteta dva postupka za senke važi samo za mirnu sliku i RX 9070 XT.
 - 6 i sažetak: 54% označeno kao starije merenje; ograničenja rezolucije, memorije i vremena procesora; „istim kodom” važi za vremena.
 - Prilog B: `GIDenoise` i `AODenoise` imaju po jedan red sa zbirom tri iteracije.
+
+## Drugi krug: čitanje celog teksta 1 (2026-12-27)
+
+- `latex-sr/`, 1: Slika 1.1 premeštena na vrh str. 2; naslov 1.3, uvodna rečenica i spisak doprinosa ostaju zajedno.
+- 5.4 (i `latex/`): uklonjena nepotkrepljena tvrdnja da je polovina rezolucije najveća pojedinačna ušteda.
+- Prilog A (i `latex/`): uklonjeno „bez ograde o kvalitetu”, jer poređenje kartica važi za stariju verziju mašine.
+- `latex-sr/`: 54% u odgovoru 5 označeno kao starije merenje; „drajver” zamenjen sa „upravljački program”.
+
+## Ograničenje broja svetala (`latex-sr/` 4.4, `latex/` 3; engine `638503a3`)
+
+- Spisak svetala prima najviše 16 tačkastih, 16 reflektorskih i 4 usmerena (`LightingUniforms.hpp`); ostala mašina zanemaruje. Ranije nenavedeno, iako tekst stohastički postupak obrazlaže scenom sa stotinama izvora.
+- U pogotku GI bira se među ukupno najviše 16 tačkastih i reflektorskih svetala (`RTHitLights.hpp`, `kRTHitMaxLights`).
+
+## GPU run t2 (RX 9060 XT, 2026-12-27)
+
+- Poglavlje o ponovljivosti (`latex-sr/` 3, `latex/` 4): tri snimanja istog programa razlikuju se (najveća minus najmanja ocena) najviše 0,00006 FLIP, 0,0011 dB i 0,0002 SSIM (15 snimaka, `638503a3`). Pragovi u tabeli ostaju. Izvor: [`gpu-runs/`](gpu-runs/).
+
+## Merena i trenutna verzija (2026-12-27)
+
+Obe verzije.
+
+- Refleksije: merena verzija (`b253f916`) pratila je zrak u svakom pikselu; preskakanje hrapavih je iz `62c0351`. Cene refleksija važe za praćenje svih piksela. Preskočeni pikseli su na krajnjoj slici isti.
+- Senke: u merenoj i slikanoj verziji mapa senki nije imala alfa test (`38a72c1`), a sekundarna usmerena svetla nisu imala senku (`7dce21a`, `96f705a`).
+- Slika A.2 zamenjena snimcima iz GPU run-a t2 (RX 9060 XT, `638503a3`); brojevi iz `image_diffs.py`: skoro belo 9,0 → 18,7% i 0,0%, srednja vrednost 169,4/65,99 → 182,7/40,2.
+- `gpu-runs/`: bez slika; u repozitorijum idu samo slike koje neko poglavlje koristi.
+
+## Uslovi merenja (`latex-sr/` 3, `latex/` 4)
+
+Obe verzije.
+
+- JOD: ranije „ceo video sa referentnim“, odnosno bez opisa; skripta poredi četiri para uzastopnih slika (`standard_4k`, 60 sl/s) i uzima prosek.
+- Vreme: 5 pokretanja je `--repeat 5` (podrazumevano 3); skripta pokreće Debug uz provere Vulkan interfejsa, a uz sačuvane vrednosti verzija nije zapisana.
+- Kvalitet: snimak je 200. slika; rezolucija iscrtavanja nije zadata ni zabeležena.
+- SSIM: ocene mirne slike odgovaraju sopstvenoj varijanti skripte (tri ocene preračunate iz sačuvanih slika); scikit-image daje 0,01 do 0,03 drugačije. SSIM kretanja nije proveren.
+- Navedene revizije sačuvanih ocena i merenja; merenja broja zraka, rezolucije i filtra starija su od zadate rezolucije (`b253f916`).

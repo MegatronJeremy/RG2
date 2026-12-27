@@ -1,0 +1,54 @@
+{
+  "raycount": [
+    {
+      "spp": 1,
+      "psnr": 23.602438900030613,
+      "ssim": 0.7449863881686724,
+      "flip": 0.15592165291309357,
+      "gpu_total_ms": 7.2813,
+      "device": "AMD Radeon RX 9060 XT"
+    },
+    {
+      "spp": 2,
+      "psnr": 23.576121988541484,
+      "ssim": 0.7474307609547673,
+      "flip": 0.15152578055858612,
+      "gpu_total_ms": 7.3585,
+      "device": "AMD Radeon RX 9060 XT"
+    },
+    {
+      "spp": 4,
+      "psnr": 23.62562098013617,
+      "ssim": 0.7509808888209131,
+      "flip": 0.148977130651474,
+      "gpu_total_ms": 7.741,
+      "device": "AMD Radeon RX 9060 XT"
+    },
+    {
+      "spp": 8,
+      "psnr": 23.732302649429755,
+      "ssim": 0.7550859775819209,
+      "flip": 0.14643096923828125,
+      "gpu_total_ms": 11.654,
+      "device": "AMD Radeon RX 9060 XT"
+    }
+  ],
+  "denoise_eval": {
+    "quality_off": {
+      "psnr": 23.590144840889092,
+      "ssim": 0.7493147529581727,
+      "flip": 0.15119367837905884,
+      "device": "AMD Radeon RX 9060 XT"
+    },
+    "quality_on": {
+      "psnr": 23.576121988541484,
+      "ssim": 0.7474307609547673,
+      "flip": 0.15152578055858612,
+      "device": "AMD Radeon RX 9060 XT"
+    },
+    "gpu_off": 7.2001,
+    "gpu_on": 7.4288,
+    "flicker_rms_off": 0.23416208527404092,
+    "flicker_rms_on": 0.2293076803826629
+  }
+}

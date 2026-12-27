@@ -63,7 +63,9 @@ def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
         # evaluate() averages whatever has a value and flip stays None after its first failure
         if any(p["flip"] is None for p in r["perFrame"]) or any(p["tflip"] is None for p in r["perPair"]):
             raise RuntimeError("FLIP unavailable")
-        arms[str(n)] = {k: r[k] for k in ("flip", "psnr", "ssim", "tflip", "perFrame")}
+        # HDR-FLIP needs HDR captures, which this A/B does not load: evaluate() reports it as None, so drop it.
+        rows = [{k: v for k, v in p.items() if k != "flipHdr"} for p in r["perFrame"]]
+        arms[str(n)] = {**{k: r[k] for k in ("flip", "psnr", "ssim", "tflip")}, "perFrame": rows}
         print(f"  FLIP={r['flip']:.4f} PSNR={r['psnr']:.2f} SSIM={r['ssim']:.4f}")
     if len(devices) != 1:
         raise RuntimeError(f"the two arms ran on different adapters: {sorted(devices)}")

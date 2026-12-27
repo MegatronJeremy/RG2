@@ -146,8 +146,8 @@ the alternative stochastic path of Section~\ref{sec:senke} exists to address.
 
 GI and AO are traced at half resolution (\texttt{render.gi.scale}, \texttt{render.ao.scale}, both
 0.5 by default) and bilaterally upsampled before the forward pass samples them, while reflections are
-traced at full resolution. Half-res tracing is the single biggest cost lever for the two hemispheric
-gather effects since it quarters the ray count, and Section~\ref{sec:cena} quantifies what it buys.
+traced at full resolution. Half-res tracing quarters the ray count of the two hemispheric
+gather effects, and Section~\ref{sec:cena} quantifies what it buys.
 
 Which effects tolerate it is not arbitrary: reconstructing three pixels in four from their neighbours
 is only safe when the signal varies slowly across the surface. Ambient occlusion and diffuse global
@@ -345,6 +345,12 @@ whole frame. Section~\ref{sec:cena} measures what the ray-traced path costs over
 and shadow the scene: GI, reflections, the path tracer, the sky disc and image-based ambient read the
 first light alone.
 
+This describes the current engine. In the measured and photographed version only the first directional
+light had a shadow, by ray or by map (the test scene has just one), and the maps did not test alpha, so
+cutout materials such as foliage cast the shadow of the whole triangle. That affects
+Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the ray-traced shadows
+are compared against.
+
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
@@ -481,7 +487,9 @@ scopes, which Section~\ref{sec:cena} accounts for separately from the forward pa
 
 Its ray count does not depend on the light count, which is the whole point, although picking a light
 still walks the whole list. The inline path is therefore expected to lose once a scene has many
-lights, which was not measured. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
+lights, which was not measured. The list holds at most 16 point and 16 spot lights (and four
+directional ones), and the engine ignores any beyond that, so hundreds of sources would also need a
+larger list. Section~\ref{sec:analiza-shadow-strategy} compares the two at this scene's five
 lights, and the debug views expose the aggregate visibility buffer before and after filtering
 (Figure~\ref{fig:shadow-denoise-ab}), where so few samples per pixel leave the raw ratio nearly
 binary noise.
@@ -593,7 +601,8 @@ Reflections are a compute pass (\texttt{Reflection.comp.hlsl}) run at full resol
 half-resolution GI and AO gathers, since reflection detail is view-dependent and does not
 tolerate the blur that half-res tracing plus upsampling introduces. Pixels whose roughness is at or above \texttt{render.reflections.max\_roughness} (default 0.8) are
 skipped and keep the prefiltered-cube specular, so the traced share of the frame depends on the
-scene's material mix. Each remaining pixel reconstructs world
+scene's material mix. The measured and photographed version traced those pixels too and the forward
+pass weighted the result by zero, so those pixels are the same in the final image. Each remaining pixel reconstructs world
 position and reflects the view vector about the normal-mapped shading normal (read from a separate
 shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly). Cooked
 normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and
@@ -680,8 +689,9 @@ the hit surface's emissive term, an image-based ambient fill, and, when \texttt{
 is on (the default), one of the scene's point and spot lights.
 
 That light is importance-sampled in proportion to its unshadowed contribution at the hit and confirmed with its own shadow ray, making it an
-unbiased single-sample estimator (the same one \texttt{RTShadowPass} uses, in the spirit of UE5's
-MegaLights) whose ray count does not depend on the light count. This is unlike a full next-event-estimation sum over
+unbiased single-sample estimator whose ray count does not depend on the light count (the same one
+\texttt{RTShadowPass} uses, in the spirit of UE5's MegaLights). The pick covers at most 16 point and
+spot lights in total, and further ones do not light the hit. The single pick is unlike a full next-event-estimation sum over
 every light, which would multiply the ray budget at every secondary hit. This term is GI-only, and the
 routine does not re-trace beyond these shadow rays, so the evaluation remains one bounce.
 
