@@ -143,7 +143,7 @@ brzinu testova preseka i koristi čvorove sa osam kutija, ali obilaskom i dalje 
 \cite{clamchowder2025rdna4}.
 
 Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To je očekivanje, a ne objašnjenje
-izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
+izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i među prolazima dužim od 0{,}05~ms kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
 ne razdvaja uticaj obilaska od uticaja takta, keš memorije i upravljačkog programa.
 
 \begin{figure}[!htbp]
@@ -155,7 +155,7 @@ ne razdvaja uticaj obilaska od uticaja takta, keš memorije i upravljačkog prog
     \node[font=\small\bfseries] at (1.9,3.5) {NVIDIA: petlja u hardveru};
     \node[unit] (sm) at (1.9,2.5) {SM: program\\za senčenje};
     \node[fixed, below=12mm of sm, minimum height=14mm, text width=2.4cm] (rtc)
-      {RT jezgro:\\obilazak \emph{i} preseci};
+      {RT jezgro:\\obilazak i preseci};
     \draw[->] ([xshift=-9mm]sm.south) -- node[left, font=\scriptsize] {1 zrak} ([xshift=-9mm]rtc.north);
     \draw[<-] ([xshift=9mm]sm.south) -- node[right, font=\scriptsize] {pogodak} ([xshift=9mm]rtc.north);
   \end{scope}
@@ -201,7 +201,7 @@ Drugi način je upit zraka (eng. ray query). Bilo koji postojeći program za sen
 prolazi kroz preseke i odmah čita rezultat. Ne postoje ni tabela vezivanja ni rekurzija, pa je svako novo
 odbijanje nova iteracija petlje.
 
-Razlika je najveća u tome kada se senči pogodak. Kod posebne protočne obrade hardver odlučuje o redosledu i
+Najveća razlika je u senčenju pogotka. Kod posebne protočne obrade hardver odlučuje o redosledu i
 grupisanju tih poslova. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
 shader execution reordering), kojom se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
 upita zraka program senči odmah, a pošto grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
@@ -320,7 +320,7 @@ $1920 \times 1080$, senke sa jednim uzorkom po pikselu traju 1{,}48~ms, a reflek
 
 Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
 rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms od ukupno 19~ms u jednoj, a 7{,}1~ms od ukupno 16~ms u drugoj slici iz igre, bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
-doprinos kvalitetu. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede. Da dodatni zraci malo popravljaju kvalitet pokazuju i merenja iz Odeljka~\ref{sec:raycount}.
+doprinos kvalitetu. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede. Skroman, ali merljiv dobitak od drugog zraka pokazuju i merenja iz Odeljka~\ref{sec:raycount}.
 
 \section{Uklanjanje šuma}
 \label{sec:denoise-pregled}
@@ -352,7 +352,7 @@ Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećav
 \cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
 koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
 
-Objavljena vremena pokazuju red veličine: sam filtar SVGF, bez praćenja putanja, traje oko 10~ms na kartici Titan X
+Objavljena vremena pokazuju red veličine: sam filter SVGF, bez praćenja putanja, traje oko 10~ms na kartici Titan X
 (Pascal) u rezoluciji $1920 \times 1080$ \cite{schied2017svgf}, a REBLUR za difuzni i spekularni signal
 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 

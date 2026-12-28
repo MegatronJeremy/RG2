@@ -126,7 +126,7 @@ postupka razlikuju po karticama, filtriranje objašnjava \perfStochGapFilter{}~m
 toga što se na AMD kartici oduzima više nepotrebnog rada, za \perfStochGapRemoved{}~ms: mape senki i deo prolaza
 \texttt{Forward} tamo traju \perfStochMapsAMD{} i \perfStochFwdSavedAMD{}~ms, a na RTX 5070
 \perfStochMapsNV{} i \perfStochFwdSavedNV{}~ms. Na RX 9070 XT su u merenju \texttt{rt-off}
-bili sporiji i prolazi koje postupak ne menja (\texttt{Velocity}: \perfStochVelocityOffAMD{}~ms, a sa
+bili sporiji nego sa stohastičkim senkama i prolazi koje postupak ne menja (\texttt{Velocity}: \perfStochVelocityOffAMD{}~ms, a sa
 stohastičkim senkama \perfStochVelocityAMD{}~ms). Zato se ta razlika u oduzetom radu ne može pripisati samoj
 AMD kartici. Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, mašina koja ima samo jedan od
 njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
@@ -149,9 +149,9 @@ njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i t
 \centering
 \caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
 po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
-isključena, pa je vreme slike manje nego \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri sa gledišta
+isključena, pa je vreme slike manje nego \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri iz pogleda
 atrijuma prema slici dobijenoj praćenjem putanja, pa se FLIP razlikuje od onog za RT GI u
-Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri gledišta.}
+Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
 \label{tab:raycount}
 \input{data/raycount.tex}
 \end{table}
@@ -179,7 +179,7 @@ piksela, a rezultat se zatim uvećava. Šta se time gubi?
 
 \begin{table}[!htbp]
 \caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
-(RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri sa gledišta atrijuma prema slici
+(RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri iz pogleda niz atrijum prema slici
 dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji mašine, pa se
 vreme i ocene razlikuju od ostalih tabela.}
 \label{tab:halfres}
@@ -198,7 +198,7 @@ koraka, nije mereno. Na sirovom rezultatu, pre filtra,
 razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
 rezolucije je 44\% veća (41{,}68 prema 28{,}91).
 
-\paragraph{Ograničenja.} Kvalitet je meren sa jednog gledišta. Zaključak važi za difuzne efekte, koji se
+\paragraph{Ograničenja.} Kvalitet je meren iz jednog pogleda. Zaključak važi za difuzne efekte, koji se
 sporo menjaju preko površine. Senke i refleksije bi uvećavanjem verovatno izgubile oštre detalje.
 
 \section{Šta donosi uklanjanje šuma}
@@ -244,7 +244,7 @@ veća od praga, a pragovi su određeni na mirnoj slici (Odeljak~\ref{sec:ponovlj
 piksele bira po normali i dubini površine. Na ravnoj sjajnoj površini one su iste i tamo gde odraz ima
 detalje, pa ih filter razmazuje. Zato je za refleksije isključen.
 
-\paragraph{Ograničenja.} Uticaj filtra na globalno osvetljenje meren je na jednom gledištu mirne slike,
+\paragraph{Ograničenja.} Uticaj filtra na globalno osvetljenje meren je na jednom pogledu mirne slike,
 a na refleksije na jednoj putanji kamere, za koju kartica nije zabeležena. Mera treperenja dobijena je iz po
 jednog para slika, bez praga ponovljivosti. Šta filter doprinosi globalnom osvetljenju pri kretanju nije
 mereno.
@@ -277,18 +277,18 @@ i~\ref{fig:ssvsrt-refl}).
 \end{tikzpicture}\\
 FLIP po pikselu:\\tamnije je veća greška
 \end{minipage}
-\caption[Slike bez praćenja zraka i sa njim prema referenci]{Scena Sponza iz gledišta atrijuma. Gore su slika
+\caption[Slike bez praćenja zraka i sa njim prema referenci]{Scena Sponza, pogled niz atrijum. Gore su slika
 bez efekata sa praćenjem zraka, slika sa sva četiri efekta i referenca dobijena praćenjem putanja. Dole su
 mape greške FLIP prve dve slike prema referenci: belo znači da nema razlike, a što je piksel tamniji, greška
 je veća. Gornje tri slike su posvetljene radi štampe (gama 0{,}5), a greška je računata pre posvetljenja. Ovo
-je jedno gledište i posebno snimanje za slike, pa se vrednosti razlikuju od onih u
-Tabeli~\ref{tab:quality}, koja je prosek tri gledišta.}
+je jedan pogled i posebno snimanje za slike, pa se vrednosti razlikuju od onih u
+Tabeli~\ref{tab:quality}, koja je prosek tri pogleda.}
 \label{fig:flip-compare}
 \end{figure}
 
 \begin{table}[!htbp]
 \caption[Kvalitet svakog postupka naspram reference]{Kvalitet svakog postupka prema referenci dobijenoj
-praćenjem putanja, prosek tri gledišta (atrijum, pod, galerija; RX 9070 XT). Niži FLIP i viši PSNR i SSIM
+praćenjem putanja, prosek tri pogleda (atrijum, pod, galerija; RX 9070 XT). Niži FLIP i viši PSNR i SSIM
 su bolji.}
 \label{tab:quality}
 \centering
@@ -331,7 +331,7 @@ nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo da p
 prednost je tačnost za geometriju izvan slike.
 
 \paragraph{Koliko dobitak zavisi od osvetljenosti.} Scena je tamna: \exDarkShare\% piksela reference ima
-luminansu ispod desetine pune vrednosti. Na gledištu atrijuma dobitak od rasterizacije do sva četiri efekta
+luminansu ispod desetine pune vrednosti. U pogledu niz atrijum dobitak od rasterizacije do sva četiri efekta
 iznosi \exLiftAll{}~dB preko cele slike, a \exLiftLit{}~dB na najsvetlijih \exLitShare\% piksela.
 Tamo gde svetlost stiže direktno rasterizacija malo zaostaje za praćenjem zraka, pa bi u svetlijoj sceni dobitak verovatno bio manji.
 
@@ -370,7 +370,7 @@ postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu v
 \input{data/motion.tex}
 \end{table}
 
-\paragraph{Rezultat.} Najmanji tFLIP imaju samo globalno osvetljenje (RT GI) i sva četiri efekta, koji su
+\paragraph{Rezultat.} Najmanji tFLIP imaju RT GI i sva četiri efekta, koji su
 izjednačeni, a najveći sama rasterizacija (Tabela~\ref{tab:motion}). Sva četiri efekta imaju i najmanji FLIP i najbolju ocenu
 JOD, 4{,}81 prema 3{,}05 za samu rasterizaciju. Na ovoj ruti kašnjenje je najveće u tački obrtanja smera kretanja, poznatom teškom
 slučaju za odbacivanje stare slike. U tački mirovanja mnogo je manje: za rasterizaciju 0{,}016 prema 0{,}185,
