@@ -7,10 +7,6 @@ Odeljak~\ref{sec:motion} meri stabilnost pod kretanjem. Na kraju su kratki odgov
 (Odeljak~\ref{sec:odgovori}). Kvalitet slike na dve kartice bio je praktično isti na starijoj verziji mašine
 (Prilog~\ref{sec:cross-vendor-quality}), pa se kartice porede po vremenu.
 
-Cene se čitaju sa \emph{lestvice} konfiguracija, u kojoj svaka sledeća uključuje još jedan efekat, pa je cena
-efekta razlika dve susedne. Razlika manja od praga ponovljivosti (Odeljak~\ref{sec:ponovljivost}) ne tumači se
-kao razlika.
-
 \section{Cena po efektu}
 \label{sec:cena}
 
@@ -21,7 +17,7 @@ iscrtavanja su u Prilogu~\ref{sec:occupancy} (Tabela~\ref{tab:pass-cost}).
 
 \begin{table}[!htbp]
 \caption[Cena po efektu na obe kartice]{Cena po efektu (ms grafičkog procesora) na karticama RX 9070 XT i
-RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:mere}). Vreme \texttt{rt-off} na RX 9070 XT se između pokretanja rasipa za \perfSpreadBaseAMD{}\%.
+RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vrednost je medijana pet pokretanja, a jedno pokretanje je prosek \perfFrames{} slika (Odeljak~\ref{sec:mere}).
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
@@ -68,10 +64,9 @@ Tabela~\ref{tab:pass-cost}.
 
 \paragraph{Ograničenja.} Cene se odnose samo na grafički procesor. Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
 \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\% na RTX 5070). Ako je kartica tada bila
-sporija nego inače, cene senki na njoj manje su od stvarnih. Meri se samo upit zraka, a ne posebna protočna
-obrada za praćenje zraka. Na RX 9070 XT ona može biti znatno brža \cite{oomen2025inline}, pa se vrednosti za
-AMD ne smeju preneti na drugu realizaciju. AMD uz to za DirectX preporučuje upit zraka u programima za
-računanje \cite{amd2023rdnaguide}, dok se zraci za senke ovde prate iz programa za senčenje piksela.
+sporija nego inače, cene senki na njoj manje su od stvarnih. Meri se samo upit zraka, a na RX 9070 XT posebna protočna obrada može biti znatno brža (Odeljak~\ref{sec:vulkanrt}), pa se vrednosti za
+AMD ne smeju preneti na nju. Uz to se zraci za senke ovde prate iz programa za senčenje piksela, dok AMD za DirectX preporučuje
+programe za računanje \cite{amd2023rdnaguide}.
 
 \section{Dva postupka za senke}
 \label{sec:analiza-shadow-strategy}
@@ -110,9 +105,8 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 \perfShadowInlineAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
 \perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Na mirnoj slici kvalitet im je gotovo isti na
 RX 9070 XT, FLIP \qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}). Pri
-kretanju kamere stohastički postupak razmazuje senke. FLIP na ruti kamere to ne pokazuje, jer je za oba postupka
-gotovo isti, a kašnjenje i JOD su kod stohastičkog tek malo lošiji (Tabela~\ref{tab:motion}). Jednak FLIP zato ne
-znači da su slike jednako dobre.
+kretanju kamere stohastički postupak razmazuje senke, što mere na ruti kamere slabo pokazuju
+(Odeljak~\ref{sec:motion}).
 
 \paragraph{Diskusija.} Na sceni sa pet uključenih svetala stohastički postupak prati manje
 zraka (četiri po pikselu prema deset), ali dodaje filtriranje. Prolaz
@@ -133,10 +127,7 @@ njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo j
 
 \paragraph{Ograničenja.} Stohastički postupak po pikselu prati isti broj zraka za svaki broj svetala, mada izbor svetla prolazi
 kroz ceo spisak (Odeljak~\ref{sec:senke}). Zato se očekuje da njegova cena sa brojem svetala raste sporije
-nego cena inline postupka. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene izjednačavaju. Stohastički postupak je
-eksperimentalan i podrazumevano isključen: pri kretanju kamere razmazuje senke, jer je odsecanje stare
-vrednosti isključeno da se ne bi pojavio crni šav tamo gde se preklapaju dva tačkasta svetla
-(Odeljak~\ref{sec:senke}).
+nego cena inline postupka. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene izjednačavaju.
 
 \section{Broj zraka i kvalitet}
 \label{sec:raycount}
@@ -191,10 +182,8 @@ vreme i ocene razlikuju od ostalih tabela.}
 \hrHalfTotal{}~ms. PSNR se pri tome menja za \hrPsnrGain{}~dB, a SSIM i FLIP za 0{,}0008 i 0{,}0002, što je
 manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne razlikuje dve slike.
 
-\paragraph{Diskusija.} Dodatni uzorci se verovatno izgube u kasnijoj obradi. Temporalna akumulacija
-uprosečava više slika, a filter za uklanjanje šuma okolinu veću od razmaka uzoraka u polovini rezolucije.
-Zatim se rezultat množi bojom površine i dodaje direktnom osvetljenju. Koliki je udeo svakog od ovih
-koraka, nije mereno. Na sirovom rezultatu, pre filtra,
+\paragraph{Diskusija.} Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
+šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
 razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
 rezolucije je 44\% veća (41{,}68 prema 28{,}91).
 
@@ -230,9 +219,8 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 
 \paragraph{Diskusija.} Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
-samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno zato što temporalna
-akumulacija smanjuje šum i bez njega, a signal se zatim množi bojom površine i dodaje direktnom
-osvetljenju; udeli nisu mereni. Filter
+samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno iz razloga
+iz Odeljka~\ref{sec:raycount}. Filter
 se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
 \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
@@ -324,7 +312,7 @@ SSGI je sa FLIP \qSsgiFlip{} između: daleko bolji od postupaka za okluziju i re
 od geometrije na slici.
 
 \paragraph{Šta se dobija za cenu.} Onoga ko pravi mašinu zanima da li praćenje zraka opravdava veću cenu od
-zamene u prostoru ekrana. Cena je od \perfSsFactorMin{} do \perfSsFactorMax{} puta veća kod sva tri efekta.
+zamene u prostoru ekrana (cene su u Odeljku~\ref{sec:cena}).
 Dobitak u FLIP prema zameni je 0{,}198 za globalno osvetljenje, 0{,}0069 za refleksije i 0{,}0027 za
 okluziju, uz prag od 0{,}0024. Za globalno osvetljenje je dakle veliki, za refleksije mali, a za okluziju na
 nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo da pomere prosek. Njihova
@@ -340,7 +328,7 @@ Tamo gde svetlost stiže direktno rasterizacija malo zaostaje za praćenjem zrak
 ciljevima, pa se sa njima ne poredi po brojevima. Doprinos ovog rada je objedinjena i izmerena implementacija
 sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
 
-\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} pokazuje da se na RTX 5070, na starijoj verziji mašine, gotovo nisu razlikovale. Referenca je program za
+\paragraph{Ograničenja.} Ocene u ovom odeljku su sa RX 9070 XT. Referenca je program za
 praćenje putanja iste mašine, pa njegove greške dele svi postupci.
 
 \section{Stabilnost pod kretanjem}
@@ -352,19 +340,16 @@ Dosadašnje ocene, osim uticaja filtra na refleksije (Odeljak~\ref{sec:denoise-e
 praćenjem putanja za isti trenutak, kao u radu o filtru BMFR \cite{koskela2019bmfr}.
 
 FLIP pojedinačnih slika u kretanju gotovo potpuno prati FLIP nepomične kamere ($r = +0{,}99$ preko jedanaest
-postupaka), jer ne meri kako se slika menja \cite{ikkala2024kdop}. Zato se koriste i dve mere kroz vreme, a
-kod obe je manje bolje. \emph{tFLIP} je razlika između toga koliko se metrikom FLIP menja slika postupka i
-koliko se menja referenca između dve uzastopne slike, po uzoru na meru tLP iz \cite{chu2020tecogan}. \emph{Kašnjenje}
-je FLIP između slike u kretanju i konvergirane mirne slike istog postupka iz istog položaja. Navodi se i
-ocena ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
-znači da se slika ne razlikuje od reference.
+postupaka), jer ne meri kako se slika menja \cite{ikkala2024kdop}. Zato se koriste i mere
+\emph{tFLIP} (po uzoru na meru tLP iz \cite{chu2020tecogan}) i \emph{kašnjenje}, kod kojih je manje bolje, i ocena
+ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
+znači da se slika ne razlikuje od reference. Sve tri opisuje Tabela~\ref{tab:metrics}.
 
 \begin{table}[bp]
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
-(RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjeni su u tekstu. ,,sve RT (all-RT)'' je
+(RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT (all-RT)'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
-postupak bez zasebnog spekularnog lanca: spekularna svetlost tada koristi istu vidljivost kao difuzna
-(\texttt{render.shadows.specular.demodulated}, Odeljak~\ref{sec:senke}).}
+postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -378,7 +363,7 @@ a za sva četiri efekta 0{,}024 prema 0{,}166.
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Zamućenje je najjeftiniji način da uzastopne slike liče.
 Dva postupka za senke imaju na ovoj ruti isti FLIP, \mRtShadowFlip{} i \mMegalightsFlip{}, a tFLIP je bolji
-kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Upravo on razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}). Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
+kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Upravo on razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}), a kašnjenje i JOD su mu samo malo lošiji. Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
 lanca se od punog stohastičkog postupka jedva razlikuje (FLIP 0{,}328 prema 0{,}330), pa taj lanac na ovoj
 ruti ne popravlja sliku primetno.
 

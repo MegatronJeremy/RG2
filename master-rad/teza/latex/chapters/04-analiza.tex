@@ -482,9 +482,8 @@ two cards, which a single-vendor evaluation could not show.
 
 Two caveats bound the claim. By construction the stochastic path's ray count does not depend on the light count, so its cost is
 expected to grow far more slowly than the inline path's, which was not measured. Five lights is
-therefore one point on two curves that are expected to cross somewhere, although this scene cannot show where. And the stochastic producer is experimental and off by default: its shadows smear
-under camera motion, because the history clamp is disabled to avoid a black seam where two point lights
-overlap, so these are the numbers of a prototype
+therefore one point on two curves that are expected to cross somewhere, although this scene cannot show where. And the stochastic producer is experimental and off by default, for the reason given in
+Section~\ref{sec:senke}, so these are the numbers of a prototype
 rather than of a shipping technique.
 
 \section{Ray count versus quality and speed}
@@ -570,8 +569,7 @@ distinguish them at all}.
 
 The extra samples are likely lost in later processing. Temporal accumulation averages over frames,
 and both configurations feed the same \`a-trous filter, whose edge-stopping kernel blurs over a
-neighbourhood wider than the factor of two separating them. The result is then multiplied by the
-surface albedo and added to direct lighting. The share of each step was not measured.
+neighbourhood wider than the factor of two separating them. The later steps are those of Section~\ref{sec:raycount}.
 The half-resolution plus bilateral-upsample pattern is therefore close to free in this measurement
 rather than a quality compromise accepted for speed.
 
@@ -660,9 +658,9 @@ share), while the mean level rises because the pixels where every ray happened t
 
 So accumulation and the filter together transform the intermediate buffer almost completely, and yet
 removing the filter leaves the finished image unchanged to within measurement noise. Temporal accumulation
-reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer is
-upsampled from half resolution, multiplied by surface albedo, added to direct
-lighting, then run through a temporal resolve that is itself a strong low-pass in time. At two rays per pixel with
+reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer goes through
+the same later steps as in Section~\ref{sec:raycount}, then through a temporal resolve that is itself a strong
+low-pass in time. At two rays per pixel with
 temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
 for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
 reflections, for the reason given next.
@@ -873,8 +871,7 @@ illumination, and does not demonstrate it for occlusion.
 \caption[What ray tracing costs against what it returns]{What ray tracing costs against what it
 returns, per effect. Each segment spans the two adapters' cost multiples at that effect's quality
 gain, which is measured on the RX 9070 XT alone, and the dashed line is the measurement floor of
-Section~\ref{sec:metodologija}. The prices lie between \perfSsFactorMin{} and \perfSsFactorMax{} times the screen-space
-method, a far narrower spread than that of the returns: global illumination sits an order of magnitude above the other two,
+Section~\ref{sec:metodologija}. The cost multiples span a far narrower range than the returns: global illumination sits an order of magnitude above the other two,
 and ambient occlusion lands on the floor. Both axes are computed
 inside one screen-space/ray-traced pair, a ratio and a difference, so neither depends on which
 configuration the pair sits on and the two gates' different baselines do not have to agree.}

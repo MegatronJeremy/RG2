@@ -771,10 +771,8 @@ content that a diffuse-tuned reprojection does not perfectly handle.
   \draw[->] (in) -- (tp); \draw[->] (tp) -- (at); \draw[->] (at) -- (out);
 \end{tikzpicture}
 \caption[The shared SVGF denoiser]{SVGF denoiser: temporal accumulation with variance estimation,
-then a variance-guided \`a-trous spatial filter. One implementation serves GI, AO, reflections and
-the stochastic shadow path. GI, AO and stochastic shadows run three \`a-trous iterations by default
-and reflections none,
-for the reason measured in Section~\ref{sec:denoise-eval}. The inline shadow path does not enter this chain at all.}
+then a variance-guided \`a-trous spatial filter. Section~\ref{sec:denoise-eval} measures why
+reflections run no spatial iteration. The inline shadow path does not enter this chain at all.}
 \label{fig:svgf}
 \end{figure}
 
@@ -990,36 +988,3 @@ and an LDR image.
 technique is measured in FLIP/PSNR/SSIM.}
 \label{fig:pt-ref}
 \end{figure}
-
-\section{Conditions and assumptions}
-\label{sec:uslovi}
-
-The implementation makes several deliberate approximations to stay within a real-time budget, each a
-simplification of the full problem rather than a factor that distorts the relative measurements in
-Chapter~\ref{ch:analiza}.
-
-\begin{itemize}
-  \item \textbf{Diffuse, single-bounce GI.} Global illumination computes one diffuse indirect bounce,
-    while multi-bounce and glossy indirect are out of scope.
-  \item \textbf{Half-resolution GI and AO.} GI and AO are traced at half resolution and bilaterally
-    upsampled. Reflections are traced at full resolution.
-  \item \textbf{Low sample counts with reconstruction.} Ambient occlusion, reflections and GI use one or two
-    rays per pixel of their own resolution and shadows up to ten (four in the stochastic path). All depend
-    on temporal accumulation for a usable image. GI, AO and stochastic shadows also run the spatial
-    SVGF filter, while inline shadows have no denoiser, only the temporal resolve. The spatial filter
-      is disabled for reflections (Section~\ref{sec:denoise-eval}).
-  \item \textbf{Approximate soft shadows.} In the inline path ray-traced shadows use one hard or two
-    soft rays per light, traced inline and applied directly with no denoiser. The penumbra is therefore a
-    two-sample approximation of an area light cleaned up only by the temporal resolve, not a
-    converged soft shadow. The opt-in stochastic path does reconstruct its aggregate visibility
-    through the shared denoiser, at the cost of sampling the lights at random: each of its four rays per
-    pixel goes to one importance-sampled light.
-  \item \textbf{Inline ray queries only.} No ray-tracing pipeline, shader binding table, or
-    recursion. All hit lighting is a single bounce evaluated in \texttt{ShadeSurfaceHit}.
-  \item \textbf{Single-sample local-light NEE, GI only.} A GI secondary hit adds at most one of the
-    scene's point and spot lights, importance-picked per hit rather than summed over all of them. It therefore remains a noisy, single-sample estimator of full next-event estimation rather than an exact
-    sum. Reflections' hits are not extended with local lights at all (a trial during development, not
-    part of these measurements, showed no measurable gain for about twice the GI-side cost).
-  \item \textbf{Full TLAS rebuild per dynamic frame.} The top-level structure is rebuilt, not refit,
-    on any frame the scene changes, although a fully static scene skips the rebuild.
-\end{itemize}
