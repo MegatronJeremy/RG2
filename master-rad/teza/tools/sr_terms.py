@@ -65,7 +65,7 @@ SR = {
     "Shader": "Program",
     "waves/SIMD": r"talasa/SIMD",
     "registers": r"registri",
-    "warps/SM": r"warp-ova/SM",
+    "warps/SM": r"grupa niti/SM",
     "inline shadows": r"inline senke",
     "no inline shadows": r"bez inline senki",
 }
