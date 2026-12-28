@@ -88,10 +88,12 @@ effect, two per light for inline shadows and four per pixel for stochastic ones)
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
 under fast motion, particularly for reflections, which reuse the diffuse-tuned temporal reprojection.
 
-With global illumination on, geometry does not occlude the specular term from the environment map; it is only
-faded on rough surfaces. A hit point also receives unoccluded sky light, so enclosed areas can come out too bright.
-A later engine version scales that specular term by how much of the sky light actually reaches the point. This
-changes the image and was not measured here, so the scores with global illumination would have to be measured again.
+The specular term from the environment map is occluded only by ambient occlusion, that is, only by nearby
+geometry. With global illumination on it is also faded with roughness, and with traced reflections on they replace
+it the more, the smoother the surface is. A point hit by a GI ray also receives unoccluded sky light, so enclosed
+areas can come out too bright. A later engine version also scales that specular term by how much light actually
+reaches the point. This changes the image, so the scores with global illumination would have to be measured again
+for that version.
 
 The top-level acceleration structure is fully rebuilt on every dynamic frame rather than refit, which
 is heavier than necessary for small transform changes. Inline ray queries give up the hardware ray
