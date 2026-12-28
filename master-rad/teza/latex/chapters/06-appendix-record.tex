@@ -10,7 +10,8 @@ the two compared cards.}
 \label{tab:record}
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.2\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}X@{}}
+\setlength{\defaultaddspace}{2pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Measurement} & \textbf{Revision} & \textbf{Card} & \textbf{Method} \\
 \midrule
@@ -24,6 +25,9 @@ scores on two cards & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & both
 \addlinespace
 motion measures & \texttt{dc8ec1ff} & RX 9070 XT & captured once; JOD with the \texttt{standard\_4k} display model at 60 frames per second, averaged over the four frame pairs \\
 \addlinespace
+pass reordering & not recorded & RX 9070 XT & paired A/B, with ray-traced GI \\
+async queue & \texttt{44a85e2d} & RX 9060 XT & with reordering, both on against both off; stochastic shadows and every ray-traced effect \\
+\addlinespace
 ray count, denoiser & \texttt{650cc54} & RX 9070 XT; card of the reflection-filter pair not recorded & one run per setting \\
 \addlinespace
 half resolution & \texttt{2141628b} & RX 9070 XT & one run per setting \\
@@ -35,7 +39,7 @@ Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint f
 \end{tabularx}
 \end{table}
 
-Timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
+Per-effect and per-pass timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
 quality and motion scores, the ray-count, half-resolution and denoiser sweeps and the rendered figures (all
 but Figure~\ref{fig:ssvsrt-refl}) are those of the defended edition.
 
@@ -47,4 +51,5 @@ images from this thesis, more than the floor. The printed scores match the scrip
 recorded at capture time but established by recomputing three of the scores from the saved images.
 
 \paragraph{Sweeps.} The ray-count, half-resolution and denoiser sweeps predate \texttt{b253f916}, which pins
-the timing resolution, so their times were taken at the size of the editor viewport, which was not recorded.
+the timing resolution, so their times were taken at the size of the editor viewport, which was not recorded. The two scheduling measurements (pass reordering and the async
+queue) also predate that revision, and their resolution was not recorded.
