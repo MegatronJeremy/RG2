@@ -5,7 +5,7 @@ Poređenje vremena dve kartice ima smisla samo ako one daju istu sliku. Kada bi 
 razlika u vremenu mogla bi da potiče od toga što kartice ne rade isti posao. U ovom prilogu se zato
 proverava da li je kvalitet slike na obe kartice isti.
 
-\paragraph{Rezultat.} Cela matrica kvaliteta snimljena je i na RTX 5070, što daje 33 para gledišta i
+\paragraph{Rezultat.} Cela matrica kvaliteta snimljena je i na RTX 5070, što daje 33 para pogleda i
 postupka. Najveća apsolutna razlika u FLIP između kartica je \textbf{0{,}0037}, medijana je
 \textbf{0{,}0007}, a u 24 od 33 para razlika je manja od 0{,}001. PSNR se nikad ne razlikuje za više od
 0{,}10~dB, a SSIM nikad za više od 0{,}0045. Razlika koja ovaj rad zanima, između rasterizacije i sva
@@ -46,7 +46,7 @@ ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i p
 \includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
 \includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
 \caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
-gledišta atrijuma, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
+pogleda niz atrijum, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
 Tamno je ono što je zaklonjeno. Oba postupka nalaze zaklonjenost na
 spojevima površina i u lišću. Praćenje zraka je u lišću i na naborima zavesa izrazitije, verovatno zato što
 geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
@@ -64,7 +64,7 @@ postupka za 8{,}8.}
 \includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
 \end{minipage}
 \caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
-istog gledišta, na kartici RX 9060 XT u reviziji \texttt{638503a3}. Kada SSR ne nađe ništa u dubini slike,
+istog pogleda, na kartici RX 9060 XT u reviziji \texttt{638503a3}. Kada SSR ne nađe ništa u dubini slike,
 uzima boju iz mape okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
 a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
 prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i

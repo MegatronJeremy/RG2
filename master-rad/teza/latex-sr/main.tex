@@ -161,12 +161,12 @@ iz prethodnih slika).
 Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
 dobijenom praćenjem putanja (eng. path tracing), sporim postupkom koji za svaki piksel prati mnogo putanja
 svetlosti kroz scenu. Vremena na obe kartice merena su istim kodom. Sva merenja su na samo jednoj sceni (model atrijuma Sponza), na karticama AMD Radeon
-RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena po efektu pri $\perfWidth \times \perfHeight$.
+RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata pri $\perfWidth \times \perfHeight$.
 
 Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
 drugoj kartici, od čega na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Oba
 vremena su kraća od 16{,}7 ms, koliko je na raspolaganju pri 60 slika u sekundi. Na kartici RX 9070 XT
-razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri gledišta, iznosi \qRasterFlip{} sa samom
+razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom
 rasterizacijom i \qAllRtFlip{} sa sva četiri efekta. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
 \qAllRtPsnr{} dB. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
 osvetljenjem.
@@ -177,7 +177,7 @@ merenje), a mirnu sliku ne menja merljivo. Drugi zrak po pikselu za globalno osv
 popravlja sliku, a preko dva zraka dobitak je jedva
 merljiv, uz znatno duže vreme. Kada se zraci za globalno
 osvetljenje i ambijentalnu okluziju prate u punoj umesto u polovini rezolucije, vreme slike na kartici
-RX 9070 XT raste za \hrDeltaPct\% (starije merenje), a razlika u kvalitetu krajnje slike manja je od praga
+RX 9070 XT raste za \hrDeltaPct\% (merenje na starijoj verziji mašine), a razlika u kvalitetu krajnje slike manja je od praga
 ponovljivosti merenja.
 
 Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Scena ima pet

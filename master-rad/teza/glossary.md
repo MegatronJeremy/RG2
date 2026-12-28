@@ -21,7 +21,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | reflections | refleksije | |
 | shadows | senke | |
 | soft shadows | meke senke | |
-| denoising | uklanjanje šuma (eng. denoising); denoiser: filtar za uklanjanje šuma | |
+| denoising | uklanjanje šuma (eng. denoising); denoiser: filter za uklanjanje šuma | |
 | SVGF | SVGF (`keep`) | spatiotemporal variance-guided filtering |
 | à-trous wavelet filter | à-trous filter | |
 | temporal accumulation | temporalna akumulacija | |
