@@ -58,6 +58,10 @@ per thread with the inline shadow query, crossing an allocation boundary that dr
 concurrently resident waves. On that card it is the only occupancy-limited shader on the render
 path (Section~\ref{sec:occupancy}).
 
+Against the screen-space alternatives, the gain in image quality is large for global illumination (FLIP
+\qRtGiFlip{}, against \qSsgiFlip{} for screen-space GI) and small for reflections and ambient occlusion
+(Section~\ref{sec:poredjenje}).
+
 The practical value is a hybrid ray-query pipeline that resolves lighting from geometry outside the
 camera's view, which no screen-space method can, for \perfFourEffectsAMD{} ms of the frame on the
 RX 9070 XT and \perfFourEffectsNV{} ms on the RTX 5070, without a full path tracer.
