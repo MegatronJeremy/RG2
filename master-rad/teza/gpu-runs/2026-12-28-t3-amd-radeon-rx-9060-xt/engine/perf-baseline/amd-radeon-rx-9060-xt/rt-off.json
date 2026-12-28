@@ -1,0 +1,121 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "config": "rt-off",
+  "frames": 300,
+  "timestampsSupported": true,
+  "width": 1920,
+  "height": 1080,
+  "camera": [
+    8.5191,
+    1.4949,
+    -0.4308,
+    0.0272,
+    1.4958,
+    0.0
+  ],
+  "totalGpuMs": 3.7875,
+  "passes": {
+    "TemporalResolve": {
+      "avgMs": 0.2,
+      "minMs": 0.1906,
+      "maxMs": 0.2876,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.10000000000000286,
+      "q1Ms": 0.1998,
+      "q3Ms": 0.2,
+      "runs": 3
+    },
+    "Editor": {
+      "avgMs": 0.0586,
+      "minMs": 0.0565,
+      "maxMs": 0.0844,
+      "fragInvocations": 3435048,
+      "depth": 0,
+      "spreadPct": 1.5358361774743994,
+      "q1Ms": 0.0586,
+      "q3Ms": 0.0595,
+      "runs": 3
+    },
+    "PostProcess": {
+      "avgMs": 0.053,
+      "minMs": 0.0509,
+      "maxMs": 0.0696,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 3.0188679245282968,
+      "q1Ms": 0.0517,
+      "q3Ms": 0.0533,
+      "runs": 3
+    },
+    "Forward": {
+      "avgMs": 1.1954,
+      "minMs": 1.1545,
+      "maxMs": 1.5168,
+      "fragInvocations": 3083227,
+      "depth": 0,
+      "spreadPct": 4.341642964698013,
+      "q1Ms": 1.1461,
+      "q3Ms": 1.198,
+      "runs": 3
+    },
+    "CameraDepthPrepass": {
+      "avgMs": 0.1297,
+      "minMs": 0.1258,
+      "maxMs": 0.1936,
+      "fragInvocations": 6462720,
+      "depth": 0,
+      "spreadPct": 1.0023130300693874,
+      "q1Ms": 0.1296,
+      "q3Ms": 0.1309,
+      "runs": 3
+    },
+    "Sky": {
+      "avgMs": 0.0,
+      "minMs": 0.0,
+      "maxMs": 0.0,
+      "fragInvocations": 0,
+      "depth": 1,
+      "spreadPct": 0.0,
+      "q1Ms": 0.0,
+      "q3Ms": 0.0,
+      "runs": 3
+    },
+    "Velocity": {
+      "avgMs": 0.2882,
+      "minMs": 0.2794,
+      "maxMs": 0.4344,
+      "fragInvocations": 4860404,
+      "depth": 0,
+      "spreadPct": 0.9368494101318653,
+      "q1Ms": 0.2875,
+      "q3Ms": 0.2902,
+      "runs": 3
+    },
+    "PointShadows": {
+      "avgMs": 1.6798,
+      "minMs": 1.651,
+      "maxMs": 2.1662,
+      "fragInvocations": 824025,
+      "depth": 0,
+      "spreadPct": 0.4524348136682969,
+      "q1Ms": 1.6729,
+      "q3Ms": 1.6805,
+      "runs": 3
+    },
+    "Shadow": {
+      "avgMs": 0.1899,
+      "minMs": 0.1867,
+      "maxMs": 0.2744,
+      "fragInvocations": 13419,
+      "depth": 0,
+      "spreadPct": 0.10531858873091401,
+      "q1Ms": 0.1898,
+      "q3Ms": 0.19,
+      "runs": 3
+    }
+  },
+  "totalSpreadPct": 1.3280528052805283,
+  "runs": 3,
+  "clocksPinned": false
+}

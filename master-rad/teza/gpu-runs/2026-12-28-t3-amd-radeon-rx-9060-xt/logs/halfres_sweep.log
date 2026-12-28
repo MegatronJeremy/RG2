@@ -1,0 +1,13 @@
+=== reference (path traced) ===
+  cached, device=(cached)
+
+=== gi.scale = ao.scale = 0.5 ===
+  captured at frame 221 (fixed window)
+  PSNR 30.03  SSIM 0.8760  FLIP 0.1015  total 14.3401 ms  {'GI': 1.975, 'AO': 0.3039}
+
+=== gi.scale = ao.scale = 1.0 ===
+  captured at frame 221 (fixed window)
+  PSNR 30.05  SSIM 0.8778  FLIP 0.1011  total 23.3029 ms  {'GI': 7.6266, 'AO': 1.1757}
+
+wrote halfres_results.json
+full-res costs 8.96 ms more, 63%, for +0.02 dB

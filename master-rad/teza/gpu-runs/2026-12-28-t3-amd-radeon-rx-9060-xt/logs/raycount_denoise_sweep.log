@@ -1,0 +1,49 @@
+=== reference (path traced) ===
+  cached, device=(cached)
+
+=== raycount sweep (sec:raycount): quality + GPU ms vs GI rays ===
+  captured at frame 221 (fixed window)
+  spp=1   PSNR= 23.60dB  SSIM=0.7450  FLIP=0.1559  GPU total=7.262ms  (device=AMD Radeon RX 9060 XT)
+  captured at frame 221 (fixed window)
+  spp=2   PSNR= 23.58dB  SSIM=0.7474  FLIP=0.1515  GPU total=7.385ms  (device=AMD Radeon RX 9060 XT)
+  captured at frame 221 (fixed window)
+  spp=4   PSNR= 23.63dB  SSIM=0.7510  FLIP=0.1490  GPU total=7.797ms  (device=AMD Radeon RX 9060 XT)
+  captured at frame 221 (fixed window)
+  spp=8   PSNR= 23.73dB  SSIM=0.7551  FLIP=0.1464  GPU total=11.660ms  (device=AMD Radeon RX 9060 XT)
+
+=== raycount sweep: raw-noise screenshots (denoiser+temporal+TAA off, capped) ===
+  captured at frame 51 (fixed window)
+  spp=1 -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\spp_sweep_1.png (device=AMD Radeon RX 9060 XT)
+  captured at frame 51 (fixed window)
+  spp=2 -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\spp_sweep_2.png (device=AMD Radeon RX 9060 XT)
+  captured at frame 51 (fixed window)
+  spp=4 -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\spp_sweep_4.png (device=AMD Radeon RX 9060 XT)
+  captured at frame 51 (fixed window)
+  spp=8 -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\spp_sweep_8.png (device=AMD Radeon RX 9060 XT)
+
+=== denoiser eval (sec:denoise-eval): fixed 2 rays, denoiser on/off vs reference ===
+  captured at frame 222 (fixed window)
+  denoiser=off  PSNR= 23.59dB  SSIM=0.7491  FLIP=0.1512  (device=AMD Radeon RX 9060 XT)
+  captured at frame 221 (fixed window)
+  denoiser=on   PSNR= 23.58dB  SSIM=0.7474  FLIP=0.1515  (device=AMD Radeon RX 9060 XT)
+
+  GPU cost of the denoiser itself (A/B on render.gi.denoise, GI otherwise on):
+    denoiser=off  GPU total=7.226ms
+    denoiser=on   GPU total=7.379ms
+
+  Frame-to-frame RMS at steady state (static-view flicker proxy, NOT camera motion):
+  captured at frame 221 (fixed window)
+  captured at frame 222 (fixed window)
+    denoiser=off  frame-to-frame RMS=0.2342
+  captured at frame 221 (fixed window)
+  captured at frame 222 (fixed window)
+    denoiser=on   frame-to-frame RMS=0.2293
+
+=== denoiser eval: stacked screenshots ===
+  captured at frame 51 (fixed window)
+  noisy -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\denoise_compare_noisy.png (device=AMD Radeon RX 9060 XT)
+  captured at frame 221 (fixed window)
+  denoised -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\denoise_compare_denoised.png (device=AMD Radeon RX 9060 XT)
+  reference -> C:\SkyNet\pc-gpu\thesis\work\teza\latex\figures\denoise_compare_reference.png
+
+Results JSON: C:\SkyNet\pc-gpu\thesis\work\teza\tools\raycount_denoise_results.json

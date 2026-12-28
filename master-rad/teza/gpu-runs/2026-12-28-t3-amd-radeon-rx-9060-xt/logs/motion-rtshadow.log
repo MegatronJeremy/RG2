@@ -1,0 +1,45 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== rtshadow ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 744 (fixed window)
+  captured at frame 758 (fixed window)
+  captured at frame 1012 (fixed window)
+  captured at frame 1529 (fixed window)
+  note: ColorVideoVDP unavailable (pip install git+https://github.com/gfxdisp/ColorVideoVDP.git); reporting without it.
+    dolly     f60    FLIP 0.3303  PSNR 17.7145  SSIM 0.4842  HDR-FLIP 0.6809 (not gated)
+    dolly     f61    FLIP 0.3284  PSNR 17.7606  SSIM 0.4893  HDR-FLIP 0.6787 (not gated)
+    strafe    f300   FLIP 0.3590  PSNR 16.9748  SSIM 0.4817  HDR-FLIP 0.6956 (not gated)
+    strafe    f301   FLIP 0.3578  PSNR 17.0387  SSIM 0.4830  HDR-FLIP 0.6976 (not gated)
+    reversal  f500   FLIP 0.3667  PSNR 14.4015  SSIM 0.5449  HDR-FLIP 0.6754 (not gated)
+    reversal  f501   FLIP 0.3640  PSNR 14.6556  SSIM 0.5478  HDR-FLIP 0.6754 (not gated)
+    static    f900   FLIP 0.3292  PSNR 17.4672  SSIM 0.6190  HDR-FLIP 0.6420 (not gated)
+    static    f901   FLIP 0.3207  PSNR 18.2069  SSIM 0.6274  HDR-FLIP 0.6362 (not gated)
+    dolly     pair  tFLIP 0.0104  motionPen 0.1174
+    strafe    pair  tFLIP 0.0268  motionPen 0.1967
+    reversal  pair  tFLIP 0.0181  motionPen 0.2750
+    static    pair  tFLIP 0.0511  motionPen 0.0390
+  MEAN  FLIP 0.3445  PSNR 16.7775  SSIM 0.5347  tFLIP 0.0266  motionPen 0.1570
+  updated baseline: Scripts\quality-motion-baseline\amd-radeon-rx-9060-xt\rtshadow.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS
