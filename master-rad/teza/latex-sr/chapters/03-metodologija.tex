@@ -139,9 +139,9 @@ FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve t
 
 Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}.
 
-\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Mera je koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Koristi se samo za ocenu filtra (Odeljak~\ref{sec:denoise-eval}).
+\paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Ta mera, razlika uzastopnih slika, jeste koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Koristi se samo za ocenu filtra (Odeljak~\ref{sec:denoise-eval}).
 
-\paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere, na putanji kamere kroz scenu sa pokretnim objektima.
+\paragraph{Kretanje.} Mirna kamera ne pokazuje kašnjenje slike za pokretom ni treperenje koje pokret izaziva. Zato se uz FLIP, PSNR i SSIM koriste još tri mere iz Tabele~\ref{tab:metrics} (tFLIP, kašnjenje i JOD), na putanji kamere kroz scenu sa pokretnim objektima.
 
 \section{Ponovljivost i pragovi razlikovanja}
 \label{sec:ponovljivost}
@@ -159,12 +159,12 @@ Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponovi
 
 Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Nije zabeleženo da li su vremena merena Debug ili Release verzijom, kao ni rezolucija pri ocenama i pri merenjima broja zraka, rezolucije i filtra, ni kartica za uticaj filtra na refleksije. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
 
-U radu se razlikuju \emph{merena} verzija mašine, na kojoj su dobijena vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
+U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
-  \item Merena je pratila zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na njima je krajnja slika ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na ove dve kartice nije izmerena.
-  \item Mape senki u merenoj nisu radile alfa test, pa je na primer lišće bacalo senku celog trougla. To se tiče Slike~\ref{fig:shadow-vs-map}, ocena sa mapom senki i vremena konfiguracije \texttt{rt-off}.
-  \item U merenoj je od usmerenih svetala senku imalo samo prvo, što na sceni sa jednim takvim ne menja ništa.
+  \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na njima je krajnja slika ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na ove dve kartice nije izmerena.
+  \item Mape senki u merenim nisu radile alfa test, pa je na primer lišće bacalo senku celog trougla. To se tiče Slike~\ref{fig:shadow-vs-map}, ocena sa mapom senki i vremena konfiguracije \texttt{rt-off}.
+  \item U merenim je od usmerenih svetala senku imalo samo prvo, što na sceni sa jednim takvim ne menja ništa.
 \end{itemize}
 
 \section{Referentna slika praćenjem putanja}
