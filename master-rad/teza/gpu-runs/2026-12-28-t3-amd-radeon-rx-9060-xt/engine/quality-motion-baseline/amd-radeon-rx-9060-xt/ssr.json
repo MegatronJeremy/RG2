@@ -1,0 +1,107 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "technique": "ssr",
+  "route": "Projects/Sandbox/assets/camera-paths/sponza-bench.json",
+  "probes": [
+    "dolly",
+    "strafe",
+    "reversal",
+    "static"
+  ],
+  "flip": 0.37026117742061615,
+  "psnr": 15.616090224725776,
+  "ssim": 0.5039459622570039,
+  "flipHdr": 0.6688624992966652,
+  "tflip": 0.02586055686697364,
+  "motionPenalty": 0.14778489246964455,
+  "cvvdpJod": null,
+  "cvvdpPerProbe": {},
+  "perFrame": [
+    {
+      "probe": "dolly",
+      "frame": 60,
+      "flip": 0.3530232906341553,
+      "psnr": 16.735999554380477,
+      "ssim": 0.4713132499267127,
+      "flipHdr": 0.6777231097221375
+    },
+    {
+      "probe": "dolly",
+      "frame": 61,
+      "flip": 0.3510911762714386,
+      "psnr": 16.78385427061167,
+      "ssim": 0.4760638171538724,
+      "flipHdr": 0.6754397749900818
+    },
+    {
+      "probe": "strafe",
+      "frame": 300,
+      "flip": 0.37640181183815,
+      "psnr": 16.57299942082763,
+      "ssim": 0.478061462602108,
+      "flipHdr": 0.6981649994850159
+    },
+    {
+      "probe": "strafe",
+      "frame": 301,
+      "flip": 0.3757287561893463,
+      "psnr": 16.57757248011666,
+      "ssim": 0.4756211245569343,
+      "flipHdr": 0.6999707818031311
+    },
+    {
+      "probe": "reversal",
+      "frame": 500,
+      "flip": 0.40532001852989197,
+      "psnr": 12.216853279246173,
+      "ssim": 0.4739526339028499,
+      "flipHdr": 0.6565790772438049
+    },
+    {
+      "probe": "reversal",
+      "frame": 501,
+      "flip": 0.3852802515029907,
+      "psnr": 12.763726783295047,
+      "ssim": 0.48240594371108303,
+      "flipHdr": 0.6370943188667297
+    },
+    {
+      "probe": "static",
+      "frame": 900,
+      "flip": 0.36179959774017334,
+      "psnr": 16.386545631505438,
+      "ssim": 0.5822368151754976,
+      "flipHdr": 0.6559379696846008
+    },
+    {
+      "probe": "static",
+      "frame": 901,
+      "flip": 0.35344451665878296,
+      "psnr": 16.891170377823105,
+      "ssim": 0.5919126510269741,
+      "flipHdr": 0.6499899625778198
+    }
+  ],
+  "perPair": [
+    {
+      "probe": "dolly",
+      "tflip": 0.012184418737888336,
+      "motionPenalty": 0.11436852812767029
+    },
+    {
+      "probe": "strafe",
+      "tflip": 0.03262874484062195,
+      "motionPenalty": 0.19272905588150024
+    },
+    {
+      "probe": "reversal",
+      "tflip": 0.0057780444622039795,
+      "motionPenalty": 0.22085462510585785
+    },
+    {
+      "probe": "static",
+      "tflip": 0.05285101942718029,
+      "motionPenalty": 0.0631873607635498
+    }
+  ]
+}

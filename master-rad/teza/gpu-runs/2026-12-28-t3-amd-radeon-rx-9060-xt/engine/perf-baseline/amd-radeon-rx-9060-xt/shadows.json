@@ -1,0 +1,99 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "config": "shadows",
+  "frames": 300,
+  "timestampsSupported": true,
+  "width": 1920,
+  "height": 1080,
+  "camera": [
+    8.5191,
+    1.4949,
+    -0.4308,
+    0.0272,
+    1.4958,
+    0.0
+  ],
+  "totalGpuMs": 8.5559,
+  "passes": {
+    "Velocity": {
+      "avgMs": 0.1971,
+      "minMs": 0.1927,
+      "maxMs": 0.205,
+      "fragInvocations": 4860404,
+      "depth": 0,
+      "spreadPct": 0.456621004566202,
+      "q1Ms": 0.1967,
+      "q3Ms": 0.1976,
+      "runs": 3
+    },
+    "Forward": {
+      "avgMs": 8.0277,
+      "minMs": 7.81,
+      "maxMs": 8.4826,
+      "fragInvocations": 3122413,
+      "depth": 0,
+      "spreadPct": 1.373992550792875,
+      "q1Ms": 7.9744,
+      "q3Ms": 8.0847,
+      "runs": 3
+    },
+    "PostProcess": {
+      "avgMs": 0.0439,
+      "minMs": 0.0412,
+      "maxMs": 0.0466,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.22779043280182887,
+      "q1Ms": 0.0438,
+      "q3Ms": 0.0439,
+      "runs": 3
+    },
+    "Sky": {
+      "avgMs": 0.0,
+      "minMs": 0.0,
+      "maxMs": 0.0,
+      "fragInvocations": 0,
+      "depth": 1,
+      "spreadPct": 0.0,
+      "q1Ms": 0.0,
+      "q3Ms": 0.0,
+      "runs": 3
+    },
+    "TemporalResolve": {
+      "avgMs": 0.1624,
+      "minMs": 0.1484,
+      "maxMs": 0.1757,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.7389162561576396,
+      "q1Ms": 0.1614,
+      "q3Ms": 0.1626,
+      "runs": 3
+    },
+    "CameraDepthPrepass": {
+      "avgMs": 0.083,
+      "minMs": 0.0795,
+      "maxMs": 0.0871,
+      "fragInvocations": 6461801,
+      "depth": 0,
+      "spreadPct": 0.4819277108433706,
+      "q1Ms": 0.0828,
+      "q3Ms": 0.0832,
+      "runs": 3
+    },
+    "Editor": {
+      "avgMs": 0.0411,
+      "minMs": 0.0394,
+      "maxMs": 0.0469,
+      "fragInvocations": 3418977,
+      "depth": 0,
+      "spreadPct": 0.486618004866194,
+      "q1Ms": 0.0411,
+      "q3Ms": 0.0413,
+      "runs": 3
+    }
+  },
+  "totalSpreadPct": 1.2856625252749498,
+  "runs": 3,
+  "clocksPinned": false
+}
