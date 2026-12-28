@@ -7,13 +7,13 @@ navedena ograničenja rešenja. Na kraju su predloženi pravci daljeg rada.
 \section{Zaključak}
 
 Cilj rada je ostvaren. U sopstvenoj mašini za iscrtavanje napravljene su senke, ambijentalna okluzija,
-refleksije i difuzno globalno osvetljenje, a programi za senčenje prate zrake upitom zraka. Efekti su dodati
+refleksije i difuzno globalno osvetljenje, a programi za senčenje prate ih upitom zraka. Efekti su dodati
 postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike.
 
 Efekti primetno popravljaju sliku. Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0
 znači da razlike nema), pada sa \qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta.
 Najviše doprinosi globalno osvetljenje, jer sa njim kao jedinim efektom FLIP iznosi \qRtGiFlip{}. To su
-proseci tri gledišta na kartici RX 9070 XT.
+proseci tri pogleda na kartici RX 9070 XT.
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na RTX 5070.
 Cela slika sa njima iscrtava se za \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms, što je manje od 16{,}7~ms, koliko
@@ -26,7 +26,7 @@ globalnog osvetljenja i ambijentalne okluzije u punoj umesto u polovini rezoluci
 RX 9070 XT za \hrDeltaPct\% (starije merenje), a krajnja slika se merljivo ne menja. Prostorni filter globalnog osvetljenja u
 jednom merenju smanjio je treperenje za \flickerPct\%, a mirnu sliku ne menja merljivo.
 
-Cena i kvalitet mereni su ponovljivim postupkom, sa pragom ispod koga se razlika ne tumači. Kvalitet
+Cena i kvalitet mereni su ponovljivim postupkom, sa pragom ispod koga se razlika u vremenu i kvalitetu mirne slike ne tumači. Kvalitet
 slike na dva proizvođača praktično je isti (poređen na starijoj verziji mašine), a vreme nije. Stohastički postupak za senke, koji je
 podrazumevano isključen, na RX 9070 XT je jeftiniji od osnovnog (inline), a na RTX 5070 skuplji. Zato se postupak
 ne može izabrati unapred, nego ga treba izmeriti na ciljnoj kartici. Potpuni odgovori i preporuke dati su u
@@ -52,6 +52,8 @@ Ona je eksperimentalna i u ovom radu nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
 zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
-eksperimentalno, nema istreniran model i nije mereno. Treći pravac je šira provera, pa merenja treba ponoviti na više scena i na više
+eksperimentalno i nije mereno, a uz mašinu ne dolazi istreniran model.
+
+Treći pravac je šira provera, pa merenja treba ponoviti na više scena i na više
 kartica. Mašina zasad radi samo preko interfejsa Vulkan. Merenje preko interfejsa DirectX 12 traži da se taj deo
 prvo napiše.

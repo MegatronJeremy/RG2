@@ -22,7 +22,7 @@ Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je polu
 tačke ide u izabranom smeru. Upit zraka (eng. ray query) vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
 podatak da na tom putu nema ničega. Noviji grafički procesori (NVIDIA od serije RTX, AMD od arhitekture
 RDNA2) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće pratiti bar jedan zrak za
-svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja
+svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja (Odeljak~\ref{sec:rastervsrt})
 \cite{kajiya1986rendering} radi se praćenjem putanja (eng. path tracing). Tada se za svaki piksel prati
 mnogo nasumičnih putanja svetlosti, koje se više puta odbijaju po sceni, i uzima se njihov prosek. To je za
 realno vreme i dalje preskupo. Osvetljenje jedne
@@ -99,7 +99,7 @@ Slika~\ref{fig:cost}).
 
 Glava~\ref{ch:pregled} daje pregled literature i postojećih rešenja. Glava~\ref{ch:metodologija} opisuje
 metodologiju istraživanja, odnosno hardver, scenu, mere i alate. Glava~\ref{ch:implementacija} opisuje
-realizaciju mašine za iscrtavanje, četiri efekta i uklanjanja šuma. Glava~\ref{ch:analiza} iznosi
+mašinu za iscrtavanje, četiri efekta i uklanjanje šuma. Glava~\ref{ch:analiza} iznosi
 rezultate i diskusiju, sa sažetim odgovorima na istraživačka pitanja u
 Odeljku~\ref{sec:odgovori}, a Glava~\ref{ch:zakljucak} zaključak i dalje pravce. U prilozima su poređenje
 kvaliteta, zauzetost registara i podešavanja efekata.
