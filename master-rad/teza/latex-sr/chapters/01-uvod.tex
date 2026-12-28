@@ -18,7 +18,7 @@ Drugi postupci unapred izračunaju osvetljenje i čuvaju ga u teksturama ili u t
 sceni, pa ne prate objekte koji se pomeraju \cite{majercik2019ddgi}. Postupci koji scenu dele na male kocke (eng. voxels)
 pokrivaju celu scenu, ali su grubi i propuštaju svetlost kroz zidove \cite{crassin2011vxgi}.
 
-Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je polupravac koji iz izabrane
+Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je poluprava koja iz izabrane
 tačke ide u izabranom smeru. Upit zraka (eng. ray query) vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
 podatak da na tom putu nema ničega. Noviji grafički procesori (NVIDIA od serije RTX, AMD od arhitekture
 RDNA2) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće pratiti bar jedan zrak za
@@ -50,7 +50,7 @@ posvetljene (gama 0{,}5) i prikazane su leve tri četvrtine slike.}
 Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
 rendering engine), napisanoj nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
 prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
-odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja slede sledeća istraživačka pitanja.
+odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja proizlaze sledeća istraživačka pitanja.
 
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
