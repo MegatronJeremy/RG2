@@ -503,3 +503,9 @@ Samo srpsko izdanje.
 
 - 6.1: „Kvalitet slike na dva proizvođača praktično je isti” dobija „(poređen na starijoj verziji mašine)”, kao 5.8 i Prilog A.
 - 6.2: „po jednu karticu od dva proizvođača”.
+
+## Rezultati: opseg poređenja kvaliteta u uvodu glave (`latex-sr/` 5)
+
+Samo srpsko izdanje.
+
+- Uvod glave 5: „Kvalitet slike na dve kartice praktično je isti” važi „na starijoj verziji mašine”, kao 5.6, 5.8, 6.1 i Prilog A.
