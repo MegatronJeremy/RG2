@@ -69,7 +69,10 @@ The two rows that look most like a ranking are the ones that compare least well.
 and a CUDA core are not the same unit of work, so 4096 against 6144 is not a factor of 1.5 in
 anything, and an RT accelerator count means something different on each vendor precisely because the
 two split traversal differently (Section~\ref{sec:accel-pregled}). The cards are matched on
-memory bandwidth, within 5\%. Where they diverge in the measurements that follow, the
+memory bandwidth, within 5\%. A third card, an AMD Radeon RX 9060 XT (also RDNA4),
+is not part of the comparison; only control and supplementary measurements were made on it
+(Appendix~\ref{sec:record}).
+Where they diverge in the measurements that follow, the
 structural candidate is that traversal split rather than any single number in this table, and
 Section~\ref{sec:cena} shows the per-pass ratio spanning \perfRatioMin{} to \perfRatioMax{}, which no
 single hardware figure can produce.
@@ -203,7 +206,7 @@ difference each can resolve. The three floors are repeatability, measured by rec
 matrix and reading how far the five techniques that could not have changed moved anyway
 (fifteen captures), by the method the paragraph below gives. The FLIP, PSNR and SSIM floors
 are for still frames. The tFLIP and lag floors are the largest difference between two runs on a third
-card; JOD has none.}
+card, an RX 9060 XT; JOD has none.}
 \label{tab:metrics}
 \centering
 \small
