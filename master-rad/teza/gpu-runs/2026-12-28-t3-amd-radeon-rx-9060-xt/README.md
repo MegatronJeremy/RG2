@@ -27,5 +27,6 @@ Vreme slike: do 0,033 ms. `cvvdpJod` je prazan (ColorVideoVDP nije instaliran).
 
 - `reflection_denoise_ab` snima krak bez filtra dvaput zaredom: oba snimanja daju iste ocene na sve cifre (FLIP 0,1776, PSNR 20,75).
 - `quality-motion` za istu konfiguraciju `all-rt`, 17 minuta ranije u istom run-u, daje FLIP 0,2003 i PSNR 19,20.
-- Između t2 i t3 ista ruta i poza snimljene su na drugom rednom broju slike programa (`captured at frame` u `logs/motion-*.log`). Da li je to uzrok rasipanja nije provereno.
+- Mogući uzrok (po kodu revizije `638503a3`): šum i podrhtavanje kamere (jitter) zavise od rednog broja slike programa, a ruta počinje kad se scena učita. Isti kadar rute zato može da dobije drugačiji šum u drugom pokretanju. Snimanja kretanja taj redni broj ne beleže, pa uzrok nije potvrđen.
+- `captured at frame … (fixed window)` u `logs/motion-*.log` potiče od mirnih kontrolnih snimaka, a `(converged)` u `motion-raster.log` od referenci (sve su to zasebni procesi); snimanja kretanja takvu liniju ne ispisuju. Po kontrolnim snimcima se učitavanje u jednom procesu završi oko 20. slike, a u drugom tek oko 480.
 - Zato se vrednosti A/B porede samo međusobno.
