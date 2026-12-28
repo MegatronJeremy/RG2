@@ -44,7 +44,7 @@ zraka, i to u punoj rezoluciji. Zrak ambijentalne okluzije je kratak i staje na 
 osvetljenje prati isto toliko zraka po pikselu slike kao okluzija (0{,}5), ali u svakoj pogođenoj tački računa i njeno osvetljenje.
 
 Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u glavnom prolazu
-(\texttt{Forward}) i nemaju sopstveno vreme. Ta razlika je neto: praćene senke ukidaju prolaze koji crtaju
+(\texttt{Forward}) i nemaju sopstveno vreme. Ta razlika je neto, pošto praćene senke ukidaju prolaze koji crtaju
 mape senki (na RX 9070 XT \perfShadowMapsAMD{}~ms).
 
 Objavljena merenja potiču iz drugih scena i kartica, pa se ne porede po milisekundama. U dva objavljena primera iz igre
@@ -184,7 +184,7 @@ manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne raz
 
 \paragraph{Diskusija.} Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
 šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
-razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
+razlika postoji. Srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
 rezolucije je 44\% veća (41{,}68 prema 28{,}91).
 
 \paragraph{Ograničenja.} Kvalitet je meren iz jednog pogleda. Zaključak važi za difuzne efekte, koji se
@@ -198,7 +198,7 @@ Meri se prostorni deo filtra SVGF \mbox{(eng. denoiser)}, to jest tri iteracije 
 pikselu, na RX 9070 XT.
 
 \paragraph{Rezultat.} Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
-ponovljivost merenja: bez filtra su \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
+ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
 \deSsimOn{} i \deFlipOn{}. Razlika se vidi kroz vreme. Na istom mirnom pogledu
 200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
 \flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
@@ -319,7 +319,7 @@ okluziju, uz prag od 0{,}0024. Za globalno osvetljenje je dakle veliki, za refle
 nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo da pomere prosek. Njihova
 prednost je tačnost za geometriju izvan slike.
 
-\paragraph{Koliko dobitak zavisi od osvetljenosti.} Scena je tamna: \exDarkShare\% piksela reference ima
+\paragraph{Koliko dobitak zavisi od osvetljenosti.} Scena je tamna, jer \exDarkShare\% piksela reference ima
 luminansu ispod desetine pune vrednosti. U pogledu niz atrijum dobitak od rasterizacije do sva četiri efekta
 iznosi \exLiftAll{}~dB preko cele slike, a \exLiftLit{}~dB na najsvetlijih \exLitShare\% piksela.
 Tamo gde svetlost stiže direktno rasterizacija malo zaostaje za praćenjem zraka, pa bi u svetlijoj sceni dobitak verovatno bio manji.
@@ -394,7 +394,7 @@ RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% (starije merenje) bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
-\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije: stohastičke senke su jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
 Preporuke za scenu i kartice ovog rada su sledeće.

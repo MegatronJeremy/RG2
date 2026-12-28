@@ -28,7 +28,7 @@ zraka za senku zato smanjuje najveći mogući broj talasa sa 16 na 10, jer bez u
 registara i punu zauzetost. To je gornja granica broja talasa, a ne izmereno vreme. Na RX 9070 XT glavni prolaz
 sa senkama raste za \perfFwdGrowAMD{}~ms u odnosu na \texttt{rt-off}. Taj rast obuhvata praćenje do
 deset zraka po pikselu i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Na RTX 5070 svi programi iz tabele ostaju ispod najvećih 48
-warp-ova. Na RX 9070 XT nijedan program u tabeli ne preliva registre u memoriju.
+grupa niti. Na RX 9070 XT nijedan program u tabeli ne preliva registre u memoriju.
 
 \paragraph{Diskusija.} Slika~\ref{fig:occupancy-cliff} pokazuje zašto mala razlika od 43 registra ima veliku
 posledicu. Registri se dodeljuju u koracima od 24, a broj talasa je skup registara podeljen dodelom. Između
@@ -72,7 +72,7 @@ RDNA4. Tačke su programi iz Tabele~\ref{tab:occupancy}.}
 \end{figure}
 
 Poređenje dva proizvođača obrće očekivanje. NVIDIA za isti program koristi znatno manje registara (80
-prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 warp-ova (52\%) prema 10 od 16
+prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 grupa niti (52\%) prema 10 od 16
 talasa (62\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
 Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 43 registra po niti pri punoj zauzetosti,
 pa pritisak počinje ranije nego što goli brojevi govore.
