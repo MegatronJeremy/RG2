@@ -6,6 +6,10 @@ The protocol is the one the engine records for these numbers (its AGENTS.md): qu
 technique on Sponza-Motion.world, averaged over the route probes against per-frame path-traced
 references. Capture, references and metrics are quality-motion's own functions.
 
+The first arm is captured a second time ("repeatOfFirstArm"). Motion captures have no measured
+repeatability, so without it a difference from quality-motion's all-rt (the same configuration, RG2 #126)
+cannot be told apart from run-to-run spread.
+
 Writes reflection_denoise_results.json next to this file. The engine's committed baselines are not touched.
 """
 import importlib.util
@@ -40,17 +44,18 @@ def same_poses(a: dict, b: dict, frames) -> bool:
 def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
     names = list(qm.PROBES)
     frames = qm.probe_frames(names)
-    refs, arms, first_poses, devices = {}, {}, None, set()
-    for n in ITERATIONS:
-        print(f"=== all-rt, reflection a-trous iterations {n} ===")
-        imgs, poses, device = qm.run_motion_capture(arm_env(qm, n), tmp / f"reflab_{n}", exe, REPO_ROOT, 600,
+    refs, arms, first_poses, devices = {}, [], None, set()
+    runs = (*ITERATIONS, ITERATIONS[0])  # last: the first arm again
+    for i, n in enumerate(runs):
+        print(f"=== all-rt, reflection a-trous iterations {n}{' (repeat)' if i == len(ITERATIONS) else ''} ===")
+        imgs, poses, device = qm.run_motion_capture(arm_env(qm, n), tmp / f"reflab_{i}", exe, REPO_ROOT, 600,
                                                     layer_path, qm.MOTION_SCENE, frames, 4000)
         if not imgs:
             raise RuntimeError(f"route capture failed at iterations {n} ({device or 'no device'})")
         if first_poses is None:
             first_poses = poses
         elif not same_poses(poses, first_poses, frames):
-            raise RuntimeError("the two arms were captured at different route poses")
+            raise RuntimeError("the captures are at different route poses")
         devices.add(device)
         for f in frames:
             if f not in refs:
@@ -65,12 +70,12 @@ def measure(qm, exe: Path, layer_path: Path, tmp: Path) -> dict:
             raise RuntimeError("FLIP unavailable")
         # HDR-FLIP needs HDR captures, which this A/B does not load: evaluate() reports it as None, so drop it.
         rows = [{k: v for k, v in p.items() if k != "flipHdr"} for p in r["perFrame"]]
-        arms[str(n)] = {**{k: r[k] for k in ("flip", "psnr", "ssim", "tflip")}, "perFrame": rows}
+        arms.append({**{k: r[k] for k in ("flip", "psnr", "ssim", "tflip")}, "perFrame": rows})
         print(f"  FLIP={r['flip']:.4f} PSNR={r['psnr']:.2f} SSIM={r['ssim']:.4f}")
     if len(devices) != 1:
-        raise RuntimeError(f"the two arms ran on different adapters: {sorted(devices)}")
+        raise RuntimeError(f"the captures ran on different adapters: {sorted(devices)}")
     return {"device": devices.pop(), "technique": "all-rt", "scene": qm.MOTION_SCENE, "probes": names,
-            "iterations": arms}
+            "iterations": {str(n): arm for n, arm in zip(ITERATIONS, arms)}, "repeatOfFirstArm": arms[-1]}
 
 
 def main() -> int:

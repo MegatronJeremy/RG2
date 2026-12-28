@@ -83,7 +83,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje.
 
 | Skripta | GPU | Sta proizvodi |
 |---|---|---|
-| `reflection_denoise_ab.py` | da | `reflection_denoise_results.json`: FLIP, PSNR, SSIM i tFLIP refleksija sa a-trous filterom (3 iteracije) i bez njega (0), na ruti `Sponza-Motion` |
+| `reflection_denoise_ab.py` | da | `reflection_denoise_results.json`: FLIP, PSNR, SSIM i tFLIP refleksija sa a-trous filterom (3 iteracije) i bez njega (0), na ruti `Sponza-Motion`; krak 0 se snima dvaput (`repeatOfFirstArm`), da se rasipanje dva snimanja u pokretu odvoji od razlike prema `quality-motion` (RG2 #126) |
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
 

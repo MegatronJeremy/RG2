@@ -76,9 +76,23 @@ class ReflectionAB(unittest.TestCase):
         # SkyNet's run refuses a result file with an empty value
         self.assertTrue(all(v is not None for arm in r["iterations"].values()
                             for row in arm["perFrame"] for v in row.values()))
-        (a, scene), (b, _) = seen
+        (a, scene), (b, _), (again, _) = seen
+        self.assertEqual(again, a)
         self.assertEqual({k for k in a if a[k] != b[k]}, {"SS_RENDER_REFLECTIONS_DENOISE_ITERATIONS"})
         self.assertTrue(scene.endswith("Sponza-Motion.world"))
+
+    def test_repeat_is_scored_from_its_own_capture(self):
+        qm, seen, _ = fake_motion()
+        capture = qm.run_motion_capture
+
+        def drifting(*args):
+            imgs, poses, device = capture(*args)
+            return ({f: img + 1 for f, img in imgs.items()} if len(seen) == 3 else imgs), poses, device
+
+        qm.run_motion_capture = drifting
+        r = measure(qm)
+        self.assertAlmostEqual(r["iterations"]["0"]["flip"], 2 / 255)
+        self.assertAlmostEqual(r["repeatOfFirstArm"]["flip"], 3 / 255)
 
     def test_pose_tolerance_is_quality_motions(self):
         measure(fake_motion(pose_offset=1e-6)[0])
