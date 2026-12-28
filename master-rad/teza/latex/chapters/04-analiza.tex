@@ -132,7 +132,7 @@ nothing on a scene with one such light.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
-steady state has been detected rather than assumed. Each configuration is run five times and the
+steady state has been detected rather than assumed (Figure~\ref{fig:measure-flow} shows this path and the quality one). Each configuration is run five times and the
 median is reported. The script launches the Debug build by default, with Vulkan validation on. That slows
 the CPU side, while shaders are compiled optimized in that build too and GPU-assisted validation is off, so
 the GPU times in the tables are not expected to change much; this was not measured. Detection matters because frame time takes about fifty frames to settle on this scene. A fixed short warmup would average part of the clock ramp into the result, by an
@@ -148,6 +148,32 @@ The difference is taken on \emph{total}
 GPU time rather than on one pass scope, since inline shadows are traced inside the Forward pass and
 have none of their own, and the other three are reported the same way for consistency. Timestamps are
 converted with each device's timestamp period, so per-pass times are comparable across vendors.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\footnotesize,
+  box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum height=9mm,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  res/.style={box, fill=black!10}]
+  \node[box, text width=8cm] (cfg) at (0,0) {one configuration (CVar values)};
+  \node[box, text width=5.6cm] (ed) at (-4,-1.7) {editor, $\perfWidth \times \perfHeight$: warmup until frame time settles, then the mean of \perfFrames{} frames};
+  \node[box, text width=5.6cm] (med) at (-4,-3.4) {five runs, median};
+  \node[res, text width=5.6cm] (ms) at (-4,-5.1) {\textbf{cost:} GPU time (ms)};
+  \node[box, text width=3.4cm] (rt) at (2.1,-1.7) {\texttt{Snowstorm-Runtime}: the technique\textquotesingle s frame};
+  \node[box, text width=3.4cm] (ref) at (6.1,-1.7) {path tracer: reference image};
+  \node[box, text width=7.4cm] (tone) at (4.1,-3.4) {both: same tone mapping, $1024 \times 576$};
+  \node[res, text width=7.4cm] (score) at (4.1,-5.1) {\textbf{score:} FLIP, PSNR, SSIM, mean of three viewpoints};
+  \draw[->] (cfg.south -| ed) -- (ed);
+  \draw[->] (cfg.south -| rt) -- (rt);
+  \draw[->] (ed) -- (med);
+  \draw[->] (med) -- (ms);
+  \draw[->] (rt) -- (rt |- tone.north);
+  \draw[->] (ref) -- (ref |- tone.north);
+  \draw[->] (tone) -- (score);
+\end{tikzpicture}
+\caption[How cost and quality are measured]{The measurement procedure for a still camera. Cost (left) and quality (right) come from separate runs of different programs, so costs are compared only with costs and scores only with scores.}
+\label{fig:measure-flow}
+\end{figure}
 
 \paragraph{Quality measurement.} Reconstruction quality is measured by \texttt{quality-bench} against
 the converged path-traced reference of Section~\ref{sec:pathtracer}. Each real-time technique's

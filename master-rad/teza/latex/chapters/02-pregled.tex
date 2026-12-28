@@ -11,7 +11,7 @@ independently, with no access to the rest of the scene, so it cannot natively an
 from this point.'' Ray tracing instead casts rays into the scene and finds their nearest
 intersections \cite{moller1997raytri}, estimating light transport by sampling \cite{pharr2016pbrt}.
 That answers visibility between arbitrary points, which is what indirect lighting, reflections and
-occlusion all require, at the cost of per-ray traversal work and sampling noise.
+occlusion all require (Figure~\ref{fig:effect-rays}), at the cost of per-ray traversal work and sampling noise.
 
 The common reference for both is the rendering equation \cite{kajiya1986rendering}. Written in terms
 of radiance, it splits the
@@ -81,6 +81,53 @@ reflection with their own colour.
 \caption[Rasterization versus ray tracing]{Rasterization (projecting triangles onto the image plane) versus ray tracing (a ray through
 a pixel into the scene to the nearest intersection).}
 \label{fig:rastervsrt}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, scale=0.98, font=\footnotesize,
+  view/.style={dashed, black!55, ->},
+  ray/.style={very thick, ->}]
+  \def\scene{
+    \draw[thick] (0,0) -- (5.2,0) -- (5.2,2.6);
+    \draw[fill=black!20] (2.8,1.25) rectangle (3.4,1.5);
+    \draw[fill=black!20] (1.7,0) rectangle (1.95,0.4);
+    \fill[black!55] (0.3,1.7) circle (1.6pt) node[above, black] {eye};
+    \draw[view] (0.3,1.7) -- (2.6,0);
+    \fill (2.6,0) circle (2pt) node[below] {P};
+    \draw (3.6,2.7) circle (4pt); \fill (3.6,2.7) circle (1.6pt);
+    \node[right] at (3.75,2.7) {light};
+  }
+  \begin{scope}
+    \node at (2.6,3.3) {\textbf{(a) shadows}};
+    \scene
+    \draw[ray] (2.6,0) -- (3.09,1.36);
+    \draw[dashed] (3.14,1.5) -- (3.6,2.7);
+    \node[right] at (3.45,1.35) {occluder};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node at (2.6,3.3) {\textbf{(b) ambient occlusion}};
+    \scene
+    \draw[dashed] (3.6,0) arc (0:180:1);
+    \foreach \a in {30,62,95,125} \draw[ray] (2.6,0) -- ++(\a:1);
+    \draw[ray] (2.6,0) -- (1.95,0.25);
+  \end{scope}
+  \begin{scope}[yshift=-4.2cm]
+    \node at (2.6,3.3) {\textbf{(c) reflection}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,1.96);
+    \fill (5.2,1.96) circle (2pt) node[right] {Q};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm, yshift=-4.2cm]
+    \node at (2.6,3.3) {\textbf{(d) global illumination}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,0.9);
+    \fill (5.2,0.9) circle (2pt) node[right] {Q};
+    \draw[ray, densely dotted] (5.2,0.9) -- (3.7,2.57);
+  \end{scope}
+\end{tikzpicture}
+\caption[Rays for the four effects]{Rays for the four effects, shown in cross-section. The eye sees point P on the floor, and the extra rays start there (thick lines). (a) The ray towards the light meets an occluder, so P is in shadow. (b) Short rays over the hemisphere (dashed arc) test what blocks P nearby. (c) The ray in the mirror direction finds point Q, which is seen in the reflection. (d) A ray in a random direction finds point Q, and a ray from Q to the light (dotted) tests whether Q is lit and so how much light it sends back to P.}
+\label{fig:effect-rays}
 \end{figure}
 
 \section{Acceleration structures: BVH, TLAS/BLAS}

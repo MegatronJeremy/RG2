@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Dve šeme u glavama 2 i 3
+
+- Glava 2: šema zraka za četiri efekta u četiri panela (senke, AO, refleksija, GI), u oba izdanja.
+- Metodologija (`latex-sr/` 3.4, `latex/` 4.1): tok merenja cene i kvaliteta mirne slike. U `latex-sr/` je iz teksta izbačeno ono što kaže potpis slike.
+- Obe su crtane u TikZ-u. Novih brojeva i tvrdnji o merenjima nema.
+
 ## Model materijala i granice reference
 
 - Glava 2 (pregled) daje model materijala prolaza unapred jednačinom, sa parametrima prema Karisu (2013, nova stavka literature). Četiri postojeće stavke (Cook-Torrance, GGX, Smith, Schlick) sada se prvo navode tu.

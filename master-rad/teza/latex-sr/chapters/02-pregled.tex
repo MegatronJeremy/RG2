@@ -19,7 +19,7 @@ Praćenje zraka (eng. ray tracing) radi obrnuto (Slika~\ref{fig:rastervsrt}). Iz
 zadatom pravcu, i traži se njegov najbliži presek sa trouglovima \cite{moller1997raytri}. Količina
 svetlosti koja dolazi iz svih pravaca zatim se procenjuje uzorkovanjem, odnosno slanjem ograničenog broja
 zraka \cite{pharr2016pbrt}. Time se može utvrditi vidljivost između bilo koje dve tačke, što je potrebno za
-senke, ambijentalnu okluziju, refleksije i indirektno osvetljenje. Ambijentalna okluzija (eng. ambient
+senke, ambijentalnu okluziju, refleksije i indirektno osvetljenje (Slika~\ref{fig:effect-rays}). Ambijentalna okluzija (eng. ambient
 occlusion) je zatamnjenje tamo gde okolna geometrija zaklanja svetlost koja dolazi sa svih strana, na primer
 u uglovima. Globalno osvetljenje (eng. global illumination, GI) obuhvata i svetlost koja se pre dolaska u
 tačku odbila od drugih površina, a taj odbijeni deo naziva se indirektno osvetljenje. Cena je dvostruka: svaki zrak mora da
@@ -97,6 +97,53 @@ bojom.
 \caption[Rasterizacija naspram pra\'cenja zraka]{Rasterizacija (projekcija trouglova na ravan slike) naspram pra\'cenja zraka (zrak kroz
 piksel u scenu do najbli\v{z}eg preseka).}
 \label{fig:rastervsrt}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, scale=0.98, font=\footnotesize,
+  view/.style={dashed, black!55, ->},
+  ray/.style={very thick, ->}]
+  \def\scene{
+    \draw[thick] (0,0) -- (5.2,0) -- (5.2,2.6);
+    \draw[fill=black!20] (2.8,1.25) rectangle (3.4,1.5);
+    \draw[fill=black!20] (1.7,0) rectangle (1.95,0.4);
+    \fill[black!55] (0.3,1.7) circle (1.6pt) node[above, black] {oko};
+    \draw[view] (0.3,1.7) -- (2.6,0);
+    \fill (2.6,0) circle (2pt) node[below] {P};
+    \draw (3.6,2.7) circle (4pt); \fill (3.6,2.7) circle (1.6pt);
+    \node[right] at (3.75,2.7) {svetlo};
+  }
+  \begin{scope}
+    \node at (2.6,3.3) {\textbf{(a) senke}};
+    \scene
+    \draw[ray] (2.6,0) -- (3.09,1.36);
+    \draw[dashed] (3.14,1.5) -- (3.6,2.7);
+    \node[right] at (3.45,1.35) {zaklon};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node at (2.6,3.3) {\textbf{(b) ambijentalna okluzija}};
+    \scene
+    \draw[dashed] (3.6,0) arc (0:180:1);
+    \foreach \a in {30,62,95,125} \draw[ray] (2.6,0) -- ++(\a:1);
+    \draw[ray] (2.6,0) -- (1.95,0.25);
+  \end{scope}
+  \begin{scope}[yshift=-4.2cm]
+    \node at (2.6,3.3) {\textbf{(c) refleksija}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,1.96);
+    \fill (5.2,1.96) circle (2pt) node[right] {Q};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm, yshift=-4.2cm]
+    \node at (2.6,3.3) {\textbf{(d) globalno osvetljenje}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,0.9);
+    \fill (5.2,0.9) circle (2pt) node[right] {Q};
+    \draw[ray, densely dotted] (5.2,0.9) -- (3.7,2.57);
+  \end{scope}
+\end{tikzpicture}
+\caption[Zraci za četiri efekta]{Zraci za četiri efekta, prikazani u preseku. Oko vidi tačku P na podu, a od nje polaze dodatni zraci (debele linije). (a) Zrak ka svetlu nailazi na zaklon, pa je P u senci. (b) Kratki zraci po polulopti (isprekidani luk) proveravaju šta zaklanja P iz blizine. (c) Zrak u pravcu ogledalskog odraza nalazi tačku Q, koja se vidi u odrazu. (d) Zrak u nasumičnom pravcu nalazi tačku Q, a zrak od Q ka svetlu (tačkasto) proverava da li je Q osvetljena i koliko svetlosti vraća ka P.}
+\label{fig:effect-rays}
 \end{figure}
 
 \section{Strukture ubrzanja: BVH, TLAS/BLAS}
