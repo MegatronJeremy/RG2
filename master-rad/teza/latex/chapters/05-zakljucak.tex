@@ -68,7 +68,8 @@ The measurements are taken on two GPUs of comparable market tier and a single sc
 absolute numbers do not generalize across hardware or content. Content coverage is the weakest part
 of the evaluation: one scene and one camera route are used, so an artifact specific to other content would
 not be found by this protocol. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
-least four different types of scene should be chosen.
+least four different types of scene should be chosen. The reference path tracer has also not been confirmed against an
+independent program (Section~\ref{sec:pathtracer}).
 
 Global illumination is limited to a
 single diffuse bounce. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per

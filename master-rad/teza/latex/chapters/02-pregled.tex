@@ -30,6 +30,32 @@ shadows and indirect light depend on what is visible from the shaded point, whic
 what it cannot express and what ray tracing evaluates by sampling. A hybrid renderer uses each where
 it is strong (Figure~\ref{fig:rastervsrt}) \cite{akenine2018rtr}.
 
+\paragraph{Material model.} The function $f_r$ depends on the material. This work uses the Cook-Torrance model
+\cite{cook1982reflectance}, which treats a surface as a set of tiny mirrors tilted in different directions. A
+material is described by its base colour (albedo) $\mathbf{c}$ and two numbers from 0 to 1. Roughness $r$ says
+how widely the mirrors' tilts are spread, so low roughness gives a sharp reflection and high roughness a
+blurred one. Metalness $m$ says whether the surface is a metal.
+\begin{equation}
+f_r = (1-F)(1-m)\,\frac{\mathbf{c}}{\pi} + \frac{D\,F\,G}{4\,(\mathbf{n}\cdot\omega_i)(\mathbf{n}\cdot\omega_o)}
+\label{eq:brdf}
+\end{equation}
+The first term is the diffuse part, light scattered equally in all directions, and the second is the specular
+part, the highlight. Let $\mathbf{h}$ be the direction halfway between $\omega_i$ and $\omega_o$. The
+distribution $D$ says how many mirrors are oriented to reflect light from $\omega_i$ into $\omega_o$. The term
+$G$ says how many of them are not blocked by their neighbours, and $F$ (the Fresnel term) what share of the
+light is reflected at the given angle. The engine uses the GGX distribution \cite{walter2007ggx}, Smith's form
+of $G$ \cite{smith1967shadowing} and Schlick's approximation of $F$ \cite{schlick1994brdf}, with the parameters
+of Karis \cite{karis2013shading}:
+\begin{align*}
+D &= \frac{\alpha^2}{\pi\left((\mathbf{n}\cdot\mathbf{h})^2(\alpha^2-1)+1\right)^2}, \qquad \alpha = r^2,\\
+G &= G_1(\omega_i)\,G_1(\omega_o), \qquad
+G_1(\omega) = \frac{\mathbf{n}\cdot\omega}{(\mathbf{n}\cdot\omega)(1-k)+k}, \qquad k = \frac{(r+1)^2}{8},\\
+F &= F_0 + (1-F_0)\,(1-\omega_o\cdot\mathbf{h})^5, \qquad F_0 = 0.04\,(1-m) + \mathbf{c}\,m.
+\end{align*}
+This choice of $k$ applies to direct light. $F_0$ is the share of light reflected when the surface is viewed
+head-on. Non-metals therefore reflect about 4\% of white light, while metals have no diffuse part and tint the
+reflection with their own colour.
+
 \begin{figure}[tbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, scale=0.9]

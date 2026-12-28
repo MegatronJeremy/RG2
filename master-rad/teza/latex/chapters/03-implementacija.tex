@@ -294,9 +294,8 @@ GI           & 2           & closest   & shaded radiance   & 0.5 \\
 The effects that shade their hits (reflections and GI) share one routine, \texttt{ShadeSurfaceHit} in
 \texttt{RTHitShading.hlsli}, which resolves the hit triangle through the bindless geometry table and
 evaluates a single bounce, while shadows and AO need only a visibility answer and use the cheaper
-any-hit traversal. Primary shading in the forward pass is a standard metallic-roughness Cook-Torrance model \cite{cook1982reflectance}
-(GGX distribution \cite{walter2007ggx}, Smith geometry \cite{smith1967shadowing} with the Schlick-GGX approximation, Schlick Fresnel \cite{schlick1994brdf}, Lambertian
-diffuse), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
+any-hit traversal. Primary shading in the forward pass is a the material model of
+Section~\ref{sec:rastervsrt} (Equation~\eqref{eq:brdf}), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
 table.
 
 Secondary hits are shaded more cheaply, deliberately: \texttt{ShadeSurfaceHit} evaluates a Lambertian
@@ -977,7 +976,9 @@ which changes the error at low sample counts and not the image it converges to, 
 not depend on the choice. The gate runs it \emph{unbiased}, with
 both the firefly clamp and the path-regularization weight clamp disabled, since a clamped reference
 would bias the very energy the real-time techniques are being scored against. It exists only as the
-correctness anchor. Both sides of every comparison pass through the same tonemap
+correctness anchor. The thesis reports no comparison of it with an independent path tracer. Such a check is made, for
+example, by Granja, who compares the reference against Falcor and Blender Cycles \cite{granja2021hybrid}. Without it, an
+error shared by the reference and the scored techniques could go unnoticed. Both sides of every comparison pass through the same tonemap
 chain, so toggling the path tracer is an apples-to-apples A/B rather than a comparison between an HDR
 and an LDR image.
 
