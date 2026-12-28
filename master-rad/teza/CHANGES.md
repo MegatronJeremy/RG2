@@ -496,3 +496,10 @@ Samo srpsko izdanje.
 
 - 5.2: „mere to ne hvataju“ važilo je samo za FLIP. Kašnjenje (0,127 prema 0,120) i JOD (3,16 prema 3,22) su kod stohastičkih senki na ruti kamere malo lošiji (Tabela stabilnosti pod kretanjem).
 - 3: uvod glave skraćen na jednu rečenicu.
+
+## Zaključak: opseg poređenja kvaliteta dve kartice (`latex-sr/` 6)
+
+Samo srpsko izdanje.
+
+- 6.1: „Kvalitet slike na dva proizvođača praktično je isti” dobija „(poređen na starijoj verziji mašine)”, kao 5.8 i Prilog A.
+- 6.2: „po jednu karticu od dva proizvođača”.
