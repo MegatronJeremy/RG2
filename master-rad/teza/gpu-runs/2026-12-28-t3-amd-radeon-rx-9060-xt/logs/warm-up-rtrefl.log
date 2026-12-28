@@ -1,0 +1,28 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Build dir : C:\SkyNet\pc-gpu\thesis\src\build  (config: Debug)
+Scene     : Projects/Sandbox/assets/scenes/Sponza.world   Ref frames: 400   Threshold: 10.0%
+Mode      : compare vs baseline
+
+=== viewpoint 'atrium': cached reference ===
+--- atrium / rtrefl ---
+  captured at frame 221 (fixed window)
+  note: LPIPS unavailable (pip install torch lpips to enable); reporting without it.
+  FLIP=0.3475  PSNR=16.86dB  SSIM=0.5185  HDR-FLIP=0.7260 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\atrium__rtrefl.json -- run with --update-baseline first.
+=== viewpoint 'floor': cached reference ===
+--- floor / rtrefl ---
+  captured at frame 221 (fixed window)
+  FLIP=0.4020  PSNR=16.52dB  SSIM=0.4232  HDR-FLIP=0.7661 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\floor__rtrefl.json -- run with --update-baseline first.
+=== viewpoint 'gallery': cached reference ===
+--- gallery / rtrefl ---
+  captured at frame 221 (fixed window)
+  FLIP=0.5416  PSNR=12.16dB  SSIM=0.3039  HDR-FLIP=0.8229 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\gallery__rtrefl.json -- run with --update-baseline first.
+
+=== Summary ===
+SKIP: 3 comparison(s) were never made:
+  atrium/rtrefl: no baseline
+  floor/rtrefl: no baseline
+  gallery/rtrefl: no baseline
+      nothing was compared for those, so this run is not a pass.

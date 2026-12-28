@@ -1,0 +1,231 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "config": "shadows-stoch",
+  "frames": 300,
+  "timestampsSupported": true,
+  "width": 1920,
+  "height": 1080,
+  "camera": [
+    8.5191,
+    1.4949,
+    -0.4308,
+    0.0272,
+    1.4958,
+    0.0
+  ],
+  "totalGpuMs": 7.3846,
+  "passes": {
+    "ShadowDenoise0": {
+      "avgMs": 0.3886,
+      "minMs": 0.3646,
+      "maxMs": 0.4054,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.3088008234688571,
+      "q1Ms": 0.3886,
+      "q3Ms": 0.3898,
+      "runs": 3
+    },
+    "ShadowSpecDenoise2": {
+      "avgMs": 0.406,
+      "minMs": 0.3867,
+      "maxMs": 0.4197,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.14778325123152447,
+      "q1Ms": 0.4059,
+      "q3Ms": 0.4065,
+      "runs": 3
+    },
+    "ShadowSpecTemporal": {
+      "avgMs": 0.2778,
+      "minMs": 0.2687,
+      "maxMs": 0.2815,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.2879769618430608,
+      "q1Ms": 0.2774,
+      "q3Ms": 0.2782,
+      "runs": 3
+    },
+    "DepthNormal": {
+      "avgMs": 0.3316,
+      "minMs": 0.3271,
+      "maxMs": 0.3358,
+      "fragInvocations": 6772025,
+      "depth": 0,
+      "spreadPct": 0.24125452352232296,
+      "q1Ms": 0.3314,
+      "q3Ms": 0.3322,
+      "runs": 3
+    },
+    "Editor": {
+      "avgMs": 0.0448,
+      "minMs": 0.0428,
+      "maxMs": 0.0512,
+      "fragInvocations": 3418982,
+      "depth": 0,
+      "spreadPct": 0.2232142857142921,
+      "q1Ms": 0.0448,
+      "q3Ms": 0.0449,
+      "runs": 3
+    },
+    "ShadowDenoise1": {
+      "avgMs": 0.3901,
+      "minMs": 0.3674,
+      "maxMs": 0.4072,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.3076134324532117,
+      "q1Ms": 0.39,
+      "q3Ms": 0.3912,
+      "runs": 3
+    },
+    "ShadowDenoise2": {
+      "avgMs": 0.4111,
+      "minMs": 0.3879,
+      "maxMs": 0.4275,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.26757479931891154,
+      "q1Ms": 0.411,
+      "q3Ms": 0.4121,
+      "runs": 3
+    },
+    "TemporalResolve": {
+      "avgMs": 0.163,
+      "minMs": 0.1514,
+      "maxMs": 0.1778,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.613496932515338,
+      "q1Ms": 0.162,
+      "q3Ms": 0.163,
+      "runs": 3
+    },
+    "Forward": {
+      "avgMs": 0.5456,
+      "minMs": 0.5282,
+      "maxMs": 0.5553,
+      "fragInvocations": 3123485,
+      "depth": 0,
+      "spreadPct": 0.1099706744867914,
+      "q1Ms": 0.5452,
+      "q3Ms": 0.5458,
+      "runs": 3
+    },
+    "Sky": {
+      "avgMs": 0.0,
+      "minMs": 0.0,
+      "maxMs": 0.0004,
+      "fragInvocations": 0,
+      "depth": 1,
+      "spreadPct": 0.0,
+      "q1Ms": 0.0,
+      "q3Ms": 0.0,
+      "runs": 3
+    },
+    "ShadowSpecUpsample": {
+      "avgMs": 0.091,
+      "minMs": 0.088,
+      "maxMs": 0.0931,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.9890109890109868,
+      "q1Ms": 0.0902,
+      "q3Ms": 0.0911,
+      "runs": 3
+    },
+    "CameraDepthPrepass": {
+      "avgMs": 0.1003,
+      "minMs": 0.0972,
+      "maxMs": 0.1025,
+      "fragInvocations": 6459891,
+      "depth": 0,
+      "spreadPct": 0.2991026919242359,
+      "q1Ms": 0.1001,
+      "q3Ms": 0.1004,
+      "runs": 3
+    },
+    "RTShadow": {
+      "avgMs": 2.7848,
+      "minMs": 2.5977,
+      "maxMs": 2.9231,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.11131858661303792,
+      "q1Ms": 2.7829,
+      "q3Ms": 2.786,
+      "runs": 3
+    },
+    "ShadowSpecDenoise1": {
+      "avgMs": 0.39,
+      "minMs": 0.3705,
+      "maxMs": 0.4028,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.17948717948717396,
+      "q1Ms": 0.39,
+      "q3Ms": 0.3907,
+      "runs": 3
+    },
+    "ShadowTemporal": {
+      "avgMs": 0.2778,
+      "minMs": 0.2668,
+      "maxMs": 0.2838,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.5039596832253265,
+      "q1Ms": 0.277,
+      "q3Ms": 0.2784,
+      "runs": 3
+    },
+    "ShadowUpsample": {
+      "avgMs": 0.0832,
+      "minMs": 0.0796,
+      "maxMs": 0.0862,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.48076923076922784,
+      "q1Ms": 0.0829,
+      "q3Ms": 0.0833,
+      "runs": 3
+    },
+    "ShadowSpecDenoise0": {
+      "avgMs": 0.3886,
+      "minMs": 0.3692,
+      "maxMs": 0.4028,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.2573340195573857,
+      "q1Ms": 0.3883,
+      "q3Ms": 0.3893,
+      "runs": 3
+    },
+    "Velocity": {
+      "avgMs": 0.232,
+      "minMs": 0.2225,
+      "maxMs": 0.2374,
+      "fragInvocations": 4860404,
+      "depth": 0,
+      "spreadPct": 0.2586206896551679,
+      "q1Ms": 0.2315,
+      "q3Ms": 0.2321,
+      "runs": 3
+    },
+    "PostProcess": {
+      "avgMs": 0.0449,
+      "minMs": 0.0427,
+      "maxMs": 0.0476,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.6681514476614736,
+      "q1Ms": 0.0447,
+      "q3Ms": 0.045,
+      "runs": 3
+    }
+  },
+  "totalSpreadPct": 0.1882295588115872,
+  "runs": 3,
+  "clocksPinned": false
+}

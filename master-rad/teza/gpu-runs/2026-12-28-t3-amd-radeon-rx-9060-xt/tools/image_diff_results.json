@@ -1,0 +1,90 @@
+{
+ "device": "AMD Radeon RX 9060 XT",
+ "values": {
+  "ao_composited_whole_frame": {
+   "value": 2.104,
+   "thesis": "ch3 fig:ao-composited"
+  },
+  "ao_composited_crop": {
+   "value": 6.041,
+   "thesis": "ch3 fig:ao-composited"
+  },
+  "reflections_composited_whole_frame": {
+   "value": 3.024,
+   "thesis": "ch3 fig:refl-onoff"
+  },
+  "reflections_composited_crop": {
+   "value": 10.758,
+   "thesis": "ch3 fig:refl-onoff"
+  },
+  "cone_reflection_buffer": {
+   "value": 46.4,
+   "thesis": "ch3 cone_scale 0 vs 3"
+  },
+  "gi_on_vs_off": {
+   "value": 24.427,
+   "thesis": "ch4 sec:cena"
+  },
+  "halfres_vs_fullres_gi": {
+   "value": 36.888,
+   "thesis": "ch4 sec:halfres"
+  },
+  "fullres_gi_run_to_run": {
+   "value": 22.116,
+   "thesis": "ch4 sec:halfres"
+  },
+  "halfres_gi_high_freq": {
+   "value": 29.548,
+   "thesis": "ch4 sec:halfres"
+  },
+  "fullres_gi_high_freq": {
+   "value": 32.694,
+   "thesis": "ch4 sec:halfres"
+  },
+  "fullres_gi_repeat_high_freq": {
+   "value": 32.713,
+   "thesis": "ch4 sec:halfres"
+  },
+  "ssao_vs_rtao_buffer": {
+   "value": 8.622,
+   "thesis": "ch4 fig:ssvsrt-ao"
+  },
+  "rtao_run_to_run": {
+   "value": 7.909,
+   "thesis": "ch4 fig:ssvsrt-ao"
+  },
+  "ssao_median": {
+   "value": 254.0,
+   "thesis": "ch4 sec:poredjenje"
+  },
+  "rtao_median": {
+   "value": 255.0,
+   "thesis": "ch4 sec:poredjenje"
+  },
+  "ssao_pct_below_240": {
+   "value": 14.157,
+   "thesis": "ch4 sec:poredjenje"
+  },
+  "rtao_pct_below_240": {
+   "value": 17.56,
+   "thesis": "ch4 sec:poredjenje"
+  },
+  "ssr_buffer_mean": {
+   "value": 182.562,
+   "thesis": "ch4 fig:ssvsrt-refl"
+  },
+  "rtrefl_buffer_mean": {
+   "value": 40.173,
+   "thesis": "ch4 fig:ssvsrt-refl"
+  },
+  "ssr_pct_near_white": {
+   "value": 18.623,
+   "thesis": "ch4 fig:ssvsrt-refl"
+  },
+  "rtrefl_pct_near_white": {
+   "value": 0.006,
+   "thesis": "ch4 fig:ssvsrt-refl"
+  }
+ },
+ "missing": []
+}

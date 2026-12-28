@@ -1,0 +1,45 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== megalights ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 721 (fixed window)
+  captured at frame 721 (fixed window)
+  captured at frame 1006 (fixed window)
+  captured at frame 1564 (fixed window)
+  note: ColorVideoVDP unavailable (pip install git+https://github.com/gfxdisp/ColorVideoVDP.git); reporting without it.
+    dolly     f60    FLIP 0.3330  PSNR 17.5533  SSIM 0.4768  HDR-FLIP 0.6825 (not gated)
+    dolly     f61    FLIP 0.3309  PSNR 17.6013  SSIM 0.4814  HDR-FLIP 0.6804 (not gated)
+    strafe    f300   FLIP 0.3732  PSNR 16.0811  SSIM 0.4657  HDR-FLIP 0.7119 (not gated)
+    strafe    f301   FLIP 0.3720  PSNR 16.1161  SSIM 0.4659  HDR-FLIP 0.7137 (not gated)
+    reversal  f500   FLIP 0.3528  PSNR 14.0274  SSIM 0.5397  HDR-FLIP 0.6555 (not gated)
+    reversal  f501   FLIP 0.3475  PSNR 14.3759  SSIM 0.5444  HDR-FLIP 0.6502 (not gated)
+    static    f900   FLIP 0.3352  PSNR 17.0149  SSIM 0.6039  HDR-FLIP 0.6490 (not gated)
+    static    f901   FLIP 0.3266  PSNR 17.6850  SSIM 0.6096  HDR-FLIP 0.6423 (not gated)
+    dolly     pair  tFLIP 0.0076  motionPen 0.1201
+    strafe    pair  tFLIP 0.0282  motionPen 0.1970
+    reversal  pair  tFLIP 0.0146  motionPen 0.2664
+    static    pair  tFLIP 0.0516  motionPen 0.0549
+  MEAN  FLIP 0.3464  PSNR 16.3069  SSIM 0.5234  tFLIP 0.0255  motionPen 0.1596
+  updated baseline: Scripts\quality-motion-baseline\amd-radeon-rx-9060-xt\megalights.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS

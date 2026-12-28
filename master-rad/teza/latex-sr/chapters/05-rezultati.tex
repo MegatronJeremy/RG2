@@ -356,21 +356,21 @@ postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
 \input{data/motion.tex}
 \end{table}
 
-\paragraph{Rezultat.} Najmanji tFLIP imaju RT GI i sva četiri efekta, koji su
-izjednačeni, a najveći sama rasterizacija (Tabela~\ref{tab:motion}). Sva četiri efekta imaju i najmanji FLIP i najbolju ocenu
-JOD, 4{,}81 prema 3{,}05 za samu rasterizaciju. Na ovoj ruti kašnjenje je najveće u tački obrtanja smera kretanja, poznatom teškom
+\paragraph{Rezultat.} Sva četiri efekta imaju najmanji FLIP i najbolju ocenu
+JOD, 4{,}81 prema 3{,}05 za samu rasterizaciju (Tabela~\ref{tab:motion}). Po FLIP su sva četiri efekta, pa RT GI, prvi i u dva ponovljena pokretanja na trećoj kartici.
+Po tFLIP su u ovom merenju najbolji RT GI i sva četiri efekta, a najlošija rasterizacija, ali se taj redosled u ponovljenim pokretanjima ne ponavlja. Razlike u Tabeli~\ref{tab:motion} manje su od rasipanja te mere, pa se postupci po tFLIP ne rangiraju. Na ovoj ruti kašnjenje je najveće u tački obrtanja smera kretanja, poznatom teškom
 slučaju za odbacivanje stare slike. U tački mirovanja mnogo je manje: za rasterizaciju 0{,}016 prema 0{,}185,
 a za sva četiri efekta 0{,}024 prema 0{,}166.
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Zamućenje je najjeftiniji način da uzastopne slike liče.
 Dva postupka za senke imaju na ovoj ruti isti FLIP, \mRtShadowFlip{} i \mMegalightsFlip{}, a tFLIP je bolji
-kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Upravo on razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}), a kašnjenje i JOD su mu samo malo lošiji. Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
+kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Ta razlika je manja od rasipanja, mada je istog smera u sva tri merenja. A upravo stohastički postupak razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}), a kašnjenje i JOD su mu samo malo lošiji. Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
 lanca se od punog stohastičkog postupka jedva razlikuje (FLIP 0{,}328 prema 0{,}330), pa taj lanac na ovoj
 ruti ne popravlja sliku primetno.
 
 \paragraph{Ograničenja.} Tačke rute gledaju različit sadržaj, pa razlika među njima delom potiče od onoga što je na
-ekranu, a ne samo od vrste kretanja. Pragovi
-ponovljivosti za mere kretanja nisu mereni, jer je svaka snimljena jednom (Tabela~\ref{tab:metrics}).
+ekranu, a ne samo od vrste kretanja. Tabela je snimljena jednom, a rasipanje mera kretanja
+mereno je samo na trećoj kartici (Odeljak~\ref{sec:ponovljivost}).
 
 \section{Odgovori na istraživačka pitanja i preporuke}
 \label{sec:odgovori}

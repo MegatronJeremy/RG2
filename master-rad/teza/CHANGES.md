@@ -498,6 +498,14 @@ Obe verzije, osim gde piše drugačije.
 
 - Poglavlje o ponovljivosti (`latex-sr/` 3, `latex/` 4): tri snimanja istog programa razlikuju se (najveća minus najmanja ocena) najviše 0,00006 FLIP, 0,0011 dB i 0,0002 SSIM (15 snimaka, `638503a3`). Pragovi u tabeli ostaju. Izvor: [`gpu-runs/`](gpu-runs/).
 
+## GPU run t3 (RX 9060 XT, 2026-12-28)
+
+Obe verzije.
+
+- Mere kretanja ne ponavljaju se između pokretanja (t2 i t3: do 0,021 FLIP, 0,020 tFLIP, 0,031 kašnjenja). Pragovi za tFLIP i kašnjenje u tabeli mera su to rasipanje (ranije „nije određen“).
+- Odeljak o kretanju više ne rangira postupke po tFLIP; FLIP poredak na vrhu (sva četiri efekta, RT GI) isti je u sva tri merenja.
+- Podaci: [`gpu-runs/`](gpu-runs/). Slike run-a t3 nisu uvrštene.
+
 ## Merena i trenutna verzija (2026-12-27)
 
 Obe verzije.
