@@ -34,7 +34,7 @@ warp-ova. Na RX 9070 XT nijedan program u tabeli ne preliva registre u memoriju.
 posledicu. Registri se dodeljuju u koracima od 24, a broj talasa je skup registara podeljen dodelom. Između
 24 i 96 registara svaki program dobija svih 16 talasa, pa se pet programa iz tog opsega razlikuje u broju
 registara do 1{,}5 puta (58 do 87) bez ikakve cene. Iznad 96 broj talasa opada u stepenicama. Program sa
-senkama sa 130 registara dobija 144 i 10 talasa. Da je ostao na 96 ili ispod, kao varijanta bez upita, ne bi
+senkama koristi 130 registara, pa mu se dodeljuje 144 i radi sa 10 talasa. Da je ostao na 96 ili ispod, kao varijanta bez upita, ne bi
 koštao ništa. Zato automatska provera prati zauzetost, a ne broj registara, i reaguje tek kada se pređe
 stepenica.
 
@@ -62,8 +62,8 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
   \addplot[only marks, mark=*, mark size=1.9pt, black]
     table[col sep=tab, x=vgpr, y=waves] {data/occupancy-marks.dat};
   \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (inline senke)};
-  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:80,13.6) {\texttt{DefaultLit} (bez)};
-  \draw[black!55, thin] (nobez.east) -- (axis cs:87,15.6);
+  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:92,13.4) {\texttt{DefaultLit} (bez inline senki)};
+  \draw[black!55, thin] (nobez.north -| {axis cs:87,0}) -- (axis cs:87,15.6);
 \end{axis}
 \end{tikzpicture}
 \caption[Zauzetost u zavisnosti od broja registara]{Teorijski broj talasa u zavisnosti od broja registara na

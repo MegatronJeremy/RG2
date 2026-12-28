@@ -1189,8 +1189,8 @@ it crosses a step.
   \addplot[only marks, mark=*, mark size=1.9pt, black]
     table[col sep=tab, x=vgpr, y=waves] {data/occupancy-marks.dat};
   \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (inline shadows)};
-  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:80,13.6) {\texttt{DefaultLit} (without)};
-  \draw[black!55, thin] (nobez.east) -- (axis cs:87,15.6);
+  \node[font=\footnotesize, anchor=east, align=right] (nobez) at (axis cs:92,13.2) {\texttt{DefaultLit}\\(without inline shadows)};
+  \draw[black!55, thin] (nobez.north -| {axis cs:87,0}) -- (axis cs:87,15.6);
 \end{axis}
 \end{tikzpicture}
 \caption[Occupancy as a step function of VGPR count]{Theoretical occupancy as a step function of VGPR
