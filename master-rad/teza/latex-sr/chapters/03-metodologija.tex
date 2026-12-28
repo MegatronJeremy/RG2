@@ -9,7 +9,7 @@ U ovoj glavi se opisuje kako su dobijeni rezultati iz Glave~\ref{ch:analiza}, po
 Istraživanje je eksperimentalno. U sopstvenoj mašini za iscrtavanje (eng. rendering engine) menja se jedno po jedno podešavanje, a meri se posledica po vreme i po izgled slike. Jedna slika na ekranu iscrtava se u više koraka, koji se zovu prolazi (eng. render pass). Tabela~\ref{tab:pitanja} za svako pitanje iz uvoda navodi šta se poredi, kojom merom i gde je odgovor.
 
 \begin{table}[!htbp]
-\caption[Istraživačka pitanja i merenja]{Istraživačka pitanja i merenja koja na njih odgovaraju. FLIP, PSNR i SSIM su mere razlike od referentne slike (Odeljak~\ref{sec:mere}).}
+\caption[Istraživačka pitanja i merenja]{Istraživačka pitanja i merenja koja na njih odgovaraju. FLIP, PSNR i SSIM su mere poređenja sa referentnom slikom (Odeljak~\ref{sec:mere}).}
 \label{tab:pitanja}
 \centering
 \small
@@ -164,7 +164,7 @@ JOD   & parove uzastopnih slika sa referentnim (mera ColorVideoVDP \cite{mantiuk
 
 FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}). Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
 
-Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}.
+Broj zraka, rezolucija i filter mere se drugačije nego na Slici~\ref{fig:measure-flow}, posebnim skriptama (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}.
 
 \paragraph{Treperenje mirne slike.} Jedna slika ne pokazuje treperenje. Zato se sa istog nepomičnog pogleda porede dve slike iz dva odvojena pokretanja. U svakom se temporalna istorija briše čim se scena učita, a zatim se snima 200. slika u prvom i 201. u drugom pokretanju. Ta mera, razlika uzastopnih slika, jeste koren srednje kvadratne razlike njihovih piksela, u nivoima od 255, i obuhvata i razliku između samih pokretanja. Snimljen je samo jedan par za svako podešavanje. Koristi se samo za ocenu filtra (Odeljak~\ref{sec:denoise-eval}).
 
