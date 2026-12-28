@@ -19,7 +19,7 @@ Praćenje zraka (eng. ray tracing) radi obrnuto (Slika~\ref{fig:rastervsrt}). Iz
 zadatom pravcu, i traži se njegov najbliži presek sa trouglovima \cite{moller1997raytri}. Količina
 svetlosti koja dolazi iz svih pravaca zatim se procenjuje uzorkovanjem, odnosno slanjem ograničenog broja
 zraka \cite{pharr2016pbrt}. Time se može utvrditi vidljivost između bilo koje dve tačke, što je potrebno za
-senke, ambijentalnu okluziju, refleksije i indirektno osvetljenje. Ambijentalna okluzija (eng. ambient
+senke, ambijentalnu okluziju, refleksije i indirektno osvetljenje (Slika~\ref{fig:effect-rays}). Ambijentalna okluzija (eng. ambient
 occlusion) je zatamnjenje tamo gde okolna geometrija zaklanja svetlost koja dolazi sa svih strana, na primer
 u uglovima. Globalno osvetljenje (eng. global illumination, GI) obuhvata i svetlost koja se pre dolaska u
 tačku odbila od drugih površina, a taj odbijeni deo naziva se indirektno osvetljenje. Cena je dvostruka: svaki zrak mora da
@@ -97,6 +97,53 @@ bojom.
 \caption[Rasterizacija naspram pra\'cenja zraka]{Rasterizacija (projekcija trouglova na ravan slike) naspram pra\'cenja zraka (zrak kroz
 piksel u scenu do najbli\v{z}eg preseka).}
 \label{fig:rastervsrt}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, scale=0.9, font=\footnotesize,
+  view/.style={dashed, black!55, ->},
+  ray/.style={very thick, ->}]
+  \def\scene{
+    \draw[thick] (0,0) -- (5.2,0) -- (5.2,2.6);
+    \draw[fill=black!20] (2.8,1.25) rectangle (3.4,1.5);
+    \draw[fill=black!20] (1.7,0) rectangle (1.95,0.4);
+    \fill[black!55] (0.3,1.7) circle (1.6pt) node[above, black] {oko};
+    \draw[view] (0.3,1.7) -- (2.6,0);
+    \fill (2.6,0) circle (2pt) node[below] {P};
+    \draw (3.6,2.7) circle (4pt); \fill (3.6,2.7) circle (1.6pt);
+    \node[right] at (3.75,2.7) {svetlo};
+  }
+  \begin{scope}
+    \node at (2.6,3.15) {\textbf{(a) senke}};
+    \scene
+    \draw[ray] (2.6,0) -- (3.09,1.36);
+    \draw[dashed] (3.14,1.5) -- (3.6,2.7);
+    \node[right] at (3.45,1.35) {zaklon};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm]
+    \node at (2.6,3.15) {\textbf{(b) ambijentalna okluzija}};
+    \scene
+    \draw[dashed] (3.6,0) arc (0:180:1);
+    \foreach \a in {30,62,95,125} \draw[ray] (2.6,0) -- ++(\a:1);
+    \draw[ray] (2.6,0) -- (1.95,0.25);
+  \end{scope}
+  \begin{scope}[yshift=-3.95cm]
+    \node at (2.6,3.15) {\textbf{(c) refleksija}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,1.96);
+    \fill (5.2,1.96) circle (2pt) node[right] {Q};
+  \end{scope}
+  \begin{scope}[xshift=7.4cm, yshift=-3.95cm]
+    \node at (2.6,3.15) {\textbf{(d) globalno osvetljenje}};
+    \scene
+    \draw[ray] (2.6,0) -- (5.2,0.9);
+    \fill (5.2,0.9) circle (2pt) node[right] {Q};
+    \draw[ray, densely dotted] (5.2,0.9) -- (3.7,2.57);
+  \end{scope}
+\end{tikzpicture}
+\caption[Zraci za četiri efekta]{Zraci za četiri efekta, prikazani u preseku. Oko vidi tačku P na podu, a od nje polaze dodatni zraci (debele linije). (a) Zrak ka svetlu nailazi na zaklon, pa je P u senci. (b) Kratki zraci po polulopti (isprekidani luk) proveravaju šta zaklanja P iz blizine. (c) Zrak u pravcu ogledalskog odraza nalazi tačku Q, koja se vidi u odrazu. (d) Zrak u nasumičnom pravcu nalazi tačku Q, a zrak od Q ka svetlu (tačkasto) proverava da li je Q osvetljena.}
+\label{fig:effect-rays}
 \end{figure}
 
 \section{Strukture ubrzanja: BVH, TLAS/BLAS}
@@ -358,15 +405,14 @@ L_o \approx L_e + \frac{1}{N}\sum_{k=1}^{N}
 \frac{f_r(\omega_k)\, L_i(\omega_k)\, (\omega_k \cdot \mathbf{n})}{p(\omega_k)}.
 \label{eq:mc}
 \end{equation}
-Procena je u proseku tačna, ali se pojedinačni rezultati rasipaju oko tačne vrednosti. Varijansa, mera tog rasipanja,
-opada kao $1/N$, pa standardna greška opada kao $1/\sqrt{N}$. Zato je potrebno četiri puta više zraka da bi
-se šum prepolovio. U realnom vremenu dostupno je svega nekoliko zraka po pikselu, pa je sirova procena veoma bučna i uklanjanje šuma obavezan deo obrade.
+Procena je u proseku tačna, ali se pojedinačni rezultati rasipaju. Varijansa, mera tog rasipanja,
+opada kao $1/N$, pa standardna greška opada kao $1/\sqrt{N}$: za upola manji šum treba četiri puta više
+zraka. U realnom vremenu ima ih svega nekoliko po pikselu, pa je uklanjanje šuma obavezno.
 
 Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
-filtering, SVGF) \cite{schied2017svgf}. Postupak prvo spaja trenutnu sliku sa prethodnim slikama, koje su
-preslikane na nove položaje piksela. Zatim sliku zaglađuje prostornim filtrom à-trous, koji u više prolaza
-uzima sve udaljenije susede. Jačina zaglađivanja zavisi od procenjene varijanse piksela, pa se bučne oblasti
-jače zaglađuju, a smirene zadržavaju detalje.
+filtering, SVGF) \cite{schied2017svgf}. Postupak spaja trenutnu sliku sa prethodnim, preslikanim na nove položaje
+piksela, pa je zaglađuje prostornim filtrom à-trous, koji u više prolaza uzima sve udaljenije susede. Što je
+procenjena varijansa piksela veća, to je zaglađivanje jače, a smirene oblasti zadržavaju detalje.
 
 SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptivni naslednik A-SVGF
 prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. REBLUR,
@@ -382,9 +428,8 @@ Objavljena vremena pokazuju red veličine: sam filter SVGF, bez praćenja putanj
 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 
 Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
-TAA) \cite{karis2014taa}. Ono u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
-slike, čime ublažava i preostali šum. U ovom radu taj korak dolazi posle filtera pojedinih efekata
-(Odeljak~\ref{sec:taa}).
+TAA) \cite{karis2014taa}, koje u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
+slike, čime ublažava i preostali šum (Odeljak~\ref{sec:taa}).
 
 \section{Srodne studije i praznina u literaturi}
 \label{sec:srodni}
@@ -396,11 +441,9 @@ slaže sa referentnom slikom, a indirektno difuzno osvetljenje ostavio je za dal
 
 Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni
 pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}, pri čemu poslednja dva
-koriste ReSTIR. Ovde je pregledan samo sažetak tog rada, koji ne pominje poređenje proizvođača ni razlaganje cene po
-efektima.
+koriste ReSTIR. Pregledan je samo sažetak tog rada, koji ne pominje poređenje proizvođača ni cenu po efektima.
 
-Pregledani radovi najčešće opisuju jednu tehniku ili jedan sistem. Vremena koja navode potiču sa različitih
-scena i kartica, pa se ne mogu porediti. Među pregledanim izvorima nije nađen rad koji za četiri hibridna
+Pregledani radovi najčešće opisuju jednu tehniku ili jedan sistem. Njihova vremena potiču sa različitih scena i kartica, pa nisu uporediva. Među pregledanim izvorima nije nađen rad koji za četiri hibridna
 efekta realizovana upitom zraka meri cenu i kvalitet svakog od njih istim, ponovljivim postupkom na
 karticama dva proizvođača. Pretraga nije bila iscrpna. Ovaj rad popunjava tu prazninu za jednu scenu i dve
 kartice, uz izmeren prag ponovljivosti (Glava~\ref{ch:metodologija}).

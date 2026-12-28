@@ -107,7 +107,7 @@ Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko raster
 \section{Mere i postupak merenja}
 \label{sec:mere}
 
-Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa referentnom slikom i promena slike kroz vreme.
+Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa referentnom slikom i promena slike kroz vreme. Prve dve, za mirnu kameru, prikazuje Slika~\ref{fig:measure-flow}.
 
 \paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka da se vremena slika ujednače, to jest da razlika najdužeg i najkraćeg vremena u poslednjih 30 slika ne bude veća od 5\% njihovog proseka, a najduže 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Vremenske oznake preračunavaju se u milisekunde pomoću perioda koji prijavljuje svaka kartica. Merna skripta po pravilu pokreće verziju programa za otklanjanje grešaka (Debug). Ona usporava posao procesora, ali se programi za senčenje i u njoj prevode sa optimizacijom, a provere na grafičkom procesoru su isključene. Zato ne bi trebalo bitno da menja vremena grafičkog procesora, ali to nije posebno mereno. Nije zabeleženo ni da li su vremena u radu merena tom ili optimizovanom (Release) verzijom.
 
@@ -135,7 +135,34 @@ JOD   & parove uzastopnih slika sa referentnim (mera ColorVideoVDP \cite{mantiuk
 \end{tabularx}
 \end{table}
 
-FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}), dok se vreme meri u editoru, pa se cene porede samo sa cenama, a ocene sa ocenama. Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\footnotesize,
+  box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum height=9mm,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  res/.style={box, fill=black!10}]
+  \node[box, text width=5.6cm] (cfg) at (-4,0) {konfiguracija iz Tabele~\ref{tab:konfiguracije}};
+  \node[box, text width=3.4cm] (one) at (2.1,0) {jedna tehnika preko rasterizacije ili sve RT};
+  \node[box, text width=5.6cm] (ed) at (-4,-1.7) {editor, $\perfWidth \times \perfHeight$: zagrevanje dok se vreme ne ujednači, pa prosek \perfFrames{} slika};
+  \node[box, text width=5.6cm] (med) at (-4,-3.4) {pet pokretanja, medijana};
+  \node[res, text width=5.6cm] (ms) at (-4,-5.1) {\textbf{cena:} vreme grafičkog procesora (ms)};
+  \node[box, text width=3.4cm] (rt) at (2.1,-1.7) {\texttt{Snowstorm-Runtime}: slika tehnike};
+  \node[box, text width=3.4cm] (ref) at (6.1,-1.7) {praćenje putanja: referentna slika};
+  \node[box, text width=7.4cm] (tone) at (4.1,-3.4) {obe: isto preslikavanje tonova, $1024 \times 576$};
+  \node[res, text width=7.4cm] (score) at (4.1,-5.1) {\textbf{ocena:} FLIP, PSNR, SSIM, prosek tri pogleda};
+  \draw[->] (cfg) -- (ed);
+  \draw[->] (one) -- (rt);
+  \draw[->] (ed) -- (med);
+  \draw[->] (med) -- (ms);
+  \draw[->] (rt) -- (rt |- tone.north);
+  \draw[->] (ref) -- (ref |- tone.north);
+  \draw[->] (tone) -- (score);
+\end{tikzpicture}
+\caption[Postupak merenja cene i kvaliteta]{Postupak merenja za mirnu kameru. Cena (levo) i kvalitet (desno) mere se odvojenim pokretanjima i različitim programima, pa se cene porede samo sa cenama, a ocene sa ocenama.}
+\label{fig:measure-flow}
+\end{figure}
+
+FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}). Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
 
 Izuzetak su merenja broja zraka, rezolucije i filtra, koja rade posebne skripte (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}.
 
