@@ -120,7 +120,7 @@ postupka razlikuju po karticama, filtriranje objašnjava \perfStochGapFilter{}~m
 toga što se na AMD kartici oduzima više nepotrebnog rada, za \perfStochGapRemoved{}~ms: mape senki i deo prolaza
 \texttt{Forward} tamo traju \perfStochMapsAMD{} i \perfStochFwdSavedAMD{}~ms, a na RTX 5070
 \perfStochMapsNV{} i \perfStochFwdSavedNV{}~ms. Na RX 9070 XT su u merenju \texttt{rt-off}
-bili sporiji nego sa stohastičkim senkama i prolazi koje postupak ne menja (\texttt{Velocity}: \perfStochVelocityOffAMD{}~ms, a sa
+bili sporiji i prolazi koje postupak ne menja (\texttt{Velocity}: \perfStochVelocityOffAMD{}~ms, a sa
 stohastičkim senkama \perfStochVelocityAMD{}~ms). Zato se ta razlika u oduzetom radu ne može pripisati samoj
 AMD kartici. Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, mašina koja ima samo jedan od
 njih na jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
@@ -394,7 +394,7 @@ RTX 5070. Na
 refleksijama ne pomaže (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% (starije merenje) bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
-\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
 Preporuke za scenu i kartice ovog rada su sledeće.
