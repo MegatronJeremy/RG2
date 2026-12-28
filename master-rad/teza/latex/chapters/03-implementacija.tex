@@ -294,7 +294,7 @@ GI           & 2           & closest   & shaded radiance   & 0.5 \\
 The effects that shade their hits (reflections and GI) share one routine, \texttt{ShadeSurfaceHit} in
 \texttt{RTHitShading.hlsli}, which resolves the hit triangle through the bindless geometry table and
 evaluates a single bounce, while shadows and AO need only a visibility answer and use the cheaper
-any-hit traversal. Primary shading in the forward pass is a the material model of
+any-hit traversal. Primary shading in the forward pass uses the material model of
 Section~\ref{sec:rastervsrt} (Equation~\eqref{eq:brdf}), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
 table.
 
@@ -955,13 +955,18 @@ Tracy + watchdog        & per-system timeline, per-frame stalls & no \\
 
 The reference is a brute-force unidirectional path tracer built into the
 engine (\texttt{PathTrace\allowbreak.comp\allowbreak.hlsl}). It combines next-event estimation to the sun, to the
-point and spot lights and, with multiple importance sampling, to the sky, the same metallic-roughness
-microfacet BSDF as the forward shading, multi-bounce indirect with Russian-roulette termination, and
+point and spot lights and, with multiple importance sampling, to the sky, a metallic-roughness
+microfacet BSDF, multi-bounce indirect with Russian-roulette termination, and
 progressive accumulation into a persistent HDR buffer while the camera is static.
 
+The BSDF is of the same kind as in the forward shading (Equation~\eqref{eq:brdf}), with the same $D$, $F$
+and $F_0$, but with two differences: the diffuse term has no $1-F$ factor, and $G$ is the height-correlated
+Smith form instead of the Schlick-GGX approximation. Part of the difference from the reference can therefore
+come from the model rather than from sampling and reconstruction. That part has not been measured.
+
 The sun is sampled as a finite disk through the same \texttt{SampleCone} routine and the same
-\texttt{render.shadow.sun\_angle\_deg} half-angle as the real-time soft-shadow path, so any penumbra
-difference is attributable to sampling and reconstruction rather than to a different light model. The
+\texttt{render.shadow.sun\_angle\_deg} half-angle as the real-time soft-shadow path, so a difference
+in penumbra width does not come from a different light model. The
 sky on a ray miss is added without the sun disk, to avoid double-counting. Because shadows, ambient
 occlusion, reflections, and indirect light all emerge from the same multi-bounce transport, one
 converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}).

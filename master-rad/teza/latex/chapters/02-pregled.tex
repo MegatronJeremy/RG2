@@ -43,7 +43,7 @@ The first term is the diffuse part, light scattered equally in all directions, a
 part, the highlight. Let $\mathbf{h}$ be the direction halfway between $\omega_i$ and $\omega_o$. The
 distribution $D$ says how many mirrors are oriented to reflect light from $\omega_i$ into $\omega_o$. The term
 $G$ says how many of them are not blocked by their neighbours, and $F$ (the Fresnel term) what share of the
-light is reflected at the given angle. The engine uses the GGX distribution \cite{walter2007ggx}, Smith's form
+light is reflected at the given angle. The forward pass, which shades visible surfaces, uses the GGX distribution \cite{walter2007ggx}, Smith's form
 of $G$ \cite{smith1967shadowing} and Schlick's approximation of $F$ \cite{schlick1994brdf}, with the parameters
 of Karis \cite{karis2013shading}:
 \begin{align*}

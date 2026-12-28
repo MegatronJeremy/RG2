@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Model materijala i granice reference
+
+- Glava 2 (pregled) daje model materijala prolaza unapred jednačinom, sa parametrima prema Karisu (2013, nova stavka literature). Četiri postojeće stavke (Cook-Torrance, GGX, Smith, Schlick) sada se prvo navode tu.
+- Ograničenje: referentni program za praćenje putanja nije potvrđen nezavisnim programom.
+- Ispravljena tvrdnja da referenca koristi isti model površine kao senčenje u realnom vremenu: $D$, $F$ i $F_0$ su isti, ali difuzni deo nema činilac $1-F$, a $G$ je Smithov oblik korelisan po visini. Uticaj na razliku prema referenci nije meren.
+
 ## Manje ponavljanja (treći krug čitanja)
 
 - Ono što je tekst govorio više puta ostaje na mestu gde je čitaocu potrebno, a drugde je skraćeno ili zamenjeno upućivanjem: cene i mane dva postupka za senke, mape neprozirnosti, BLAS/TLAS, „množi se bojom površine”, šta nije zabeleženo, definicije mera kretanja, zaključak.

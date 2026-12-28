@@ -185,7 +185,7 @@ Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometri
 
 \subsection{Refleksije}
 
-Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Zrak ide u pravcu ogledalskog odraza, prema normali sa mapom normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost (eng. roughness) bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. To va\v{z}i za trenutnu verziju; merena je zrak pratila i u tim pikselima (Odeljak~\ref{sec:alati}). Zrak koji proma\v{s}i scenu uzima boju neba.
+Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Zrak ide u pravcu ogledalskog odraza, prema normali sa mapom normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. To va\v{z}i za trenutnu verziju; merena je zrak pratila i u tim pikselima (Odeljak~\ref{sec:alati}). Zrak koji proma\v{s}i scenu uzima boju neba.
 
 U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, isprobano je tokom razvoja: ko\v{s}talo je oko dvostruko vi\v{s}e nego u GI, a sliku nije merljivo popravilo. Ta proba nije deo merenja ovog rada. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija.
 
