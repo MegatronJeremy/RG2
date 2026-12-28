@@ -542,3 +542,8 @@ Samo srpsko izdanje.
 Samo srpsko izdanje.
 
 - Sažetak i 6.2 su tvrdili da su sva merenja na 1920 × 1080. Po 3.6 i Prilogu C rezolucija ocena kvaliteta i merenja broja zraka, rezolucije i filtra nije zabeležena. Obe rečenice sada imenuju samo vremena (cene) po efektu.
+
+## Sitnice iz trećeg kruga čitanja (`latex-sr/` i `latex/` Prilog B)
+
+- Prilog B (oba izdanja): 65536 / 1536 = 42,7 registara po niti, pa „oko 43”, ne „oko 42”.
+- Samo srpsko, jasnoća: Sažetak („U odnosu na zamene”), 1.2 i Tabela 3.1 („za globalno osvetljenje”), 3.3 (uticaj zamene mapa senki; uputnica na broj zraka po efektu), 3.6 („Na tim površinama”), 4.4 i 4.5 (redosled i podmet rečenica), 6.1 („malo smanjuje”, 6,7%), 6.2 (protočna obrada za praćenje zraka), Prilog B (bez ponovljene fraze).

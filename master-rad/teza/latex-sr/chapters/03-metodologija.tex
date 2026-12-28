@@ -21,7 +21,7 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \addlinespace
 2. Koliko efekti popravljaju sliku? & rasterizacija, zamene u prostoru ekrana i praćenje zraka, prema referenci & FLIP, PSNR, SSIM & \ref{sec:poredjenje} \\
 \addlinespace
-3. Kako utiče broj zraka po pikselu globalnog osvetljenja? & globalno osvetljenje sa različitim brojem zraka & ms, PSNR, FLIP & \ref{sec:raycount} \\
+3. Kako utiče broj zraka po pikselu za globalno osvetljenje? & globalno osvetljenje sa različitim brojem zraka & ms, PSNR, FLIP & \ref{sec:raycount} \\
 \addlinespace
 4. Šta donosi uklanjanje šuma i koliko košta? & sa prostornim filtrom i bez njega & ms, FLIP, razlika uzastopnih slika & \ref{sec:denoise-eval} \\
 \addlinespace
@@ -64,7 +64,7 @@ Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla,
 
 \paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Model ima oko 262 hiljade trouglova. Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
-Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje. Pri poređenju kvaliteta to ide u njihovu korist, a pri poređenju cene na njihovu štetu, jer se računaju za svih pet uključenih svetala, a mape senki samo za tri (sunce i dva tačkasta). Uticaj na ocene je mali. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Poređenja radi, sva četiri efekta zajedno povećavaju PSNR za \qRtLiftPsnr{}~dB i smanjuju FLIP za 0{,}349 (Tabela~\ref{tab:quality}).
+Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje. Pri poređenju kvaliteta to ide u njihovu korist, a pri poređenju cene na njihovu štetu, jer se računaju za svih pet uključenih svetala, a mape senki samo za tri (sunce i dva tačkasta). Ukupna promena ocene od zamene mapa senki, u koju ulazi i ova razlika, mala je. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Poređenja radi, sva četiri efekta zajedno povećavaju PSNR za \qRtLiftPsnr{}~dB i smanjuju FLIP za 0{,}349 (Tabela~\ref{tab:quality}).
 
 Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
 
@@ -75,7 +75,7 @@ Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima,
 
 Konfiguracija je skup vrednosti konzolnih promenljivih (CVar) koje uključuju ili isključuju efekte. Ne menja se kod programa. Sve konfiguracije koriste vremensko uklanjanje nazubljenih ivica (eng. temporal anti-aliasing, TAA), jer efekti sa praćenjem zraka od njega zavise.
 
-Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme.
+Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme. Broj zraka po pikselu za svaki efekat navodi Tabela~\ref{tab:effect-params}.
 
 \begin{table}[!htbp]
 \caption[Konfiguracije za merenje cene]{Konfiguracije za merenje cene. Imena su ista kao u tabelama Glave~\ref{ch:analiza}. Prvih pet čine niz u kome se efekti sabiraju. Ostale menjaju način na koji se jedan efekat računa i porede se sa istom osnovom kao njegova osnovna varijanta.}
@@ -189,7 +189,7 @@ Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o
 U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
-  \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na njima je krajnja slika ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
+  \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
   \item Mape senki u merenim nisu radile alfa test, pa je na primer lišće bacalo senku celog trougla. To se tiče Slike~\ref{fig:shadow-vs-map}, ocena sa mapom senki i vremena konfiguracije \texttt{rt-off}.
   \item U merenim je od usmerenih svetala senku imalo samo prvo, što na sceni sa jednim takvim ne menja ništa.
 \end{itemize}

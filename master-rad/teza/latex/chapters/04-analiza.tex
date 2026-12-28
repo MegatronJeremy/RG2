@@ -1203,7 +1203,7 @@ Table~\ref{tab:occupancy}. Up to 96 VGPRs a difference in register count costs n
 The cross-vendor comparison inverts the naive reading. NVIDIA uses markedly fewer registers for the
 same shader, 80 against 130 for the inline-shadow variant, yet its relative occupancy is \emph{lower},
 25 of 48 warps against 10 of 16 waves (52\% against 62\%). The cause is the ratio each architecture
-provides. A Blackwell SM has 65536 registers for up to 48 warps of 32 threads, about 42 registers per
+provides. A Blackwell SM has 65536 registers for up to 48 warps of 32 threads, about 43 registers per
 thread at full occupancy, so pressure begins to bite earlier there than the raw counts suggest. Fewer
 registers used does not mean more parallelism available.
 
