@@ -509,3 +509,9 @@ Samo srpsko izdanje.
 Samo srpsko izdanje.
 
 - Uvod glave 5: „Kvalitet slike na dve kartice praktično je isti” važi „na starijoj verziji mašine”, kao 5.6, 5.8, 6.1 i Prilog A.
+
+## Rezolucija 1920 × 1080 važi samo za vremena po efektu (`latex-sr/` Sažetak i 6)
+
+Samo srpsko izdanje.
+
+- Sažetak i 6.2 su tvrdili da su sva merenja na 1920 × 1080. Po 3.6 i Prilogu C rezolucija ocena kvaliteta i merenja broja zraka, rezolucije i filtra nije zabeležena. Obe rečenice sada imenuju samo vremena (cene) po efektu.
