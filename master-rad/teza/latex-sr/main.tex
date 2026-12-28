@@ -160,8 +160,8 @@ iz prethodnih slika).
 
 Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
 dobijenom praćenjem putanja (eng. path tracing), sporim postupkom koji za svaki piksel prati mnogo putanja
-svetlosti kroz scenu. Sva merenja su na samo jednoj sceni (model atrijuma Sponza), istim kodom na karticama
-AMD Radeon RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata pri $\perfWidth \times \perfHeight$.
+svetlosti kroz scenu. Sva merenja su na samo jednoj sceni (model atrijuma Sponza), na karticama
+AMD Radeon RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata na obe su merena istim kodom, pri $\perfWidth \times \perfHeight$.
 
 Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
 drugoj kartici, od čega na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Oba
@@ -169,7 +169,7 @@ vremena su ispod 16{,}7 ms, potrebnih za 60 slika u sekundi. Na kartici RX 9070 
 razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom
 rasterizacijom i \qAllRtFlip{} sa sva četiri efekta. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
 \qAllRtPsnr{} dB. Prema zamenama u prostoru ekrana, koje vide samo ono što je na slici, prednost praćenja
-zraka velika je samo kod globalnog osvetljenja. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne okluzije. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
@@ -181,13 +181,12 @@ osvetljenje i ambijentalnu okluziju prate u punoj umesto u polovini rezolucije, 
 RX 9070 XT raste za \hrDeltaPct\% (merenje na starijoj verziji mašine), a razlika u kvalitetu krajnje slike manja je od praga
 ponovljivosti merenja.
 
-Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Scena ima pet
-uključenih svetala. Prvi postupak prati po dva zraka ka svakom od njih, dakle deset po pikselu, i ne
+Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Prvi
+prati po dva zraka ka svakom od pet uključenih svetala, dakle deset po pikselu, i ne
 traži filtriranje. Drugi prati samo četiri zraka po pikselu, svaki ka jednom nasumično izabranom svetlu,
 pa zatim uklanja šum. Drugi postupak je eksperimentalan: podrazumevano je isključen, jer se senke
 razmazuju dok se kamera kreće. Na AMD kartici je jeftiniji od prvog, dok je na NVIDIA kartici
-\perfShadowRatioNV{} puta skuplji. Zato nijedan od dva postupka nije jeftiniji na obe
-kartice, što se merenjem na samo jednoj ne bi otkrilo.
+\perfShadowRatioNV{} puta skuplji. Merenjem na samo jednoj kartici to se ne bi otkrilo.
 \end{abstract}
 
 \begin{keywords}
