@@ -60,7 +60,7 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 \end{tabularx}
 \end{table}
 
-Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%.
+Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%. Treća kartica, AMD Radeon RX 9060 XT (takođe RDNA4), ne ulazi u poređenje, i na njoj su rađena samo kontrolna i dopunska merenja (Prilog~\ref{sec:zapis}).
 
 \paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Model ima oko 262 hiljade trouglova. Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 
@@ -114,7 +114,7 @@ Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa refe
 \paragraph{Kvalitet.} Slika koju daje tehnika u realnom vremenu poredi se sa referentnom slikom iz Odeljka~\ref{sec:pathtracer}. Obe prolaze isto preslikavanje tonova (eng. tone mapping), kojim se veliki raspon osvetljenosti svodi na raspon ekrana. Koriste se tri mere: FLIP \cite{andersson2020flip}, PSNR i SSIM \cite{wang2004ssim} (Tabela~\ref{tab:metrics}).
 
 \begin{table}[!htbp]
-\caption[Mere korišćene u evaluaciji]{Mere korišćene u evaluaciji. Prag je najmanja razlika koju postupak pouzdano razlikuje. Pragovi za FLIP, PSNR i SSIM važe za mirnu sliku. Za tFLIP i kašnjenje prag je najveća razlika dva pokretanja na trećoj kartici, a za ostale mere nije određen.}
+\caption[Mere korišćene u evaluaciji]{Mere korišćene u evaluaciji. Prag je najmanja razlika koju postupak pouzdano razlikuje. Pragovi za FLIP, PSNR i SSIM važe za mirnu sliku. Za tFLIP i kašnjenje prag je najveća razlika dva pokretanja na trećoj kartici, RX 9060 XT, a za ostale mere nije određen.}
 \label{tab:metrics}
 \centering
 \small
