@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Manje ponavljanja (treći krug čitanja)
+
+- Ono što je tekst govorio više puta ostaje na mestu gde je čitaocu potrebno, a drugde je skraćeno ili zamenjeno upućivanjem: cene i mane dva postupka za senke, mape neprozirnosti, BLAS/TLAS, „množi se bojom površine”, šta nije zabeleženo, definicije mera kretanja, zaključak.
+- Odeljak „Pojednostavljenja implementacije” (`sec:uslovi`) izbrisan je u oba izdanja: ponavljao je glavu o realizaciji i ograničenja iz zaključka. Jedino novo u njemu („u svim merenjima senke su meke”) prešlo je u odeljak o konfiguracijama u `latex-sr/`.
+- Novih brojeva i tvrdnji nema.
+
 ## Čitljivost glave 3 (metodologija) i zapis merenja
 
 - Ono što je zapisnik merenja (opcije komandne linije, varijanta SSIM, 200. slika, rezolucija prozora, model ekrana za JOD, revizije) premešteno je u `latex-sr/` prilog C, „Zapis merenja” (tabela i dva pasusa), a u `latex/` u novi prilog A. Sve ograde su zadržane; glava 3 jednom rečenicom navodi šta nije zabeleženo.

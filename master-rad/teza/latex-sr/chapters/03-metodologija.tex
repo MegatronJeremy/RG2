@@ -32,7 +32,7 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \end{tabularx}
 \end{table}
 
-Pitanja 2, 3 i 5, kao i kvalitet u pitanju 4, mere se samo na kartici RX 9070 XT. Izuzetak je uticaj filtra na refleksije, za koji kartica nije zabeležena.
+Pitanja 2, 3 i 5 mere se samo na kartici RX 9070 XT.
 
 Ambijentalna okluzija, refleksije i globalno osvetljenje porede se i sa starijim rešenjem u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici (Odeljak~\ref{sec:poredjenje}).
 
@@ -100,7 +100,7 @@ Konfiguracija & Šta je uključeno & Poredi se sa \\
 \end{tabularx}
 \end{table}
 
-Poslednji red je drugi postupak za senke, podrazumevano isključen. Umesto ka svakom svetlu, on za svaki piksel šalje četiri zraka ka nasumično izabranim svetlima, a zatim uklanja šum. Broj zraka zato ne zavisi od broja svetala, pa se očekuje da mu cena sa brojem svetala raste sporije nego kod prvog postupka. To u radu nije mereno, jer scena ima stalan broj svetala.
+Poslednji red je drugi postupak za senke (Odeljak~\ref{sec:senke}), podrazumevano isključen. Umesto ka svakom svetlu, on za svaki piksel šalje četiri zraka ka nasumično izabranim svetlima, a zatim uklanja šum. U svim merenjima senke su meke.
 
 Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko rasterizacije, kako bi se videlo šta ona donosi. Jedino konfiguracija sve RT uključuje sva četiri efekta praćenjem zraka, sa prvim postupkom za senke. U tabelama ocena konfiguracije se zovu: raster (bez efekata), SSAO, RT AO, SSR, RT refleksije, RT senke (inline), RT senke (stohastičke), SSGI, RT GI i sve RT (all-RT). Oznaka \emph{inline} znači da se zraci senke prate unutar glavnog prolaza.
 
@@ -109,7 +109,7 @@ Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko raster
 
 Mere se tri stvari: cena u vremenu grafičkog procesora, sličnost slike sa referentnom slikom i promena slike kroz vreme.
 
-\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka da se vremena slika ujednače, to jest da razlika najdužeg i najkraćeg vremena u poslednjih 30 slika ne bude veća od 5\% njihovog proseka, a najduže 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Vremenske oznake preračunavaju se u milisekunde pomoću perioda koji prijavljuje svaka kartica. Merna skripta po pravilu pokreće verziju programa za otklanjanje grešaka (Debug). Ona usporava posao procesora, ali se programi za senčenje i u njoj prevode sa optimizacijom, a provere na grafičkom procesoru su isključene. Zato ne bi trebalo bitno da menja vremena grafičkog procesora, ali to nije posebno mereno.
+\paragraph{Cena.} Grafički procesor beleži vremenske oznake na početku i na kraju svakog prolaza. Program ne počinje merenje odmah, jer grafički procesor u prvim trenucima menja takt. Čeka da se vremena slika ujednače, to jest da razlika najdužeg i najkraćeg vremena u poslednjih 30 slika ne bude veća od 5\% njihovog proseka, a najduže 600 slika. Zatim se uzima prosek od \perfFrames{} slika. Svaka konfiguracija iz Tabele~\ref{tab:konfiguracije} pokreće se pet puta, a u tezu ulazi medijana. Meri se u editoru, programu sa grafičkim okruženjem za uređivanje scene, pri rezoluciji $\perfWidth \times \perfHeight$. Vremenske oznake preračunavaju se u milisekunde pomoću perioda koji prijavljuje svaka kartica. Merna skripta po pravilu pokreće verziju programa za otklanjanje grešaka (Debug). Ona usporava posao procesora, ali se programi za senčenje i u njoj prevode sa optimizacijom, a provere na grafičkom procesoru su isključene. Zato ne bi trebalo bitno da menja vremena grafičkog procesora, ali to nije posebno mereno. Nije zabeleženo ni da li su vremena u radu merena tom ili optimizovanom (Release) verzijom.
 
 \paragraph{Kvalitet.} Slika koju daje tehnika u realnom vremenu poredi se sa referentnom slikom iz Odeljka~\ref{sec:pathtracer}. Obe prolaze isto preslikavanje tonova (eng. tone mapping), kojim se veliki raspon osvetljenosti svodi na raspon ekrana. Koriste se tri mere: FLIP \cite{andersson2020flip}, PSNR i SSIM \cite{wang2004ssim} (Tabela~\ref{tab:metrics}).
 
@@ -157,7 +157,7 @@ Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle isprav
 
 Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju.
 
-Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Nije zabeleženo da li su vremena merena Debug ili Release verzijom. Za ocene i za merenja broja zraka, rezolucije i filtra nije zabeležena rezolucija iscrtavanja, a za uticaj filtra na refleksije ni kartica. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
+Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
 
 U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
 \begin{itemize}
@@ -175,19 +175,3 @@ Referentnu sliku, kojoj tehnike u realnom vremenu teže, daje program za praćen
 U svakoj tački putanje program neposredno uzorkuje izvore svetlosti (eng. next-event estimation, NEE), a za nebo kombinuje dva načina uzorkovanja (eng. multiple importance sampling, MIS). Model površine je isti kao pri senčenju u realnom vremenu. Putanja ima najviše 8 odbijanja, a posle trećeg se nasumično prekida tako da prosek ostaje tačan (ruski rulet). Sunce je mali disk iste ugaone veličine kao kod mekih senki u realnom vremenu (\texttt{render.shadow.sun\_angle\_deg}). Zato razlika na ivicama senki potiče od uzorkovanja i filtriranja, a ne od drugačijeg modela svetla.
 
 U svakoj slici prate se dve putanje po pikselu. Snimanje traje najmanje 400 slika, dakle najmanje 800 putanja po pikselu. Posle toga program na svakih 16 slika poredi trenutnu sliku sa onom od prethodne provere. Staje kada srednja apsolutna razlika po kanalu boje padne ispod 0{,}05\% pune vrednosti, a najkasnije kod 3000.\ slike. Ovaj uslov meri koliko se slika još menja, a ne koliko je daleko od tačnog rešenja, pa greška reference u radu nije posebno izmerena. Pri snimanju reference isključena su oba ograničenja koja inače sprečavaju pojavu vrlo svetlih tačaka (\texttt{render.pathtrace.clamp} i \texttt{weightclamp}), jer bi ona umanjila upravo svetlost koja se meri.
-
-\section{Pojednostavljenja implementacije}
-\label{sec:uslovi}
-
-Da bi iscrtavanje ostalo u realnom vremenu, implementacija namerno pojednostavljuje proračun osvetljenja.
-
-\begin{itemize}
-\setlength{\itemsep}{0pt}
-  \item Globalno osvetljenje računa jedno difuzno odbijanje, a sjajnu indirektnu svetlost ne obuhvata.
-  \item Globalno osvetljenje i ambijentalna okluzija računaju se u polovini rezolucije, sa po dva zraka po pikselu, a refleksije u punoj, sa jednim. Senke prvog postupka šalju jedan (tvrde) ili dva zraka (meke) ka svakom svetlu, a stohastički postupak četiri po pikselu. U svim merenjima senke su meke.
-  \item Svi efekti se oslanjaju na usrednjavanje kroz vreme. Prostorni filter SVGF koriste globalno osvetljenje, ambijentalna okluzija i stohastički postupak, a refleksije podrazumevano ne, kao ni senke prvog postupka.
-  \item Koristi se samo upit zraka, bez zasebne protočne obrade, pa nema rekurzije.
-  \item Od lokalnih svetala, tačka koju pogodi zrak globalnog osvetljenja uzima jedno nasumično izabrano, a refleksije nijedno. Na pogotku refleksije isproban je isti nasumični izbor jednog svetla, ali nije usvojen (Odeljak~\ref{sec:efekti}). U globalnom osvetljenju ga uključuje \texttt{render.rt.hit_lights}.
-\end{itemize}
-
-Granice do kojih zaključci važe navedene su u Odeljku~\ref{sec:ogranicenja}.

@@ -20,15 +20,12 @@ Cela slika sa njima iscrtava se za \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms
 je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke. Na RTX 5070 su po ceni izjednačene sa
 globalnim osvetljenjem.
 
-Za globalno osvetljenje isplate se dva zraka po pikselu, koliko mašina i prati podrazumevano. Drugi zrak još
-merljivo popravlja sliku, a sa četiri zraka dobitak je manji od praga ponovljivosti, dok vreme raste. Praćenje
-globalnog osvetljenja i ambijentalne okluzije u punoj umesto u polovini rezolucije produžava vreme slike na
-RX 9070 XT za \hrDeltaPct\% (starije merenje), a krajnja slika se merljivo ne menja. Prostorni filter globalnog osvetljenja u
-jednom merenju smanjio je treperenje za \flickerPct\%, a mirnu sliku ne menja merljivo.
+Za globalno osvetljenje dovoljna su dva zraka po pikselu i polovina rezolucije, a prostorni filter smanjuje
+treperenje (jedno merenje; Odeljak~\ref{sec:odgovori}).
 
 Cena i kvalitet mereni su ponovljivim postupkom, sa pragom ispod koga se razlika u vremenu i kvalitetu mirne slike ne tumači. Kvalitet
-slike na dva proizvođača praktično je isti (poređen na starijoj verziji mašine), a vreme nije. Stohastički postupak za senke, koji je
-podrazumevano isključen, na RX 9070 XT je jeftiniji od osnovnog (inline), a na RTX 5070 skuplji. Zato se postupak
+slike na dva proizvođača praktično je isti (poređen na starijoj verziji mašine), a vreme nije. Stohastički postupak za senke na RX 9070 XT je
+jeftiniji od osnovnog (inline), a na RTX 5070 skuplji. Zato se postupak
 ne može izabrati unapred, nego ga treba izmeriti na ciljnoj kartici. Potpuni odgovori i preporuke dati su u
 Odeljku~\ref{sec:odgovori}.
 

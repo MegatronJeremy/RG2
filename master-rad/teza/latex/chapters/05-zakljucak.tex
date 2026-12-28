@@ -48,21 +48,9 @@ SSIM: raster $\rightarrow$ all RT  & \multicolumn{2}{c}{\qRasterSsim{} $\rightar
 \end{tabular}
 \end{table}
 
-For global illumination two rays per pixel are worth paying for, which is also the engine's default.
-The second ray still improves PSNR and FLIP by more than the measurement floors (measured on the
-RX 9070 XT from one viewpoint), whereas beyond two the
-changes are at the edge of the floor: going from one to eight rays costs \rcGpuPct\% more GPU time for a
-\rcPsnrGain{} dB PSNR gain. The likely reason is that the denoiser and temporal accumulation already
-recover most of the achievable quality from very few rays (Section~\ref{sec:raycount}). Spatial sample density behaves the same way: tracing GI and AO
-at full rather than half resolution on the RX 9070 XT costs \hrDeltaMs{} ms, a \hrDeltaPct\% increase on an
-\hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB (Section~\ref{sec:halfres}).
-
-The spatial
-filter's own contribution on global illumination is likewise not where a static metric can see it: it moves PSNR, SSIM and
-FLIP by less than run-to-run noise. On a static view it cuts frame-to-frame RMS from
-\flickerOff{} to \flickerOn{}, a \flickerPct\% reduction, for \perfDenoiseAMD{} ms
-(Section~\ref{sec:denoise-eval}). At two rays per pixel the temporal history does the reconstruction
-and the spatial filter buys stability rather than static fidelity.
+For global illumination two rays per pixel at half resolution are enough
+(Sections~\ref{sec:raycount} and~\ref{sec:halfres}), and the spatial filter buys stability rather than
+static fidelity (Section~\ref{sec:denoise-eval}).
 
 The cost of inlining a ray query
 is also visible statically: on the RX 9070 XT the forward shading pass rises from 87 to 130 registers

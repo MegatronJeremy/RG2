@@ -178,7 +178,7 @@ su osnovne računske jedinice grafičkog procesora.}
 Vulkan izlaže BVH u dva nivoa. Struktura donjeg nivoa (eng. bottom-level acceleration structure, BLAS)
 sadrži trouglove jednog objekta, u njegovim sopstvenim koordinatama. Struktura gornjeg nivoa (eng. top-level
 acceleration structure, TLAS) sadrži primerke (eng. instances), to jest položaje objekata u sceni. Zahvaljujući ovoj podeli
-više primeraka može da deli jedan BLAS. U sceni sa pokretnim objektima iz ovog rada TLAS tako ima 29 primeraka, a BLAS struktura je 26, jer četiri rotirajuća objekta dele jednu. Kada se objekti pomeraju, ponovo se gradi
+više primeraka može da deli jedan BLAS. Kada se objekti pomeraju, ponovo se gradi
 samo mali TLAS, a veliki BLAS ostaje isti. Struktura se može izgraditi iznova, što daje najbolje stablo, ili
 samo osvežiti (eng. refit). Osvežavanje samo menja granice postojećih kutija, pa je jeftinije, ali stablo
 postepeno gubi na kvalitetu, zbog čega dinamičke scene u svakoj slici biraju između ta dva postupka. Mašina u ovom radu pri svakoj izmeni scene gradi TLAS iznova (Odeljak~\ref{sec:accel}).
@@ -245,8 +245,7 @@ uklanja, jer ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng
 što efekat traži. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
 
 \begin{table}[!htbp]
-\caption[Postojeći pristupi i njihova ograničenja]{Porodice postojećih rešenja za iste efekte.
-Mapa senki je rasterski postupak za senke. Sledeća tri reda ne vide ništa što je van ekrana. Voksel i probe metode vide celu scenu, ali grublje nego što efekat traži. Lumen i ReSTIR su noviji pristupi zasnovani na praćenju zraka.}
+\caption[Postojeći pristupi i njihova ograničenja]{Porodice postojećih rešenja za iste efekte.}
 \label{tab:postojeca}
 \centering
 \small
@@ -291,7 +290,7 @@ ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
 
 U ovom radu mapa senki, SSAO, SSR i SSGI su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
 probe metode navode se samo radi pregleda, mada je kasnija verzija mašine dobila probe, podrazumevano isključene
-(Glava~\ref{ch:zakljucak}). ReSTIR (eng. reservoir spatiotemporal importance resampling), poslednji red tabele, je prostorno-vremensko ponovno uzorkovanje: piksel koristi uzorke koje su već izabrali susedni pikseli i prethodne slike. U ovom radu on postoji samo kao
+(Glava~\ref{ch:zakljucak}). Metoda ReSTIR (eng. reservoir spatiotemporal importance resampling) postoji u mašini samo kao
 eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van merenja.
 
 \subsection{Probe i Lumen}
