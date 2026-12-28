@@ -12,8 +12,9 @@ postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike.
 
 Efekti primetno popravljaju sliku. Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0
 znači da razlike nema), pada sa \qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta.
-Najviše doprinosi globalno osvetljenje, jer sa njim kao jedinim efektom FLIP iznosi \qRtGiFlip{}. To su
-proseci tri pogleda na kartici RX 9070 XT.
+Najviše doprinosi globalno osvetljenje, jer sa njim kao jedinim efektom FLIP iznosi \qRtGiFlip{}.
+Prednost nad zamenama u prostoru ekrana velika je upravo kod globalnog osvetljenja (njegova zamena ima FLIP
+\qSsgiFlip{}), a mala kod refleksija i okluzije. Svi ovi brojevi su proseci tri pogleda na kartici RX 9070 XT.
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na RTX 5070.
 Cela slika sa njima iscrtava se za \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms, što je manje od 16{,}7~ms, koliko
