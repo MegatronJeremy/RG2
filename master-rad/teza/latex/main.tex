@@ -153,6 +153,8 @@ reference across several viewpoints. Timings are taken on two vendors' hardware 
 NVIDIA Blackwell) running identical code. All four effects together cost \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms on
 the two cards, for whole frames of \perfTotalAMD{} ms and \perfTotalNV{} ms inside a 60 Hz budget, and lift reconstruction quality from FLIP
 \qRasterFlip{} to \qAllRtFlip{} and PSNR \qRasterPsnr{} to \qAllRtPsnr{} dB against the reference.
+Against the screen-space alternatives, which use only what is already in the image, the advantage of ray
+tracing is large for global illumination and small for reflections and ambient occlusion.
 On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
 illumination. Where the two vendors disagree is the engineering
 decision: of the two shadow strategies implemented, the stochastic one is the cheaper on AMD and
@@ -185,7 +187,9 @@ proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell), sa vremenima merenim uz isti 
 \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms na dve kartice, pa cela slika traje
 \perfTotalAMD{} ms i \perfTotalNV{} ms, unutar bud\v{z}eta za 60 Hz, i
 podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
-\qAllRtPsnr{} dB u odnosu na referencu. Na obe kartice najskuplje su senke, na
+\qAllRtPsnr{} dB u odnosu na referencu. Prema zamenama u prostoru ekrana, koje koriste samo ono
+\v{s}to je ve\'c na slici, prednost pra\'cenja zraka velika je kod globalnog osvetljenja, a mala kod
+refleksija i ambijentalne okluzije. Na obe kartice najskuplje su senke, na
 RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Dva proizvo\dj a\v{c}a se razilaze u
 in\v{z}enjerskoj odluci: od dve implementirane strategije za senke, stohasti\v{c}ka je jeftinija na
 AMD-u a \perfShadowRatioNV{} puta skuplja na NVIDIA-i, pa je renderer koji fiksira bilo koju od njih
