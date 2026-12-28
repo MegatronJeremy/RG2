@@ -364,7 +364,8 @@ bit-identical), so every difference between the panels is real.}
 \end{figure}
 
 
-\begin{lstlisting}[float=htbp, caption={Inline ray-query visibility test for a shadow (HLSL).}, label={lst:shadow}]
+\needspace{22\baselineskip}
+\begin{lstlisting}[caption={Inline ray-query visibility test for a shadow (HLSL).}, label={lst:shadow}]
 RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
 RayDesc ray;
 ray.Origin    = positionWS + Ng * 0.02 + L * 0.01;
@@ -548,7 +549,8 @@ observation as a number: AO leaves five sixths of this frame untouched.}
 \end{figure}
 
 
-\begin{lstlisting}[float=htbp, caption={AO hemisphere sampling (HLSL, representative excerpt).}, label={lst:ao}]
+\needspace{17\baselineskip}
+\begin{lstlisting}[caption={AO hemisphere sampling (HLSL, representative excerpt).}, label={lst:ao}]
 float occlusion = 0.0;
 for (uint k = 0; k < RayCount; ++k)
 {
@@ -842,7 +844,8 @@ Disabling the variance term (\texttt{LumaPhi = 0}) reduces the filter to a plain
 useful baseline in Chapter~\ref{ch:analiza}.
 
 
-\begin{lstlisting}[float=htbp, caption={Edge-stopping weights for the \`a-trous filter (the SVGF kernel, HLSL).}, label={lst:atrous}]
+\needspace{12\baselineskip}
+\begin{lstlisting}[caption={Edge-stopping weights for the \`a-trous filter (the SVGF kernel, HLSL).}, label={lst:atrous}]
 float w_n = pow(saturate(dot(N, N_tap)), K_NORMAL);              // normal
 float w_z = exp(-abs(z - z_tap) / max(z, 1e-4) * K_DEPTH);       // relative linear depth
 float w_l = exp(-abs(lum - lum_tap) /                            // variance-guided luminance
