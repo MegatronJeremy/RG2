@@ -41,6 +41,32 @@ Rasterizacija lako računa emitovanu svetlost i direktnu svetlost bez senki, dok
 od drugih površina zahtevaju podatak o tome šta se vidi iz tačke. Hibridni pristup zato svaki postupak koristi tamo gde je jak
 \cite{akenine2018rtr}.
 
+\paragraph{Model materijala.} Funkcija $f_r$ zavisi od materijala. Ovaj rad koristi model Cooka i Torrancea
+\cite{cook1982reflectance}, u kome se površina posmatra kao skup sitnih, različito nagnutih ogledala. Materijal
+opisuju osnovna boja (eng. albedo) $\mathbf{c}$ i dva broja od 0 do 1. Hrapavost (eng. roughness) $r$ kaže
+koliko su nagibi ogledala rasuti, pa mala hrapavost daje oštar odraz, a velika razmazan. Metalnost (eng.
+metallic) $m$ kaže da li je površina metal.
+\begin{equation}
+f_r = (1-F)(1-m)\,\frac{\mathbf{c}}{\pi} + \frac{D\,F\,G}{4\,(\mathbf{n}\cdot\omega_i)(\mathbf{n}\cdot\omega_o)}
+\label{eq:brdf}
+\end{equation}
+Prvi sabirak je difuzni deo, to jest svetlost koja se rasipa jednako na sve strane, a drugi spekularni deo,
+to jest odsjaj. Neka je $\mathbf{h}$ pravac na pola puta između $\omega_i$ i $\omega_o$. Raspodela $D$
+kaže koliko je ogledala okrenuto tako da svetlost iz $\omega_i$ odbije u $\omega_o$. Član $G$ kaže koliko
+ogledala nije zaklonjeno susednim, a $F$ (Fresnelov član) koliki se deo svetlosti odbija pod datim uglom.
+Prolaz unapred, koji senči vidljive površine, koristi raspodelu GGX \cite{walter2007ggx}, Smithov oblik člana $G$ \cite{smith1967shadowing} i
+Schlickovu približnu formulu za $F$ \cite{schlick1994brdf}, sa parametrima prema Karisu
+\cite{karis2013shading}:
+\begin{align*}
+D &= \frac{\alpha^2}{\pi\left((\mathbf{n}\cdot\mathbf{h})^2(\alpha^2-1)+1\right)^2}, \qquad \alpha = r^2,\\
+G &= G_1(\omega_i)\,G_1(\omega_o), \qquad
+G_1(\omega) = \frac{\mathbf{n}\cdot\omega}{(\mathbf{n}\cdot\omega)(1-k)+k}, \qquad k = \frac{(r+1)^2}{8},\\
+F &= F_0 + (1-F_0)\,(1-\omega_o\cdot\mathbf{h})^5, \qquad F_0 = 0{,}04\,(1-m) + \mathbf{c}\,m.
+\end{align*}
+Ovaj izbor broja $k$ važi za direktnu svetlost. $F_0$ je udeo odbijene svetlosti pri pogledu pravo na
+površinu. Nemetali zato odbijaju oko 4\% bele svetlosti, a metali nemaju difuzni deo i boje odraz svojom
+bojom.
+
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}[>={Stealth[]}, scale=0.9]
