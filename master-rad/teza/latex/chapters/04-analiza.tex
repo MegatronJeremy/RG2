@@ -155,16 +155,17 @@ converted with each device's timestamp period, so per-pass times are comparable 
   box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum height=9mm,
     execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
   res/.style={box, fill=black!10}]
-  \node[box, text width=8cm] (cfg) at (0,0) {one configuration (CVar values)};
+  \node[box, text width=5.6cm] (cfg) at (-4,0) {a rung of the configuration ladder, or a variant of one effect};
+  \node[box, text width=3.4cm] (one) at (2.1,0) {one technique over raster, or all-RT};
   \node[box, text width=5.6cm] (ed) at (-4,-1.7) {editor, $\perfWidth \times \perfHeight$: warmup until frame time settles, then the mean of \perfFrames{} frames};
   \node[box, text width=5.6cm] (med) at (-4,-3.4) {five runs, median};
   \node[res, text width=5.6cm] (ms) at (-4,-5.1) {\textbf{cost:} GPU time (ms)};
-  \node[box, text width=3.4cm] (rt) at (2.1,-1.7) {\texttt{Snowstorm-Runtime}: the technique\textquotesingle s frame};
+  \node[box, text width=3.4cm] (rt) at (2.1,-1.7) {\texttt{Snowstorm-Runtime}: the technique's frame};
   \node[box, text width=3.4cm] (ref) at (6.1,-1.7) {path tracer: reference image};
   \node[box, text width=7.4cm] (tone) at (4.1,-3.4) {both: same tone mapping, $1024 \times 576$};
   \node[res, text width=7.4cm] (score) at (4.1,-5.1) {\textbf{score:} FLIP, PSNR, SSIM, mean of three viewpoints};
-  \draw[->] (cfg.south -| ed) -- (ed);
-  \draw[->] (cfg.south -| rt) -- (rt);
+  \draw[->] (cfg) -- (ed);
+  \draw[->] (one) -- (rt);
   \draw[->] (ed) -- (med);
   \draw[->] (med) -- (ms);
   \draw[->] (rt) -- (rt |- tone.north);
