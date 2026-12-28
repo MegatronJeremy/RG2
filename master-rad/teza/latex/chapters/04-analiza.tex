@@ -127,7 +127,7 @@ while the current one skips rough surfaces; the final image is the same there, s
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
 two cards. Its shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the
 whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the
-ray-traced shadows are compared against. Only the first directional light had a shadow, which changes
+ray-traced shadows are compared against. Of the directional lights, only the first had a shadow, which changes
 nothing on a scene with one such light.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
