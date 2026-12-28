@@ -94,6 +94,9 @@ def check_build(edition: str) -> None:
     record(f"no LaTeX errors ({edition})", not errs, f"{len(errs)} found")
     record(f"no undefined refs/cites ({edition})", not undef, f"{len(undef)} found")
     record(f"no overfull boxes ({edition})", not over, f"{len(over)} found")
+    # A forced break leaves a nearly blank page that the log never mentions.
+    check_subscript(f"no near-empty body pages ({edition})", "check_page_fill.py",
+                    ["--sr"] if edition == "latex-sr" else [])
 
 
 def bibliography(edition: str) -> list[str]:
