@@ -74,7 +74,7 @@ RDNA4. Tačke su programi iz Tabele~\ref{tab:occupancy}.}
 Poređenje dva proizvođača obrće očekivanje. NVIDIA za isti program koristi znatno manje registara (80
 prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 warp-ova (52\%) prema 10 od 16
 talasa (62\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
-Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 42 registra po niti pri punoj zauzetosti,
+Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 43 registra po niti pri punoj zauzetosti,
 pa pritisak počinje ranije nego što goli brojevi govore.
 
 Zauzetost mo\v{z}e da se promeni i izmenom koda koja ne menja sliku. U programu \texttt{GIDenoise.comp} spoljna petlja po redovima mre\v{z}e $5\times5$ namerno nije razmotana (eng. unrolled), pa se u registrima dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara i radi u punih 16 od 16 talasa (Tabela~\ref{tab:occupancy}), dok bi razmotana petlja tra\v{z}ila 191 registar i dozvolila samo 8.
@@ -88,7 +88,7 @@ NVIDIA kartici namerno se ne navodi. Drajver vraća vrednost \texttt{Local Memor
 bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.
 
 \paragraph{Vremena po prolazima.} Efekat se sastoji od \emph{prolaza}, to jest koraka iscrtavanja čije vreme
-mašina meri posebno. Tabela~\ref{tab:framegraph} navodi prolaze slike sa sva četiri efekta, a Tabela~\ref{tab:pass-cost} daje najskuplje prolaze pri iscrtavanju slike sa sva četiri efekta.
+mašina meri posebno. Tabela~\ref{tab:framegraph} navodi prolaze slike sa sva četiri efekta, a Tabela~\ref{tab:pass-cost} najskuplje među njima.
 
 \begin{table}[!htbp]
 \caption[Prolazi jedne slike, redom]{Prolazi jedne slike sa sva \v{c}etiri efekta u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po jedan red sa zbirom tri iteracije filtra (zvezdica u imenu), a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
