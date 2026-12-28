@@ -17,6 +17,7 @@ Fill/adjust as we translate; this is the single source of truth for terms.
 | TLAS / BLAS | TLAS / BLAS (`keep`) | top/bottom-level accel structure |
 | global illumination (GI) | globalno osvetljenje | |
 | ambient occlusion (AO) | ambijentalna okluzija | |
+| instance (TLAS) | primerak | (eng. instances) pri prvom pominjanju, u 2.2 |
 | reflections | refleksije | |
 | shadows | senke | |
 | soft shadows | meke senke | |
