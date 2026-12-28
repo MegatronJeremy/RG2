@@ -160,15 +160,16 @@ iz prethodnih slika).
 
 Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenjem sa referentnom slikom
 dobijenom praćenjem putanja (eng. path tracing), sporim postupkom koji za svaki piksel prati mnogo putanja
-svetlosti kroz scenu. Vremena na obe kartice merena su istim kodom. Sva merenja su na samo jednoj sceni (model atrijuma Sponza), na karticama AMD Radeon
-RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata pri $\perfWidth \times \perfHeight$.
+svetlosti kroz scenu. Sva merenja su na samo jednoj sceni (model atrijuma Sponza), istim kodom na karticama
+AMD Radeon RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata pri $\perfWidth \times \perfHeight$.
 
 Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
 drugoj kartici, od čega na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Oba
-vremena su kraća od 16{,}7 ms, koliko je na raspolaganju pri 60 slika u sekundi. Na kartici RX 9070 XT
+vremena su ispod 16{,}7 ms, potrebnih za 60 slika u sekundi. Na kartici RX 9070 XT
 razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom
 rasterizacijom i \qAllRtFlip{} sa sva četiri efekta. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
-\qAllRtPsnr{} dB. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+\qAllRtPsnr{} dB. Prema zamenama u prostoru ekrana, koje vide samo ono što je na slici, prednost praćenja
+zraka velika je samo kod globalnog osvetljenja. Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.

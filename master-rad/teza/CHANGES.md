@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Sažetak: zamene u prostoru ekrana
+
+- Sažetak (oba izdanja, u `latex/` i srpski) odgovara i na drugu polovinu drugog istraživačkog pitanja: prema zamenama u prostoru ekrana prednost praćenja zraka velika je kod globalnog osvetljenja, a mala kod refleksija i okluzije. U `latex-sr/` je sažetak uz to malo skraćen, da ostane na jednoj strani.
+
 ## Dva broja bez izvora
 
 - Potpisi slika AO (`fig:ao-composited`, `fig:ssvsrt-ao`), oba izdanja: uklonjeni 2,4 nivoa (cela slika) i 3,8 / 8,8 nivoa (dva snimka iste konfiguracije / dva postupka). 2,4 i 3,8 postoje samo u porukama commit-a, bez fajla ili izlaza alata; 8,8 bez 3,8 ne govori ništa.
