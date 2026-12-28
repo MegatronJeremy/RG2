@@ -229,7 +229,7 @@ se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetlj
 \texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}).
 Bez filtra su se sve tri mere pomerile nabolje:
 FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419. Samo je promena SSIM
-veća od praga, a pragovi su određeni na mirnoj slici (Odeljak~\ref{sec:ponovljivost}). Zato je zaključak da filter tu ne donosi dobitak i da blago kvari strukturu slike. On susedne
+veća od praga za mirnu sliku, ali je i ona manja od rasipanja pri kretanju (Odeljak~\ref{sec:ponovljivost}). Istog smera je i u oba ponovljena poređenja na trećoj kartici (0{,}002 bolji SSIM bez filtra). Zato je zaključak da filter tu ne donosi dobitak, a da strukturu slike verovatno blago kvari. On susedne
 piksele bira po normali i dubini površine. Na ravnoj sjajnoj površini one su iste i tamo gde odraz ima
 detalje, pa ih filter razmazuje. Zato je za refleksije isključen.
 
@@ -364,7 +364,7 @@ a za sva četiri efekta 0{,}024 prema 0{,}166.
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Zamućenje je najjeftiniji način da uzastopne slike liče.
 Dva postupka za senke imaju na ovoj ruti isti FLIP, \mRtShadowFlip{} i \mMegalightsFlip{}, a tFLIP je bolji
-kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Ta razlika je manja od rasipanja, mada je istog smera u sva tri merenja. A upravo stohastički postupak razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}), a kašnjenje i JOD su mu samo malo lošiji. Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
+kod stohastičkog, \mMegalightsTflip{} prema \mRtShadowTflip{}. Ta razlika je manja od rasipanja, mada je istog smera u sva tri merenja. FLIP nije jednak u svima: u jednom od dva ponovljena pokretanja stohastički je lošiji za 0{,}031. A upravo taj postupak razmazuje sliku pri kretanju kamere (Odeljak~\ref{sec:senke}), dok je razlika u kašnjenju (\mMegalightsLag{} prema \mRtShadowLag{}) manja od rasipanja. Zato se vremenska mera ovde navodi uz prostornu i nijedna nije cilj optimizacije. Red bez spekularnog
 lanca se od punog stohastičkog postupka jedva razlikuje (FLIP 0{,}328 prema 0{,}330), pa taj lanac na ovoj
 ruti ne popravlja sliku primetno.
 

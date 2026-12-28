@@ -237,7 +237,8 @@ techniques) were each made three times from one build, on a third card, an RX 90
 0.00006 FLIP, 0.0011~dB PSNR and 0.0002 SSIM, far below the floors. Under camera motion the spread is much
 larger. Two separate runs of the whole measurement on that card and revision differed, over eleven
 configurations, by up to 0.021 FLIP, 0.81~dB PSNR, 0.014 SSIM, 0.020 tFLIP and 0.031 lag, while their
-still-image scores differed by at most 0.0004 FLIP.
+still-image scores differed by at most 0.0004 FLIP. That is not an upper bound: the all-effects configuration,
+captured again in another step of the same run, differed by 0.023 FLIP and 1.55~dB.
 
 \section{Per-effect cost (GPU ms)}
 \label{sec:cena}
@@ -701,8 +702,9 @@ signal, and there it is disabled by default. This pair was measured under camera
 (\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), while the floors come from
 the still image. Turning it off moved all three spatial metrics for the
 better, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM 0.6473 against 0.6419, although only
-the SSIM change exceeds its floor in Table~\ref{tab:metrics}. The filter therefore brings no measurable
-gain there and slightly harms the image's structure.
+the SSIM change exceeds its still-frame floor in Table~\ref{tab:metrics}, and it too is below the spread under
+motion. It has the same sign in both repeated comparisons on the third card (SSIM 0.002 better without the
+filter). The filter therefore brings no measurable gain there and probably harms the image's structure slightly.
 
 The structural reason is that the filter is guided by the receiving surface's normal and depth, which is correct
 for a diffuse gather although wrong for reflections. Reflected radiance is view-dependent, so on a
@@ -1058,7 +1060,8 @@ This is not hypothetical here. The two shadow producers of Section~\ref{sec:anal
 are spatially indistinguishable on this route, FLIP \mRtShadowFlip{} for the inline path against
 \mMegalightsFlip{} for the stochastic one, yet tFLIP separates them, \mRtShadowTflip{}
 against \mMegalightsTflip{}, in favour of the stochastic path. The gap is below the measure's spread,
-although it had the same sign in all three captures. The stochastic path is the one that smears under camera
+although it had the same sign in all three captures. FLIP was not equal in all of them: in one of the two
+repeated runs the stochastic path was worse by 0.031. The stochastic path is the one that smears under camera
 motion, which is part of why it is not the default (Section~\ref{sec:senke}). Read alone, tFLIP would
 have recommended it. Every temporal number in this section is therefore reported beside a spatial one,
 and none of them is an optimisation target.

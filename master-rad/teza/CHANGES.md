@@ -504,6 +504,7 @@ Obe verzije.
 
 - Mere kretanja ne ponavljaju se između pokretanja (t2 i t3: do 0,021 FLIP, 0,020 tFLIP, 0,031 kašnjenja). Pragovi za tFLIP i kašnjenje u tabeli mera su to rasipanje (ranije „nije određen“).
 - Odeljak o kretanju više ne rangira postupke po tFLIP; FLIP poredak na vrhu (sva četiri efekta, RT GI) isti je u sva tri merenja.
+- Posle pregleda: rasipanje iz dva pokretanja nije gornja granica (isto pokretanje: 0,023 FLIP, 1,55 dB); zaključak o filtru refleksija ublažen na „verovatno“; uz tFLIP za senke navedeno da FLIP nije jednak u svim merenjima (razlika do 0,031).
 - Podaci: [`gpu-runs/`](gpu-runs/). Slike run-a t3 nisu uvrštene.
 
 ## Merena i trenutna verzija (2026-12-27)
