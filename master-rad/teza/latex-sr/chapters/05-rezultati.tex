@@ -219,8 +219,9 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 
 \paragraph{Diskusija.} Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
-samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno iz razloga
-iz Odeljka~\ref{sec:raycount}. Filter
+samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno zato što temporalna
+akumulacija smanjuje šum i bez njega, a signal se zatim množi bojom površine i dodaje direktnom
+osvetljenju; udeli nisu mereni. Filter
 se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
 \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
