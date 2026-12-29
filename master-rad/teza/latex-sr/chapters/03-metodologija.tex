@@ -7,6 +7,8 @@ U ovoj glavi se opisuje kako su dobijeni rezultati iz Glave~\ref{ch:analiza}, po
 \label{sec:plan}
 
 Istraživanje je eksperimentalno. U sopstvenoj mašini za iscrtavanje (eng. rendering engine) menja se jedno po jedno podešavanje, a meri se posledica po vreme i po izgled slike. Jedna slika na ekranu iscrtava se u više koraka, koji se zovu prolazi (eng. render pass). Tabela~\ref{tab:pitanja} za svako pitanje iz uvoda navodi šta se poredi, kojom merom i gde je odgovor.
+Pitanja 2, 3 i 5 mere se samo na kartici RX 9070 XT.
+Ambijentalna okluzija, refleksije i globalno osvetljenje porede se i sa starijim rešenjem u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici (Odeljak~\ref{sec:poredjenje}).
 
 \begin{table}[!htbp]
 \caption[Istraživačka pitanja i merenja]{Istraživačka pitanja i merenja koja na njih odgovaraju. FLIP, PSNR i SSIM su mere poređenja sa referentnom slikom (Odeljak~\ref{sec:mere}).}
@@ -31,10 +33,6 @@ Pitanje & Šta se poredi & Mere & Odeljak \\
 \bottomrule
 \end{tabularx}
 \end{table}
-
-Pitanja 2, 3 i 5 mere se samo na kartici RX 9070 XT.
-
-Ambijentalna okluzija, refleksije i globalno osvetljenje porede se i sa starijim rešenjem u prostoru ekrana (eng. screen space), koje koristi samo ono što je već na slici (Odeljak~\ref{sec:poredjenje}).
 
 \section{Hardver i scena}
 \label{sec:metodologija}
@@ -63,10 +61,9 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%. Treća kartica, AMD Radeon RX 9060 XT (takođe RDNA4), ne ulazi u poređenje, i na njoj su rađena samo kontrolna i dopunska merenja (Prilog~\ref{sec:zapis}).
 
 \paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Model ima oko 262 hiljade trouglova. Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
+Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
 
 Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovoj mašini za iscrtavanje postoje za najviše dva tačkasta svetla (\texttt{MAX\_SHADOW\_POINTS}). Zato dva od četiri tačkasta svetla u konfiguracijama sa mapama senki svetle bez senke. Senke dobijene praćenjem zraka nemaju to ograničenje. Pri poređenju kvaliteta to ide u njihovu korist, a pri poređenju cene na njihovu štetu, jer se računaju za svih pet uključenih svetala, a mape senki samo za tri (sunce i dva tačkasta). Ukupna promena ocene od zamene mapa senki, u koju ulazi i ova razlika, mala je. Kada se mape senki zamene praćenim senkama, a ostalo se ne menja, PSNR poraste za 0{,}66~dB, a FLIP se smanji za 0{,}024. Poređenja radi, sva četiri efekta zajedno povećavaju PSNR za \qRtLiftPsnr{}~dB i smanjuju FLIP za 0{,}349 (Tabela~\ref{tab:quality}).
-
-Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
 
 \paragraph{Mape neprozirnosti.} Tri materijala scene Sponza imaju isečene delove (lišće, cveće, lanci), gde tekstura određuje da li zrak prolazi kroz trougao. Mapa neprozirnosti (eng. opacity micromap, OMM) unapred beleži koji su delovi trougla sigurno puni, a koji sigurno prazni (Odeljak~\ref{sec:accel}). Upravljački program kartice RTX 5070 podržava to proširenje (\texttt{VK\_EXT\_opacity\_micromap}), a program kartice RX 9070 XT ne, pa na njoj program za senčenje sam proverava teksturu (alfa test). Ova razlika menja samo trajanje obilaska, a ne i šta zrak pogodi. Njen doprinos razlici u vremenu nije posebno izmeren.
 
@@ -174,7 +171,6 @@ Broj zraka, rezolucija i filter mere se drugačije nego na Slici~\ref{fig:measur
 \label{sec:ponovljivost}
 
 Dva pokretanja istog programa ne daju potpuno iste brojeve. Zato se za vreme i za kvalitet određuje prag ispod koga se razlika ne tumači.
-
 Kod vremena se uz medijanu beleži i rasipanje pet pokretanja, odnosno razlika najvećeg i najmanjeg ukupnog vremena podeljena medijanom. Cena efekta je razlika dve konfiguracije, pa nosi rasipanje obe. Ta dva rasipanja (u ms) sabiraju se kao koren zbira kvadrata i daju neizvesnost cene. Na isti način se sabiraju neizvesnosti dve cene koje se porede. Ako je razlika cena manja od tog zbira, u radu se ne tvrdi koja je veća. Takt kartica nije zaključavan. Najveće rasipanje ima konfiguracija \texttt{rt-off} na kartici RX 9070 XT, \perfSpreadBaseAMD{}\%, prema \perfSpreadBaseNV{}\% za istu konfiguraciju na drugoj kartici. Verovatan uzrok su promene takta pri malom opterećenju, jer je to najkraća konfiguracija.
 
 Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle ispravke proračuna varijanse u prostornom filtru. Prag je najveća promena ocene među pet konfiguracija koje taj filter ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)), u ukupno 15 snimaka. Kod konfiguracija koje ga koriste promene sadrže i dejstvo same ispravke, pa ne ulaze u prag: stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, sve RT do 0{,}0007 FLIP, a RT AO manje od praga. Dva snimanja su iz dve verzije programa, pa pragove treba čitati kao red veličine, a ne kao statistički interval poverenja. Kontrola na trećoj kartici, RX 9060 XT (revizija \texttt{638503a3}), sa po tri snimanja istih 15 slika iz istog programa, dala je razlike do 0{,}00006 FLIP, 0{,}0011~dB i 0{,}0002 SSIM, daleko ispod pragova. Pri kretanju kamere rasipanje je mnogo veće. Na istoj kartici su dva odvojena pokretanja celog merenja u reviziji \texttt{638503a3} dala, za jedanaest postupaka, razlike do 0{,}021 FLIP, 0{,}81~dB, 0{,}014 SSIM, 0{,}020 tFLIP i 0{,}031 kašnjenja, dok su se ocene mirne slike razlikovale najviše 0{,}0004 FLIP. Ni to nije gornja granica: konfiguracija sa sva četiri efekta, snimljena ponovo u drugom koraku istog pokretanja, dala je ocene koje se razlikuju za 0{,}023 FLIP i 1{,}55~dB.
@@ -185,7 +181,6 @@ Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle isprav
 Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju.
 
 Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
-
 U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
