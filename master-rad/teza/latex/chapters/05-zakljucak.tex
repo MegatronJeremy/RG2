@@ -89,7 +89,7 @@ under fast motion, particularly for reflections, which reuse the diffuse-tuned t
 
 In the measured version, the specular term from the environment map was occluded only by ambient occlusion,
 that is, only by nearby geometry. With global illumination on it was also faded with roughness, and with traced reflections on they replaced
-it the more, the smoother the surface was. A point hit by a GI ray also receives unoccluded sky light, so enclosed
+more of it the smoother the surface was. A point hit by a GI ray also receives unoccluded sky light, so enclosed
 areas can come out too bright. The current engine version also scales that specular term by how much light actually
 reaches the point. This changes the image, so the scores with global illumination would have to be measured again
 for that version.
@@ -103,8 +103,8 @@ simplicity that would matter for deeper or more numerous bounces.
 
 Sampling is the most immediate direction. The stochastic shadow path already resamples within a
 frame but carries no reservoir over to neighbouring pixels or later frames, so what direct lighting
-still lacks is that reuse (ReSTIR \cite{bitterli2020restir}). The published results show better
-quality at equal cost, for ReSTIR in scenes with very many lights. For global illumination the engine
+still lacks is that reuse (ReSTIR \cite{bitterli2020restir}). The published results for ReSTIR, in
+scenes with very many lights, show better quality at equal cost. For global illumination the engine
 already has such a path (ReSTIR GI \cite{ouyang2021restirgi}, with temporal and spatial reuse), but
 it is experimental and off by default. This thesis has not measured it, and making it pay off remains
 open. The current engine version also has a probe volume (DDGI) from which GI hit points take their indirect
