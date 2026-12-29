@@ -47,6 +47,7 @@ tome koliko svetlosti do tačke zaista stiže. To menja sliku, pa bi za tu verzi
 trebalo ponovo izmeriti.
 
 \section{Dalji pravci}
+\label{sec:pravci}
 
 Prvi pravac je bolji izbor uzoraka. Stohastički postupak za senke još ne preuzima izbor svetla od susednih
 piksela i prethodnih slika, što je osnovna ideja metode ReSTIR \cite{bitterli2020restir}. Da bi
@@ -58,8 +59,17 @@ ovde nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
 zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
-eksperimentalno i nije mereno, a uz mašinu ne dolazi istreniran model.
+eksperimentalno i nije mereno, a uz mašinu ne dolazi istreniran model. Naučeni filtri bi verovatno dali
+bolju sliku od filtra koji se podešava za svaki efekat, ali ovde nisu poređeni.
 
 Treći pravac je šira provera, pa merenja treba ponoviti na više scena i na više
 kartica. Mašina zasad radi samo preko interfejsa Vulkan. Merenje preko interfejsa DirectX 12 traži da se taj deo
 prvo napiše.
+
+Četvrti pravac je brzina na AMD karticama. Obilazak strukture na njima bi možda mogao da se ubrza
+kompajlerskim optimizacijama i posebnom bibliotekom za praćenje zraka, umesto obilaska koji daje drajver kroz
+Vulkan. Takva je AMD-ova biblioteka otvorenog koda HIPRT, pisana u jeziku HIP \cite{meister2024hiprt}. Njeni
+autori su na kartici Radeon PRO W7900, u programu za praćenje putanja, dobili performanse uporedive sa
+Vulkanom. Do 1,8 puta brže bilo je praćenje zraka senki u jednoj sceni podeljenoj na dva nivoa, dok su uz
+scenu spojenu u jednu geometriju HIPRT i Vulkan bili izjednačeni. Taj rad ne poredi sa NVIDIA karticama.
+Koliko bi se ovako AMD kartica približila NVIDIA kartici, nije mereno.
