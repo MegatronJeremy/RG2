@@ -16,8 +16,8 @@ kartica. Zato se vremena po efektu (Odeljak~\ref{sec:cena}) i obrnut redosled po
 \paragraph{Kako je mereno.} Obe kartice ocenjuju se prema \emph{istoj} referentnoj slici, dobijenoj
 praćenjem putanja. Sačuvana referenca određuje se scenom, položajem kamere, brojem slika i kodom za
 praćenje putanja, a namerno ne karticom. Zato druga kartica koristi referencu prve. Da svaka ima svoju,
-svako poređenje sadržalo bi i razliku dva nezavisno konvergirana praćenja putanja, koja se ne mora
-zanemariti. Kod za praćenje putanja i veličina Sunca isti su u obe revizije iz kojih potiču skupovi (navedene
+svako poređenje sadržalo bi i razliku dva nezavisno konvergirana praćenja putanja, koja ne mora biti
+zanemarljiva. Kod za praćenje putanja i veličina sunca isti su u obe revizije iz kojih potiču skupovi (navedene
 niže). Ovako je greška reference zajednička za obe strane i poništava se. Deljenje reference je moguće zato što su obe
 kartice merene na istom računaru. Da su bile u dva računara, referencu bi trebalo preneti.
 
@@ -26,15 +26,15 @@ RTX 5070 dodat je u reviziji \texttt{188818ee} koda mašine, a skup za RX 9070 X
 reviziji \texttt{f92e4e56}. Između njih je podrazumevani filter stohastičkih senki promenjen sa nula na tri
 iteracije, a snimanje slike u realnom vremenu učinjeno je ponovljivim. Zato se u razlikama, osim kartice, vide i te izmene.
 Oba skupa su starija od ispravke proračuna varijanse u prostornom filtru i od promene podrazumevane veličine
-Sunca. Tabela~\ref{tab:quality} daje novije ocene za RX 9070 XT, snimljene posle tih izmena, pa se one ne
+sunca. Tabela~\ref{tab:quality} daje novije ocene za RX 9070 XT, snimljene posle tih izmena, pa se one ne
 porede sa skupom za RTX 5070. Zaključak o dve kartice zato važi za stariju verziju mašine.
 
 \paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Moguće
-objašnjenje je razlika u podršci za mikromape neprozirnosti
+objašnjenje je razlika u podršci za mape neprozirnosti
 (Odeljak~\ref{sec:metodologija}), jer su to efekti čiji zraci prolaze kroz isečenu geometriju, na primer
-lišće. To je malo verovatno. Priprema mikromapa je konzervativna: svaki mali trougao čiji se uzorci ne
-slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan test providnosti. Pogodak se zato razrešava
-jednako sa mikromapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
+lišće. To je malo verovatno. Priprema mapa neprozirnosti je konzervativna: svaki mikrotrougao čiji se uzorci ne
+slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan alfa test. Pogodak se zato razrešava
+jednako sa mapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
 ipak bi mogao da bude propušten, pa ovaj argument ne zatvara pitanje. Ostatak razlike nije objašnjen.
 
 \paragraph{Sami rezultati dva efekta.} Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju
@@ -64,7 +64,7 @@ ne pojedinačni pikseli, jer se i dva snimka iste konfiguracije primetno razliku
 \end{minipage}
 \caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
 istog pogleda, na kartici RX 9060 XT u reviziji \texttt{638503a3}. Kada SSR ne nađe ništa u dubini slike,
-uzima boju iz mape okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
+uzima boju iz slike okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
 a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
 prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i
 srednje vrednosti, 182{,}7 levo i 40{,}2 desno, ne porede neposredno. Na krajnjoj slici razlika se gubi pod

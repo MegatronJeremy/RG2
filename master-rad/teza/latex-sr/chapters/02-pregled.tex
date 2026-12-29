@@ -448,14 +448,14 @@ opada kao $1/N$, pa standardna greška opada kao $1/\sqrt{N}$: za upola manji š
 zraka. U realnom vremenu ima ih svega nekoliko po pikselu, pa je uklanjanje šuma obavezno.
 
 Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
-filtering, SVGF) \cite{schied2017svgf}. Postupak spaja trenutnu sliku sa prethodnim, preslikanim na nove položaje
+filtering, SVGF) \cite{schied2017svgf}. Postupak spaja trenutnu sliku sa prethodnim slikama, preslikanim na nove položaje
 piksela, pa je zaglađuje prostornim filtrom à-trous, koji u više prolaza uzima sve udaljenije susede. Što je
 procenjena varijansa piksela veća, to je zaglađivanje jače, a smirene oblasti zadržavaju detalje.
 
 SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptivni naslednik A-SVGF
 prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. REBLUR,
 deo biblioteke NVIDIA Real-Time Denoisers (NRD 4.18.1), širinu zaglađivanja bira
-prema broju sakupljenih slika \cite{zhdan2020recurrent}, a ista biblioteka sadrži i filtere RELAX i SIGMA (za senke)
+prema broju sakupljenih slika \cite{zhdan2020recurrent}, a ista biblioteka sadrži i filtre RELAX i SIGMA (za senke)
 \cite{nvidia_nrd}.
 Objavljena vremena pokazuju red veličine: sam filter SVGF, bez praćenja putanja, traje oko 10~ms na kartici Titan X
 (Pascal) u rezoluciji $1920 \times 1080$ \cite{schied2017svgf}, a REBLUR za difuzni i spekularni signal

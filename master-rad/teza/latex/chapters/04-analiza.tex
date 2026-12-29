@@ -274,7 +274,7 @@ accumulate. Table~\ref{tab:pass-cost} breaks that same frame down by pass.
 \begin{table}[tbp]
 \caption[Most expensive passes with RT GI enabled]{The most expensive passes in the \texttt{+gi} configuration (GPU ms, averaged over
 \perfFrames{} frames). \texttt{Forward} also carries the inline RT shadows, so they have no scope of
-their own. GI and AO filter at half resolution. The reflection denoise passes are absent from the
+their own. A starred name is the sum of that chain's three a-trous iterations. GI and AO filter at half resolution. The reflection denoise passes are absent from the
 table since they no longer run: \texttt{render.reflections.denoise.iterations} is now 0
 (Section~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}
@@ -331,8 +331,8 @@ and the first a-trous iteration favour NVIDIA strongly, while the third a-trous 
 \label{fig:vendor-ratio}
 \end{figure}
 
-The two cards agree on the most expensive effect, \perfTopEffectAMD{} on the RX 9070 XT
-(\perfEffShadowsAMD{} ms) and \perfTopEffectNV{} on the RTX 5070 (\perfEffShadowsNV{} ms), and on the
+The two cards agree on the most expensive effect, \perfTopEffectAMD{} (\perfEffShadowsAMD{} ms on the RX 9070 XT,
+\perfEffShadowsNV{} ms on the RTX 5070), and on the
 cheapest, ambient occlusion. Below the top they do not give the same order, and the measurement
 resolves only part of it.
 
@@ -386,12 +386,12 @@ saving, so the whole-frame difference is the number to quote.
 
 \vspace{5pt}
 
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/dbg_normals.png}
 \caption[Individual signals isolated by debug view]{Individual signals isolated through \texttt{render.debugview}, same scene and camera: ambient
 occlusion (top left), reflected radiance (top right), the indirect GI term (bottom left) and G-buffer
 normals (bottom right). These are the raw intermediates before they are combined in the forward pass,
-not the finished image.}
+not the finished image. The GI term is brightened for print (gamma 0.4).}
 \label{fig:effect-gallery}
 \end{figure}
 
@@ -433,13 +433,13 @@ shader-driven traversal loop as the structural reason to expect ray work to cost
 the per-pass split is consistent with it, since the passes that trace average a ratio of \perfVendorTracingMean{} against
 \perfVendorOtherMean{} for all the other passes. It does not explain the whole-frame gap, though, and the
 ladder says so. The RX 9070 XT is \perfLadderRatioShadows{} times slower than the RTX 5070 at the \texttt{shadows} rung
-and \perfLadderRatioGi{} times slower at \texttt{+gi}, so the gap \emph{narrows} as ray tracing is added.
+and \perfLadderRatioGi{} times slower at \texttt{+gi}, so the relative gap \emph{narrows} as ray tracing is added.
 Similarly, the
 ray-traced work alone (the \texttt{+gi} total minus the \texttt{rt-off} total) carries a ratio of
 \perfRtOnlyRatio{} against \perfLadderRatioBase{} for the frame with no ray tracing in it.
 
 If shader-driven traversal were the
-dominant term, adding ray tracing should widen the gap rather than close it. The honest reading is
+dominant term, adding ray tracing should raise that ratio rather than lower it. The honest reading is
 that this engine is broadly slower on this AMD card for reasons the measurement does not identify,
 and that ray tracing is not where the penalty concentrates. The \texttt{rt-off} rung is the least
 trustworthy of these numbers, at \perfSpreadBaseAMD{}\% run-to-run spread against \perfSpreadBaseNV{}\% on the NVIDIA side,
@@ -577,11 +577,12 @@ rises.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/spp_sweep_1.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/spp_sweep_8.png}
+\includegraphics[width=0.48\textwidth]{figures/print_spp_sweep_1.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_spp_sweep_8.png}
 \caption[Raw GI noise at one and eight rays]{Effect of rays per pixel on noise before denoising, before the temporal resolve and with TAA
 off (GI; 1 ray left, 8 rays per pixel right): more rays converge towards the reference at a
-proportionally higher cost (Table~\ref{tab:raycount}).}
+proportionally higher cost (Table~\ref{tab:raycount}). Both are the same crop of the frame,
+enlarged and brightened for print (gamma 0.5).}
 \label{fig:spp-sweep}
 \end{figure}
 
@@ -602,8 +603,8 @@ and scores differ from the other tables.}
 \input{data/halfres.tex}
 \end{table}
 
-Full-resolution tracing costs \hrDeltaMs{} ms more per frame, a \hrDeltaPct\% increase on a
-\hrHalfTotal{} ms budget, and returns \hrPsnrGain{} dB of PSNR: the two configurations are identical
+Full-resolution tracing costs \hrDeltaMs{} ms more per frame, a \hrDeltaPct\% increase over
+the \hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB of PSNR: the two configurations are identical
 to the second decimal. SSIM and FLIP move by 0.0008 and 0.0002, both far inside the run-to-run
 spread. The reading is not \rqt{full resolution is slightly better} but \rqt{the measurement cannot
 distinguish them at all}.
@@ -628,15 +629,16 @@ the difference does not reach the finished image.
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small half (0.5)}
+\includegraphics[width=\linewidth]{figures/print_gi_halfres.png}\\{\small half (0.5)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_fullres.png}\\{\small full (1.0)}
+\includegraphics[width=\linewidth]{figures/print_gi_fullres.png}\\{\small full (1.0)}
 \end{minipage}
 \caption[Raw GI buffer: half versus full resolution]{Raw GI buffer before the upsample and the
 denoiser, at \texttt{render.gi.scale} 0.5 and 1.0 (\texttt{render.debugview} 6). Full resolution gives
 finer grain: 28.91 against 41.68 by the high-frequency energy measure. In the final image that
-difference does not measure (Table~\ref{tab:halfres}).}
+difference does not measure (Table~\ref{tab:halfres}). The panels are the same crop, enlarged and
+brightened for print (gamma 0.5); the energy values are for the whole, unbrightened frames.}
 \label{fig:halfres-buffer}
 \end{figure}
 
@@ -743,30 +745,31 @@ measured per vendor like everything else in this chapter.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi_raw.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi_denoised.png}
 \caption[GI irradiance before and after reconstruction]{Half-resolution GI irradiance before (left) and after (right) temporal accumulation and the
 a-trous filter, before the upsample and the composite (\texttt{render.debugview} 6 and 7). Left is the
-grainy two-ray signal, right the same buffer after reconstruction.}
+grainy two-ray signal, right the same buffer after reconstruction. Both are brightened for print
+(gamma 0.4).}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_noisy.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_noisy.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_denoised.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_denoised.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_reference.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_reference.png}
 \caption[Raw signal, reconstruction and reference]{Reconstruction at 2 rays per pixel: the raw signal with denoiser, temporal resolve and TAA
 all off (top), the full real-time result with all three enabled (middle), and the path-traced
 reference (bottom). The top-to-middle difference is the whole reconstruction's contribution, while the
 denoiser's own is isolated by the metrics in the text, where it shows up chiefly in temporal
-stability.}
+stability. All three are brightened for print (gamma 0.5).}
 \label{fig:denoise-compare}
 \end{figure}
 
@@ -783,14 +786,14 @@ not a system that beats a production global-illumination solution.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
+\includegraphics[width=0.48\textwidth]{figures/print_ss_all.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_rt_all.png}
 \caption[Screen-space versus ray-traced configuration]{The same scene and camera in two complete
 configurations: screen-space (left: shadow map, SSAO, SSR, SSGI) against ray-traced (right: traced
 shadows, RTAO, RT reflections, RT GI). Shadows follow the rest since screen-space has no counterpart
 to a traced shadow, so the map is what that family actually uses. This is the same split the
 \rqt{all-RT} row of Table~\ref{tab:quality} uses. The screen-space variant is brighter because it
-cannot subtract light arriving from off-screen geometry.}
+cannot subtract light arriving from off-screen geometry. Both are brightened for print (gamma 0.5).}
 \label{fig:rt-vs-ss}
 \end{figure}
 
@@ -849,7 +852,7 @@ Rescoring the atrium viewpoint
 on progressively brighter subsets of the reference takes the raster-to-all-RT gain from
 \exLiftAll{} dB over the whole frame to \exLiftLit{} dB over the brightest \exLitShare\%. The masking is on the reference,
 never on the technique, which would let a technique pick its own favourable pixels. Raster is
-what moves: it goes from \exRasterAll{} dB to \exRasterLit{} dB as the dim pixels are discarded, while the ray-traced result barely changes.
+what moves: it goes from \exRasterAll{} dB to \exRasterLit{} dB as the dim pixels are discarded, while the ray-traced result changes much less, from \exAllRtAll{} to \exAllRtLit{} dB.
 
 Rasterization is close to correct wherever light arrives
 directly and falls behind wherever it does not, so the advantage concentrates in the indirectly lit
@@ -980,12 +983,13 @@ against it.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
+\includegraphics[width=0.92\textwidth]{figures/print_sponza_motion.png}
 \caption[The scene used for the motion measurements]{\texttt{Sponza-Motion.world}: the test scene
 with four rotating props added at eye height along the nave, three of them in view as pale cubes, with the
 shadows they cast on the floor. They exist to make objects, and not only the camera, move: a
 reprojecting filter can follow a static scene under camera motion using depth alone, while an
-occluder that moves independently is what forces it to reject history.}
+occluder that moves independently is what forces it to reject history. Brightened for print
+(gamma 0.5).}
 \label{fig:sponza-motion}
 \end{figure}
 
@@ -1023,7 +1027,7 @@ probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how far the technique'
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
-\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly.}
+\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -1140,13 +1144,13 @@ RDNA chooses 32 or 64 per shader: the driver reports 64 for every compute shader
 does not report a size for the graphics stages. Table~\ref{tab:occupancy} counts wave32 waves, and
 which of the two it counts does not change what the column is read for, since a wave64 allocates
 twice the register file and fills a slot with twice the threads. At 87 and 130 registers the models
-give 16 and 10 waves against 8 and 5, which is 512 and 320 resident threads either way and the same
+give 16 and 10 wave32 waves, or 8 and 5 wave64 waves, which is 512 and 320 resident threads either way and the same
 0.625 ratio. Reading achieved rather than theoretical occupancy needs a hardware profiler.
 
 Static shader
 occupancy means how many registers each ray-tracing and denoising shader needs and how many
 waves the hardware can therefore keep in flight. It is the one place where the two vendors compare on
-something other than time, and it explains part of the cost difference the rest of the chapter
+something other than time and image quality, and it explains part of the cost difference the rest of the chapter
 measures.
 
 Two artifacts feed it, with deliberately different authority. For AMD the offline analyser compiles
