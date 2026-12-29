@@ -45,7 +45,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `halfres_sweep.py` | da | `halfres_results.json`: GI i AO u pola naspram pune rezolucije (kvalitet i cena), ulaz za `gen_quality_tables.py` |
 | `exposure_check.py` | da | `exposure_results.json`: dobit kvaliteta samo nad osvetljenim pikselima (maska po referenci), ulaz za `gen_quality_tables.py` |
 | `effect_separation.py` | ne | nista: iz perf baseline-a ispisuje koje se razlike cene po efektu izdvajaju iz rasipanja |
-| `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni, isečeni ili invertovani renderi iz `latex/figures/`) |
+| `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni ili invertovani renderi iz `latex/figures/`) |
 | `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (isti pikseli geometrije; srpska varijanta je za štampu: tamno = neprozirno i u teksturi i u mikrotrouglovima, nepoznati šrafirani, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
 | `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
