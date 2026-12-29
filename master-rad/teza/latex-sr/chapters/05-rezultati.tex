@@ -37,13 +37,13 @@ osvetljenje deli samo \perfUnresolvedGapAMD{}~ms. Na RTX 5070 senke i globalno o
 (\perfEffGiNV{}~ms) deli samo \perfUnresolvedGapNV{}~ms, a globalno osvetljenje je pouzdano
 skuplje od refleksija (\perfEffReflNV{}~ms). Svaka zamena u prostoru ekrana jeftinija je od efekta sa
 praćenjem zraka, od \perfSsFactorGiNV{} puta (globalno osvetljenje, RTX 5070) do \perfSsFactorReflAMD{} puta
-(refleksije, RX 9070 XT). Cene refleksija važe za merenu verziju (Odeljak~\ref{sec:alati}).
+(refleksije, RX 9070 XT). Cene refleksija i AO važe za merene verzije (Odeljak~\ref{sec:alati}).
 Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u glavnom prolazu
 (\texttt{Forward}) i nemaju sopstveno vreme. Ta razlika je neto, pošto praćene senke ukidaju prolaze koji crtaju
 mape senki (na RX 9070 XT \perfShadowMapsAMD{}~ms).
 
 \paragraph{Diskusija.} Redosled cena uglavnom prati broj zraka po pikselu slike (Tabela~\ref{tab:effect-params}). Senke prate najviše
-zraka, i to u punoj rezoluciji. Zrak ambijentalne okluzije je kratak i staje na prvom pogotku. Globalno
+zraka, i to u punoj rezoluciji. Zrak ambijentalne okluzije je kratak i u merenoj verziji staje na prvom pogotku. Globalno
 osvetljenje prati isto toliko zraka po pikselu slike kao okluzija (0{,}5), ali u svakoj pogođenoj tački računa i njeno osvetljenje.
 
 Objavljena merenja potiču iz drugih scena i kartica, pa se ne porede po milisekundama. U dva objavljena primera iz igre
