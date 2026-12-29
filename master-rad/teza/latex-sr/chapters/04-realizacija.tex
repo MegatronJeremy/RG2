@@ -266,7 +266,7 @@ Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje,
 
 Poslednji korak posle sen\v{c}enja je TAA \cite{karis2014taa}. On sabira uzastopne slike, \v{c}ime uklanja nazubljene ivice i \v{s}um koji je ostao posle filtra. Kamera se u svakoj slici pomera za deo piksela, po nizu od 16 polo\v{z}aja (Haltonov niz sa osnovama 2 i 3). Kao i kod efekata, prethodna slika se pomera prema vektorima kretanja i odseca prema susedima trenutne (u prostoru boja YCoCg), a \v{c}ita se Catmull-Rom filtrom, koji manje zamu\'cuje od linearnog. Tako dobijena vrednost me\v{s}a se sa trenutnom, a rezultat slu\v{z}i kao prethodna slika u slede\'cem koraku (Slika~\ref{fig:taa}). Izo\v{s}travanje je zaseban, isklju\v{c}en prolaz.
 
-Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona isklju\v{c}ena, jer na animiranoj sceni nijedna ispitana vrednost praga nije dala bolju ocenu metrike ColorVideoVDP od slike bez provere. Ta proba je ra\dj{}ena tokom razvoja i nije deo merenja ovog rada.
+Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona podrazumevano isklju\v{c}ena.
 
 \begin{figure}[!htbp]
 \centering

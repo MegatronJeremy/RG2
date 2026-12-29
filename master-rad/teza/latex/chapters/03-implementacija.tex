@@ -946,10 +946,8 @@ The failure mode this exposes is disocclusion. A pixel revealed from behind an o
 has no previous position to point at, so its history is meaningless and reusing it would smear the
 occluder's colour across the newly visible surface. The denoiser's temporal pass therefore
 pairs the reprojection with a depth test, and where that test fires the pixel falls back to the current
-frame alone, which is noisier but correct. The TAA resolve has a depth test too, but it is off by default,
-because no threshold tried on the animated scene scored better in ColorVideoVDP than no test; that trial
-was run during development and is not among this thesis's measurements. The resolve relies on the
-neighbourhood clip instead.
+frame alone, which is noisier but correct. The TAA resolve has a depth test too, but it is off by default;
+the resolve relies on the neighbourhood clip instead.
 
 \begin{figure}[tbp]
 \centering

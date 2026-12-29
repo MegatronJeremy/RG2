@@ -642,3 +642,7 @@ Samo englesko izdanje; srpsko to već ima. Brojevi i zaključci nisu menjani.
 - Imenovane četiri tačke rute (dolly, strafe, reversal, parked), koje su se ranije pojavljivale tek u tabelama.
 - Prva mera je nazvana tFLIP u tekstu; pasus o pomeraju pri snimanju premešten iza uvoda obe mere.
 - „static control” zamenjeno opisom (mirna konvergirana slika istog programa); skala JOD (10 = bez vidljive razlike) dodata u potpis tabele.
+
+## Provera dubine u TAA (`latex-sr/` 4, `latex/` 3)
+
+- Uklonjeno obrazloženje da je provera isključena jer nijedan prag nije dao bolju ocenu ColorVideoVDP od slike bez provere. Proba iz razvoja (engine `2dbca76c`) snimljena je sa pomerajem od jedne slike (Snowstorm-Engine #642): `QualityCaptureEffect` čita `GetFrameViewInfo()` pre nego što ga `RenderSystem` postavi. Ostaje da je provera podrazumevano isključena (`render.taa.depth_reject` 0).
