@@ -408,6 +408,11 @@ configurations, which all run the same resolve, the pass takes \perfTaaLoAMD{} t
 on the RX 9070 XT against \perfTaaLoNV{} to \perfTaaHiNV{} ms on the RTX 5070, and the baselines do
 not identify why.
 
+Ray tracing was expected to be considerably slower on the AMD card. Both cards test a ray against boxes and
+triangles in hardware, but only the NVIDIA card also walks the tree in a dedicated unit; on the AMD card the
+traversal loop runs in the shader (Section~\ref{sec:accel-pregled}). The measurements confirm this only in
+part, as the second caveat below shows.
+
 \paragraph{Two caveats bound the vendor ratios.} The first is that they are not properties of a
 shader. The three a-trous rows in Figure~\ref{fig:vendor-ratio} are one shader dispatched three times
 with a widening tap stride, and the ratio falls across them from \perfAtrousGIFirst{} to \perfAtrousGILast{} on the GI chain (\perfAtrousAOFirst{} to \perfAtrousAOLast{} on AO).
@@ -426,9 +431,8 @@ it falls from \(2.66\) to \(1.26\), so the NVIDIA card is faster in all three it
 isolated here and would need hardware counters rather than timestamps. A per-pass vendor ratio therefore
 has to be quoted with the resolution it was measured at (three runs per arm, medians).
 
-The second bounds the traversal argument itself. Section~\ref{sec:accel-pregled} offers the
-shader-driven traversal loop as the structural reason to expect ray work to cost more on RDNA, and
-the per-pass split is consistent with it, since the passes that trace average a ratio of \perfVendorTracingMean{} against
+The second bounds the traversal argument itself. The shader-driven traversal loop is the structural reason to
+expect ray work to cost more on RDNA, and the per-pass split is consistent with it, since the passes that trace average a ratio of \perfVendorTracingMean{} against
 \perfVendorOtherMean{} for all the other passes. It does not explain the whole-frame gap, though, and the
 ladder says so. The RX 9070 XT is \perfLadderRatioShadows{} times slower than the RTX 5070 at the \texttt{shadows} rung
 and \perfLadderRatioGi{} times slower at \texttt{+gi}, so the relative gap \emph{narrows} as ray tracing is added.
@@ -439,7 +443,9 @@ ray-traced work alone (the \texttt{+gi} total minus the \texttt{rt-off} total) c
 If shader-driven traversal were the
 dominant term, adding ray tracing should raise that ratio rather than lower it. The honest reading is
 that this engine is broadly slower on this AMD card for reasons the measurement does not identify,
-and that ray tracing is not where the penalty concentrates. The \texttt{rt-off} rung is the least
+and that ray tracing is not where the penalty concentrates. The \texttt{RTShadow} pass, which traces the
+stochastic shadow rays, also takes almost the same time on both cards, \perfStochTraceAMD{} and
+\perfStochTraceNV{} ms. The \texttt{rt-off} rung is the least
 trustworthy of these numbers, at \perfSpreadBaseAMD{}\% run-to-run spread against \perfSpreadBaseNV{}\% on the NVIDIA side,
 probably because clocks were not locked and it is the shortest configuration. The trend survives without it, however, since the two
 rungs either side of it spread at most \perfSpreadNeighbourMax{}\% on either card.
@@ -453,6 +459,13 @@ four rays per pixel (\texttt{render.shadows.rays}), each towards one light picke
 sampling, and reconstructs the noisy result with the shared denoiser in two separate chains, one for the
 diffuse and one for the specular part (\texttt{render.shadows.specular.demodulated}, on by default).
 Both paths run at full resolution. Table~\ref{tab:shadow-strategy} measures both on the same scene.
+
+Both were built because the stochastic one is a modern approach for a very large number of shadows, the one
+MegaLights in Unreal Engine takes \cite{epic_megalights}. The aim was to see how it is implemented, how it
+compares with classic traced shadows, how much it saves on AMD hardware, and what is traded for that. It
+traces fewer rays, which makes it cheaper than the classic path on the RX 9070 XT, but on the RTX 5070 it is
+dearer. The benefit with very many lights is the reason for building it, not a result, since only five lights
+were measured. The trade-off shows mostly in motion.
 
 \begin{table}[tbp]
 \caption[Inline versus stochastic shadow cost]{Two shadow strategies on the same scene with five enabled lights (GPU ms, delta over
@@ -548,13 +561,15 @@ clear the floors of Table~\ref{tab:metrics}, so the gain is real, although small
 improve monotonically along the sweep, rising from 0.1449 at two rays to 0.1458 at four before falling
 again, so the ordering between those two settings is not resolved.
 
-Two rays per pixel, which is also the engine's default, are worth paying for. The second ray improves
+Two rays per pixel are worth paying for. That was the engine's default before this measurement, which
+supports it. The second ray improves
 PSNR by 0.13 dB and FLIP by 0.0037, both above the floors, for a GPU total of 3.85 instead of 3.51 ms.
 Going from two to four rays changes both measures by less than the floors while the total rises to
-4.28 ms. The likely reason is that the denoiser and temporal accumulation already recover most of the
-achievable quality from very few rays, which is consistent with the SVGF design goal (spatiotemporal
-filtering to make 1 sample per pixel viable) \cite{schied2017svgf}. The result is also multiplied by
-the surface albedo and added to direct lighting; the share of each step was not measured.
+4.28 ms. So the second ray still improves the image a little for little extra time, and the gain after it is
+barely measurable. The likely reason is that TAA and SVGF already recover most of the achievable quality from
+very few rays, consistent with the SVGF design goal (spatiotemporal filtering to make 1 sample per pixel
+viable) \cite{schied2017svgf}. The result is also
+multiplied by the surface albedo and added to direct lighting; the share of each step was not measured.
 Only global illumination was
 swept, on one card, with one run per setting and a static view.
 
@@ -605,6 +620,9 @@ the \hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB of PSNR: the two confi
 to the second decimal. SSIM and FLIP move by 0.0008 and 0.0002, both far inside the run-to-run
 spread. The reading is not \rqt{full resolution is slightly better} but \rqt{the measurement cannot
 distinguish them at all}.
+
+Not much important information is lost. The half-resolution image looks very good. The author's impression is
+that TAA and the denoiser help a lot here, but their shares were not measured.
 
 The extra samples are likely lost in later processing. Temporal accumulation averages over frames,
 and both configurations feed the same \`a-trous filter, whose edge-stopping kernel blurs over a
@@ -703,6 +721,10 @@ low-pass in time. That explanation is likely but the share of each step was not 
 temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
 for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
 reflections, for the reason given next.
+
+The raw ray-traced signal is very noisy. Temporal accumulation and SVGF together clean it well, but SVGF has
+to be tuned for each effect. Filters based on neural networks would probably give a better image, but they
+were not compared here (Section~\ref{sec:pravci}).
 
 \paragraph{The filter on reflections.} The same à-trous can run on the reflection
 signal, and there it is disabled by default. This pair was measured under camera motion
@@ -880,6 +902,13 @@ metric as much as of the techniques, for the reason given above, and the isolate
 differences the composited average cannot. But the direction is worth stating plainly rather than
 leaving to a reader: this evaluation demonstrates the value of ray tracing for indirect diffuse
 illumination, and does not demonstrate it for occlusion.
+
+By all appearances, global illumination is where ray tracing pays most, and the gains of the other effects are
+small. Reflections can be expected to matter more in scenes with many mirrors and similar surfaces; Sponza has
+none, so this was not tested. Ambient occlusion is the cheapest of the four effects on
+both cards (\perfEffAoAMD{} and \perfEffAoNV{} ms), but on average it does not bring much. It shows in
+particular places, such as the urns and flowers, although global illumination and shadows already do a good
+job there.
 
 \begin{figure}[tbp]
 \centering
