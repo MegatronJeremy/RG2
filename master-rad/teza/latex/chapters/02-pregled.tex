@@ -289,7 +289,7 @@ instead expose a \texttt{RayQuery} object usable from any
 existing shader stage: the shader runs the traversal loop itself, with no binding table and no
 recursion (Table~\ref{tab:pipeline-vs-rayquery}). This thesis uses ray queries because the effects
 are bounded additions to an existing rasterizing renderer rather than a standalone tracer, as argued
-in Section~\ref{sec:rendergraph}.
+in Section~\ref{sec:why-ray-query}.
 
 \begin{table}[tbp]
 \caption[RT pipeline versus inline ray query]{Ray-tracing pipeline versus inline ray query in Vulkan.}
