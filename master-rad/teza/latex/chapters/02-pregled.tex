@@ -320,7 +320,7 @@ the pace of the slowest.
 \label{sec:postojeca}
 
 The effects implemented here have a long line of real-time approximations
-(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows}, whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias tied to that resolution. A shadow ray tested against the scene geometry has neither limit, though its origin still needs a small offset against self-shadowing. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
+(Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows} (Figure~\ref{fig:shadowmap}), whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias tied to that resolution. A shadow ray tested against the scene geometry has neither limit, though its origin still needs a small offset against self-shadowing. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
 and probe methods are surveyed for positioning only and are not measured here. A later engine version added a
 probe volume, off by default (Chapter~\ref{ch:zakljucak}). Spatiotemporal reservoir resampling exists in the engine only as an experimental
@@ -335,6 +335,43 @@ whole scene and fail instead on \emph{resolution}: their world representation is
 effect they reconstruct, which shows up as light leaking through thin walls or as smoothed-away
 contact darkening. No amount of sampling fixes the first, but a finer grid, at a cost, mitigates the
 second.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, scale=0.95, font=\footnotesize]
+  % Cross-section. Light at (2.6,3.4); map plane at y=2.6; rays through texel centres hit the blocker
+  % (y=1.65, x from 1.6 to 3.3) or the floor (x = 2.6 + 4.25 (xc - 2.6)).
+  \def\scene{
+    \draw[thick] (-1.1,0) -- (6.3,0);
+    \draw[fill=black!20] (1.6,1.4) rectangle (3.3,1.65);
+    \draw (2.6,3.4) circle (4pt); \fill (2.6,3.4) circle (1.6pt);
+    \node[right] at (2.75,3.4) {light};
+    \node[below] at (2.2,1.38) {occluder};
+    \fill (3.2,0) circle (2pt) node[below] {P};
+  }
+  \begin{scope}
+    \node at (2.6,3.95) {\textbf{(a) shadow map}};
+    \scene
+    \fill[black!50] (2.4,2.5) rectangle (2.8,2.7);
+    \foreach \x in {1.6,2.0,2.4,2.8,3.2,3.6} \draw (\x,2.5) -- (\x,2.7);
+    \draw (1.6,2.6) -- (3.6,2.6);
+    \node[left] at (1.55,2.6) {shadow map};
+    \foreach \x/\y in {-0.8/0, 1.72/1.65, 2.6/1.65, 4.3/0, 6.0/0} {
+      \draw[dashed, black!55] (2.6,3.4) -- (\x,\y);
+      \fill[black!55] (\x,\y) circle (1.6pt);
+    }
+    \draw[very thick] (2.6,3.4) -- (3.2,0);
+  \end{scope}
+  \begin{scope}[xshift=8.3cm]
+    \node at (2.6,3.95) {\textbf{(b) shadow ray}};
+    \scene
+    \draw[very thick, ->] (3.2,0) -- (2.953,1.4);
+    \draw[dashed, black!55] (2.91,1.65) -- (2.6,3.4);
+  \end{scope}
+\end{tikzpicture}
+\caption[Shadow map and shadow ray]{Two ways to decide whether point P is in shadow, in cross-section. (a) The scene is rendered from the light, and each texel (map element) stores the distance to the first surface (grey dots). P falls into the dark texel and is farther from the light than the surface stored there, so it is in shadow. (b) A ray from P towards the light hits the occluder.}
+\label{fig:shadowmap}
+\end{figure}
 
 \begin{table}[tbp]
 \caption[Existing approaches and their limits]{Families of existing solutions for the same effects.
