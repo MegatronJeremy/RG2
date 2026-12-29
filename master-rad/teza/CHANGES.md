@@ -8,6 +8,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - Oba izdanja: trenutna verzija kod AO traži najbliži pogodak (merena je stajala kod prvog), TLAS gradi bez čekanja na grafičku karticu i uz globalno osvetljenje zaklanja odsjaj iz slike okruženja. Ništa od toga nije mereno; brojevi ostaju vezani za svoje revizije.
 
+## Postupak merenja: alati i keš programa za senčenje
+
+- Oba izdanja: skripte za broj zraka, rezoluciju i filter nisu deo mašine za iscrtavanje, nego stoje uz tekst rada (`teza/tools`) i pozivaju njene alate.
+- `latex/` 4: uklonjena je tvrdnja da se keš programa za senčenje briše pre svakog merenja na grafičkoj kartici; nijedna merna skripta to ne radi i nije zapisano da je rađeno.
+
 ## Prolaz stohastičkih senki i usklađivanje engleskog izdanja (#170 do #172)
 
 - Oba izdanja: senke sa zrakom za svako svetlo prate se unutar prolaza unapred, a stohastičke u zasebnom prolazu (`RTShadow`) pre njega; G-bafer (dubina i normala) zajednički je za sve signale filtra; ponovljeno objašnjenje zašto se stohastičke senke ne odsecaju zamenjeno je uputom na odeljak o senkama.

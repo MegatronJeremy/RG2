@@ -114,8 +114,7 @@ a run at another one is skipped rather than compared, while quality captures run
 runtime and are resampled to a canonical size before scoring. Costs are therefore compared against
 costs and scores against scores, never across the two. Both hold the camera static for every A/B,
 since a moving camera desynchronizes the frame sequence between two runs and fabricates differences
-that are timing artifacts. The shader cache is cleared before any GPU metric is trusted, since a
-stale cache produces nondeterministic results, and persisted console variables are ignored during a
+that are timing artifacts. Persisted console variables are ignored during a
 benchmark run, so a leftover setting cannot silently change the configuration.
 
 \paragraph{Engine revisions.} The numbers in this chapter do not come from one engine revision: the
