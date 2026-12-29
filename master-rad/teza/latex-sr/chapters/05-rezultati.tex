@@ -224,15 +224,15 @@ se zadržava zbog manjeg treperenja, a njegove tri iteracije za globalno osvetlj
 \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
 
 \paragraph{Filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
-\texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}).
-Bez filtra je FLIP 0{,}1742 prema 0{,}1746, PSNR 21{,}75 prema 21{,}70 i SSIM 0{,}6473 prema 0{,}6419.
-Slike tehnike snimljene su sa pomerajem od jedne slike rute prema referenci (Odeljak~\ref{sec:motion}), pa se
-iz ovih ocena ne zaključuje da li filter pomaže. Filter susedne piksele bira po normali i dubini površine. Na
-ravnoj sjajnoj površini one su iste i tamo gde odraz ima detalje, pa ih može razmazati. Zato je za refleksije
-isključen.
+\texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
+kartici RX 9060 XT. Bez filtra je FLIP 0{,}1336, a sa njim 0{,}1340, PSNR 27{,}74 prema 27{,}68 i SSIM 0{,}846
+prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Filter, dakle, ne popravlja sliku: razlika
+u FLIP je ispod praga za mirnu sliku, a SSIM je sa filtrom niži. Filter susedne piksele bira po normali i dubini
+površine. Na ravnoj sjajnoj površini one su iste i tamo gde odraz ima detalje, pa ih može razmazati. Zato je za
+refleksije isključen.
 
 \paragraph{Ograničenja.} Uticaj filtra na globalno osvetljenje meren je na jednom pogledu mirne slike,
-a na refleksije na jednoj putanji kamere, za koju kartica nije zabeležena. Mera treperenja dobijena je iz po
+a na refleksije na jednoj putanji kamere. Mera treperenja dobijena je iz po
 jednog para slika, bez praga ponovljivosti. Šta filter doprinosi globalnom osvetljenju pri kretanju nije
 mereno.
 
@@ -344,17 +344,20 @@ FLIP pojedinačne slike poredi sliku sa referencom za isti trenutak i ne meri ka
 ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
 znači da se slika ne razlikuje od reference. Sve tri opisuje Tabela~\ref{tab:metrics}.
 
-\paragraph{Pomeraj pri snimanju.} Zbog greške u programu za snimanje, slika tehnike u pokretu nacrtana je iz
-položaja jednu sliku rute posle onog iz kog su snimljene referentna i mirna kontrolna slika. Deo greške u
-FLIP, tFLIP, kašnjenju i JOD zato potiče od samog pomeraja, a koliki je taj deo nije izmereno. Tabela~\ref{tab:motion}
-prikazuje brojeve onako kako su snimljeni. Iz nje se ne zaključuje ni o redosledu tehnika ni o uticaju vrste
-kretanja. Ocene mirne slike ta greška ne pogađa.
+Merenje je snimljeno na kartici RX 9060 XT, u reviziji \texttt{\mEngine}, novijoj od one za ocene mirne slike,
+pa se ta dva skupa brojeva ne porede. Početak rute je zaključan, i dva pokretanja daju gotovo iste vrednosti
+(Odeljak~\ref{sec:ponovljivost}). Tabela~\ref{tab:motion} prikazuje prvo pokretanje.
+
+Po FLIP i JOD najbolje su sve četiri tehnike zajedno, zatim RT globalno osvetljenje, pa SSGI, kao i na mirnoj
+slici: globalno osvetljenje menja najveći deo slike. Ostali postupci su blizu rasterizacije. Kašnjenje je najveće
+kod SSGI, RT globalnog osvetljenja, svih RT efekata i stohastičkih senki, koji rezultat skupljaju kroz više
+slika.
 
 \begin{table}[bp]
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
-(RX 9070 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT (all-RT)'' je
+(RX 9060 XT), poređano po FLIP. tFLIP, kašnjenje i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT (all-RT)'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
-postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}). Slike tehnika snimljene su sa pomerajem od jedne slike rute.}
+postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -362,11 +365,11 @@ postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}). Slike tehnika
 
 \paragraph{Mere stabilnosti nagrađuju zamućenje.} Zamućenje je najjeftiniji način da uzastopne slike liče,
 pa mera koja nagrađuje malu promenu nagrađuje i njega. Stohastičke senke razmazuju sliku pri kretanju kamere
-(Odeljak~\ref{sec:senke}). Zato se vremenska mera navodi uz prostornu i nijedna nije cilj optimizacije.
+(Odeljak~\ref{sec:senke}), a ipak imaju niži tFLIP od RT senki (inline). Kašnjenje im je, naprotiv, veće. Zato se
+vremenska mera navodi uz prostornu i nijedna nije cilj optimizacije.
 
 \paragraph{Ograničenja.} Tačke rute gledaju različit sadržaj, pa razlika među njima delom potiče od onoga što je na
-ekranu, a ne samo od vrste kretanja. Tabela je snimljena jednom, a rasipanje mera kretanja
-mereno je samo na trećoj kartici (Odeljak~\ref{sec:ponovljivost}).
+ekranu, a ne samo od vrste kretanja. Sve je mereno na jednoj ruti i jednoj kartici.
 
 \section{Odgovori na istraživačka pitanja i preporuke}
 \label{sec:odgovori}
@@ -386,8 +389,8 @@ uz znatno duže vreme. Isplativa su dva, koliko mašina i prati
 (Odeljak~\ref{sec:raycount}).
 \item \textbf{Uklanjanje šuma.} Prostorni filter smanjuje treperenje za \flickerPct\% (mereno sa po jednim parom slika), a mirnu sliku ne
 menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
-RTX 5070. Njegov
-uticaj na refleksije nije pouzdano izmeren, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
+RTX 5070. Na
+refleksijama, pri kretanju kamere, ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% (starije merenje) bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
 \item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji mašine), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
