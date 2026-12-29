@@ -113,7 +113,7 @@ inline postupka. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene
 \end{figure}
 
 Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema \perfShadowInlineAMD{}~ms,
-to jest uz uštedu od 0{,}555~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
+to jest uz uštedu od \perfShadowGapAMD{}~ms. Na RTX 5070 jeftiniji je inline, \perfShadowInlineNV{}~ms prema
 \perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Na mirnoj slici kvalitet im je gotovo isti na RX 9070 XT
 (Tabela~\ref{tab:quality}). Najveća mana stohastičkog postupka je to što se senke razmazuju pri pokretu
 (Odeljak~\ref{sec:senke}).
@@ -152,12 +152,12 @@ Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
 \end{table}
 
 Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms (\rcGpuPct\%), a PSNR raste za oko
-0{,}2~dB (Tabela~\ref{tab:raycount}). Obe promene kvaliteta veće su od pragova iz Tabele~\ref{tab:metrics},
+0{,}2~dB i FLIP blago opada (Tabela~\ref{tab:raycount}). Obe promene kvaliteta veće su od pragova iz Tabele~\ref{tab:metrics},
 pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno, pa se dva i četiri zraka ne mogu pouzdano poredati.
 Svako podešavanje mereno je jednim pokretanjem.
 
 Isplativa su dva zraka po pikselu. To je bila podrazumevana vrednost i pre ovog merenja, a merenje je
-potvrđuje. Drugi zrak popravlja PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme produžava
+potvrđuje. Drugi zrak još malo popravlja sliku: PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme malo produžava,
 sa 3{,}51 na 3{,}85~ms. Posle toga je dobitak jedva merljiv: prelaz sa dva na četiri zraka menja obe mere manje
 od praga, a vreme raste na 4{,}28~ms. Verovatan razlog je to što TAA i SVGF već iz malog broja zraka izvuku
 najveći deo kvaliteta \cite{schied2017svgf}. Uz to se indirektno svetlo množi bojom površine i dodaje
@@ -202,7 +202,8 @@ ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i 
 \deSsimOn{} i \deFlipOn{}. Razlika se vidi kroz vreme. Na istom mirnom pogledu
 200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
 \flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
-\flickerPct\% manje treperenja. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
+\flickerPct\% manje treperenja. Mereno je po jednim parom slika za svako podešavanje, a prag
+ponovljivosti za ovu meru nije određen. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
 Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
 blizu 40\%.
 
@@ -390,7 +391,7 @@ kod globalnog osvetljenja, a mala kod refleksija i okluzije (Odeljak~\ref{sec:po
 \item \textbf{Broj zraka.} Drugi zrak globalnog osvetljenja još merljivo popravlja sliku, a preko dva zraka dobitak je jedva merljiv,
 uz znatno duže vreme. Isplativa su dva, koliko mašina i prati
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} Prostorni filter smanjuje treperenje, a mirnu sliku ne
+\item \textbf{Uklanjanje šuma.} Prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
 menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
 RTX 5070. Na
 refleksijama, pri kretanju kamere, ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
