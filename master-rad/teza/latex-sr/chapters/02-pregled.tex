@@ -419,15 +419,15 @@ SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptiv
 prilagođava težinu prethodnih slika prema tome koliko se signal promenio \cite{schied2018asvgf}. REBLUR,
 deo biblioteke NVIDIA Real-Time Denoisers (NRD 4.18.1), širinu zaglađivanja bira
 prema broju sakupljenih slika \cite{zhdan2020recurrent}, a ista biblioteka sadrži i filtere RELAX i SIGMA (za senke)
-\cite{nvidia_nrd}. Druga porodica koristi neuronske mreže, kao biblioteka Intel Open Image
-Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
-\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
-koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
-
+\cite{nvidia_nrd}.
 Objavljena vremena pokazuju red veličine: sam filter SVGF, bez praćenja putanja, traje oko 10~ms na kartici Titan X
 (Pascal) u rezoluciji $1920 \times 1080$ \cite{schied2017svgf}, a REBLUR za difuzni i spekularni signal
 2{,}55~ms na kartici RTX 4080 u rezoluciji $2560 \times 1440$ \cite{nvidia_nrd}.
 
+Druga porodica postupaka koristi neuronske mreže, kao biblioteka Intel Open Image
+Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
+\cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
+koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
 Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
 TAA) \cite{karis2014taa}, koje u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
 slike, čime ublažava i preostali šum (Odeljak~\ref{sec:taa}).
@@ -439,7 +439,6 @@ Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridn
 radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
 obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio na kartici RTX 2080 metrikom SSIM, koja ocenjuje koliko se struktura slike
 slaže sa referentnom slikom, a indirektno difuzno osvetljenje ostavio je za dalji rad.
-
 Souza je u master radu napravio sopstvenu mašinu na interfejsu Vulkan i uporedio rasterizaciju, hibridni
 pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}, pri čemu poslednja dva
 koriste ReSTIR. Pregledan je samo sažetak tog rada, koji ne pominje poređenje proizvođača ni cenu po efektima.
