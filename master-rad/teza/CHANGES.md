@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Realizacija 4.1 do 4.4: provera prema programu (`b253f916`)
+
+- Oba izdanja: šum za pravce zraka senki računa se u programu (interleaved gradient noise pomeren zlatnim presekom) i samo podražava spatiotemporal blue noise; nije unapred pripremljen. Globalno osvetljenje zamenjuje samo difuzni deo ambijentalnog člana.
+
 ## Usklađivanje sa programom `df4dc095`
 
 - Oba izdanja: trenutna verzija kod AO traži najbliži pogodak (merena je stajala kod prvog), TLAS gradi bez čekanja na grafičku karticu i uz globalno osvetljenje zaklanja odsjaj iz slike okruženja. Ništa od toga nije mereno; brojevi ostaju vezani za svoje revizije.
