@@ -219,7 +219,7 @@ FLIP  & the frame against the path-traced reference, weighted by what an observe
 PSNR  & the same, as log mean-squared error, which favours a blurrier image & higher & 0.06 dB \\
 SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \\
 \addlinespace[3pt]
-tFLIP & how much a technique changes between adjacent frames, in excess of how much the reference changes over the same interval & lower & 0.020 \\
+tFLIP & how far a technique's change between adjacent frames is from the reference's change over the same interval & lower & 0.020 \\
 lag   & a moving frame against this renderer's own converged still at the same pose & lower & 0.031 \\
 JOD   & ColorVideoVDP on each pair of adjacent frames against the reference pair; the one measure here that models temporal contrast sensitivity directly, where 1 JOD is roughly a 75\% population preference & higher & -- \\
 \bottomrule
@@ -1003,7 +1003,7 @@ latter with a reference-free measure.
 
 Two quantities in the moving capture do carry information the static gate cannot. The first compares
 how much the technique changes between consecutive frames against how much the \emph{reference}
-changes over the same interval, so that motion inherent to the scene is subtracted and only excess instability remains.
+changes over the same interval, so that motion inherent to the scene is subtracted and only the mismatch remains, whether the technique changes more than the reference or less.
 
 Subtracting matters: on this route the reference itself moves by a FLIP of about
 0.09 between adjacent frames, which a naive frame difference would report as instability. In the
@@ -1015,8 +1015,8 @@ JOD, which was captured only once.
 
 \begin{table}[tbp]
 \caption[Stability under motion per technique]{Stability under motion, averaged over the route's four
-probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how much the technique changes between
-adjacent frames in excess of how much the reference itself changes, which is TecoGAN's tLP
+probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how far the technique's change between
+adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
 \cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly.}
