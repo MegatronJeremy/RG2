@@ -274,7 +274,7 @@ accumulate. Table~\ref{tab:pass-cost} breaks that same frame down by pass.
 \begin{table}[tbp]
 \caption[Most expensive passes with RT GI enabled]{The most expensive passes in the \texttt{+gi} configuration (GPU ms, averaged over
 \perfFrames{} frames). \texttt{Forward} also carries the inline RT shadows, so they have no scope of
-their own. GI and AO filter at half resolution. The reflection denoise passes are absent from the
+their own. A starred name is the sum of that chain's three a-trous iterations. GI and AO filter at half resolution. The reflection denoise passes are absent from the
 table since they no longer run: \texttt{render.reflections.denoise.iterations} is now 0
 (Section~\ref{sec:denoise-eval}).}
 \label{tab:pass-cost}
@@ -331,8 +331,8 @@ and the first a-trous iteration favour NVIDIA strongly, while the third a-trous 
 \label{fig:vendor-ratio}
 \end{figure}
 
-The two cards agree on the most expensive effect, \perfTopEffectAMD{} on the RX 9070 XT
-(\perfEffShadowsAMD{} ms) and \perfTopEffectNV{} on the RTX 5070 (\perfEffShadowsNV{} ms), and on the
+The two cards agree on the most expensive effect, \perfTopEffectAMD{} (\perfEffShadowsAMD{} ms on the RX 9070 XT,
+\perfEffShadowsNV{} ms on the RTX 5070), and on the
 cheapest, ambient occlusion. Below the top they do not give the same order, and the measurement
 resolves only part of it.
 
@@ -852,7 +852,7 @@ Rescoring the atrium viewpoint
 on progressively brighter subsets of the reference takes the raster-to-all-RT gain from
 \exLiftAll{} dB over the whole frame to \exLiftLit{} dB over the brightest \exLitShare\%. The masking is on the reference,
 never on the technique, which would let a technique pick its own favourable pixels. Raster is
-what moves: it goes from \exRasterAll{} dB to \exRasterLit{} dB as the dim pixels are discarded, while the ray-traced result barely changes.
+what moves: it goes from \exRasterAll{} dB to \exRasterLit{} dB as the dim pixels are discarded, while the ray-traced result changes much less, from \exAllRtAll{} to \exAllRtLit{} dB.
 
 Rasterization is close to correct wherever light arrives
 directly and falls behind wherever it does not, so the advantage concentrates in the indirectly lit
@@ -1027,7 +1027,7 @@ probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how far the technique'
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
-\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly.}
+\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -1150,7 +1150,7 @@ give 16 and 10 wave32 waves, or 8 and 5 wave64 waves, which is 512 and 320 resid
 Static shader
 occupancy means how many registers each ray-tracing and denoising shader needs and how many
 waves the hardware can therefore keep in flight. It is the one place where the two vendors compare on
-something other than time, and it explains part of the cost difference the rest of the chapter
+something other than time and image quality, and it explains part of the cost difference the rest of the chapter
 measures.
 
 Two artifacts feed it, with deliberately different authority. For AMD the offline analyser compiles
