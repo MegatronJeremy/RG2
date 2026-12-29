@@ -80,7 +80,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | Skripta | Cemu sluzi |
 |---|---|
 | `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). Za `gen_*` provere treba submodul `master-rad/Snowstorm-Engine`; CI posao `thesis-pdf` je pokrece sa `--fast`. |
-| `check_refs.py [--sr]` | Citati i labele izgubljeni u odnosu na git `HEAD`, necitirane stavke literature. |
+| `check_refs.py [--sr] [--refs-only]` | `\ref`, `\eqref` i `\pageref` bez `\label` (ili `label=` listinga) u istom izdanju: `main.tex` i fajlovi koje on uvlači. Uz to citati i labele izgubljeni u odnosu na git `HEAD` i necitirane stavke literature. `--refs-only` radi samo prvu proveru; `check_thesis.py` je tako pokreće za oba izdanja. |
 | `check_float_refs.py [--sr]` | Slike i tabele na koje nijedan `\ref` ne upucuje. |
 | `check_abbrev_order.py [--sr] [--fix]` | Azbucni red spiska skracenica; `--fix` ga presloži. |
 | `scan_control_chars.py [--sr]` | Zalutali kontrolni znakovi u LaTeX izvoru koje build ne prijavljuje. |
@@ -103,6 +103,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
 | `test_motion_set.py` | ne | nista: proverava `gen_quality_tables.py --motion-set` nad skupom koji `motion_run.py` upise sa laznim Runtime procesom |
+| `test_check_refs.py` | ne | nista: proverava `check_refs.py` nad malim privremenim izdanjima (referenca na labelu koja postoji samo u drugom izdanju mora da padne) |
 | `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
 
 ## Tabele kretanja iz skupa
