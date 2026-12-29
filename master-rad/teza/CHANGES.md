@@ -622,3 +622,9 @@ Samo englesko izdanje; srpsko ih nema.
 
 - 4.2: uklonjeno „2,1 do 2,5 nivoa” (senke, AO, refleksije pojedinačno). Ne računa ga nijedna skripta, snimci nisu sačuvani, a potpis slike refleksija navodi 3,3 nivoa za celu sliku. Ostaje 24,4 za globalno osvetljenje (`tools/image_diffs.py`), uz upućivanje na 4.7.
 - 4.4: uklonjeno „5,9” uz uključen TAA; snimak nije sačuvan.
+
+## Rezolucija u tabeli alata (`latex/` 3.11)
+
+Samo englesko izdanje; srpsko to ne tvrdi.
+
+- Red `quality-bench` više ne navodi fiksiran `render.resolution`. Skripta ga fiksira od `c4a2f735` (2026-10-15), a ocene u tezi potiču iz `1fab18e7`, gde rezolucija snimka nije zabeležena (Prilog A, 4.2).
