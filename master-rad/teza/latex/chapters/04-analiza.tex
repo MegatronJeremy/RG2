@@ -433,13 +433,13 @@ shader-driven traversal loop as the structural reason to expect ray work to cost
 the per-pass split is consistent with it, since the passes that trace average a ratio of \perfVendorTracingMean{} against
 \perfVendorOtherMean{} for all the other passes. It does not explain the whole-frame gap, though, and the
 ladder says so. The RX 9070 XT is \perfLadderRatioShadows{} times slower than the RTX 5070 at the \texttt{shadows} rung
-and \perfLadderRatioGi{} times slower at \texttt{+gi}, so the gap \emph{narrows} as ray tracing is added.
+and \perfLadderRatioGi{} times slower at \texttt{+gi}, so the relative gap \emph{narrows} as ray tracing is added.
 Similarly, the
 ray-traced work alone (the \texttt{+gi} total minus the \texttt{rt-off} total) carries a ratio of
 \perfRtOnlyRatio{} against \perfLadderRatioBase{} for the frame with no ray tracing in it.
 
 If shader-driven traversal were the
-dominant term, adding ray tracing should widen the gap rather than close it. The honest reading is
+dominant term, adding ray tracing should raise that ratio rather than lower it. The honest reading is
 that this engine is broadly slower on this AMD card for reasons the measurement does not identify,
 and that ray tracing is not where the penalty concentrates. The \texttt{rt-off} rung is the least
 trustworthy of these numbers, at \perfSpreadBaseAMD{}\% run-to-run spread against \perfSpreadBaseNV{}\% on the NVIDIA side,
@@ -603,8 +603,8 @@ and scores differ from the other tables.}
 \input{data/halfres.tex}
 \end{table}
 
-Full-resolution tracing costs \hrDeltaMs{} ms more per frame, a \hrDeltaPct\% increase on a
-\hrHalfTotal{} ms budget, and returns \hrPsnrGain{} dB of PSNR: the two configurations are identical
+Full-resolution tracing costs \hrDeltaMs{} ms more per frame, a \hrDeltaPct\% increase over
+the \hrHalfTotal{} ms frame, and returns \hrPsnrGain{} dB of PSNR: the two configurations are identical
 to the second decimal. SSIM and FLIP move by 0.0008 and 0.0002, both far inside the run-to-run
 spread. The reading is not \rqt{full resolution is slightly better} but \rqt{the measurement cannot
 distinguish them at all}.
@@ -1144,7 +1144,7 @@ RDNA chooses 32 or 64 per shader: the driver reports 64 for every compute shader
 does not report a size for the graphics stages. Table~\ref{tab:occupancy} counts wave32 waves, and
 which of the two it counts does not change what the column is read for, since a wave64 allocates
 twice the register file and fills a slot with twice the threads. At 87 and 130 registers the models
-give 16 and 10 waves against 8 and 5, which is 512 and 320 resident threads either way and the same
+give 16 and 10 wave32 waves, or 8 and 5 wave64 waves, which is 512 and 320 resident threads either way and the same
 0.625 ratio. Reading achieved rather than theoretical occupancy needs a hardware profiler.
 
 Static shader
