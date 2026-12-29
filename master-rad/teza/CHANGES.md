@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Prolaz stohastičkih senki i usklađivanje engleskog izdanja (#170 do #172)
+
+- Oba izdanja: senke sa zrakom za svako svetlo prate se unutar prolaza unapred, a stohastičke u zasebnom prolazu (`RTShadow`) pre njega; G-bafer (dubina i normala) zajednički je za sve signale filtra; ponovljeno objašnjenje zašto se stohastičke senke ne odsecaju zamenjeno je uputom na odeljak o senkama.
+- `latex/`: tvrdnje usklađene sa srpskim izdanjem i programom. Sažetak i zaključak navode jednu scenu, izvor brojeva kvaliteta (RX 9070 XT, tri gledišta) i da je stohastički postupak eksperimentalan; nemerena objašnjenja označena su kao verovatna; ograničenja su dopunjena.
+
 ## Uklanjanje šuma i TAA: provera prema programu (`b253f916`)
 
 - Oba izdanja: odsecanje istorije prema susedima ne važi za stohastičke senke (isključeno po podrazumevanim podešavanjima); kod refleksija težina nove vrednosti prestaje da opada posle 20 slika, a ne 32.
@@ -73,7 +78,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - Glava 4, odeljci 4.1 do 4.3 napisani iznova (kraće rečenice, pojmovi objašnjeni pri prvom pominjanju). Ispravke prema engine-u (`638503a3`): funkcije `ResolveHit` i `ShadeSurfaceHit` koriste samo refleksije i GI, ne sva četiri efekta (alfa test nad istom tabelom koriste sva četiri); upit zraka vraća dva cela broja i baricentrične koordinate, ne tri cela broja. Isto u `latex/` (dole).
 - Glava 3 (metodologija) je napisana iznova. Novo: tabela pitanja i merenja, tabela konfiguracija, dijagram toka merenja, odeljak o ponovljivosti (medijana 5 pokretanja, sabiranje rasipanja) i ograničenja zaključaka. Ispravljeno: stohastički postupak za senke u svakom pikselu šalje `render.shadows.rays` (podrazumevano 4) zraka ka nasumično izabranim svetlima, a ne obrađuje jedno svetlo po pikselu. Sažetak, uvod i glava 4 nisu menjani.
 - Glava 4 posle prvog čitanja (engine `638503a3`): meke senke su podrazumevane, dva zraka po svetlu; tabela prolaza usklađena sa izmerenim frejmom (`CameraDepthPrepass`, `Sky`, `Editor`; `Compare` i `Metrics` nisu u njemu); slabljenje AO po rastojanju je približno, jer zrak staje kod prvog nađenog preseka; granica između dva postupka za senke nije merena (poređeni su samo sa pet svetala), a kod stohastičkog od broja svetala ne zavisi broj zraka, dok izbor svetla prolazi kroz sva; šav isključenog odsecanja ne postoji u merenoj postavci, mera stabilnosti ne vidi razmazivanje; asinhroni red je meren na trećoj kartici (RX 9060 XT). Demodulacija boje površine nije odstupanje od SVGF (rad to radi isto), pa su odstupanja tri, i u `latex/` 3.9.
-- Glava 4: slike 4.4, 4.7, 4.8, 4.11 i vektori kretanja imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
+- Glava 4: slike senki, AO i refleksija imaju varijante za crno-belu štampu (`tools/sr_print_figures.py`: isečak, uvećanje, posvetljenje; isto za obe polovine para).
 
 ## Srpsko izdanje: skraćena glava 4
 

@@ -42,9 +42,12 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
 | `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
+| `halfres_sweep.py` | da | `halfres_results.json`: GI i AO u pola naspram pune rezolucije (kvalitet i cena), ulaz za `gen_quality_tables.py` |
+| `exposure_check.py` | da | `exposure_results.json`: dobit kvaliteta samo nad osvetljenim pikselima (maska po referenci), ulaz za `gen_quality_tables.py` |
+| `effect_separation.py` | ne | nista: iz perf baseline-a ispisuje koje se razlike cene po efektu izdvajaju iz rasipanja |
 | `gen_sr_print_figures.py` | ne | varijante za štampu u `latex-sr/figures/` (posvetljeni, isečeni ili invertovani renderi iz `latex/figures/`) |
 | `gen_omm_figure.py` | ne | `figures/omm_classify.png` u `latex/` i `latex-sr/` (isti pikseli geometrije; srpska varijanta je za štampu: tamno = neprozirno i u teksturi i u mikrotrouglovima, nepoznati šrafirani, legenda iz `sr_terms.py`) i `latex/data/omm-macros.tex`, iz Sponza mreze i teksture u submodule-u. Bajt-identican PNG daje matplotlib 3.10.8 |
-| `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, vektori kretanja razdvojeni po osama, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
+| `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,shadow-cards,flip-rank,tradeoff,tradeoff-seg}.dat` za pgfplots |
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
@@ -69,10 +72,20 @@ for g in gen_perf_tables gen_perf_plots gen_quality_tables gen_shader_tables; do
 
 ### Alati za analizu teksta
 
-Ne proizvode nista u tezi; sluze za odrzavanje.
+Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo nad `latex/`.
 
 | Skripta | Cemu sluzi |
 |---|---|
+| `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). |
+| `check_refs.py [--sr]` | Citati i labele izgubljeni u odnosu na git `HEAD`, necitirane stavke literature. |
+| `check_float_refs.py [--sr]` | Slike i tabele na koje nijedan `\ref` ne upucuje. |
+| `check_abbrev_order.py [--sr] [--fix]` | Azbucni red spiska skracenica; `--fix` ga presloži. |
+| `scan_control_chars.py [--sr]` | Zalutali kontrolni znakovi u LaTeX izvoru koje build ne prijavljuje. |
+| `scan_semicolons.py` | Broj tacka-zareza u prozi; `check_thesis.py` ga ispisuje kao savet, ne kao kapiju. |
+| `scan_ai_tells.py` | Ucestalost ustaljenih fraza i duzine recenica; meri stil, ne sluzi za prikrivanje AI doprinosa. |
+| `draft_build.py` | PDF sa smanjenim slikama za slanje postom (`latex/Vuk-Djordjevic-2024-3102-master-rad.pdf`, gitignore). |
+| `review_build.py` | PDF sa numerisanim redovima za komentare (`latex/main-review.pdf`, gitignore). |
+| `page_sheets.py` | Strane izgradjenog `latex/main.pdf` po vise na listu, za vizuelni pregled preloma (`latex/_sheets/`). |
 | `trim_inventory.py` | Snima skup citata, generisanih makroa, izmerenih decimala i labela pre skracivanja i uporedjuje posle (`snapshot` / `compare`). Skracivanje sme da brise recenice, ne sme da izgubi merenje ili citat; ovim se to proverava umesto da se tvrdi. Brojeve broji samo u prozi, jer su decimale unutar TikZ koordinata i sirina slika raspored, ne merenje. |
 | `section_sizes.py` | Broj reci po `\section`, da skracivanje gadja najvece blokove umesto da svuda pomalo struze. Broji i sadrzaj plutajucih okruzenja, pa je sekcija sa dosta slika naduvana u odnosu na svoju prozu. |
 | `find_dupes.py` | Parovi recenica koje tvrde isto na dva mesta, rangirani po deljenim retkim recima. Brisanje druge tvrdnje ne gubi informaciju, za razliku od brisanja jedinstvenog pasusa. |
