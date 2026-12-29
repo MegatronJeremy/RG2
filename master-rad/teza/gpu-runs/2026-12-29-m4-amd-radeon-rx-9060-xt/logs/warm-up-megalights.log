@@ -1,0 +1,28 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Build dir : C:\SkyNet\pc-gpu\thesis\src\build  (config: Debug)
+Scene     : Projects/Sandbox/assets/scenes/Sponza.world   Ref frames: 400   Threshold: 10.0%
+Mode      : compare vs baseline
+
+=== viewpoint 'atrium': cached reference ===
+--- atrium / megalights ---
+  captured at frame 221 (fixed window)
+  note: LPIPS unavailable (pip install torch lpips to enable); reporting without it.
+  FLIP=0.3407  PSNR=17.45dB  SSIM=0.5087  HDR-FLIP=0.7371 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\atrium__megalights.json -- run with --update-baseline first.
+=== viewpoint 'floor': cached reference ===
+--- floor / megalights ---
+  captured at frame 221 (fixed window)
+  FLIP=0.3798  PSNR=17.03dB  SSIM=0.4407  HDR-FLIP=0.7640 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\floor__megalights.json -- run with --update-baseline first.
+=== viewpoint 'gallery': cached reference ===
+--- gallery / megalights ---
+  captured at frame 221 (fixed window)
+  FLIP=0.5137  PSNR=13.00dB  SSIM=0.3088  HDR-FLIP=0.8270 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\gallery__megalights.json -- run with --update-baseline first.
+
+=== Summary ===
+SKIP: 3 comparison(s) were never made:
+  atrium/megalights: no baseline
+  floor/megalights: no baseline
+  gallery/megalights: no baseline
+      nothing was compared for those, so this run is not a pass.

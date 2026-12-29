@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Mere kretanja: ponovljeno merenje (skup `m4`, endzin `815d6ea9`, RX 9060 XT)
+
+- Oba izdanja: tabela kretanja (i po tačkama rute u `latex/`), pragovi i rasipanje, filter na refleksijama iz dva poravnata pokretanja. `staro → novo` (staro: RX 9070 XT, sa pomerajem): sve RT FLIP 0,173 → 0,134, JOD 4,81 → 6,84; raster FLIP 0,362 → 0,329, JOD 3,05 → 4,45; RT GI FLIP 0,208 → 0,170; prag tFLIP 0,020 → 0,0001, kašnjenja 0,031 → 0,0001.
+- Vraćen zaključak o redosledu samo za vrh tabele (sve RT, RT GI, SSGI) i o tome koji postupci imaju najveće kašnjenje. Nije vraćen zaključak o vrsti kretanja.
+- Filter na refleksijama: bez/sa FLIP 0,1336/0,1340, PSNR 27,74/27,68, SSIM 0,846/0,841; ne popravlja sliku. Arm bez filtra se poklapa sa `quality-motion` all-RT (RG2 #126).
+
 ## Pitanja za odbranu (provera kao ispitivač)
 
 - Oba izdanja, slika 1.1: rasterizacija nema „istu konstantnu vrednost na svakoj površini”, nego svetlost neba iz slike okruženja (`render.ibl`, uključeno), koja zavisi od orijentacije i materijala površine i ne zna da li se nebo vidi. Isto u `latex/` 3.x i 4.x i u `latex-sr/` 4.x („flat/constant ambient”).

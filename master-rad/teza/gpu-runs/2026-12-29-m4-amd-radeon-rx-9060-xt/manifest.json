@@ -1,0 +1,599 @@
+{
+  "run": "m4",
+  "complete": true,
+  "failed": {},
+  "device": "AMD Radeon RX 9060 XT",
+  "driver": "32.0.32031.5009",
+  "adapters": [
+    {
+      "name": "Parsec Virtual Display Adapter",
+      "driver": "0.45.0.0",
+      "driverDate": "2024-01-25"
+    },
+    {
+      "name": "AMD Radeon RX 9060 XT",
+      "driver": "32.0.32031.5009",
+      "driverDate": "2026-12-13"
+    },
+    {
+      "name": "Intel(R) HD Graphics 4600",
+      "driver": "20.19.15.4531",
+      "driverDate": "2016-09-29"
+    }
+  ],
+  "engine": "815d6ea91378caaf651e36f9cf36d5f8ddf918f9",
+  "rg2": "a31a87f559462b0c25eded59b97d64f49aeef72b",
+  "started": "2026-12-29T17:23:12Z",
+  "finished": "2026-12-29T21:38:42Z",
+  "resolution": "1920x1080",
+  "perfResolutions": [],
+  "build": "Debug",
+  "headless": true,
+  "noValue": {
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": [
+      "cvvdpJod"
+    ],
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": [
+      "cvvdpJod"
+    ],
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": [
+      "cvvdpJod"
+    ]
+  },
+  "units": {
+    "textures": {
+      "ok": true,
+      "seconds": 82,
+      "at": "2026-12-29T18:08:20Z",
+      "why": ""
+    },
+    "warm-up:ssao": {
+      "ok": true,
+      "seconds": 18,
+      "at": "2026-12-29T18:08:38Z",
+      "why": ""
+    },
+    "warm-up:rtao": {
+      "ok": true,
+      "seconds": 18,
+      "at": "2026-12-29T18:08:56Z",
+      "why": ""
+    },
+    "warm-up:ssr": {
+      "ok": true,
+      "seconds": 18,
+      "at": "2026-12-29T18:09:14Z",
+      "why": ""
+    },
+    "warm-up:rtrefl": {
+      "ok": true,
+      "seconds": 18,
+      "at": "2026-12-29T18:09:32Z",
+      "why": ""
+    },
+    "warm-up:ssgi": {
+      "ok": true,
+      "seconds": 18,
+      "at": "2026-12-29T18:09:50Z",
+      "why": ""
+    },
+    "warm-up:rtgi": {
+      "ok": true,
+      "seconds": 19,
+      "at": "2026-12-29T18:10:09Z",
+      "why": ""
+    },
+    "warm-up:all-rt": {
+      "ok": true,
+      "seconds": 17,
+      "at": "2026-12-29T18:10:26Z",
+      "why": ""
+    },
+    "warm-up:rtshadow": {
+      "ok": true,
+      "seconds": 15,
+      "at": "2026-12-29T18:10:41Z",
+      "why": ""
+    },
+    "warm-up:megalights": {
+      "ok": true,
+      "seconds": 16,
+      "at": "2026-12-29T18:10:58Z",
+      "why": ""
+    },
+    "warm-up:megalights-nospec": {
+      "ok": true,
+      "seconds": 16,
+      "at": "2026-12-29T18:11:14Z",
+      "why": ""
+    },
+    "gate": {
+      "ok": true,
+      "seconds": 526,
+      "at": "2026-12-29T18:20:00Z",
+      "why": ""
+    },
+    "run1:raster": {
+      "ok": true,
+      "seconds": 721,
+      "at": "2026-12-29T18:32:01Z",
+      "why": ""
+    },
+    "run1:ssao": {
+      "ok": true,
+      "seconds": 130,
+      "at": "2026-12-29T20:38:09Z",
+      "why": ""
+    },
+    "run1:rtao": {
+      "ok": true,
+      "seconds": 141,
+      "at": "2026-12-29T20:40:30Z",
+      "why": ""
+    },
+    "run1:ssr": {
+      "ok": true,
+      "seconds": 119,
+      "at": "2026-12-29T20:42:30Z",
+      "why": ""
+    },
+    "run1:rtrefl": {
+      "ok": true,
+      "seconds": 140,
+      "at": "2026-12-29T20:44:50Z",
+      "why": ""
+    },
+    "run1:ssgi": {
+      "ok": true,
+      "seconds": 127,
+      "at": "2026-12-29T20:46:57Z",
+      "why": ""
+    },
+    "run1:rtgi": {
+      "ok": true,
+      "seconds": 149,
+      "at": "2026-12-29T20:49:26Z",
+      "why": ""
+    },
+    "run1:all-rt": {
+      "ok": true,
+      "seconds": 167,
+      "at": "2026-12-29T20:52:13Z",
+      "why": ""
+    },
+    "run1:rtshadow": {
+      "ok": true,
+      "seconds": 126,
+      "at": "2026-12-29T20:54:20Z",
+      "why": ""
+    },
+    "run1:megalights": {
+      "ok": true,
+      "seconds": 129,
+      "at": "2026-12-29T20:56:29Z",
+      "why": ""
+    },
+    "run1:megalights-nospec": {
+      "ok": true,
+      "seconds": 119,
+      "at": "2026-12-29T20:58:28Z",
+      "why": ""
+    },
+    "run1:reflections": {
+      "ok": true,
+      "seconds": 123,
+      "at": "2026-12-29T21:00:31Z",
+      "why": ""
+    },
+    "run2:raster": {
+      "ok": true,
+      "seconds": 729,
+      "at": "2026-12-29T21:12:40Z",
+      "why": ""
+    },
+    "run2:ssao": {
+      "ok": true,
+      "seconds": 130,
+      "at": "2026-12-29T21:16:23Z",
+      "why": ""
+    },
+    "run2:rtao": {
+      "ok": true,
+      "seconds": 147,
+      "at": "2026-12-29T21:18:50Z",
+      "why": ""
+    },
+    "run2:ssr": {
+      "ok": true,
+      "seconds": 115,
+      "at": "2026-12-29T21:20:46Z",
+      "why": ""
+    },
+    "run2:rtrefl": {
+      "ok": true,
+      "seconds": 134,
+      "at": "2026-12-29T21:22:59Z",
+      "why": ""
+    },
+    "run2:ssgi": {
+      "ok": true,
+      "seconds": 115,
+      "at": "2026-12-29T21:24:54Z",
+      "why": ""
+    },
+    "run2:rtgi": {
+      "ok": true,
+      "seconds": 154,
+      "at": "2026-12-29T21:27:28Z",
+      "why": ""
+    },
+    "run2:all-rt": {
+      "ok": true,
+      "seconds": 181,
+      "at": "2026-12-29T21:30:29Z",
+      "why": ""
+    },
+    "run2:rtshadow": {
+      "ok": true,
+      "seconds": 131,
+      "at": "2026-12-29T21:32:40Z",
+      "why": ""
+    },
+    "run2:megalights": {
+      "ok": true,
+      "seconds": 126,
+      "at": "2026-12-29T21:34:47Z",
+      "why": ""
+    },
+    "run2:megalights-nospec": {
+      "ok": true,
+      "seconds": 111,
+      "at": "2026-12-29T21:36:38Z",
+      "why": ""
+    },
+    "run2:reflections": {
+      "ok": true,
+      "seconds": 124,
+      "at": "2026-12-29T21:38:41Z",
+      "why": ""
+    }
+  },
+  "files": {
+    "gate.json": "9760fa9bd28b191014cab8bd40693d5e977576fa7be869e04ad131cdd2785f93",
+    "logs/gate.log": "aa0338c8dc14396d993933e0fd3d9e6b06e9cb478c002028d253662c4f2acb2e",
+    "logs/run1-all-rt.log": "869f8cb4bdac019f9acbfaa905802ca2d92e0cf527de30c4f65c213800f2e5fb",
+    "logs/run1-megalights-nospec.log": "9acd7005e39ff0f3fdb143fde9b6955ed05c3640e467c7651ce0daaa65e2942d",
+    "logs/run1-megalights.log": "5aa467c33669a6b8754061f275f6c30114b26bef5e2584fd6b5b9820072ece51",
+    "logs/run1-raster.log": "66000c389737872b1be0f1885653d28ca7dd674b4be6ec61be2283f120f01686",
+    "logs/run1-reflections.log": "98088a6577ac3c793f7b4a5534e6660e4f2ffb281d15e426eb315e54e1f9cb05",
+    "logs/run1-rtao.log": "3d144a8c6724cf1b8b168583ddf0903687721a899ecf16c91763a12d954b3350",
+    "logs/run1-rtgi.log": "e3b0f726ac65747635c0ecf731b66c28843f20ed94e89ae63533eb0474985c61",
+    "logs/run1-rtrefl.log": "01b661f3891d9afa87fc63e8e4e73b20eaeb721e4f4eb1f1238a4c620f34bdeb",
+    "logs/run1-rtshadow.log": "1689c2204ab74f9dda7d0f7c7bb12102c4fdc815cd654141c4593452c49c5938",
+    "logs/run1-ssao.log": "bc09a632a9c1d661a9ba64a66704c2505d7ed72486fef161535f104bfd998a16",
+    "logs/run1-ssgi.log": "42b24714965f41c3ab9597f16c1fa070b59701bed811cc3e7f9d748eea7a55a2",
+    "logs/run1-ssr.log": "1156aa3ffdc09fe64c643ccbee8aa3954b026c47d3db9e24a883cc9456802411",
+    "logs/run2-all-rt.log": "9de30029a05e27fd62ada506f64f3de3a5df7605ab977e38fb2c0226402df6a8",
+    "logs/run2-megalights-nospec.log": "f6ee843fcc2b3529240e59ff81159c2950ddcf8b7f104a843dab8c135cf6fca0",
+    "logs/run2-megalights.log": "1bb7517b0a8d86b5ebabf3ea8383541672defd14241dcc2eede4d8989612cff1",
+    "logs/run2-raster.log": "4e0287a4df14781bacd9d41c2e3a652200791cd0c32f012e98a2b2ad86851f6f",
+    "logs/run2-reflections.log": "98088a6577ac3c793f7b4a5534e6660e4f2ffb281d15e426eb315e54e1f9cb05",
+    "logs/run2-rtao.log": "a597ffa4929b2ddaf369fb261ef71c922e330173471544ea1396d17249eba611",
+    "logs/run2-rtgi.log": "76f0f906d1452440f13fcf74274312cec8eec64d024999de34fdb333fba098a3",
+    "logs/run2-rtrefl.log": "1e50ce59c0a8b7d4c185918afd335e212c534013830dc8bcd014762a41152636",
+    "logs/run2-rtshadow.log": "80c01b3d0b86a98e1e96349f3275b96b23a8cac44b6a515c2b252ab4a66b23cf",
+    "logs/run2-ssao.log": "df13abd3f7919526dba3eca8c8d2a27e95143405de9dd0ea652d2975237e7ea3",
+    "logs/run2-ssgi.log": "f8033aac10453053190141db69e529d6acf307760bc4cbe101dbd5cd3c5864a5",
+    "logs/run2-ssr.log": "0445c28db46dcce191388aa4c8da6b760de3fcad4646267d4d6d4ef491b19f09",
+    "logs/textures.log": "2bf49a5c772849e588486da8948c9a4e1526c5f770fc004284f7fb8a18137b86",
+    "logs/warm-up-all-rt.log": "a838d5c2f26b57f0cb700fcd4230432f83e2d2f059fa91a17ce970ea17caded4",
+    "logs/warm-up-megalights-nospec.log": "327a471f64231acf02bfab8b85c0fa98b1292ae7814937a0c9de9ccc097a181b",
+    "logs/warm-up-megalights.log": "3b2f8e69df455c3a8b2adee338e6e77ad17ed3e591707fece3faae8be023f68f",
+    "logs/warm-up-rtao.log": "c578b19578b60122a469269b295202250187e0e194b19a7cc0ad93958883929a",
+    "logs/warm-up-rtgi.log": "f03ab3bf26ab993f27d1c0113855f9f0297907e31fc655a027ad6c394f169cec",
+    "logs/warm-up-rtrefl.log": "63be8852ba0ac359afe9c829f8b729b09168220fe49392d97ea7e9cbb3f1512e",
+    "logs/warm-up-rtshadow.log": "3777f6f75d47d23a8228417408fb153ec3972e08b44e5086e86c265a57df8a02",
+    "logs/warm-up-ssao.log": "bcf3bd4b4aa6c34c9560cd10a193b1a1b07e25f6ac7a9fecb46568118b243a9c",
+    "logs/warm-up-ssgi.log": "a72461884cc9418ab8dfbced239025884d338b789847e67f6a89895833c79cd4",
+    "logs/warm-up-ssr.log": "d2d58f5081584472fbda0afe5431010852fa2cce716f22b21b52003dd8828476",
+    "run1/png/all-rt/f000060.png": "69f009329594fa9bea04c843970a323994f5dbf08ab9a004d87adb0d25b57531",
+    "run1/png/all-rt/f000061.png": "12cacb3345895146bd60da9c0c9a0a537a6eb09274e5dba0b70396eba2564f63",
+    "run1/png/all-rt/f000300.png": "08d5ec11d39a154d05a2301ff79100e0ff0f5a045fd4dbc39cd0eaabab52e2bf",
+    "run1/png/all-rt/f000301.png": "67bd80086e75d418d843cb4a3feacc70b5a8184813350b7322edb535fb99614c",
+    "run1/png/all-rt/f000500.png": "e77b13910444c5e1f55ff09776bfc75ece14dda369e733fe4b3c0835883e1000",
+    "run1/png/all-rt/f000501.png": "48b823807bffae5311149b6ab56be3ec09e1355315d42158fb72fcace54a311a",
+    "run1/png/all-rt/f000900.png": "a5df9fd2b8a229c8b5dd623fef9bea995b26443d473ba519b7384325f15fb43f",
+    "run1/png/all-rt/f000901.png": "7ef6d54dcb43fe940a0e7e71b91fea2b535055fce5a8f21d08da179335633167",
+    "run1/png/all-rt.json": "2a6bd32de9e4acf3e966f341121ab5e97d871fea499321319617fd8d8a5fc784",
+    "run1/png/megalights/f000060.png": "aca4b98fae1be82b7065a8d2ed1b4d138a0f4fc63b5b409d1ebc758aeb9bb167",
+    "run1/png/megalights/f000061.png": "53408e194d93c6a249e73cb9c83e563e12fa24da5c8cc0db4b1bd148dbbf9abf",
+    "run1/png/megalights/f000300.png": "1b6845a710791c357d8c27af044e9c267d11fefe338de83318b63baad5f0ebed",
+    "run1/png/megalights/f000301.png": "f903ac7f1ec9f8af59728e68d56ab42f80fc1c6dbe0b4a5d1f0b13d022691862",
+    "run1/png/megalights/f000500.png": "259de20438b4d980f446bbca8c3e7cd08b7f7a7d23478e38c692c84fdf427e8a",
+    "run1/png/megalights/f000501.png": "2031332a4618d56e7f5071e08d1704d9b00fb73899260645757461d1980d8bd4",
+    "run1/png/megalights/f000900.png": "12adc56b93b692e231ffcd08cb3a0f18298267b84414f5dd39d41bb8f94f8b79",
+    "run1/png/megalights/f000901.png": "243352c87f579317bb72339658a06d57b2c3acd759b168418d3c9292e8a7a665",
+    "run1/png/megalights-nospec/f000060.png": "287ad0da61dbed9dc72c1a1305fa6a58914e10623eed64085ddc191b18e7a115",
+    "run1/png/megalights-nospec/f000061.png": "ed57eb46c27074ca97deef9db695a109a1fefafa891caf1a86439107253e6631",
+    "run1/png/megalights-nospec/f000300.png": "3bc0e28713519c92d8e9ff127268f8879b23215f6d3a2bf95072f38a64970dac",
+    "run1/png/megalights-nospec/f000301.png": "a5f4005ca7689cf39b948d9baf67f28c488bb09020e14ce2891b7804e08aca40",
+    "run1/png/megalights-nospec/f000500.png": "77a27caa07d43448aa03a16c4c4116cec87a2175f1888c659f98b7eadf3e119f",
+    "run1/png/megalights-nospec/f000501.png": "70361d4252f08f379ab87231bc5841b49add8e507a4ae7c001df365b4d2cefb1",
+    "run1/png/megalights-nospec/f000900.png": "980bc47917e09895c4486fd2425c559a472932a8261581aee520e209fd3d58a4",
+    "run1/png/megalights-nospec/f000901.png": "6e5651f6b2231ed2546cdd3880733894ca9aa2703627ac510564d309740d0e8e",
+    "run1/png/megalights-nospec.json": "515a72cfc7f335f6ff28888fb12df1040945ccaa6d7f6100bce24d1cfb075b65",
+    "run1/png/megalights.json": "0655ee3dd4cf40e06e5c59dc2d42a2956bbfeb40f0d7ca597727a4b0f2ed1e5b",
+    "run1/png/raster/f000060.png": "ec3183189d5114f3787ab28e456563ff19c0eb0b02fb32f2387b8295599779f7",
+    "run1/png/raster/f000061.png": "1c0a02524c288a2beb25b18a1e9036d20c55e4aa24ab415735c83d47fe591492",
+    "run1/png/raster/f000300.png": "dd6ac5b3c31062f7c65dea632c7c7872650eb2a0492e8ae0d2fbdbe0783f97b9",
+    "run1/png/raster/f000301.png": "7cf84e75817b31201fdcbdb8b89d5ff858a6908eb8fc608f7bdfba4f9e14dd99",
+    "run1/png/raster/f000500.png": "5e6f7792343278df04f29e43645a3a6a53a5d1f8cac1c68d8f006d02f8b0198b",
+    "run1/png/raster/f000501.png": "d2c926790b4a2a61761cff77d1be20a663fd4e40c77df8d8ca245217ecd940a4",
+    "run1/png/raster/f000900.png": "88b9f8773a37c524ec016d3d3bd7af1371ad8af9b5bef01a2fb11adb8f58e346",
+    "run1/png/raster/f000901.png": "a830b934469bf721c1b5b02f47d36f874be44bbe6aefb48640a2b1be41698a6e",
+    "run1/png/raster.json": "3b6d9a24d55cfab688ee183681a5c869f698afbcab6415321ab5643e19126098",
+    "run1/png/reference/f000060-d7ea53e05f68c5c0.png": "61f88cfb2551c56aed1379556bb4c85ece157910b4f3d8616bfae65c54464429",
+    "run1/png/reference/f000061-a571bdafbb5ec8f7.png": "906715aa82164e006c48869e4f1943279b8e278b6143f14250531fd28131915d",
+    "run1/png/reference/f000300-d9979759c8537489.png": "2360b5e60299defc3958c69531e3144f8222236bb6c4dce139d9dfe7c0c1d2a4",
+    "run1/png/reference/f000301-c93c56dcd5dfaff3.png": "fc2b57c9a2444a769a3de9ab6fd7d2dd142a58ce369493c2dd7cdfd291c270fa",
+    "run1/png/reference/f000500-1297c8e4c156ca2c.png": "282ee90e6334ec1da6d09a762b561054f3562636794039bbcf294c3018642864",
+    "run1/png/reference/f000501-49a090923021dd17.png": "cad2f4099661e9fdcef3a0bdf79ce06c2298e4d98ef742ab523f2995681e5eb2",
+    "run1/png/reference/f000900-f5009478a7adaa95.png": "058df56877fb337f92242348387b106c650d2248fc9a452c12442e296b7a7f59",
+    "run1/png/reference/f000901-b366e3e0d43ac559.png": "4da97cb88c6271759324cc5774e1f61cca2e3706aef3d452d4735fece56feb69",
+    "run1/png/rtao/f000060.png": "a8db8f887b8561634e7e8dbee3e42d9eccbf83c6361a2f9f16d0ff44f32dfe57",
+    "run1/png/rtao/f000061.png": "ce031dcd0c888fec4f804ab325e4dfd7429948d7f147c8a54e2af9739dba5dd9",
+    "run1/png/rtao/f000300.png": "7ca89f91f548d92f98c1d8e600bee721dbe7664256f75f8ac8c25b55d435c9ee",
+    "run1/png/rtao/f000301.png": "513a9df65c739a7b13438e97fb81ba5e1fdb970e62488a7c4083e513e73b76a3",
+    "run1/png/rtao/f000500.png": "d65a721ecea8b6f9737a626c8fabb69c36d627fb9907da8791574c1bd76c40c2",
+    "run1/png/rtao/f000501.png": "3ad290bbda1635ec4e70bbd6c76ce6cc98e594c1f6502352863d247ac6566958",
+    "run1/png/rtao/f000900.png": "b8138780fa40679430c2f70439cab64912e22283dc24596b3d1d85d95a45c011",
+    "run1/png/rtao/f000901.png": "26dfc361fc357f82257bc47f07a9a3eb36799a0f464a2cbc05c0374ed3e65559",
+    "run1/png/rtao.json": "cb481a99defd51ea19318f5223999aaf64638deae2c97b7a638ac9633307c608",
+    "run1/png/rtgi/f000060.png": "4fbb065fe42c62c1b247f21602082a03ee667f326593bebdbe458f67fc548e1e",
+    "run1/png/rtgi/f000061.png": "335b56e9010e0ed8a4bb2a9daa89a9d28a36ce80decbdb34b59e70a3e2e0052a",
+    "run1/png/rtgi/f000300.png": "7fa6fc8175651c9bdac029de58efa8ad4b9df1e54297a1ca27c915edb7a233a0",
+    "run1/png/rtgi/f000301.png": "7224451861cc8d51b115922c8fdb06471ecc66669c79d70939c82c700f2eedd0",
+    "run1/png/rtgi/f000500.png": "ed4281cdc12b62caea850bd6a793e8afa4688b9f8d594681dbc1d10ed5a7adeb",
+    "run1/png/rtgi/f000501.png": "ec83add56b269276aff0fdf062cde05a67b677c9a69d8fa9eab895563367b5a2",
+    "run1/png/rtgi/f000900.png": "139c9fa9d074f7e518d7148e2b54e15df8f391948fccd586e2ad8affde967f2f",
+    "run1/png/rtgi/f000901.png": "89760d4c90095901ca9105797f79c1881318bea547e2689587eca173295cdad2",
+    "run1/png/rtgi.json": "718c2364c6c3006489b4a9c3eb879eb6aa6d36d387b0b388cec85be39c88363f",
+    "run1/png/rtrefl/f000060.png": "bce78736b9f66d56f49af88fa17212576568ed8d901b0bb48794c126f1dc3b42",
+    "run1/png/rtrefl/f000061.png": "9e2314d71429624b20de0e776857be688a179e70e924a86eda4d3253c6b83ced",
+    "run1/png/rtrefl/f000300.png": "a9c03ae9c9f6dbf915829fd3e3416d7b5001ac5953b858f3de593440a0bd3d88",
+    "run1/png/rtrefl/f000301.png": "72544a7ce9610d8ff7548ae69223d945645c0419e970a0aedfc3641ea94a0686",
+    "run1/png/rtrefl/f000500.png": "8d80cafc2a95294f4967c35b4b27f0ea34d5ba0f66f745fb5f2fcebe49fb160a",
+    "run1/png/rtrefl/f000501.png": "14c54173d89525f2c4c1f0e02dfebfd3b2278a3ff2720505d729995329480e22",
+    "run1/png/rtrefl/f000900.png": "a37dd0b20bd2ee00e9887a2e9733f968ffe5bb3ed83e7a7fc468c5849ecc9a95",
+    "run1/png/rtrefl/f000901.png": "b9fab01d05b3e1061d0a6c07d497d290353b4d6cbfe258b61d79d605e595e5aa",
+    "run1/png/rtrefl.json": "fe9e7d249622ebb3e957ee0cb51cd87acf44597b26d7d1253ae82c4bbe59f877",
+    "run1/png/rtshadow/f000060.png": "db53b009b612c12298ef01da7785e8bc72cb27cf8d3c21e5aae7c2b3e94da864",
+    "run1/png/rtshadow/f000061.png": "73e5449b85c674ee954da2f92ce3a290ff9e22adfa3afa6782a270fcae054180",
+    "run1/png/rtshadow/f000300.png": "f51b3e90bd8872e48eb091fe47deeebc66523380039dbe2702e6c4e442762049",
+    "run1/png/rtshadow/f000301.png": "e2165a7fa818443c8a5f52fdf87bdc22859b55ce2ada14a8173f9de62b1e13bc",
+    "run1/png/rtshadow/f000500.png": "80b970080afc924b4bff9f861f0ab56cc1c5193253e41830b4b39a65880f5ee7",
+    "run1/png/rtshadow/f000501.png": "aaea0a1e934afd09dacdb0faf81519c3ff0ebd60edb792c96bdcb4be64b14fbe",
+    "run1/png/rtshadow/f000900.png": "22decb3dc874df21ae4490091419277c397c5628d50f9ae3cf20bc0254d2ebe8",
+    "run1/png/rtshadow/f000901.png": "e90a566ba902ca3595bbfa5a19bb05b471b0ac64c493889fa7af9d80c20e7283",
+    "run1/png/rtshadow.json": "3520d06183e0948ba02dcec37692922274ea12f1b24edb1f7b6ba04fd7e0b7c6",
+    "run1/png/ssao/f000060.png": "fc91b9327bf4dda99cb4f376bf0dcfc45828f51b379e7cbf4072852cd4ab7cc6",
+    "run1/png/ssao/f000061.png": "ca7f26b4a0af6917456d2d2ce577c7bc56a769f0f08470a7c19aec86aed9daa9",
+    "run1/png/ssao/f000300.png": "82c04ea1ecef88bbe1d627eb4eb639fc06416d4a688b2816502100844940e6be",
+    "run1/png/ssao/f000301.png": "65da5bf5864340a40e1698ca12e12251469db5a3a4e493081bf3c36df97a1bc8",
+    "run1/png/ssao/f000500.png": "2e2edb8304fdf9647d341adfe1c6b46fa7ffa1ea774f097bf86a151fcb98f9a2",
+    "run1/png/ssao/f000501.png": "5a4792a708dc433789cc7f4723cd53b67a72067614c25488ea3b03d4997f8e55",
+    "run1/png/ssao/f000900.png": "f45a7505d5c4ad667371ea4976cbc18e739e0f93495b8fa7824f2cec68413609",
+    "run1/png/ssao/f000901.png": "05f8712c5408256c17514df1b70efffc9c6485bba784ae2d0e99824e69e4692e",
+    "run1/png/ssao.json": "bf13944acdfca80be934fd33bfa2e137e5f6d1ad232bbd2d04e6226c0ee7c0a3",
+    "run1/png/ssgi/f000060.png": "64ed4219742428f0c2ee759c64f3aed447169f55edabc4fc8d8922e9f2d3da5b",
+    "run1/png/ssgi/f000061.png": "6205fccc45314ad10b797ad82acf88c05f563cccb7de7dbffceccb2d4d93d9e2",
+    "run1/png/ssgi/f000300.png": "5641b5fc1d95f77e75e4c2bf4a472a10b479e8e25a8f07ef5386715dd2e2939e",
+    "run1/png/ssgi/f000301.png": "258392ef9026b2007efe9a1eee0383f3548bca6854b148f92cba16fd5c41b70e",
+    "run1/png/ssgi/f000500.png": "167c4d42e5ad22666d7388ea7c661781cfaa27d6ef4c4317fd06c47937612c75",
+    "run1/png/ssgi/f000501.png": "d4baf952a9fe465ad6e5076221abf9a6c39b1f94ec0ef69eda6038cf57e11339",
+    "run1/png/ssgi/f000900.png": "6c99f68566f68c57c69e69f2f43faac9b5a1a7852e958df348104c4cc250397c",
+    "run1/png/ssgi/f000901.png": "ab452100ed0d1cba2e1e1ee96c8319c9f112122dfa2ab6758cce8c54c8439423",
+    "run1/png/ssgi.json": "b9d02ad6ea96d2b7c750e69991bd7ccba28ff0974dd672ff860a2e07b9f6efc0",
+    "run1/png/ssr/f000060.png": "e7dea6f83dd6f0fa9c53e36068c26ecd4dfba205ed16c743ef5e32393cbfa3ed",
+    "run1/png/ssr/f000061.png": "dfa8ab6151e4b2fa93f6dbcd8309141f0d2a411265c03d4eb92ed1b16d825928",
+    "run1/png/ssr/f000300.png": "5fcf8f544d22a2fcb17c5c5dfac0a153df59e6edcb85a9983078affa35057735",
+    "run1/png/ssr/f000301.png": "80c8cdd26b5222e552af1f1a28063c4d2d5df78d2834e823437e455ef38341a5",
+    "run1/png/ssr/f000500.png": "84aaa3ea217860922058d2a8c7f713b10d172320b452bfc5f1a02bef59c5bc52",
+    "run1/png/ssr/f000501.png": "534c9a390c9f093670dc3e2246cd79ed570f762366311eddfe302a315abc793d",
+    "run1/png/ssr/f000900.png": "fa67271a94f3c018471aa7d2ca62a6a9f4e8559fe7780267a09c978ae8e427af",
+    "run1/png/ssr/f000901.png": "d715895f8fa425d3d89ab752d57b429e847a1539e70528a1f06556e2b7145787",
+    "run1/png/ssr.json": "f2256d7831c994b26b3882d4850d5ce01361be724088761afb0c9a20cc2e4b62",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": "b80018dbcb5e90a1368183a6a9eb1a58fbbaba772fb6a40738bc23edb29e11b9",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": "535b2c4c09ef94368f3a7d4dd377607204f6a80bdca208ed0f5a139ebd6cc7e6",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": "e15008ec25ebb906a3e63d82ebfda38d72c3dfc2b51896595513c3ffb523d5ed",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": "5489a54ea9f404cdfe742d295bfbf05a4c3fc4b38d69221dc0e7fc69a14290b6",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": "b85855fd4093cba66da43bac66070500d59449406287bce00ea619755ae99f35",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": "df8fa6a2ada09fc63454b16804c9ef7cc714a5d0ee2ebfc553afd82ce5e7b359",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": "7d2bc8163dd15dde8a167f00aaf1c05c4ae21ab1d7007de81fd06e60e4815633",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": "598f87dfd03edb74baaf47fa04d6f18472cdd796bf7228efb432b37c610f3b54",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": "ff33c62fd1582e0aec8688a6ad727da363ebc7371ce70079cae9fb6715465023",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": "32092599112465a0b9048549ce40c1d96a26d0b37bc05bd608ba89b48f5292c0",
+    "run1/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": "dc596dc01eff3053d66c58c92d275faf3f204ab5866c6b231c65a45b133793ea",
+    "run1/reflection_denoise_results.json": "843bddbe47990ad6b21c7ba7b9bad158caf974a5d33d44d038d01d6ef4e7eaf9",
+    "run2/png/all-rt/f000060.png": "4ff0a519b9fb5dff0c7728b36395fac0c541c590e789e4116d8639a1643eabf9",
+    "run2/png/all-rt/f000061.png": "035ffee03e22c5d947208dc3e384fff26a9f422908c6258cf110ed119703d96d",
+    "run2/png/all-rt/f000300.png": "2793f72c06ae5dae5592be33e41bdb43169c935b74b9fda413dcaace994f82db",
+    "run2/png/all-rt/f000301.png": "67bd80086e75d418d843cb4a3feacc70b5a8184813350b7322edb535fb99614c",
+    "run2/png/all-rt/f000500.png": "e77b13910444c5e1f55ff09776bfc75ece14dda369e733fe4b3c0835883e1000",
+    "run2/png/all-rt/f000501.png": "48b823807bffae5311149b6ab56be3ec09e1355315d42158fb72fcace54a311a",
+    "run2/png/all-rt/f000900.png": "a5df9fd2b8a229c8b5dd623fef9bea995b26443d473ba519b7384325f15fb43f",
+    "run2/png/all-rt/f000901.png": "7ef6d54dcb43fe940a0e7e71b91fea2b535055fce5a8f21d08da179335633167",
+    "run2/png/all-rt.json": "252cbd7bfe4274e3d7a90ab6e368241b60f170e3ccce46ee1542b6ac1cf1a6c4",
+    "run2/png/megalights/f000060.png": "6e97dab0e21fda6316c266563b914f377f16768af5bb9b83cef4abbd3a52835b",
+    "run2/png/megalights/f000061.png": "5b46ffb7b626e32f0eb12a18fdd22db795b044bdcf7519dbfc575d0873e92ca2",
+    "run2/png/megalights/f000300.png": "6ba94e56ba142113f556174e84f391bd33a2db2e321c2e1d9ea7e3410b7511e8",
+    "run2/png/megalights/f000301.png": "a29befc45627d8a5c697123d9c6197bc376712356f494e78fe18048c60bcac3f",
+    "run2/png/megalights/f000500.png": "fc74c9b9af0d87576b040351b41717b17e7f5b2a0db5b40d522ca6035b0996e1",
+    "run2/png/megalights/f000501.png": "2dfc87cac649245e46c30abcc2928ded886fc5d257f028c7a1798bcfdec54f19",
+    "run2/png/megalights/f000900.png": "12adc56b93b692e231ffcd08cb3a0f18298267b84414f5dd39d41bb8f94f8b79",
+    "run2/png/megalights/f000901.png": "243352c87f579317bb72339658a06d57b2c3acd759b168418d3c9292e8a7a665",
+    "run2/png/megalights-nospec/f000060.png": "a6e5505e06a8afdefde009eb7326288ce879bce038922e745ff49003541e9181",
+    "run2/png/megalights-nospec/f000061.png": "63bef87789cbb86f785256d123961fe90195a564f0b4a0a1d30612f7eca2b861",
+    "run2/png/megalights-nospec/f000300.png": "330fdacbae2a80b98b3b4cf59503f17965ac283118190f96efc1d00a8f8ead89",
+    "run2/png/megalights-nospec/f000301.png": "873861f530f1c1dfc1005404b6e64d657001e93b50c32aca3325c78b5a0eeb6e",
+    "run2/png/megalights-nospec/f000500.png": "3ce0dbf307eaca0f96a6e8a24991696347dd230d8df07fa2d42e3c962397015a",
+    "run2/png/megalights-nospec/f000501.png": "93918fa65326d2849a498ff63825deef5351eed3ece3a72b38ca63bf3096904e",
+    "run2/png/megalights-nospec/f000900.png": "980bc47917e09895c4486fd2425c559a472932a8261581aee520e209fd3d58a4",
+    "run2/png/megalights-nospec/f000901.png": "6e5651f6b2231ed2546cdd3880733894ca9aa2703627ac510564d309740d0e8e",
+    "run2/png/megalights-nospec.json": "fd7a8dbb3b4517a79c404d8cd3a30c1062d7c6d4c3a6b0de2dd751358d7e1639",
+    "run2/png/megalights.json": "81ddc54899b3337c0adc6007cf3b57d2ade43c3cfc8503aeb250cc4fe31dd6fe",
+    "run2/png/raster/f000060.png": "7751e895081c3ffbd3f9ebe95bd13be51041ab194afcd5f2f8a6dad3089f5eaa",
+    "run2/png/raster/f000061.png": "945b0b5d10d3c055491ee58d1306808a7e4141671cc543e03424133a10fb8bfd",
+    "run2/png/raster/f000300.png": "05699d6572b25d0c564384490fdee3cfd933493390b925831ce9ddb1a6f5658c",
+    "run2/png/raster/f000301.png": "65e4b0a68ddd8007e6733da6452a66a9f35975804b582de0964a6cbc6e856b88",
+    "run2/png/raster/f000500.png": "5b27a56ad2281336d28a4ee2b1f5f8c765489beba540c1643d24b2356cf523f6",
+    "run2/png/raster/f000501.png": "bee2508a6ab0f86261b5acf2dc061d7954c9798e25d7228ea89a9032d384f9ed",
+    "run2/png/raster/f000900.png": "88b9f8773a37c524ec016d3d3bd7af1371ad8af9b5bef01a2fb11adb8f58e346",
+    "run2/png/raster/f000901.png": "a830b934469bf721c1b5b02f47d36f874be44bbe6aefb48640a2b1be41698a6e",
+    "run2/png/raster.json": "3ab81c1d688d0f740b8719f771fbc436d3e530a3522b5841db2b8bd7b3acfd17",
+    "run2/png/reference/f000060-d7ea53e05f68c5c0.png": "61f88cfb2551c56aed1379556bb4c85ece157910b4f3d8616bfae65c54464429",
+    "run2/png/reference/f000061-a571bdafbb5ec8f7.png": "906715aa82164e006c48869e4f1943279b8e278b6143f14250531fd28131915d",
+    "run2/png/reference/f000300-60b50c66fba5f771.png": "906bf54dc8a0b7f359d6fb359e598684439237a3c4d8ff93d1c23deb976fc002",
+    "run2/png/reference/f000301-305b9c9042ec28fe.png": "4e0072492c595276c543398fe31e9c585ce9ceb1e8008f5d9b414a8287be07bb",
+    "run2/png/reference/f000500-5ba4cde5699ba648.png": "1f5e81049ed427144f510854395679e81deed5053d49c1688b155d369d887538",
+    "run2/png/reference/f000501-ed0bc91f0a72f266.png": "46e5f89473b32f05aa3ca18be26b17ac4403e9034f9139c895e7e2dea4d8d2cd",
+    "run2/png/reference/f000900-429fced7033429ae.png": "fb1c953c556225df24e9cbd447ea568304ddd484aae0aaaa5b7f832669476ac8",
+    "run2/png/reference/f000901-bdb7111f2b1596de.png": "758269fbbdd42434e4f6d3a86a5e3a29e4283afc6df9536490ac6743168985a9",
+    "run2/png/rtao/f000060.png": "d47d87090b631d36e7d555866b8082dbcb446f699b0e31df6b958f7e11cbcfbd",
+    "run2/png/rtao/f000061.png": "3ef9f09e1d2d52b7a78457f6ae507a629ee2b8d2afc7fdcee46d0c566a3f7ede",
+    "run2/png/rtao/f000300.png": "a27bcc5bb44921e2ff6c3160d4e0fc8639f68b45bc0c4092ed662e8d4722c8ae",
+    "run2/png/rtao/f000301.png": "ccac5a3b7f3eb2ef8581a2bfc42259049cbf69b85e67ff13cb46605aaf0a4d8e",
+    "run2/png/rtao/f000500.png": "ade7bfb12ee267e8c36ff77418a0749d0cf9ba3673601a6c29294f98472504c5",
+    "run2/png/rtao/f000501.png": "af82dce374fb03b52fbe1ada5f61543e38906820101e91cb451ab3e722cc7785",
+    "run2/png/rtao/f000900.png": "b8138780fa40679430c2f70439cab64912e22283dc24596b3d1d85d95a45c011",
+    "run2/png/rtao/f000901.png": "26dfc361fc357f82257bc47f07a9a3eb36799a0f464a2cbc05c0374ed3e65559",
+    "run2/png/rtao.json": "fc732df2b7f6801df469b310f3384724bd695c9ba4a5cc43e018ca477225bbec",
+    "run2/png/rtgi/f000060.png": "b159e3710ff7fb1ad65185eace7f42d4a111e47c39c39e0bac94f11ab5da64db",
+    "run2/png/rtgi/f000061.png": "b2a3659194088667392c55c838797abd47e15659275ab345823f15f79cbc20ea",
+    "run2/png/rtgi/f000300.png": "9c51ef7fc1244993f4703359d402390aaaf74d4510f61622df0fc71e7e4c4f8b",
+    "run2/png/rtgi/f000301.png": "59ff5c0f25666278c0039a73eaffded40a8bd455257bae3a5b94f3e03fdb35ff",
+    "run2/png/rtgi/f000500.png": "ed4281cdc12b62caea850bd6a793e8afa4688b9f8d594681dbc1d10ed5a7adeb",
+    "run2/png/rtgi/f000501.png": "ec83add56b269276aff0fdf062cde05a67b677c9a69d8fa9eab895563367b5a2",
+    "run2/png/rtgi/f000900.png": "139c9fa9d074f7e518d7148e2b54e15df8f391948fccd586e2ad8affde967f2f",
+    "run2/png/rtgi/f000901.png": "89760d4c90095901ca9105797f79c1881318bea547e2689587eca173295cdad2",
+    "run2/png/rtgi.json": "0377cb147c2562feaf81630ddda883488b1bae5fb5b7066a50ec35de84008467",
+    "run2/png/rtrefl/f000060.png": "9ea347fffebdd7228f25b8ad0d6ce71045ab2072ff0ca7a8bcaa39711b84fb1f",
+    "run2/png/rtrefl/f000061.png": "06a2d3de245dcf16be1d6181dbfb4247fa14e387c6a4bf7d1741bc83fb15b1dc",
+    "run2/png/rtrefl/f000300.png": "299a8fad38cc443ce316a5b2911516fcf5e35be708a5b7c37a16dd0407ea8f40",
+    "run2/png/rtrefl/f000301.png": "8eb533671e880eea10be9b7d3163d3de3c1db209c2a4d6eeba66d30605b0e774",
+    "run2/png/rtrefl/f000500.png": "10a1929d1f6e9178a1d7d575b9fba657a7ebe3a32ee3bb478916435b32021a60",
+    "run2/png/rtrefl/f000501.png": "d740576c653a1becf001703bae166bb573979f64841a11eca5bf406c9e78edf4",
+    "run2/png/rtrefl/f000900.png": "a37dd0b20bd2ee00e9887a2e9733f968ffe5bb3ed83e7a7fc468c5849ecc9a95",
+    "run2/png/rtrefl/f000901.png": "b9fab01d05b3e1061d0a6c07d497d290353b4d6cbfe258b61d79d605e595e5aa",
+    "run2/png/rtrefl.json": "364f81996751623de88445f9a18c0fba0affe90636befbe483e1d0a2d2458df6",
+    "run2/png/rtshadow/f000060.png": "f00c0d848ce93eeb776d1f0820acefe6966b9d1be2e855e18d246d6e9ed5598b",
+    "run2/png/rtshadow/f000061.png": "e01c423a7a22db98b7b43576dd7324896c212df2555c425443f9f7f091971369",
+    "run2/png/rtshadow/f000300.png": "4bc65e56b2737816d27b0ac17567c4c9f22fd1472fff21016cdd72d2104dddf7",
+    "run2/png/rtshadow/f000301.png": "5a37af89efbcd2467c1943e9f3f1d6bbf14dfc21aa7e382f58b1ccd995a555bf",
+    "run2/png/rtshadow/f000500.png": "80b970080afc924b4bff9f861f0ab56cc1c5193253e41830b4b39a65880f5ee7",
+    "run2/png/rtshadow/f000501.png": "aaea0a1e934afd09dacdb0faf81519c3ff0ebd60edb792c96bdcb4be64b14fbe",
+    "run2/png/rtshadow/f000900.png": "22decb3dc874df21ae4490091419277c397c5628d50f9ae3cf20bc0254d2ebe8",
+    "run2/png/rtshadow/f000901.png": "e90a566ba902ca3595bbfa5a19bb05b471b0ac64c493889fa7af9d80c20e7283",
+    "run2/png/rtshadow.json": "8c160b18c48bbfd15cb0552e9228d6446c5d8d4ae8674cf1a226716802fb6fb8",
+    "run2/png/ssao/f000060.png": "22b3cefd56de7dd24c11c6f5148e45ba60b53b2c670d7c5dbece12471aa188b1",
+    "run2/png/ssao/f000061.png": "8aede666122145cef1d071c27171f9eaae565fbb7c8936c7ed7b03ba2d1d195b",
+    "run2/png/ssao/f000300.png": "5cd7ceb7e2642a44870e983c087bfad76b326d87705a93425936b5158bb7ef90",
+    "run2/png/ssao/f000301.png": "71ee83724af4f31e2b014e3ac2b9025c1f4e486c35fc8b116e6f541174db8004",
+    "run2/png/ssao/f000500.png": "2d200e58cc4c479ee74ea801593fc64a6ee900d9929103fbc68d7ff1c0a0a709",
+    "run2/png/ssao/f000501.png": "294b7b7b69a55ff306972e3bd7c2dc8356831b946f71e5a4d8f2df3ead3cd640",
+    "run2/png/ssao/f000900.png": "f45a7505d5c4ad667371ea4976cbc18e739e0f93495b8fa7824f2cec68413609",
+    "run2/png/ssao/f000901.png": "05f8712c5408256c17514df1b70efffc9c6485bba784ae2d0e99824e69e4692e",
+    "run2/png/ssao.json": "afe85a71d1cbeb28042dfc081d8f4550b3620d7e9cd78a8646a7a70db7c7106f",
+    "run2/png/ssgi/f000060.png": "5127d813f4c3ab64d037830452741d9e958295c378889fa0314a39bf446cfa2e",
+    "run2/png/ssgi/f000061.png": "b05f45a9681de547cdde9e8bcf9b52f2fe662a77a2a343e9b05f71895887bf95",
+    "run2/png/ssgi/f000300.png": "41e85e3c8cccdb2e642e68cb49cf7de7096f66e988d58f36ba24f17e7018df45",
+    "run2/png/ssgi/f000301.png": "1e78420eb1a0050741663ef44bfc5e611dbea082ec1660efd0d3e7b2acd9c6d7",
+    "run2/png/ssgi/f000500.png": "4553e3180fe8e35ddbb9784a287a3f64bb603c6cab14659f8f9f3e6b43ea082e",
+    "run2/png/ssgi/f000501.png": "d4209d981b3659d8ec3ad6db0f1b70573ad3d734516439123de9f421bea6251d",
+    "run2/png/ssgi/f000900.png": "359c76b267ff354431ed4bc11b7a8ccc0213e96878dd1c537a95f22857645555",
+    "run2/png/ssgi/f000901.png": "67867af45c57ead9e3501fe2bc9936d8024d737c3cc91d08b2c9e6a1cd9c09e3",
+    "run2/png/ssgi.json": "2af50a62fa1bb5f95f255ac358b5e980b4d6563eeb8e3cbcaf4ae0c17ca87bee",
+    "run2/png/ssr/f000060.png": "b8df71e3d83571287b85636085b5735d4c8ab8242d97c1358015efc42acc5055",
+    "run2/png/ssr/f000061.png": "255b128b56d7e3227a2ec7e50d0ea4c4ae531ddfee4b4b8f25ad20d0a15c6aa9",
+    "run2/png/ssr/f000300.png": "eaf172e3a024d795753285b5d790ccc25322e15b2c9ac69a1db4cbecef1f6ee4",
+    "run2/png/ssr/f000301.png": "111049a0ff0786c2f6fd85ca8e75e2e9587094f88d66171629b4fedbecd540bb",
+    "run2/png/ssr/f000500.png": "af505f025120408dc12788b23a1480ae2128017e4f678dc3904fdeaf72bf4c98",
+    "run2/png/ssr/f000501.png": "122c3dca8d30b50f9a750761f083f8607074057ee47416a0d4526d66568cf408",
+    "run2/png/ssr/f000900.png": "fa67271a94f3c018471aa7d2ca62a6a9f4e8559fe7780267a09c978ae8e427af",
+    "run2/png/ssr/f000901.png": "d715895f8fa425d3d89ab752d57b429e847a1539e70528a1f06556e2b7145787",
+    "run2/png/ssr.json": "c7326990a4dfb939e157d79443ecf6997f548cf5caaa654e12f3b0642ab18187",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/all-rt.json": "49a8fa06e0cf15e91d7549068a9b2e645678612d3ac803c10c362e76d97ecec3",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights-nospec.json": "ac22e6fc8ee84042d387be6f349d1060416c228819f6da5ef100707dfac464a1",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/megalights.json": "cda56c77ec82bcdfb2348eda604dfccb86765d76cfaf53d3122e253e270cbfd1",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/raster.json": "96f65258302872c2fb950bb9fdc8c68e7cc5634168015b116c93f773078111a7",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtao.json": "283ab547858d09b101f2a0a1ffcd041b479ff82a94e032fc19e1b02adc64b1fc",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtgi.json": "5a62fbdded1d49dd51a33ad6a1163ebc8205d915c446c7e220d3349b9755b84c",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtrefl.json": "0775c928be67cfac3b479b415839638f844ec63330ff813eb3a31dffc7f328a9",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/rtshadow.json": "0dfcdc3238e409d25ebd5549093c7ad152fcfe5357b3ff2ee87f8050c910ca64",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssao.json": "458e6cfb5f2684a6d80f15a9470f4f99c2b4c33fd20abc72f6a07e1ed4728d4f",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssgi.json": "2425b84011d7edd83d22fcc4586363d373fe322e73251a7dcbde39f8661401ed",
+    "run2/quality-motion-baseline/amd-radeon-rx-9060-xt/ssr.json": "00187bbcdd3cfb73f4b92d506384486dbe824ef400bfd0cfb1d71665a395693f",
+    "run2/reflection_denoise_results.json": "93b6945bae0afab2e1d018fdae28ba84f372d8a828d8b2b918f4cddd6cb9734e"
+  },
+  "kind": "motion",
+  "gate": "passed",
+  "cvvdp": "0.5.8",
+  "startFrame": 600
+}
