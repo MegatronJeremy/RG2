@@ -40,7 +40,7 @@ Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint f
 \end{table}
 
 Per-effect and per-pass timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
-still-image quality scores, the ray-count, half-resolution and denoiser sweeps and the rendered figures (all
+still-image quality scores, the ray-count, half-resolution and GI denoiser sweeps and the rendered figures (all
 but Figure~\ref{fig:ssvsrt-refl}) are those of the defended edition.
 
 \paragraph{Still-image scores.} The runtime opens a maximised window and the script sets no render
@@ -50,6 +50,6 @@ script's own variant ($11 \times 11$ window on luminance); the two differ by abo
 images from this thesis, more than the floor. The printed scores match the script's own variant; this was not
 recorded at capture time but established by recomputing three of the scores from the saved images.
 
-\paragraph{Sweeps.} The ray-count, half-resolution and denoiser sweeps predate \texttt{b253f916}, which pins
+\paragraph{Sweeps.} The ray-count, half-resolution and GI denoiser sweeps predate \texttt{b253f916}, which pins
 the timing resolution, so their times were taken at the size of the editor viewport, which was not recorded. The two scheduling measurements (pass reordering and the async
 queue) also predate that revision, and their resolution was not recorded.

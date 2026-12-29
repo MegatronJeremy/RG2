@@ -70,7 +70,7 @@ and a CUDA core are not the same unit of work, so 4096 against 6144 is not a fac
 anything, and an RT accelerator count means something different on each vendor precisely because the
 two split traversal differently (Section~\ref{sec:accel-pregled}). The cards are matched on
 memory bandwidth, within 5\%. A third card, an AMD Radeon RX 9060 XT (also RDNA4),
-is not part of the comparison; only control and supplementary measurements were made on it
+is not part of the comparison; only control, supplementary and motion measurements were made on it
 (Appendix~\ref{sec:record}).
 Where they diverge in the measurements that follow, the
 structural candidate is that traversal split rather than any single number in this table, and
@@ -121,16 +121,15 @@ benchmark run, so a leftover setting cannot silently change the configuration.
 \paragraph{Engine revisions.} The numbers in this chapter do not come from one engine revision: the
 timings and register figures are newer than the quality scores, so a comparison that sets a timing against
 a score spans different versions. Not recorded are whether the timings were taken with a Debug or a Release build, the render
-resolution of the quality captures and of the ray-count, half-resolution and denoiser sweeps, and the card
-of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revision and method behind each
+resolution of the still-image quality captures and of the ray-count, half-resolution and GI denoiser sweeps. Appendix~\ref{sec:record} lists the revision and method behind each
 number.
 
-The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision \texttt{638503a3}),
+The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the still-image scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision \texttt{638503a3}),
 from the \emph{current} one (revision \texttt{df4dc095}). The measured version traced a reflection ray at every pixel with geometry,
 while the current one skips rough surfaces; the final image is the same there, since the forward pass
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
 two cards. Its shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the
-whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the
+whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every still-image score with a shadow map and the timing the
 ray-traced shadows are compared against. Of the directional lights, only the first had a shadow, which changes
 nothing on a scene with one such light. Its AO rays stopped at the first hit, while the current ones find the
 closest, which may change both the AO image and its cost; neither was measured. It waited for the GPU before
@@ -195,10 +194,10 @@ Scores are averaged over three fixed orientations from one interior position (do
 to the floor, tilted to the upper gallery), chosen to stress ambient occlusion, global illumination
 and reflections differently, so a single framing cannot bias the result. Each capture is bilinearly
 resampled to a canonical $1024 \times 576$ first. Quality figures elsewhere in this chapter are
-the RX 9070 XT's, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
+the RX 9070 XT's still-image scores, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
 RTX 5070 as well.
-The exception is the reflection-filter pair in Section~\ref{sec:denoise-eval}: it was measured on the
-camera route of Section~\ref{sec:motion}, on an RX 9060 XT.
+The exceptions are the motion measurements of Section~\ref{sec:motion} and the reflection-filter pair in
+Section~\ref{sec:denoise-eval}: both were taken on the camera route, on an RX 9060 XT.
 
 This chapter uses six measures in all, three for a still frame and three that need motion.
 Table~\ref{tab:metrics} collects them, with the direction each improves in and the smallest
@@ -1029,13 +1028,12 @@ pose, which measures how far reconstruction trails the camera. Table~\ref{tab:mo
 measures across the route for two techniques.
 
 The measurement was taken on an RX 9060 XT at revision \texttt{\mEngine}, newer than the one behind the
-still-image scores, so the two sets of numbers are not compared. The start of the route is pinned, so two runs give
+still-image scores, so the two sets of numbers are not compared. The start of the route is pinned, and two runs give
 almost the same values (Section~\ref{sec:metodologija}); Table~\ref{tab:motion} and Table~\ref{tab:motion-probes} show the first.
 
 In FLIP and JOD all effects together come first, then RT global illumination, then SSGI, as on the still frame:
 global illumination changes the largest part of the image. The other techniques stay close to rasterization. Lag
-is largest for SSGI, RT global illumination, all effects and stochastic shadows, which accumulate their result
-over several frames.
+is largest for SSGI, RT global illumination, all effects and stochastic shadows.
 
 \begin{table}[tbp]
 \caption[Stability and lag per route probe]{The same two temporal measures broken down by probe point,

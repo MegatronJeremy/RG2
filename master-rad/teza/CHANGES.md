@@ -7,7 +7,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 ## Mere kretanja: ponovljeno merenje (skup `m4`, endzin `815d6ea9`, RX 9060 XT)
 
 - Oba izdanja: tabela kretanja (i po tačkama rute u `latex/`), pragovi i rasipanje, filter na refleksijama iz dva poravnata pokretanja. `staro → novo` (staro: RX 9070 XT, sa pomerajem): sve RT FLIP 0,173 → 0,134, JOD 4,81 → 6,84; raster FLIP 0,362 → 0,329, JOD 3,05 → 4,45; RT GI FLIP 0,208 → 0,170; prag tFLIP 0,020 → 0,0001, kašnjenja 0,031 → 0,0001.
-- Vraćen zaključak o redosledu samo za vrh tabele (sve RT, RT GI, SSGI) i o kašnjenju tehnika sa temporalnim skupljanjem. Nije vraćen zaključak o vrsti kretanja.
+- Vraćen zaključak o redosledu samo za vrh tabele (sve RT, RT GI, SSGI) i o tome koji postupci imaju najveće kašnjenje. Nije vraćen zaključak o vrsti kretanja.
 - Filter na refleksijama: bez/sa FLIP 0,1336/0,1340, PSNR 27,74/27,68, SSIM 0,846/0,841; ne popravlja sliku. Arm bez filtra se poklapa sa `quality-motion` all-RT (RG2 #126).
 
 ## Pitanja za odbranu (provera kao ispitivač)

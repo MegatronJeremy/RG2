@@ -58,7 +58,7 @@ Upravljački program / OS & 32.0.31035.1003, Windows 11 Pro (build 26100) & 32.0
 \end{tabularx}
 \end{table}
 
-Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%. Treća kartica, AMD Radeon RX 9060 XT (takođe RDNA4), ne ulazi u poređenje, i na njoj su rađena samo kontrolna i dopunska merenja (Prilog~\ref{sec:zapis}).
+Računske jedinice i RT akceleratori dva proizvođača nisu iste jedinice posla, pa se njihovi brojevi ne porede. Kartice su izabrane jer su iz aktuelne generacije i jer im se propusnost memorije razlikuje za najviše 5\%. Treća kartica, AMD Radeon RX 9060 XT (takođe RDNA4), ne ulazi u poređenje, i na njoj su rađena samo kontrolna i dopunska merenja i merenje u kretanju (Prilog~\ref{sec:zapis}).
 
 \paragraph{Scena.} Sve cene i ocene mirne slike mere se na sceni Sponza, atrijumu sa mnogo odbijene svetlosti \cite{sponza_gltf} (Slika~\ref{fig:flip-compare}). Model ima oko 262 hiljade trouglova. Uključeno je pet svetala, četiri tačkasta (baklje) i jedno usmereno (sunce). Tri reflektorska i dva tačkasta svetla postoje u sceni, ali su isključena. To je važno, jer cena senki praćenjem zraka raste sa brojem uključenih svetala.
 Za merenja pri kretanju koristi se i druga verzija scene sa pokretnim objektima, opisana u Odeljku~\ref{sec:motion}.
@@ -159,7 +159,7 @@ JOD   & parove uzastopnih slika sa referentnim (mera ColorVideoVDP \cite{mantiuk
 \label{fig:measure-flow}
 \end{figure}
 
-FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}). Ocene u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
+FLIP je glavna mera, jer je najbliža onome što čovek vidi. Prikazuju se sve tri, kako zaključak ne bi zavisio od mane jedne od njih, na primer od toga što PSNR nagrađuje zamućenu sliku. Pri poređenju tehnika ocene se usrednjavaju preko tri pogleda iz iste tačke unutar atrijuma (niz središnji prostor, ka podu i ka gornjoj galeriji). Pogledi različito opterećuju efekte, pa jedan pogled ne određuje rezultat. Pre poređenja se sve slike svode na $1024 \times 576$ piksela. Snimaju se programom za samo izvršavanje, bez editora (\texttt{Snowstorm-Runtime}). Ocene mirne slike u Glavi~\ref{ch:analiza} su sa kartice RX 9070 XT, a merenja u kretanju sa RX 9060 XT. Prilog~\ref{sec:cross-vendor-quality} poredi ocene dve kartice.
 
 Broj zraka, rezolucija i filter mere se drugačije nego na Slici~\ref{fig:measure-flow}, posebnim skriptama (Odeljci \ref{sec:raycount}, \ref{sec:halfres} i \ref{sec:denoise-eval}). Tabele tih merenja dobijene su jednim pokretanjem po podešavanju, pa za ta vremena rasipanje nije poznato. Kvalitet je u njima meren samo iz pogleda niz atrijum. Jedino je uticaj filtra na refleksije meren na putanji kamere iz Odeljka~\ref{sec:motion}.
 
@@ -181,7 +181,7 @@ Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle isprav
 Većina mernih alata deo je same mašine za iscrtavanje. Skripte za broj zraka, rezoluciju i filter nalaze se uz tekst rada i pozivaju te alate. Merenje se zato ponavlja jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju.
 
 Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
-U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}, koja je iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{df4dc095}):
+U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene mirne slike i slike (osim Slike~\ref{fig:ssvsrt-refl}, koja je iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{df4dc095}):
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
