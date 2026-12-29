@@ -615,3 +615,10 @@ Samo srpsko izdanje.
 
 - Prilog B (oba izdanja): 65536 / 1536 = 42,7 registara po niti, pa „oko 43”, ne „oko 42”.
 - Samo srpsko, jasnoća: Sažetak („U odnosu na zamene”), 1.2 i Tabela 3.1 („za globalno osvetljenje”), 3.3 (uticaj zamene mapa senki; uputnica na broj zraka po efektu), 3.6 („Na tim površinama”), 4.4 i 4.5 (redosled i podmet rečenica), 6.1 („malo smanjuje”, 6,7%), 6.2 (protočna obrada za praćenje zraka), Prilog B (bez ponovljene fraze).
+
+## Dva broja bez alata (`latex/` 4.2 i 4.4)
+
+Samo englesko izdanje; srpsko ih nema.
+
+- 4.2: uklonjeno „2,1 do 2,5 nivoa” (senke, AO, refleksije pojedinačno). Ne računa ga nijedna skripta, snimci nisu sačuvani, a potpis slike refleksija navodi 3,3 nivoa za celu sliku. Ostaje 24,4 za globalno osvetljenje (`tools/image_diffs.py`), uz upućivanje na 4.7.
+- 4.4: uklonjeno „5,9” uz uključen TAA; snimak nije sačuvan.
