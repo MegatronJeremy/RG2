@@ -23,6 +23,8 @@ Traze pravi GPU (Vulkan), pa se ne mogu pokrenuti na CI-ju.
 | Skripta | GPU | Sta radi |
 |---|---|---|
 | `run_gpu.ps1` | da | azurira klon, build-uje endzin (prvi put ga i konfigurise), greje kes sejdera jednim prolazom `quality-bench.py` ciji se ishod zanemaruje, snima quality baseline-e i pokrece merne skripte i `thesis_shots.py`; staje na prvom neuspelom koraku, a tek kad svi prodju commit-uje i gura rezultate na granu `thesis-gpu-run` u oba repozitorijuma. Sme da se pokrene ponovo. `stride_sweep.py` ne pokrece |
+| `run_motion.ps1 -EngineRef <grana>` | da | ponovljeno merenje kretanja posle greske snimanja (endzin #642): build-uje endzin sa te grane (ispravka #645 i CVar `camera.path.start_frame`), pokrece `motion_run.py` i gura samo novi folder u `gpu-runs/` na granu `thesis-motion-run-<vreme>` |
+| `motion_run.py` | da | prvo provera poravnanja (`raster` bez AA: kadar N u pokretu naspram zamrznutog N u granicama ponovljivosti mirne slike, a zamrznuti N+1 van njih), pa dva cela prolaza `quality-motion` i `reflection_denoise_ab`, sa fiksiranim pocetnim kadrom rute; `gpu-runs/<vreme>-motion-<kartica>/`. Instalira ColorVideoVDP ako ga nema. Ne pise osnovne vrednosti endzina |
 
 ```
 powershell -ExecutionPolicy Bypass -File master-rad/teza/tools/run_gpu.ps1
@@ -100,6 +102,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `reflection_denoise_ab.py` | da | `reflection_denoise_results.json`: FLIP, PSNR, SSIM i tFLIP refleksija sa a-trous filterom (3 iteracije) i bez njega (0), na ruti `Sponza-Motion`; krak 0 se snima dvaput (`repeatOfFirstArm`), da se rasipanje dva snimanja u pokretu odvoji od razlike prema `quality-motion` (RG2 #126) |
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
+| `test_motion_run.py` | ne | nista: proverava `motion_run.py` nad skriptama endzina sa laznim Runtime procesom |
 
 ## Brojevi koji ne dolaze odavde
 
