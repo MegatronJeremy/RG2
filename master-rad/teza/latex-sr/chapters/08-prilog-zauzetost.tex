@@ -8,7 +8,7 @@ Grafički procesor izvršava niti u grupama, koje AMD naziva talas (eng. wave), 
 jedinica (SIMD kod AMD, SM kod NVIDIA) drži više grupa istovremeno, pa dok jedna čeka memoriju, druga
 radi. Skup registara je zajednički, pa program koji traži više registara po niti ostavlja mesta za manje
 grupa. To je \emph{zauzetost} (eng. occupancy). Warp ima 32 niti, a AMD upravljački program za sve programe za
-računanje (eng. compute shader) ove mašine bira talas od 64 niti. Tabela~\ref{tab:occupancy} ipak i kod AMD-a broji
+računanje (eng. compute shader) ovog engine-a bira talas od 64 niti. Tabela~\ref{tab:occupancy} ipak i kod AMD-a broji
 talase od 32 niti. To ne menja zaključke, jer talas od 64 niti koristi dvostruko veći skup registara i ima
 dvostruko više niti. Na primer, pri 87 i 130 registara talasi od 32 niti daju 16 i 10 talasa, a od 64 niti 8 i 5.
 U oba slučaja to je 512 i 320 aktivnih niti, odnosno isti odnos 0{,}625. Zato nalazi važe i za program za
@@ -88,7 +88,7 @@ NVIDIA kartici namerno se ne navodi. Upravljački program vraća vrednost \textt
 bita stalna, pa bi njihovo odbacivanje bilo nagađanje predstavljeno kao merenje.
 
 \paragraph{Vremena po prolazima.} Efekat se sastoji od \emph{prolaza}, to jest koraka iscrtavanja čije vreme
-mašina meri posebno. Tabela~\ref{tab:framegraph} navodi prolaze slike sa sva četiri efekta, a Tabela~\ref{tab:pass-cost} najskuplje među njima.
+engine meri posebno. Tabela~\ref{tab:framegraph} navodi prolaze slike sa sva četiri efekta, a Tabela~\ref{tab:pass-cost} najskuplje među njima.
 
 \begin{table}[!htbp]
 \caption[Prolazi jedne slike, redom]{Prolazi jedne slike sa sva \v{c}etiri efekta u redosledu izvr\v{s}avanja. Meri se uvek sa TAA (vremensko ujedna\v{c}avanje ivica, eng. temporal anti-aliasing), kome su FXAA i DLAA alternative. Izo\v{s}travanje i pove\'canje rezolucije su isklju\v{c}eni. U Tabeli~\ref{tab:pass-cost} \texttt{GIDenoise} i \texttt{AODenoise} imaju po jedan red sa zbirom tri iteracije filtra (zvezdica u imenu), a \texttt{Sky} se meri u okviru prolaza \texttt{Forward}. Prolazi za pore\dj{}enje kvaliteta tada ne rade.}
