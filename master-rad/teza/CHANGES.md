@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Realizacija 4.1 do 4.4: provera prema programu (`b253f916`)
+
+- Oba izdanja: šum za pravce zraka senki računa se u programu (interleaved gradient noise pomeren zlatnim presekom) i samo podražava spatiotemporal blue noise; nije unapred pripremljen. Globalno osvetljenje zamenjuje samo difuzni deo ambijentalnog člana.
+
 ## Merena verzija u diskusiji i ograničenjima (#180, #182, #183)
 
 - Srpsko izdanje, 5.1: uz cene refleksija i za cene AO piše da važe za merene verzije, a zrak AO staje kod prvog pogotka „u merenoj verziji”; 3.x to vezuje za sve merene verzije.
