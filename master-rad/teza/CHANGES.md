@@ -4,6 +4,30 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Merena verzija u diskusiji i ograničenjima (#180, #182, #183)
+
+- Srpsko izdanje, 5.1: uz cene refleksija i za cene AO piše da važe za merene verzije, a zrak AO staje kod prvog pogotka „u merenoj verziji”; 3.x to vezuje za sve merene verzije.
+- Oba izdanja, ograničenja (SR 6.2, `latex/` 5.2): zaklanjanje odsjaja iz slike okruženja opisano je u prošlom vremenu, kao ponašanje merene verzije.
+- Srpsko izdanje, 4.1: uklonjena pogrešna uputnica na odeljak o alatima uz menjanje podešavanja.
+
+## Englesko izdanje: dva čitanja celog teksta (#182, #185)
+
+- 4.7: poređenje po osvetljenim pikselima više ne kaže da se rezultat sa zracima „jedva menja”: menja se 29.51 → 26.68 dB, mnogo manje od rasterizacije (16.69 → 24.27 dB).
+- 2: izbor upita zraka upućuje na odeljak 1.2, ne na graf iscrtavanja.
+- 4.2: jaz među karticama koji se smanjuje je relativni (odnos vremena).
+- 3.4: senkama dovoljan je obilazak do prvog pogotka (`first-hit`, ranije `any-hit`); 0,088 ms je poskupljenje prema jednom broju zajedničkom za sva svetla.
+- Potpisi tabela objašnjavaju zvezdicu (4.2: zbir tri à-trous iteracije) i „No spec.” (4.8); u 4.10 je navedeno koji su brojevi talasa wave32, a koji wave64.
+
+## Englesko izdanje: slike za crno-belu štampu (#181)
+
+- Tamni renderi su posvetljeni, a neki i isečeni ili uvećani (`tools/gen_en_print_figures.py`, Slika 1.1 kao u srpskom izdanju); potpisi navode gamu i isečak.
+- Slika okluzije dobila je treći panel: razlika bez AO i sa njim, pojačana šest puta.
+- Vrednosti 6,2 (AO) i 11,8 nivoa (refleksije) u potpisima vezane su za širi isečak od prikazanog.
+
+## Srpsko izdanje: spojeni kratki pasusi (#175)
+
+- Samo prelom pasusa i redosled rečenica u glavama 2 do 6; tvrdnje i brojevi nisu menjani.
+
 ## Usklađivanje sa programom `df4dc095`
 
 - Oba izdanja: trenutna verzija kod AO traži najbliži pogodak (merena je stajala kod prvog), TLAS gradi bez čekanja na grafičku karticu i uz globalno osvetljenje zaklanja odsjaj iz slike okruženja. Ništa od toga nije mereno; brojevi ostaju vezani za svoje revizije.
