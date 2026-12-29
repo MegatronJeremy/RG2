@@ -7,32 +7,18 @@ navedena ograničenja rešenja. Na kraju su predloženi pravci daljeg rada.
 \section{Zaključak}
 
 Cilj rada je ostvaren. U sopstvenoj mašini za iscrtavanje napravljene su senke, ambijentalna okluzija,
-refleksije i difuzno globalno osvetljenje, a programi za senčenje prate ih upitom zraka. Efekti su dodati
-postojećoj rasterizaciji, a praćenje putanja služi samo za referentne slike.
+refleksije i difuzno globalno osvetljenje, koji se prate upitom zraka i dodaju postojećoj rasterizaciji.
+Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0 znači da razlike nema), pada sa
+\qRasterFlip{} na \qAllRtFlip{} (prosek tri pogleda na RX 9070 XT), najviše zahvaljujući globalnom osvetljenju. Na obe ispitane kartice cela
+slika sa sva četiri efekta staje u vreme potrebno za 60 slika u sekundi.
 
-Efekti primetno popravljaju sliku. Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0
-znači da razlike nema), pada sa \qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta.
-Najviše doprinosi globalno osvetljenje, jer sa njim kao jedinim efektom FLIP iznosi \qRtGiFlip{}.
-Prednost nad zamenama u prostoru ekrana velika je upravo kod globalnog osvetljenja (njegova zamena ima FLIP
-\qSsgiFlip{}), a mala kod refleksija i okluzije. Svi ovi brojevi su proseci tri pogleda na kartici RX 9070 XT.
-
-Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na RTX 5070.
-Cela slika sa njima iscrtava se za \perfTotalAMD{}~ms, odnosno \perfTotalNV{}~ms, što je manje od 16{,}7~ms, koliko
-je na raspolaganju za jednu sliku pri 60 slika u sekundi. Najskuplje su senke. Na RTX 5070 su po ceni izjednačene sa
-globalnim osvetljenjem.
-Za globalno osvetljenje dovoljna su dva zraka po pikselu i polovina rezolucije, a prostorni filter malo smanjuje
-treperenje (jedno merenje; Odeljak~\ref{sec:odgovori}).
-
-Cena i kvalitet mereni su ponovljivim postupkom, sa pragom ispod koga se razlika u vremenu i kvalitetu mirne slike ne tumači. Kvalitet
-slike na dva proizvođača praktično je isti (poređen na starijoj verziji mašine), a vreme nije. Stohastički postupak za senke na RX 9070 XT je
-jeftiniji od osnovnog (inline), a na RTX 5070 skuplji. Zato se postupak
-ne može izabrati unapred, nego ga treba izmeriti na ciljnoj kartici. Potpuni odgovori i preporuke dati su u
-Odeljku~\ref{sec:odgovori}.
+Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
+istraživačka pitanja i preporuke dati su u Odeljku~\ref{sec:odgovori}.
 
 \section{Ograničenja}
 \label{sec:ogranicenja}
 
-Zaključci važe za jednu scenu (Sponza) sa malim brojem svetala, po jednu karticu od dva proizvođača i jednu mašinu za iscrtavanje. U svetlijoj sceni, sa mnogo svetala, na drugom hardveru ili sa posebnom protočnom obradom za praćenje zraka (Odeljak~\ref{sec:vulkanrt}) brojevi i redosled cena mogu biti drugačiji. Vreme je mereno iz jednog položaja kamere, a kvalitet mirne slike iz tri pogleda iz iste tačke. Uticaj broja zraka, filtra na globalnom osvetljenju i polovine rezolucije na kvalitet meren je samo na jednom pogledu i samo na kartici RX 9070 XT. Referentna slika koristi istu vrstu modela površine i isti model svetla kao ocenjivane tehnike, pa ne proverava tačnost samog modela. Ni sama referenca nije potvrđena nezavisnim programom (Odeljak~\ref{sec:pathtracer}). Cene po efektima merene su na rezoluciji $\perfWidth \times \perfHeight$, pa rast cene sa rezolucijom nije poznat. Nisu mereni ni potrošnja memorije, ni vreme procesora, ni cena izgradnje strukture ubrzanja u sceni koja se menja. Ocena sa posmatračima nije rađena. Kamera prati samo jednu putanju, pa artefakt koji bi se javio samo uz drugi sadržaj ne bi bio otkriven. Za poređenje, preporuka ITU-T P.910 za testove u kojima video ocenjuju gledaoci predviđa najmanje četiri različite vrste scena \cite{itu_p910}.
+Zaključci važe za jednu scenu (Sponza) sa malim brojem svetala, po jednu karticu od dva proizvođača i jednu mašinu za iscrtavanje. U svetlijoj sceni, sa mnogo svetala, na drugom hardveru ili sa posebnom protočnom obradom za praćenje zraka (Odeljak~\ref{sec:vulkanrt}) brojevi i redosled cena mogu biti drugačiji. Na RX 9070 XT ta obrada može biti znatno brža od merenog upita zraka, pa se vrednosti za AMD ne smeju preneti na nju. Vreme je mereno iz jednog položaja kamere, a kvalitet mirne slike iz tri pogleda iz iste tačke. Uticaj broja zraka, filtra na globalnom osvetljenju i polovine rezolucije na kvalitet meren je samo na jednom pogledu i samo na kartici RX 9070 XT. Referentna slika koristi istu vrstu modela površine i isti model svetla kao ocenjivane tehnike, pa ne proverava tačnost samog modela. Ni sama referenca, program za praćenje putanja iste mašine, nije potvrđena nezavisnim programom (Odeljak~\ref{sec:pathtracer}), pa njene greške dele sve ocene. Cene po efektima merene su na rezoluciji $\perfWidth \times \perfHeight$, pa rast cene sa rezolucijom nije poznat. Nisu mereni ni potrošnja memorije, ni vreme procesora, ni cena izgradnje strukture ubrzanja u sceni koja se menja. Ocena sa posmatračima nije rađena. Kamera prati samo jednu putanju, pa artefakt koji bi se javio samo uz drugi sadržaj ne bi bio otkriven. Za poređenje, preporuka ITU-T P.910 za testove u kojima video ocenjuju gledaoci predviđa najmanje četiri različite vrste scena \cite{itu_p910}.
 
 Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za
 uklanjanje šuma, pa pri brzom kretanju mogu da nastanu kašnjenje i tragovi (eng. ghosting). Refleksije su tome
@@ -59,8 +45,7 @@ ovde nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
 zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
-eksperimentalno i nije mereno, a uz mašinu ne dolazi istreniran model. Naučeni filtri bi verovatno dali
-bolju sliku od filtra koji se podešava za svaki efekat, ali ovde nisu poređeni.
+eksperimentalno i nije mereno, a uz mašinu ne dolazi istreniran model.
 
 Treći pravac je šira provera, pa merenja treba ponoviti na više scena i na više
 kartica. Mašina zasad radi samo preko interfejsa Vulkan. Merenje preko interfejsa DirectX 12 traži da se taj deo
