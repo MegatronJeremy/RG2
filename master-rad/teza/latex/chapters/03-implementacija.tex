@@ -85,7 +85,7 @@ declared per-viewport order.
   \node[lbl, below=1mm of refl] {shaded grey = ray-traced};
 \end{tikzpicture}
 \caption[The frame at a glance]{The frame at a glance. A rasterized G-buffer feeds three ray-traced
-effects that are reconstructed to textures before shading, while the fourth (shadows with a ray per
+effects that are reconstructed to textures before shading, while the fourth (shadows, with rays to each
 light) is traced inline inside the forward pass. Each grey chain repeats the same trace-then-accumulate shape, which
 is what lets one denoiser serve all of them, although only the half-resolution ones (GI and AO) add
 the spatial filter and the upsample: reflections run at full resolution with the filter off by

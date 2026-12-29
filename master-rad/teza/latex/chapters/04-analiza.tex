@@ -343,8 +343,8 @@ Each cost is a difference of two configurations, so it carries both
 configurations' run-to-run spread. On the 9070 XT shadows clear that spread, while
 \perfUnresolvedAMD{} are \perfUnresolvedGapAMD{} ms apart, inside it. On the 5070 shadows do not
 clear it against global illumination (\perfEffGiNV{} ms), since the two are \perfUnresolvedGapNV{} ms apart.
-The top of the 5070 ranking is therefore a tie, and the order of the effects below it (global illumination above
-reflections at \perfEffReflNV{} ms) is the only one it supports. Every reflection cost here is of a
+The top of the 5070 ranking is therefore a tie between those two, with reflections (\perfEffReflNV{} ms)
+below both and ambient occlusion last. Every reflection cost here is of a
 ray at every pixel; the current engine's lower cost, and hence its place in this order, is not
 measured.
 
@@ -730,7 +730,7 @@ has to beat filtering off rather than beat three iterations.
 $5 \times 5$ taps rolled, done to
 cut the shader's register pressure (Section~\ref{sec:occupancy}), paid asymmetrically. On the RTX
 5070 every stride got faster, while on the RX 9070 XT it was close to a wash on the half-resolution
-GI and AO chains (first iteration slower, last one faster) and paid only on the full-resolution ones.
+GI and AO chains (first iteration slower, last one faster) and brought a gain only on the full-resolution ones.
 The per-pass table shows the residue: the AMD denoise chain is front-loaded (\texttt{GIDenoise0}
 \perfGiDenoiseFirstAMD{} ms falling to \perfGiDenoiseLastAMD{} ms at \texttt{GIDenoise2}) while the NVIDIA one inverts (\perfGiDenoiseFirstNV{} ms rising to
 \perfGiDenoiseLastNV{} ms).
