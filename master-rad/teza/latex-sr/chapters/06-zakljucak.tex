@@ -42,7 +42,7 @@ od površine na kojoj leži.
 Odsjaj iz slike okruženja zaklanja samo ambijentalna okluzija, dakle samo bliska geometrija. Kada je globalno
 osvetljenje uključeno, on dodatno slabi sa hrapavošću površine, a kada su uključene praćene refleksije, one ga
 zamenjuju utoliko više što je površina glađa. I tačka koju pogodi zrak globalnog osvetljenja dobija svetlo neba
-koje ništa ne zaklanja, pa zatvoreni delovi mogu biti presvetli. Kasnija verzija mašine odsjaj smanjuje i prema
+koje ništa ne zaklanja, pa zatvoreni delovi mogu biti presvetli. Trenutna verzija mašine odsjaj smanjuje i prema
 tome koliko svetlosti do tačke zaista stiže. To menja sliku, pa bi za tu verziju ocene sa globalnim osvetljenjem
 trebalo ponovo izmeriti.
 
@@ -52,7 +52,7 @@ Prvi pravac je bolji izbor uzoraka. Stohastički postupak za senke još ne preuz
 piksela i prethodnih slika, što je osnovna ideja metode ReSTIR \cite{bitterli2020restir}. Da bi
 stohastički postupak postao podrazumevan, treba ukloniti i razmazivanje senki pri kretanju kamere, a da se pritom ne
 vrati crni šav tamo gde se preklapaju dva tačkasta svetla. Za globalno osvetljenje mašina već ima varijantu ReSTIR GI \cite{ouyang2021restirgi}.
-Ona je eksperimentalna i u ovom radu nije merena. Kasnija verzija ima i mrežu proba po sceni (DDGI,
+Ona je eksperimentalna i u ovom radu nije merena. Trenutna verzija ima i mrežu proba po sceni (DDGI,
 Odeljak~\ref{sec:postojeca}), iz koje pogođene tačke uzimaju indirektnu svetlost. Podrazumevano je isključena i
 ovde nije merena.
 

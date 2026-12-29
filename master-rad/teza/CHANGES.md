@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Usklađivanje sa programom `df4dc095`
+
+- Oba izdanja: trenutna verzija kod AO traži najbliži pogodak (merena je stajala kod prvog), TLAS gradi bez čekanja na grafičku karticu i uz globalno osvetljenje zaklanja odsjaj iz slike okruženja. Ništa od toga nije mereno; brojevi ostaju vezani za svoje revizije.
+
 ## Prolaz stohastičkih senki i usklađivanje engleskog izdanja (#170 do #172)
 
 - Oba izdanja: senke sa zrakom za svako svetlo prate se unutar prolaza unapred, a stohastičke u zasebnom prolazu (`RTShadow`) pre njega; G-bafer (dubina i normala) zajednički je za sve signale filtra; ponovljeno objašnjenje zašto se stohastičke senke ne odsecaju zamenjeno je uputom na odeljak o senkama.

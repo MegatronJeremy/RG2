@@ -60,7 +60,7 @@ GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zra
 Zraci se prate kroz strukturu ubrzanja sa dva nivoa, BLAS i TLAS (Odeljak~\ref{sec:accel-pregled}).
 BLAS se gradi kad mre\v{z}a prvi put zatreba i zatim \v{c}uva uz nju, sa predno\v{s}\'cu br\v{z}eg pra\'cenja nad br\v{z}om izgradnjom. Trouglovi su po pravilu neprozirni, pa se pogodak prihvata bez provere. Izuzetak su ise\v{c}eni materijali (eng. alpha mask), na primer li\v{s}\'ce, kod kojih tekstura odre\dj{}uje \v{s}ta su rupe. Za njih program za sen\v{c}enje sam proverava da li je zrak pogodio pun deo, \v{s}to je takozvani alfa test. TLAS ima po jedan primerak za svaki entitet sa mre\v{z}om. Primerak \v{c}uva polo\v{z}aj, adresu svog BLAS-a i redni broj po kome se posle pogotka nalaze podaci o povr\v{s}ini. Scena \texttt{Sponza} ima 25 primeraka i 25 BLAS-ova, a scena sa kretanjem (Odeljak~\ref{sec:motion}) 29 primeraka i 26 BLAS-ova, jer \v{c}etiri rotiraju\'ca objekta dele jedan BLAS.
 
-TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad se predmet pomeri, a pre toga procesor \v{c}eka da grafi\v{c}ka kartica zavr\v{s}i zapo\v{c}eti posao. U mirnoj sceni se ne gradi, jer pomeranje kamere nije promena. Cena toga nije merena, jer se vremena mere na nepomi\v{c}noj sceni. Osve\v{z}avanje postoje\'ce strukture (eng. refit) nije napravljeno, jer su test scene uglavnom nepomi\v{c}ne.
+TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad se predmet pomeri. U mirnoj sceni se ne gradi, jer pomeranje kamere nije promena. U merenim verzijama procesor je pre izgradnje \v{c}ekao da grafi\v{c}ka kartica zavr\v{s}i zapo\v{c}eti posao, a trenutna izgradnju upisuje u naredbe te slike i ne \v{c}eka (Odeljak~\ref{sec:alati}). Cena izgradnje nije merena, jer se vremena mere na nepomi\v{c}noj sceni. Osve\v{z}avanje postoje\'ce strukture (eng. refit) nije napravljeno, jer su test scene uglavnom nepomi\v{c}ne.
 
 \paragraph{Mape neprozirnosti za ise\v{c}enu geometriju.} Alfa test prekida obilazak, jer program mora sam da pro\v{c}ita teksturu. Ekstenzija \texttt{VK\_EXT\_opacity\_micromap} smanjuje broj takvih prekida mapom neprozirnosti (eng. opacity micromap, OMM): svaki trougao se deli na mikrotrouglove, a za svaki se unapred zapi\v{s}e da li je neproziran, proziran ili nepoznat. Alfa test se izvr\v{s}ava samo za nepoznate, na ivici rupe (Slika~\ref{fig:omm}), pa mapa ne menja rezultat. Mapu pravi compute program jednom po mre\v{z}i, tek kad se tekstura u\v{c}ita. Privremena tekstura je neprozirna, pa bi mapa trajno zapamtila trougao bez rupa. Koja kartica u ovom radu podr\v{z}ava ekstenziju i \v{s}ta to zna\v{c}i za pore\dj{}enje navodi Odeljak~\ref{sec:metodologija}.
 
@@ -76,10 +76,10 @@ TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad 
 \section{\v{C}etiri efekta preko upita zraka}
 \label{sec:efekti}
 
-Sva \v{c}etiri efekta rade istu osnovnu radnju: zadaju zrak, prate ga upitom zraka kroz strukturu ubrzanja i postupaju prema rezultatu. Razlikuju se po broju zraka, po tome \v{s}ta im treba od pogotka i po rezoluciji (Tabela~\ref{tab:effect-params}). Senkama i AO dovoljno je znati da li ne\v{s}to zaklanja, pa staju kod prvog pogotka, \v{s}to je jeftinije od tra\v{z}enja najbli\v{z}eg. Refleksije i GI tra\v{z}e najbli\v{z}i pogodak i ra\v{c}unaju njegovu boju zajedni\v{c}kom funkcijom \texttt{ShadeSurfaceHit}, za jedan odskok svetlosti.
+Sva \v{c}etiri efekta rade istu osnovnu radnju: zadaju zrak, prate ga upitom zraka kroz strukturu ubrzanja i postupaju prema rezultatu. Razlikuju se po broju zraka, po tome \v{s}ta im treba od pogotka i po rezoluciji (Tabela~\ref{tab:effect-params}). Senkama je dovoljno znati da li ne\v{s}to zaklanja, pa staju kod prvog pogotka, \v{s}to je jeftinije od tra\v{z}enja najbli\v{z}eg. AO je u merenim verzijama radila isto, a u trenutnoj tra\v{z}i najbli\v{z}i pogodak, jer joj treba rastojanje. Refleksije i GI tra\v{z}e najbli\v{z}i pogodak i ra\v{c}unaju njegovu boju zajedni\v{c}kom funkcijom \texttt{ShadeSurfaceHit}, za jedan odskok svetlosti.
 
 \begin{table}[!htbp]
-\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta, sa podrazumevanim vrednostima (rezolucija 1{,}0 je puna). Stohasti\v{c}ke senke su druga, podrazumevano isklju\v{c}ena varijanta senki. ,,Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka, a ,,rez.'' je rezolucija. Poslednja kolona je broj zraka po pikselu cele slike, na sceni sa pet uklju\v{c}enih svetala; zraci ka svetlima u pogo\dj{}enim ta\v{c}kama nisu ura\v{c}unati, a ,,do'' kod refleksija va\v{z}i za trenutnu verziju (Odeljak~\ref{sec:alati}).}
+\caption[Parametri \v{c}etiri efekta]{Po \v{c}emu se razlikuju \v{c}etiri efekta, sa podrazumevanim vrednostima (rezolucija 1{,}0 je puna). Stohasti\v{c}ke senke su druga, podrazumevano isklju\v{c}ena varijanta senki. ,,Prvi pogodak'' zna\v{c}i da pra\'cenje staje kod prvog preseka, a ,,rez.'' je rezolucija. Poslednja kolona je broj zraka po pikselu cele slike, na sceni sa pet uklju\v{c}enih svetala; zraci ka svetlima u pogo\dj{}enim ta\v{c}kama nisu ura\v{c}unati, a ,,do'' kod refleksija i ,,najbli\v{z}i'' kod AO va\v{z}e za trenutnu verziju (Odeljak~\ref{sec:alati}).}
 \label{tab:effect-params}
 \centering
 \small
@@ -89,7 +89,7 @@ Efekat & zraka/piksel & obilazak & rezultat pogotka & rez. & po pikselu slike \\
 \midrule
 senke        & 2 po svetlu & prvi pogodak & vidljivost (0/1)  & 1{,}0 & do 10 \\
 stohasti\v{c}ke senke & 4 ukupno & prvi pogodak & difuzno svetlo i odsjaj & 1{,}0 & 4 \\
-AO           & 2           & prvi pogodak & okluzija & 0{,}5 & 0{,}5 \\
+AO           & 2           & najbli\v{z}i     & okluzija & 0{,}5 & 0{,}5 \\
 refleksije   & 1           & najbli\v{z}i     & osen\v{c}ena radijansa   & 1{,}0 & do 1 \\
 GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5 & 0{,}5 \\
 \bottomrule
@@ -163,7 +163,7 @@ Stohasti\v{c}ka varijanta je podrazumevano isklju\v{c}ena jer jo\v{s} ima vidlji
 
 \subsection{Ambijentalna okluzija (AO)}
 
-Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Svaki piksel u polovini rezolucije iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2) po polulopti oko normale, gu\v{s}\'ce prema normali. Pogodak zatamnjuje to vi\v{s}e \v{s}to je bli\v{z}i. Po\v{s}to zrak staje kod prvog na\dj{}enog preseka, koji ne mora biti najbli\v{z}i, ovo slabljenje sa rastojanjem je pribli\v{z}no. Rezultat se filtrira, uve\'cava i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom. Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
+Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometrijom, pa uglovi i udubljenja postaju tamniji. Svaki piksel u polovini rezolucije iz dubine odredi svoju ta\v{c}ku u prostoru i prati \texttt{render.ao.rays} kratkih zraka (podrazumevano 2) po polulopti oko normale, gu\v{s}\'ce prema normali. Pogodak zatamnjuje to vi\v{s}e \v{s}to je bli\v{z}i. U merenim verzijama zrak je stajao kod prvog na\dj{}enog preseka, koji ne mora biti najbli\v{z}i, pa je to slabljenje sa rastojanjem bilo pribli\v{z}no. Trenutna verzija tra\v{z}i najbli\v{z}i (Odeljak~\ref{sec:alati}). Rezultat se filtrira, uve\'cava i u prolazu unapred mno\v{z}i sa ambijentalnim svetlom. Slika~\ref{fig:ao-composited} pokazuje \v{s}ta AO dodaje gotovoj slici, a Slika~\ref{fig:ssvsrt-ao} poredi ga sa varijantom iz prostora ekrana.
 
 \begin{figure}[!htbp]
 \centering

@@ -322,7 +322,7 @@ the pace of the slowest.
 The effects implemented here have a long line of real-time approximations
 (Table~\ref{tab:postojeca}), in two tiers. For shadows the rasterized baseline is the shadow map \cite{williams1978shadows} (Figure~\ref{fig:shadowmap}), whose edges are usually softened by percentage-closer filtering \cite{reeves1987shadows}; it is limited by the map resolution and needs a depth bias tied to that resolution. A shadow ray tested against the scene geometry has neither limit, though its origin still needs a small offset against self-shadowing. Of the screen-space family, SSAO, SSR and SSGI are implemented in this engine and
 measured head to head against the ray-traced path in Chapter~\ref{ch:analiza}, while the voxel
-and probe methods are surveyed for positioning only and are not measured here. A later engine version added a
+and probe methods are surveyed for positioning only and are not measured here. The current engine version also has a
 probe volume, off by default (Chapter~\ref{ch:zakljucak}). Spatiotemporal reservoir resampling exists in the engine only as an experimental
 option for global illumination, off by default and outside this thesis's measurements. No
 quantitative claim is made about any of these three families.
