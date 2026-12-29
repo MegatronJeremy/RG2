@@ -125,7 +125,7 @@ resolution of the quality captures and of the ray-count, half-resolution and den
 of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revision and method behind each
 number.
 
-The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}),
+The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision \texttt{638503a3}),
 from the \emph{current} one (revision \texttt{df4dc095}). The measured version traced a reflection ray at every pixel with geometry,
 while the current one skips rough surfaces; the final image is the same there, since the forward pass
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these

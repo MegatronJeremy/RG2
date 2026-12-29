@@ -271,8 +271,7 @@ the barycentrics, and from them
 All four effects share the same core operation: construct a ray, create a \texttt{RayQuery} against
 the scene TLAS, run its traversal loop, and act on the result. They differ on the four axes of
 Table~\ref{tab:effect-params}, two of which are coupled: an effect that needs only a visibility answer
-can stop at the first hit. That is both the cheaper traversal and the reason it can afford a lower
-ray count than an effect that must shade what it finds.
+can stop at the first hit. That is the cheaper traversal.
 
 \begin{table}[tbp]
 \caption[Parameters of the four effects]{How the four effects differ under the same inline ray query
