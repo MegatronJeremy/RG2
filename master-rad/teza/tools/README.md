@@ -23,6 +23,8 @@ Traze pravi GPU (Vulkan), pa se ne mogu pokrenuti na CI-ju.
 | Skripta | GPU | Sta radi |
 |---|---|---|
 | `run_gpu.ps1` | da | azurira klon, build-uje endzin (prvi put ga i konfigurise), greje kes sejdera jednim prolazom `quality-bench.py` ciji se ishod zanemaruje, snima quality baseline-e i pokrece merne skripte i `thesis_shots.py`; staje na prvom neuspelom koraku, a tek kad svi prodju commit-uje i gura rezultate na granu `thesis-gpu-run` u oba repozitorijuma. Sme da se pokrene ponovo. `stride_sweep.py` ne pokrece |
+| `motion_run.py [--out DIR] [--unit IME \| --units]` | da | ponovljeno merenje kretanja posle greske snimanja (endzin #642); SkyNet-ov runner iz njega uzima `pin` i `gate` i jedinice vodi sam; na endzinu sa commita iz `motion_engine.txt` (jedan red, pun commit od 40 znakova; bez fajla nema merenja), sa ispravkom #645 i CVar `camera.path.start_frame`, posle build-a i zagrevanja sejdera. Jedinice: `gate` (provera poravnanja: `raster` bez AA, kadar N u pokretu naspram zamrznutog N u granicama ponovljivosti mirne slike, a zamrznuti N+1 van njih), pa `run1/<tehnika>`, `run1/reflections`, `run2/...`. Zavrsena jedinica se preskace; drugi commit endzina i pala provera se odbijaju (izlaz 3 za palu proveru). Rezultati i 8-bitne slike koje se ocenjuju (PNG) idu u `--out` (podrazumevano `gpu-runs/motion-<commit>/`); nista se ne instalira niti gura, osnovne vrednosti endzina se ne pisu, PNG se ne commit-uje |
+| `motion_jod.py <folder>` | ne | kolona JOD za zavrsen skup iz `motion_run.py`: `colorvideovdp()` endzina nad istim PNG slikama, upisan u `cvvdpJod` i `cvvdpPerProbe`. Trazi ColorVideoVDP v0.5.8 (torch; izmereno 1,25 GB radne memorije, 2,4 s po paru kadrova na 16 niti CPU) |
 
 ```
 powershell -ExecutionPolicy Bypass -File master-rad/teza/tools/run_gpu.ps1
@@ -100,6 +102,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `reflection_denoise_ab.py` | da | `reflection_denoise_results.json`: FLIP, PSNR, SSIM i tFLIP refleksija sa a-trous filterom (3 iteracije) i bez njega (0), na ruti `Sponza-Motion`; krak 0 se snima dvaput (`repeatOfFirstArm`), da se rasipanje dva snimanja u pokretu odvoji od razlike prema `quality-motion` (RG2 #126) |
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
+| `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
 
 ## Brojevi koji ne dolaze odavde
 
