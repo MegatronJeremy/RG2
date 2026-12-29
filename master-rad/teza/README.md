@@ -16,10 +16,10 @@
 
 Šta revidirano izdanje menja u odnosu na odbranjeno: [CHANGES.md](CHANGES.md).
 
-**Mere kretanja (greška u snimanju, Snowstorm-Engine #642, popravljena PR-om #645).** U snimanjima u pokretu slika
+**Mere kretanja (greška u snimanju, Snowstorm-Engine #642, popravljena PR-om #645).** U starim snimanjima u pokretu slika
 tehnike nacrtana je jednu sliku rute posle referentne i mirne kontrolne slike. Isti nedostatak imaju tabela kretanja
-u [`defended/`](defended/) (odbranjeni tekst se ne menja), brojevi u pokretu za filter na refleksijama i mere kretanja
-u `gpu-runs/`. Ocene mirne slike i vremena ne pogađa.
+u [`defended/`](defended/) (odbranjeni tekst se ne menja) i mere kretanja u skupovima `t2`/`t3` u `gpu-runs/`.
+Revidirano izdanje uzima brojeve iz skupa `m4` (popravljen endzin). Ocene mirne slike i vremena greška ne pogađa.
 
 ## Drafting conventions
 

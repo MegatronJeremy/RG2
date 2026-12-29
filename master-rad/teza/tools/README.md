@@ -53,7 +53,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `sr_print_figures.py` | ne | `latex-sr/figures/print_*.png`: uvecani i posvetljeni isecci za crno-belu stampu i mapa razlike AO, iz slika u `latex/figures/`. Pokrenuti posle svakog novog snimanja |
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,shadow-cards,flip-rank,tradeoff,tradeoff-seg}.dat` za pgfplots |
-| `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex` |
+| `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex`; tabele kretanja iz osnovnih vrednosti endzina ili iz skupa `motion_run.py` (vidi "Tabele kretanja iz skupa") |
 | `gen_shader_tables.py` | ne | `data/shader-occupancy.tex`, `data/rga-macros.tex` i `data/occupancy-{curve,marks}.dat` iz RGA baseline-a |
 
 Generatori tabela i `gen_perf_plots.py` uz `latex/data/` pisu i `latex-sr/data/`: iste brojeve sa
@@ -102,7 +102,30 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `reflection_denoise_ab.py` | da | `reflection_denoise_results.json`: FLIP, PSNR, SSIM i tFLIP refleksija sa a-trous filterom (3 iteracije) i bez njega (0), na ruti `Sponza-Motion`; krak 0 se snima dvaput (`repeatOfFirstArm`), da se rasipanje dva snimanja u pokretu odvoji od razlike prema `quality-motion` (RG2 #126) |
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
+| `test_motion_set.py` | ne | nista: proverava `gen_quality_tables.py --motion-set` nad skupom koji `motion_run.py` upise sa laznim Runtime procesom |
 | `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
+
+## Tabele kretanja iz skupa
+
+Posle `motion_jod.py <skup>`, iz `master-rad/teza/tools`:
+
+```
+python gen_quality_tables.py --motion-set ../gpu-runs/<skup>              # pise tabele i makroe, ispisuje poredjenje
+python gen_quality_tables.py --motion-set ../gpu-runs/<skup> --check      # samo ispis, nista ne pise
+python gen_quality_tables.py --motion-set ../gpu-runs/<skup> --omit-jod   # skup bez JOD: bez kolone i JOD makroa
+```
+
+`--motion-set` vazi za jedan poziv. Da bi `--check` (i CI) posle commit-a novih brojeva ostao zelen, skup se
+commit-uje u `teza/gpu-runs/<skup>/` (`manifest.json` i `run*/` bez `png/`, koji git ionako preskace), a
+`tools/motion_set.txt` ga imenuje jednim redom: `gpu-runs/<skup>`, uz ` omit-jod` ako JOD nema.
+
+Odbija se skup bez `"complete": true`, sa tehnikom ili ocenom koja fali i, bez `--omit-jod`, bez JOD.
+Stampa se `run1` (jedno stvarno merenje, sa svojim ocenama po tacki), a `run2` sluzi samo za prag: najveca
+`|run1 - run2|` po meri preko tehnika (`\mFloorFlip`, `\mFloorTflip`, `\mFloorLag`, `\mFloorJod`,
+`\mFloorPsnr`, `\mFloorSsim`; za pojedinacnu tacku rute `\mFloorProbe{Flip,Tflip,Lag,Jod}`). Kartica i commit
+endzina su `\mAdapter` i `\mEngine`. Ispis daje staro, novo i prag po tehnici, poredak, parove unutar praga,
+parove kojima se poredak obrnuo i par sa a-trous filterom refleksija (RG2 #126), koji ne ulazi ni u jednu
+generisanu tabelu.
 
 ## Brojevi koji ne dolaze odavde
 

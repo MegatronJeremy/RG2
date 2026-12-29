@@ -70,7 +70,7 @@ and a CUDA core are not the same unit of work, so 4096 against 6144 is not a fac
 anything, and an RT accelerator count means something different on each vendor precisely because the
 two split traversal differently (Section~\ref{sec:accel-pregled}). The cards are matched on
 memory bandwidth, within 5\%. A third card, an AMD Radeon RX 9060 XT (also RDNA4),
-is not part of the comparison; only control and supplementary measurements were made on it
+is not part of the comparison; only control, supplementary and motion measurements were made on it
 (Appendix~\ref{sec:record}).
 Where they diverge in the measurements that follow, the
 structural candidate is that traversal split rather than any single number in this table, and
@@ -95,7 +95,8 @@ one-directional, driver-dependent contributor to the per-effect GPU-ms gap where
 geometry, and this evaluation does not isolate it further.
 
 \paragraph{Scene and controls.} The test scene is Sponza, a standard scene with strong indirect
-bounce, lit by five enabled lights: four point torches and one directional sun. Three spot lights and
+bounce and about 262 thousand triangles,
+lit by five enabled lights: four point torches and one directional sun. Three spot lights and
 two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
@@ -120,16 +121,15 @@ benchmark run, so a leftover setting cannot silently change the configuration.
 \paragraph{Engine revisions.} The numbers in this chapter do not come from one engine revision: the
 timings and register figures are newer than the quality scores, so a comparison that sets a timing against
 a score spans different versions. Not recorded are whether the timings were taken with a Debug or a Release build, the render
-resolution of the quality captures and of the ray-count, half-resolution and denoiser sweeps, and the card
-of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revision and method behind each
+resolution of the still-image quality captures and of the ray-count, half-resolution and GI denoiser sweeps. Appendix~\ref{sec:record} lists the revision and method behind each
 number.
 
-The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision \texttt{638503a3}),
+The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the still-image scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision \texttt{638503a3}),
 from the \emph{current} one (revision \texttt{df4dc095}). The measured version traced a reflection ray at every pixel with geometry,
 while the current one skips rough surfaces; the final image is the same there, since the forward pass
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
 two cards. Its shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the
-whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the
+whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every still-image score with a shadow map and the timing the
 ray-traced shadows are compared against. Of the directional lights, only the first had a shadow, which changes
 nothing on a scene with one such light. Its AO rays stopped at the first hit, while the current ones find the
 closest, which may change both the AO image and its cost; neither was measured. It waited for the GPU before
@@ -194,10 +194,10 @@ Scores are averaged over three fixed orientations from one interior position (do
 to the floor, tilted to the upper gallery), chosen to stress ambient occlusion, global illumination
 and reflections differently, so a single framing cannot bias the result. Each capture is bilinearly
 resampled to a canonical $1024 \times 576$ first. Quality figures elsewhere in this chapter are
-the RX 9070 XT's, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
+the RX 9070 XT's still-image scores, although Section~\ref{sec:cross-vendor-quality} captures the whole matrix on the
 RTX 5070 as well.
-The exception is the reflection-filter pair in Section~\ref{sec:denoise-eval}: it was measured on the
-camera route of Section~\ref{sec:motion}, and its card is not recorded.
+The exceptions are the motion measurements of Section~\ref{sec:motion} and the reflection-filter pair in
+Section~\ref{sec:denoise-eval}: both were taken on the camera route, on an RX 9060 XT.
 
 This chapter uses six measures in all, three for a still frame and three that need motion.
 Table~\ref{tab:metrics} collects them, with the direction each improves in and the smallest
@@ -209,9 +209,8 @@ reconstruct it from the text that introduced it.
 difference each can resolve. The three floors are repeatability, measured by recapturing the whole
 matrix and reading how far the five techniques that could not have changed moved anyway
 (fifteen captures), by the method the paragraph below gives. The FLIP, PSNR and SSIM floors
-are for still frames. The tFLIP and lag floors are the largest difference between two runs on a third
-card, an RX 9060 XT, whose technique frames were offset by one route frame
-(Section~\ref{sec:motion}); JOD has none.}
+are for still frames. The tFLIP, lag and JOD floors are the largest difference between two runs of the
+motion measurement on an RX 9060 XT (Section~\ref{sec:motion}).}
 \label{tab:metrics}
 \centering
 \small
@@ -223,9 +222,9 @@ FLIP  & the frame against the path-traced reference, weighted by what an observe
 PSNR  & the same, as log mean-squared error, which favours a blurrier image & higher & 0.06 dB \\
 SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \\
 \addlinespace[3pt]
-tFLIP & how far a technique's change between adjacent frames is from the reference's change over the same interval & lower & 0.020 \\
-lag   & a moving frame against this renderer's own converged still at the same pose & lower & 0.031 \\
-JOD   & ColorVideoVDP on each pair of adjacent frames against the reference pair; the one measure here that models temporal contrast sensitivity directly, where 1 JOD is roughly a 75\% population preference & higher & -- \\
+tFLIP & how far a technique's change between adjacent frames is from the reference's change over the same interval & lower & \mFloorTflip{} \\
+lag   & a moving frame against this renderer's own converged still at the same pose & lower & \mFloorLag{} \\
+JOD   & ColorVideoVDP on each pair of adjacent frames against the reference pair; the one measure here that models temporal contrast sensitivity directly, where 1 JOD is roughly a 75\% population preference & higher & $<$0.01 \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -242,13 +241,10 @@ a repeated-measures study, so read the figures in Table~\ref{tab:metrics} as the
 magnitude and not as confidence intervals. Later, the same 15 captures (those five
 techniques) were each made three times from one build, on a third card, an RX 9060 XT, at engine revision
 \texttt{638503a3}. The largest minus the smallest of the three scores of one image was at most
-0.00006 FLIP, 0.0011~dB PSNR and 0.0002 SSIM, far below the floors. Under camera motion the spread is much
-larger. Two separate runs of the whole measurement on that card and revision differed, over eleven
-configurations, by up to 0.021 FLIP, 0.81~dB PSNR, 0.014 SSIM, 0.020 tFLIP and 0.031 lag, while their
-still-image scores differed by at most 0.0004 FLIP. That is not an upper bound: the all-effects configuration,
-captured again in another step of the same run, differed by 0.023 FLIP and 1.55~dB. In all these motion captures
-the technique frame was drawn one route frame after its reference (Section~\ref{sec:motion}), so this spread holds
-only for captures made that way.
+0.00006 FLIP, 0.0011~dB PSNR and 0.0002 SSIM, far below the floors. The motion measurement was repeated on that card at revision \texttt{\mEngine}, with the start of the route
+pinned. Two runs of the whole measurement differed, over eleven configurations, by at most \mFloorTflip{} tFLIP
+and \mFloorLag{} lag, and by less than 0.0001 FLIP, 0.01~dB PSNR, 0.0001 SSIM
+and 0.01 JOD. This is repeatability on one machine, not a limit of what an observer notices.
 
 \section{Per-effect cost (GPU ms)}
 \label{sec:cena}
@@ -342,8 +338,8 @@ Each cost is a difference of two configurations, so it carries both
 configurations' run-to-run spread. On the 9070 XT shadows clear that spread, while
 \perfUnresolvedAMD{} are \perfUnresolvedGapAMD{} ms apart, inside it. On the 5070 shadows do not
 clear it against global illumination (\perfEffGiNV{} ms), since the two are \perfUnresolvedGapNV{} ms apart.
-The top of the 5070 ranking is therefore a tie, and the order of the effects below it (global illumination above
-reflections at \perfEffReflNV{} ms) is the only one it supports. Every reflection cost here is of a
+The top of the 5070 ranking is therefore a tie between those two, with reflections (\perfEffReflNV{} ms)
+below both and ambient occlusion last. Every reflection cost here is of a
 ray at every pixel; the current engine's lower cost, and hence its place in this order, is not
 measured.
 
@@ -403,8 +399,8 @@ mean of 24.4 levels out of 255, and Section~\ref{sec:poredjenje} finds it the do
 the reference as well. The
 ambient-occlusion buffer is close to white over most of the frame because Sponza's atrium is open, so
 occlusion is confined to crevices: the foliage, the drape folds and the edges where surfaces meet. The raw GI term is dim in absolute
-terms yet carries what a
-constant ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
+terms yet carries what the
+unoccluded sky ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
 drape hems.
 
 In Figure~\ref{fig:vendor-ratio} the largest ratio, on \texttt{TemporalResolve}, rests on an unstable time. Across the five ladder
@@ -711,9 +707,9 @@ reflections, for the reason given next.
 \paragraph{The filter on reflections.} The same à-trous can run on the reflection
 signal, and there it is disabled by default. This pair was measured under camera motion
 (\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), while the floors come from
-the still image. With it off the scores were FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70 and SSIM
-0.6473 against 0.6419. The technique frames were offset by one route frame from the reference
-(Section~\ref{sec:motion}), so these scores do not decide whether the filter helps.
+the still image. On an RX 9060 XT, FLIP was 0.1336 with it off and 0.1340 with it on, PSNR 27.74 against 27.68
+and SSIM 0.846 against 0.841, the same to these digits in two runs. So the filter does not improve the image: the
+FLIP difference is below the still-image floor, and SSIM is lower with it.
 
 The filter stays off for a structural reason: it is guided by the receiving surface's normal and depth, which is correct
 for a diffuse gather although wrong for reflections. Reflected radiance is view-dependent, so on a
@@ -729,7 +725,7 @@ has to beat filtering off rather than beat three iterations.
 $5 \times 5$ taps rolled, done to
 cut the shader's register pressure (Section~\ref{sec:occupancy}), paid asymmetrically. On the RTX
 5070 every stride got faster, while on the RX 9070 XT it was close to a wash on the half-resolution
-GI and AO chains (first iteration slower, last one faster) and paid only on the full-resolution ones.
+GI and AO chains (first iteration slower, last one faster) and brought a gain only on the full-resolution ones.
 The per-pass table shows the residue: the AMD denoise chain is front-loaded (\texttt{GIDenoise0}
 \perfGiDenoiseFirstAMD{} ms falling to \perfGiDenoiseLastAMD{} ms at \texttt{GIDenoise2}) while the NVIDIA one inverts (\perfGiDenoiseFirstNV{} ms rising to
 \perfGiDenoiseLastNV{} ms).
@@ -936,8 +932,9 @@ differ visibly.}
 \label{fig:ssvsrt-ao}
 \end{figure} The two shadow producers are likewise a near-tie here, \qRtShadowFlip{} for the inline path against
 \qMegalightsFlip{} for the stochastic one, which matters for how Section~\ref{sec:analiza-shadow-strategy}
-should be read: the strategies are statically indistinguishable in image terms, so the vendor
-inversion found there is a pure cost result and not a quality tradeoff.
+should be read: on a still image the strategies are nearly indistinguishable, so the vendor
+inversion found there is a difference in cost. The equality does not hold under camera motion, where
+the stochastic path smears shadows.
 Screen-space GI sits between those two tiers: its FLIP (\qSsgiFlip{}) is markedly better than
 the AO/reflection pairs but well short of RT GI (\qRtGiFlip{}), consistent with SSGI only gathering bounce
 light from on-screen geometry, where RT GI also reaches off-screen and behind-camera surfaces.
@@ -1016,12 +1013,11 @@ Subtracting matters: on this route the reference itself moves by a FLIP of about
 
 \begin{table}[tbp]
 \caption[Stability under motion per technique]{Stability under motion, averaged over the route's four
-probe points (RX 9070 XT), listed in order of FLIP. tFLIP measures how far the technique's change between
+probe points (RX 9060 XT), listed in order of FLIP. tFLIP measures how far the technique's change between
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
-\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly, on a scale where 10 means no visible difference from the reference. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).
-Technique frames are offset by one route frame.}
+\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly, on a scale where 10 means no visible difference from the reference. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
@@ -1031,17 +1027,18 @@ The second is lag: the moving frame scored against this renderer's own converged
 pose, which measures how far reconstruction trails the camera. Table~\ref{tab:motion-probes} reads both temporal
 measures across the route for two techniques.
 
-\paragraph{Capture offset.} Because of a fault in the capture code, each technique frame under motion was
-drawn from the pose one route frame after the one its path-traced reference and this renderer's own converged still
-were captured at. Part of the error in FLIP, tFLIP, lag and JOD is therefore that offset, and how large a part was not
-measured. Tables~\ref{tab:motion} and~\ref{tab:motion-probes} give the numbers as captured; no ranking of
-techniques and no effect of the kind of motion is concluded from them. Still-image scores are not affected.
+The measurement was taken on an RX 9060 XT at revision \texttt{\mEngine}, newer than the one behind the
+still-image scores, so the two sets of numbers are not compared. The start of the route is pinned, and two runs give
+almost the same values (Section~\ref{sec:metodologija}); Table~\ref{tab:motion} and Table~\ref{tab:motion-probes} show the first.
+
+In FLIP and JOD all effects together come first, then RT global illumination, then SSGI, as on the still frame:
+global illumination changes the largest part of the image. The other techniques stay close to rasterization. Lag
+is largest for SSGI, RT global illumination, all effects and stochastic shadows.
 
 \begin{table}[tbp]
 \caption[Stability and lag per route probe]{The same two temporal measures broken down by probe point,
 for rasterization and all effects. Values are not compared across columns: each probe looks at different
-content, so the difference between them is mostly a difference in what is on screen. Technique frames are
-offset by one route frame.}
+content, so the difference between them is mostly a difference in what is on screen.}
 \label{tab:motion-probes}
 \centering
 \input{data/motion-probes.tex}
@@ -1062,7 +1059,8 @@ score, not the technique's blur, so a result that is stable and one that is smea
 well.
 
 The stochastic shadow path smears under camera motion, which is part of why it is not the default
-(Section~\ref{sec:senke}). Every temporal number is therefore reported beside a spatial one, and none of them
+(Section~\ref{sec:senke}), yet its tFLIP is lower than that of inline RT shadows. Its lag, in contrast, is higher.
+Every temporal number is therefore reported beside a spatial one, and none of them
 is an optimisation target.
 
 \section{Quality across vendors}

@@ -1,0 +1,44 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== ssr ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 1081 (fixed window)
+  captured at frame 1321 (fixed window)
+  captured at frame 1656 (fixed window)
+  captured at frame 2220 (fixed window)
+    dolly     f60    FLIP 0.3425  PSNR 17.0509  SSIM 0.5911  HDR-FLIP 0.6643 (not gated)
+    dolly     f61    FLIP 0.3409  PSNR 17.0940  SSIM 0.5945  HDR-FLIP 0.6627 (not gated)
+    strafe    f300   FLIP 0.3443  PSNR 18.5282  SSIM 0.6477  HDR-FLIP 0.6636 (not gated)
+    strafe    f301   FLIP 0.3448  PSNR 18.5244  SSIM 0.6429  HDR-FLIP 0.6665 (not gated)
+    reversal  f500   FLIP 0.2971  PSNR 20.0450  SSIM 0.7261  HDR-FLIP 0.5690 (not gated)
+    reversal  f501   FLIP 0.2918  PSNR 20.2971  SSIM 0.7301  HDR-FLIP 0.5615 (not gated)
+    static    f900   FLIP 0.3388  PSNR 17.6559  SSIM 0.6084  HDR-FLIP 0.6365 (not gated)
+    static    f901   FLIP 0.3386  PSNR 17.6591  SSIM 0.6088  HDR-FLIP 0.6364 (not gated)
+    dolly     pair  tFLIP 0.0128  motionPen 0.0347
+    strafe    pair  tFLIP 0.0297  motionPen 0.0354
+    reversal  pair  tFLIP 0.0146  motionPen 0.0293
+    static    pair  tFLIP 0.0023  motionPen 0.0237
+  MEAN  FLIP 0.3299  PSNR 18.3568  SSIM 0.6437  tFLIP 0.0148  motionPen 0.0308
+  updated baseline: Scripts\.quality-motion-tmp\results-run2\amd-radeon-rx-9060-xt\ssr.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS
