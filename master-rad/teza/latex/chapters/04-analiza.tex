@@ -386,12 +386,12 @@ saving, so the whole-frame difference is the number to quote.
 
 \vspace{5pt}
 
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi.png}\hfill%
 \includegraphics[width=0.48\textwidth]{figures/dbg_normals.png}
 \caption[Individual signals isolated by debug view]{Individual signals isolated through \texttt{render.debugview}, same scene and camera: ambient
 occlusion (top left), reflected radiance (top right), the indirect GI term (bottom left) and G-buffer
 normals (bottom right). These are the raw intermediates before they are combined in the forward pass,
-not the finished image.}
+not the finished image. The GI term is brightened for print (gamma 0.4).}
 \label{fig:effect-gallery}
 \end{figure}
 
@@ -577,11 +577,12 @@ rises.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/spp_sweep_1.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/spp_sweep_8.png}
+\includegraphics[width=0.48\textwidth]{figures/print_spp_sweep_1.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_spp_sweep_8.png}
 \caption[Raw GI noise at one and eight rays]{Effect of rays per pixel on noise before denoising, before the temporal resolve and with TAA
 off (GI; 1 ray left, 8 rays per pixel right): more rays converge towards the reference at a
-proportionally higher cost (Table~\ref{tab:raycount}).}
+proportionally higher cost (Table~\ref{tab:raycount}). Both are the same crop of the frame,
+enlarged and brightened for print (gamma 0.5).}
 \label{fig:spp-sweep}
 \end{figure}
 
@@ -628,15 +629,16 @@ the difference does not reach the finished image.
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_halfres.png}\\{\small half (0.5)}
+\includegraphics[width=\linewidth]{figures/print_gi_halfres.png}\\{\small half (0.5)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/gi_fullres.png}\\{\small full (1.0)}
+\includegraphics[width=\linewidth]{figures/print_gi_fullres.png}\\{\small full (1.0)}
 \end{minipage}
 \caption[Raw GI buffer: half versus full resolution]{Raw GI buffer before the upsample and the
 denoiser, at \texttt{render.gi.scale} 0.5 and 1.0 (\texttt{render.debugview} 6). Full resolution gives
 finer grain: 28.91 against 41.68 by the high-frequency energy measure. In the final image that
-difference does not measure (Table~\ref{tab:halfres}).}
+difference does not measure (Table~\ref{tab:halfres}). The panels are the same crop, enlarged and
+brightened for print (gamma 0.5); the energy values are for the whole, unbrightened frames.}
 \label{fig:halfres-buffer}
 \end{figure}
 
@@ -743,30 +745,31 @@ measured per vendor like everything else in this chapter.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi_raw.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_dbg_gi_denoised.png}
 \caption[GI irradiance before and after reconstruction]{Half-resolution GI irradiance before (left) and after (right) temporal accumulation and the
 a-trous filter, before the upsample and the composite (\texttt{render.debugview} 6 and 7). Left is the
-grainy two-ray signal, right the same buffer after reconstruction.}
+grainy two-ray signal, right the same buffer after reconstruction. Both are brightened for print
+(gamma 0.4).}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_noisy.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_noisy.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_denoised.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_denoised.png}
 
 \vspace{5pt}
 
-\includegraphics[width=0.62\textwidth]{figures/denoise_compare_reference.png}
+\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_reference.png}
 \caption[Raw signal, reconstruction and reference]{Reconstruction at 2 rays per pixel: the raw signal with denoiser, temporal resolve and TAA
 all off (top), the full real-time result with all three enabled (middle), and the path-traced
 reference (bottom). The top-to-middle difference is the whole reconstruction's contribution, while the
 denoiser's own is isolated by the metrics in the text, where it shows up chiefly in temporal
-stability.}
+stability. All three are brightened for print (gamma 0.5).}
 \label{fig:denoise-compare}
 \end{figure}
 
@@ -783,14 +786,14 @@ not a system that beats a production global-illumination solution.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/ss_all.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/rt_all.png}
+\includegraphics[width=0.48\textwidth]{figures/print_ss_all.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_rt_all.png}
 \caption[Screen-space versus ray-traced configuration]{The same scene and camera in two complete
 configurations: screen-space (left: shadow map, SSAO, SSR, SSGI) against ray-traced (right: traced
 shadows, RTAO, RT reflections, RT GI). Shadows follow the rest since screen-space has no counterpart
 to a traced shadow, so the map is what that family actually uses. This is the same split the
 \rqt{all-RT} row of Table~\ref{tab:quality} uses. The screen-space variant is brighter because it
-cannot subtract light arriving from off-screen geometry.}
+cannot subtract light arriving from off-screen geometry. Both are brightened for print (gamma 0.5).}
 \label{fig:rt-vs-ss}
 \end{figure}
 
@@ -980,12 +983,13 @@ against it.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.92\textwidth]{figures/sponza_motion.png}
+\includegraphics[width=0.92\textwidth]{figures/print_sponza_motion.png}
 \caption[The scene used for the motion measurements]{\texttt{Sponza-Motion.world}: the test scene
 with four rotating props added at eye height along the nave, three of them in view as pale cubes, with the
 shadows they cast on the floor. They exist to make objects, and not only the camera, move: a
 reprojecting filter can follow a static scene under camera motion using depth alone, while an
-occluder that moves independently is what forces it to reject history.}
+occluder that moves independently is what forces it to reject history. Brightened for print
+(gamma 0.5).}
 \label{fig:sponza-motion}
 \end{figure}
 
