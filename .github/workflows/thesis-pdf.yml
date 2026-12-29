@@ -17,8 +17,8 @@ permissions:
 jobs:
   thesis-pdf:
     runs-on: ubuntu-24.04
-    # A slow apt mirror alone can take 19 min (185 kB/s for 190 MB).
-    timeout-minutes: 45
+    # A slow apt mirror alone can take 43 min (74 kB/s for 190 MB); the build needs a few more.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Install TeX Live
