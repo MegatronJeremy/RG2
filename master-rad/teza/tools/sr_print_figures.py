@@ -14,8 +14,6 @@ SRC, DST = TEZA / "latex" / "figures", TEZA / "latex-sr" / "figures"
 # names, crop box in source pixels, gamma (< 1 brightens), integer upscale, resampling
 PAIRS = [
     (("shadow_map", "shadow_rt"), (1640, 520, 2160, 960), 0.8, 1, Image.LANCZOS),
-    # NEAREST: the raw signal's per-pixel noise is the point of the figure
-    (("dbg_shadow_raw", "dbg_shadow_denoised"), (0, 100, 320, 340), 1.0, 3, Image.NEAREST),
     (("ao_off", "ao_on"), (120, 20, 500, 342), 0.6, 2, Image.LANCZOS),
     (("refl_off", "refl_rt"), (300, 40, 540, 240), 0.55, 3, Image.LANCZOS),
 ]
@@ -35,10 +33,6 @@ def main():
     off, on = (Image.open(DST / f"print_ao_{n}.png").convert("L") for n in ("off", "on"))
     diff = ImageChops.subtract(off, on).point(lambda v: min(255, v * 6))
     ImageOps.invert(diff).save(DST / "print_ao_diff.png", optimize=True)
-    # Motion vectors are |x| in red and |y| in green, which print as two indistinct greys: split them.
-    motion = Image.open(SRC / "dbg_motion.png").convert("RGB")
-    for axis, channel in (("x", 0), ("y", 1)):
-        brighten(motion.getchannel(channel), 0.6).save(DST / f"print_motion_{axis}.png", optimize=True)
 
 
 if __name__ == "__main__":
