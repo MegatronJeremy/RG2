@@ -81,7 +81,7 @@ merenja u `data/`; literatura je rucno slozena `thebibliography` u `chapters/99-
 srpsko, u `teza/latex-sr/`**, i sme da se razlikuje od engleskog. **LaTeX je jedini izvor istine**:
 paralelne markdown verzije poglavlja su obrisane jer su zastarevale i pravile drugo mesto koje neko
 moze slucajno da izmeni. U `teza/` ostaju samo radne beleske koje nemaju
-parnjaka u tezi (`glossary.md`, `notes-implementation.md`, `literatura.md`, `README.md`).
+parnjaka u tezi (`glossary.md`, `notes-implementation.md`, `README.md`).
 
 **Slike i brojevi se generisu, ne crtaju.** `teza/tools/` drzi skripte koje proizvode svaku
 renderovanu sliku u `latex/figures/` i tabele 4.3 i 4.4; vidi [tools/README.md](master-rad/teza/tools/README.md)
