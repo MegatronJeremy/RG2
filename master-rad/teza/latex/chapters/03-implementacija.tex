@@ -96,7 +96,7 @@ pass.}
 
 \begin{table}[tbp]
 \caption[Per-frame passes, in order]{Per-frame passes in execution order. Three effects are
-reconstructed before shading and enter \texttt{Forward} as textures, although shadows are the
+reconstructed before shading and enter \texttt{Forward} as textures; shadows are the
 exception and are traced inline inside the \texttt{Forward} pass. The listed post chain is what
 actually executes: \texttt{render.aa} selects one anti-aliasing method rather than chaining them (none, FXAA, TAA, or
 DLAA, the neural temporal network run at native resolution as the temporal resolve), so the four are
@@ -296,7 +296,7 @@ GI           & 2           & closest   & shaded radiance   & 0.5 \\
 The effects that shade their hits (reflections and GI) share one routine, \texttt{ShadeSurfaceHit} in
 \texttt{RTHitShading.hlsli}, which resolves the hit triangle through the bindless geometry table and
 evaluates a single bounce, while shadows need only a visibility answer and use the cheaper
-any-hit traversal. AO used it too in the measured version, and now traces to the closest hit because its
+first-hit traversal. AO used it too in the measured version, and now traces to the closest hit because its
 falloff reads the distance. Primary shading in the forward pass uses the material model of
 Section~\ref{sec:rastervsrt} (Equation~\eqref{eq:brdf}), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
 table.
@@ -406,7 +406,8 @@ light, spreading the two-sample penumbra across frames for the temporal accumula
 image cannot show: a hash re-rolled every frame is white in time, leaving the accumulator nothing to
 average down, and deriving both cone coordinates from one scalar collapses the cone to a curve. Per-light
 dimensions also decorrelate the lights from each other, so their error falls with light count instead
-of reinforcing. The cost is \(+0.088\) ms on the Forward pass on the RX 9070 XT.
+of reinforcing. This makes the Forward pass on the RX 9070 XT 0.088 ms more expensive than with one
+number shared by all lights.
 
 \begin{figure}[tbp]
 \centering
@@ -883,11 +884,11 @@ wavelet iteration,
 \end{itemize}
 
 A source-level choice that cannot change the output image, whether one loop is unrolled, decides
-whether the shader gets 16 of 16 wavefronts or 8. \texttt{GIDenoise.comp} keeps the loop over the rows of its
+whether the shader gets 16 of 16 waves or 8. \texttt{GIDenoise.comp} keeps the loop over the rows of its
 $5 \times 5$ taps rolled, which costs a little scheduling freedom and in exchange holds register pressure down to
 58 VGPRs on the RX 9070 XT, with no spilling and full occupancy (Table~\ref{tab:occupancy}).
 Unrolled it allocates 191, crossing an allocation boundary that 58 does not, and drops to 8 of 16
-wavefronts.
+waves.
 
 \section{TAA / temporal resolve}
 \label{sec:taa}
