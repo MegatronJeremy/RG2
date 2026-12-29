@@ -677,9 +677,8 @@ A frame-to-frame RMS delta on the same static view (frames 200 and 201, captured
 engine runs, a flicker proxy under a static camera, not motion) drops from \flickerOff{} with
 the denoiser off to \flickerOn{} with it on, a \flickerPct\% reduction. That proxy is the only
 denoiser-specific stability number here (one pair of frames per setting, with no repeatability floor), and it likely understates the filter, since a static camera
-cannot exercise a temporal one. Section~\ref{sec:motion} measures stability properly under motion,
-but it varies the technique rather than the filter, so it bounds what the whole reconstruction chain
-achieves and not what this pass contributes to it.
+cannot exercise a temporal one. Section~\ref{sec:motion} moves the camera,
+but it varies the technique rather than the filter, so it does not show what this pass contributes.
 
 The flicker reduction is sensitive to
 one protocol detail. Unless temporal history is cleared once the scene has loaded, the unfiltered case is
@@ -1021,7 +1020,7 @@ techniques and no effect of the kind of motion is concluded from them. Still-ima
 
 \begin{table}[tbp]
 \caption[Stability under motion per technique]{Stability under motion, averaged over the route's four
-probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how far the technique's change between
+probe points (RX 9070 XT), listed in order of FLIP. tFLIP measures how far the technique's change between
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
