@@ -52,14 +52,24 @@ polovine vremena slike \cite{sjoholm2021control}. Ovde čine oko tri četvrtine,
 rasterizaciju. Demonstracija PICA PICA prati refleksije u polovini rezolucije i zatim ih rekonstruiše
 \cite{barrebrisebois2019hybrid}, što je i ovde mogući pravac uštede.
 
-\paragraph{Dve kartice.} Na karticama RDNA obilazak strukture ubrzanja vodi program za senčenje, a na NVIDIA
-karticama posebna jedinica (Odeljak~\ref{sec:accel-pregled}). Prolazi koji prate zrake (\texttt{Forward}, \texttt{Reflection}, \texttt{GI} i \texttt{AO}) zaista
-imaju veći prosečan odnos vremena AMD / NVIDIA (\perfVendorTracingMean{}) nego ostali (\perfVendorOtherMean{}). Vreme cele
-slike ipak ne govori da je praćenje razlog što je AMD kartica sporija. Ona je sporija
-\perfLadderRatioBase{} puta i bez ijednog efekta, a \perfLadderRatioGi{} puta sa sva četiri. Razlika u milisekundama raste, sa \perfGapBase{}~ms
-bez efekata na \perfGapGi{}~ms sa sva četiri, ali se odnos smanjuje. Među prolazima dužim od \perfRatioFloor{}~ms odnos
-vremena po prolazu kreće se od \perfRatioMin{} do \perfRatioMax{}; vremena najskupljih daje
-Tabela~\ref{tab:pass-cost}.
+\paragraph{Dve kartice.} Očekivalo se da će praćenje zraka na AMD kartici biti znatno sporije. Testove
+preseka zraka sa kutijom i sa trouglom obe kartice izvode u hardveru. Na NVIDIA kartici i stablo obilazi
+posebna jedinica, dok na AMD kartici petlju obilaska izvršava program za senčenje
+(Odeljak~\ref{sec:accel-pregled}).
+
+Merenja to očekivanje potvrđuju samo delimično. Prolazi koji prate zrake (\texttt{Forward},
+\texttt{Reflection}, \texttt{GI} i \texttt{AO}) imaju veći prosečan odnos vremena AMD / NVIDIA
+(\perfVendorTracingMean{}) nego ostali (\perfVendorOtherMean{}). Ipak, AMD kartica je sporija
+\perfLadderRatioBase{} puta i bez ijednog efekta, a sa sva četiri \perfLadderRatioGi{} puta. Zato se ne može
+reći da je praćenje zraka razlog što je ona sporija. Prolaz \texttt{RTShadow}, koji prati zrake stohastičkih
+senki, traje na obe kartice gotovo isto, \perfStochTraceAMD{} i \perfStochTraceNV{}~ms. Razlika cele slike u
+milisekundama ipak raste, sa \perfGapBase{}~ms bez efekata na \perfGapGi{}~ms sa sva četiri. Među prolazima
+dužim od \perfRatioFloor{}~ms odnos vremena po prolazu kreće se od \perfRatioMin{} do \perfRatioMax{};
+vremena najskupljih daje Tabela~\ref{tab:pass-cost}.
+
+Po mišljenju autora, AMD kartica bi se uz bolje kompajlerske optimizacije i drugu biblioteku za praćenje
+zraka mogla dosta približiti rezultatima NVIDIA kartice. To u ovom radu nije mereno, pa je navedeno kao
+pravac daljeg rada (Odeljak~\ref{sec:pravci}).
 
 \paragraph{Ograničenja.} Cene se odnose samo na grafički procesor. Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
 \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\% na RTX 5070). Ako je kartica tada bila
@@ -106,7 +116,13 @@ po pikselu, svaki ka jednom nasumično izabranom svetlu, i zatim uklanja šum. O
 RX 9070 XT, FLIP \qRtShadowFlip{} i \qMegalightsFlip{} (inline i stohastički, Tabela~\ref{tab:quality}). Pri
 kretanju kamere stohastički postupak razmazuje senke (Odeljak~\ref{sec:senke}).
 
-\paragraph{Diskusija.} Na sceni sa pet uključenih svetala stohastički postupak prati manje
+\paragraph{Diskusija.} Napravljena su oba postupka, jer je stohastički moderan pristup za ogroman broj senki,
+kakav koristi MegaLights u mašini Unreal Engine \cite{epic_megalights}. Cilj je bio da se vidi kako se on
+pravi i kako se poredi sa klasičnim praćenim senkama. Zanimalo je i koliku uštedu donosi na AMD
+hardveru, pošto zrake bira nasumično, i šta se time gubi. Korist kod veoma velikog broja svetala je razlog za
+izradu, a ne rezultat, jer je mereno samo sa pet. Gubitak se najviše vidi pri pokretu.
+
+Na sceni sa pet uključenih svetala stohastički postupak prati manje
 zraka (četiri po pikselu prema deset), ali dodaje filtriranje. Prolaz
 \texttt{RTShadow}, koji bira svetla i prati zrake, traje na karticama praktično isto,
 \perfStochTraceAMD{}~ms i \perfStochTraceNV{}~ms. Uklanjanje šuma i uvećanje traju \perfStochFilterAMD{}~ms i
@@ -150,12 +166,14 @@ Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
 od pragova iz Tabele~\ref{tab:metrics}, pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno (sa dva
 zraka je 0{,}1449, a sa četiri 0{,}1458), pa se ta dva podešavanja ne mogu pouzdano poredati.
 
-\paragraph{Diskusija.} Isplativa su dva zraka po pikselu, koliko mašina i prati podrazumevano. Drugi zrak
+\paragraph{Diskusija.} Isplativa su dva zraka po pikselu. To je bila podrazumevana vrednost i pre ovog
+merenja, a merenje je potvrđuje. Drugi zrak
 popravlja PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme produžava sa 3{,}51 na
-3{,}85~ms. Prelaz sa dva na četiri zraka menja obe mere manje od praga, a vreme raste na 4{,}28~ms. Verovatan
-razlog je to što temporalna akumulacija i filter za uklanjanje šuma zajedno već iz malog broja zraka izvuku
-najveći deo kvaliteta \cite{schied2017svgf}. Uz to se rezultat množi bojom površine i dodaje direktnom
-osvetljenju. Koliki je udeo svakog od ovih koraka, nije mereno.
+3{,}85~ms. Prelaz sa dva na četiri zraka menja obe mere manje od praga, a vreme raste na 4{,}28~ms.
+Verovatno objašnjenje je da dva zraka daju dobru procenu uz najmanji gubitak vremena, a da posle toga dobitak
+opada. Rezultat se ionako koristi uz filter SVGF i TAA, koji već iz malog broja zraka izvuku najveći deo
+kvaliteta \cite{schied2017svgf}. Uz to se množi bojom površine i dodaje direktnom osvetljenju. Koliki je udeo
+svakog od ovih koraka, nije mereno.
 
 \paragraph{Ograničenja.} Mereno je samo globalno osvetljenje, na jednoj kartici, sa po jednim pokretanjem i
 na mirnoj slici.
@@ -180,7 +198,10 @@ vreme i ocene razlikuju od ostalih tabela.}
 \hrHalfTotal{}~ms. PSNR se pri tome menja za \hrPsnrGain{}~dB, a SSIM i FLIP za 0{,}0008 i 0{,}0002, što je
 manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Merenje ne razlikuje dve slike.
 
-\paragraph{Diskusija.} Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
+\paragraph{Diskusija.} Ne gubi se mnogo bitnih informacija. Slika iz polovine rezolucije izgleda veoma dobro,
+i na njoj se vidi da TAA i filter za uklanjanje šuma ovde mnogo doprinose; njihovi udeli nisu posebno mereni.
+
+Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
 šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
 razlika postoji. Srednja razlika sivih vrednosti vertikalno susednih piksela u polovini
 rezolucije je 44\% veća (41{,}68 prema 28{,}91).
@@ -215,7 +236,11 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 \label{fig:gi-denoise-ab}
 \end{figure}
 
-\paragraph{Diskusija.} Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
+\paragraph{Diskusija.} Sirov signal ima dosta šuma, a filter SVGF ga u ovakvom slučaju veoma dobro čisti.
+Njegova mana je što se mora dosta podešavati za svaki efekat posebno. Primer su refleksije, opisane niže. Kao
+zamena se nameću naučeni filtri (Odeljak~\ref{sec:pravci}).
+
+Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
 samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno zato što temporalna
 akumulacija smanjuje šum i bez njega, a signal se zatim množi bojom površine i dodaje direktnom
@@ -309,6 +334,12 @@ Slika~\ref{fig:flip-compare} pokazuje gde se to vidi: bez praćenja zraka grešk
 SSGI je sa FLIP \qSsgiFlip{} između: daleko bolji od postupaka za okluziju i refleksije (od 0{,}415 do
 0{,}430), a daleko od globalnog osvetljenja sa praćenjem zraka (\qRtGiFlip{}), jer odbijenu svetlost uzima samo
 od geometrije na slici.
+
+\paragraph{Gde je dobit najveća.} Po svemu sudeći, najveću dobit donosi praćenje zraka za globalno
+osvetljenje, dok su dobici ostalih efekata mali. Od refleksija se očekuje više u scenama sa mnogo ogledala i
+sličnih površina, ali Sponza takvih nema, pa to nije provereno. Ambijentalna okluzija nije mnogo skupa, ali
+ni ne donosi mnogo. Vidi se samo u posebnim scenama i na posebnim objektima, kao što su urne i cveće u ovoj
+sceni, a i tu globalno osvetljenje i senke rade dobar posao.
 
 \paragraph{Šta se dobija za cenu.} Onoga ko pravi mašinu zanima da li praćenje zraka opravdava veću cenu od
 zamene u prostoru ekrana (cene su u Odeljku~\ref{sec:cena}).
