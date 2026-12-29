@@ -634,3 +634,11 @@ Samo englesko izdanje; srpsko ih nema.
 Samo englesko izdanje; srpsko to ne tvrdi.
 
 - Red `quality-bench` više ne navodi fiksiran `render.resolution`. Skripta ga fiksira od `c4a2f735` (2026-10-15), a ocene u tezi potiču iz `1fab18e7`, gde rezolucija snimka nije zabeležena (Prilog A, 4.1).
+
+## Uvodi mera kretanja (`latex/` 4.8)
+
+Samo englesko izdanje; srpsko to već ima. Brojevi i zaključci nisu menjani.
+
+- Imenovane četiri tačke rute (dolly, strafe, reversal, parked), koje su se ranije pojavljivale tek u tabelama.
+- Prva mera je nazvana tFLIP u tekstu; pasus o pomeraju pri snimanju premešten iza uvoda obe mere.
+- „static control” zamenjeno opisom (mirna konvergirana slika istog programa); skala JOD (10 = bez vidljive razlike) dodata u potpis tabele.

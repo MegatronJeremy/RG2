@@ -993,7 +993,9 @@ occluder that moves independently is what forces it to reject history. Brightene
 
 Flying a fixed route, capturing frames along it and scoring each against a converged path trace of
 the same instant is the protocol BMFR uses for animated sequences
-\cite{koskela2019bmfr}. It needs a caution about the method: a
+\cite{koskela2019bmfr}. The route is scored at four probe points, on two consecutive frames at each: moving
+forward (dolly), moving sideways (strafe), reversing direction (reversal) and standing still (parked).
+It needs a caution about the method: a
 converged per-frame path trace is a sequence of independent still images with no temporal structure,
 since nothing in its construction relates one frame to the next, so error measured against it has no
 temporal component to carry however much the camera moves.
@@ -1005,18 +1007,12 @@ also comparing general temporal-antialiasing quality against supersampling. The 
 papers avoid it by reporting accuracy against a reference and temporal behaviour separately, the
 latter with a reference-free measure.
 
-Two quantities in the moving capture do carry information the static gate cannot. The first compares
+Two quantities in the moving capture do carry information the static gate cannot. The first, tFLIP, compares
 how much the technique changes between consecutive frames against how much the \emph{reference}
 changes over the same interval, so that motion inherent to the scene is subtracted and only the mismatch remains, whether the technique changes more than the reference or less.
 
 Subtracting matters: on this route the reference itself moves by a FLIP of about
 0.09 between adjacent frames, which a naive frame difference would report as instability.
-
-\paragraph{Capture offset.} Because of a fault in the capture code, each technique frame under motion was
-drawn from the pose one route frame after the one its path-traced reference and static control were captured
-at. Part of the error in FLIP, tFLIP, lag and JOD is therefore that offset, and how large a part was not
-measured. Tables~\ref{tab:motion} and~\ref{tab:motion-probes} give the numbers as captured; no ranking of
-techniques and no effect of the kind of motion is concluded from them. Still-image scores are not affected.
 
 \begin{table}[tbp]
 \caption[Stability under motion per technique]{Stability under motion, averaged over the route's four
@@ -1024,7 +1020,7 @@ probe points (RX 9070 XT), listed in order of FLIP. tFLIP measures how far the t
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
-\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).
+\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly, on a scale where 10 means no visible difference from the reference. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).
 Technique frames are offset by one route frame.}
 \label{tab:motion}
 \centering
@@ -1034,6 +1030,12 @@ Technique frames are offset by one route frame.}
 The second is lag: the moving frame scored against this renderer's own converged still at the same
 pose, which measures how far reconstruction trails the camera. Table~\ref{tab:motion-probes} reads both temporal
 measures across the route for two techniques.
+
+\paragraph{Capture offset.} Because of a fault in the capture code, each technique frame under motion was
+drawn from the pose one route frame after the one its path-traced reference and this renderer's own converged still
+were captured at. Part of the error in FLIP, tFLIP, lag and JOD is therefore that offset, and how large a part was not
+measured. Tables~\ref{tab:motion} and~\ref{tab:motion-probes} give the numbers as captured; no ranking of
+techniques and no effect of the kind of motion is concluded from them. Still-image scores are not affected.
 
 \begin{table}[tbp]
 \caption[Stability and lag per route probe]{The same two temporal measures broken down by probe point,
