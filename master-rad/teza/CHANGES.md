@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Mere kretanja: pomeraj od jedne slike rute (Snowstorm-Engine #642)
+
+- Oba izdanja: slike tehnika u pokretu snimljene su jednu sliku rute posle referentne. To sada piše uz tabelu kretanja, filter na refleksijama i rasipanje.
+- Oba izdanja: uklonjeni zaključci iz tih brojeva (redosled tehnika po FLIP, tFLIP i JOD, najveće kašnjenje pri obrtanju smera, korelacija FLIP u pokretu i mirno, poređenje senki po tFLIP, ,,filter ne pomaže refleksijama'').
+- Isti nedostatak ima tabela kretanja u `defended/`, koja se ne menja.
+
 ## Realizacija 4.1 do 4.4: provera prema programu (`b253f916`)
 
 - Oba izdanja: šum za pravce zraka senki računa se u programu (interleaved gradient noise pomeren zlatnim presekom) i samo podražava spatiotemporal blue noise; nije unapred pripremljen. Globalno osvetljenje zamenjuje samo difuzni deo ambijentalnog člana.
