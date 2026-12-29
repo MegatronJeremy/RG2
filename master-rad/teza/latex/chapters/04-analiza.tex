@@ -395,9 +395,9 @@ not the finished image. The GI term is brightened for print (gamma 0.4).}
 \end{figure}
 
 Global illumination is the only one of the four effects that substantially changes the picture.
-Toggling shadows, ambient occlusion or reflections individually moves the final image by a mean of
-2.1 to 2.5 levels out of 255 at this viewpoint, while global illumination moves it by 24.4, a factor
-of ten. The
+Switching it on, with shadows already traced, moves the finished image at the atrium viewpoint by a
+mean of 24.4 levels out of 255, and Section~\ref{sec:poredjenje} finds it the dominant effect against
+the reference as well. The
 ambient-occlusion buffer is close to white over most of the frame because Sponza's atrium is open, so
 occlusion is confined to crevices: the foliage, the drape folds and the edges where surfaces meet. The raw GI term is dim in absolute
 terms yet carries what a
@@ -568,9 +568,8 @@ the ray count appears to make no difference at all.
 Quantifying that needs a measure of per-pixel roughness. Define the \emph{high-frequency energy} of an
 image as the mean absolute difference between vertically adjacent pixels of its grayscale channel,
 $\frac{1}{(H-1)W}\sum_{y,x} |g_{y+1,x} - g_{y,x}|$, computed on the 8-bit tonemapped capture. Noise
-raises it, blur lowers it, and it can be recomputed from the committed figures. With TAA enabled, one
-ray per pixel and the fully denoised image both score 5.9, which is the measurement saying the figure
-would show nothing. With TAA disabled the ray count separates cleanly: \hfSppOne{}, \hfSppTwo{}, \hfSppFour{}, and \hfSppEight{} for
+raises it, blur lowers it, and it can be recomputed from the committed figures. With TAA disabled the
+ray count separates cleanly: \hfSppOne{}, \hfSppTwo{}, \hfSppFour{}, and \hfSppEight{} for
 one, two, four, and eight rays per pixel, monotonically approaching the reference as the sample count
 rises.
 
