@@ -113,8 +113,8 @@ light; it is off by default and not measured here. The
 hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, the engine has no
 learned denoiser, so one replacing or augmenting SVGF is a natural next step. It does have a learned
 upscaler (\texttt{render.upscaler}), but that one is experimental, off by default, ships without a
-trained model, and is not measured in this thesis. The author expects learned denoisers to do considerably
-better than a filter that has to be tuned per effect, which was not tested here.
+trained model, and is not measured in this thesis. A learned denoiser would probably give a better image
+than a filter that has to be tuned per effect, but the two were not compared here.
 
 The stochastic shadow strategy
 itself is a prototype rather than a finished technique: making it the default would first require
@@ -126,9 +126,10 @@ dedicated shadow denoiser in its place is a related refinement.
 Broadening the cross-vendor comparison beyond two current-generation cards, plus a second
 rendering backend (DirectX 12), would extend the performance story further.
 
-Speed on AMD cards is a further direction. The author expects that they can be brought much closer to NVIDIA
-cards, through compiler optimisations and by writing another ray-tracing library. It would replace the
-built-in interface, which is DXR in DirectX and ray queries in Vulkan here. A possible starting point is AMD's
-open-source HIPRT framework, written in HIP \cite{meister2024hiprt}. Its authors report performance
-comparable with Vulkan in a path tracer on a Radeon PRO W7900, with up to 1.8 times faster tracing in some
-scenes. That work makes no comparison with NVIDIA cards. How close this approach would come was not measured.
+Speed on AMD cards is a further direction. Traversal on them might be sped up with compiler optimisations and
+a dedicated ray-tracing library, used instead of the traversal that the driver provides through Vulkan. One
+such library is AMD's open-source HIPRT framework, written in HIP \cite{meister2024hiprt}. Its authors report
+performance comparable with Vulkan in a path tracer on a Radeon PRO W7900. The figure of up to 1.8 times
+faster is for shadow rays in one scene partitioned into two levels; with the scene merged into one geometry
+the two are on par. That work makes no comparison with NVIDIA cards. How close this approach would bring the
+AMD card to the NVIDIA card was not measured.
