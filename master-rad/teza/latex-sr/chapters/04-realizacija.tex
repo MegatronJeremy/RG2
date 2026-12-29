@@ -203,7 +203,7 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 
 Globalno osvetljenje je svetlost koja do povr\v{s}ine sti\v{z}e posle odbijanja od drugih povr\v{s}ina. Ra\v{c}una se u polovini rezolucije, za jedan odskok i samo za difuzni deo. Zraci se biraju kao kod AO, podrazumevano dva po pikselu, ali vra\'caju svetlost. Zrak koji proma\v{s}i scenu uzima boju neba. U pogo\dj{}enoj ta\v{c}ki ra\v{c}unaju se sunce sa zrakom senke, emisija, ambijentalno svetlo i jedno ta\v{c}kasto ili reflektorsko svetlo. To svetlo se bira nasumi\v{c}no, \v{c}e\v{s}\'ce ono koje bi ta\v{c}ku ja\v{c}e osvetlilo, i proverava zrakom senke. U izboru u\v{c}estvuje ukupno najvi\v{s}e 16 ta\v{c}kastih i reflektorskih svetala, a ostala ne osvetljavaju pogo\dj{}enu ta\v{c}ku. Za svetla koja u\v{c}estvuju u izboru procena je u proseku ta\v{c}na, a broj zraka ne zavisi od njihovog broja.
 
-Prolaz upisuje samo primljenu svetlost (eng. irradiance), a boja povr\v{s}ine se mno\v{z}i kasnije, u punoj rezoluciji, kao u filtru SVGF i sistemima sa probama svetlosti, na primer DDGI/RTXGI \cite{majercik2019ddgi, nvidia_rtxgi}. Tako filter ne bri\v{s}e detalje teksture. Ovaj rezultat zamenjuje difuzni deo stalnog ambijentalnog \v{c}lana, kao u sistemu Lumen \cite{epic_lumen}. Sa dva zraka po pikselu sirov rezultat je upotrebljiv tek posle filtriranja. Slika~\ref{fig:gi-onoff} prikazuje scenu bez globalnog osvetljenja i sa njim.
+Prolaz upisuje samo primljenu svetlost (eng. irradiance), a boja povr\v{s}ine se mno\v{z}i kasnije, u punoj rezoluciji, kao u filtru SVGF i sistemima sa probama svetlosti, na primer DDGI/RTXGI \cite{majercik2019ddgi, nvidia_rtxgi}. Tako filter ne bri\v{s}e detalje teksture. Ovaj rezultat zamenjuje difuzni deo ambijentalnog \v{c}lana (svetlosti neba iz slike okru\v{z}enja), kao u sistemu Lumen \cite{epic_lumen}. Sa dva zraka po pikselu sirov rezultat je upotrebljiv tek posle filtriranja. Slika~\ref{fig:gi-onoff} prikazuje scenu bez globalnog osvetljenja i sa njim.
 
 \section{Uklanjanje \v{s}uma (SVGF)}
 \label{sec:denoising}
@@ -219,7 +219,7 @@ Ma\v{s}ina koristi varijantu filtra SVGF (eng. spatiotemporal variance-guided fi
 \vspace{6pt}
 
 \includegraphics[width=0.62\textwidth]{figures/gi_on.png}
-\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem. Bez njega senke popunjava stalni ambijentalni \v{c}lan. Sa jednim pra\'cenim odskokom zatvoreni delovi ostaju tamniji. Obe slike su posvetljene radi \v{s}tampe (gama 0{,}4).}
+\caption[Scena bez globalnog osvetljenja i sa njim]{Scena bez (gore) i sa (dole) globalnim osvetljenjem. Bez njega senke popunjava svetlost neba, i tamo gde se nebo ne vidi. Sa jednim pra\'cenim odskokom zatvoreni delovi ostaju tamniji. Obe slike su posvetljene radi \v{s}tampe (gama 0{,}4).}
 \label{fig:gi-onoff}
 \end{figure}
 
@@ -266,7 +266,7 @@ Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje,
 
 Poslednji korak posle sen\v{c}enja je TAA \cite{karis2014taa}. On sabira uzastopne slike, \v{c}ime uklanja nazubljene ivice i \v{s}um koji je ostao posle filtra. Kamera se u svakoj slici pomera za deo piksela, po nizu od 16 polo\v{z}aja (Haltonov niz sa osnovama 2 i 3). Kao i kod efekata, prethodna slika se pomera prema vektorima kretanja i odseca prema susedima trenutne (u prostoru boja YCoCg), a \v{c}ita se Catmull-Rom filtrom, koji manje zamu\'cuje od linearnog. Tako dobijena vrednost me\v{s}a se sa trenutnom, a rezultat slu\v{z}i kao prethodna slika u slede\'cem koraku (Slika~\ref{fig:taa}). Izo\v{s}travanje je zaseban, isklju\v{c}en prolaz.
 
-Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona isklju\v{c}ena, jer na animiranoj sceni nijedna ispitana vrednost praga nije dala bolju ocenu metrike ColorVideoVDP od slike bez provere. Ta proba je ra\dj{}ena tokom razvoja i nije deo merenja ovog rada.
+Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona podrazumevano isklju\v{c}ena.
 
 \begin{figure}[!htbp]
 \centering

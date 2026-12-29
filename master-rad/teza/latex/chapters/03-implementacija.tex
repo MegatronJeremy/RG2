@@ -704,7 +704,7 @@ The pass outputs incoming irradiance only, without the receiver's albedo, which 
 full resolution in the forward pass. This is the demodulated-irradiance convention that both the SVGF
 denoiser and probe systems such as DDGI/RTXGI \cite{majercik2019ddgi, nvidia_rtxgi} rely on: filtering
 irradiance rather than final color keeps the denoiser's edge-stopping from being misled by albedo
-texture detail. The forward pass then replaces the diffuse part of its flat ambient term with this ray-traced indirect,
+texture detail. The forward pass then replaces the diffuse part of its sky ambient term with this ray-traced indirect,
 the same substitution Lumen and RTXGI make \cite{epic_lumen}. At two rays per pixel and half
 resolution (Figure~\ref{fig:gi}) the raw output is usable only after the temporal-plus-spatial denoise
 of Section~\ref{sec:denoising}.
@@ -733,7 +733,7 @@ Figure~\ref{fig:gi-onoff} shows the scene without and with ray-traced global ill
 \vspace{6pt}
 
 \includegraphics[width=0.82\textwidth]{figures/print_gi_on.png}
-\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: without it a flat ambient term
+\caption[The scene without and with global illumination]{The scene without (top) and with (bottom) global illumination: without it the unoccluded sky ambient
 fills the shadows, while one traced diffuse bounce leaves the enclosed parts darker. Both are brightened for print (gamma 0.4).}
 \label{fig:gi-onoff}
 \end{figure}
@@ -853,7 +853,8 @@ luminance weight scales with the square root of the filtered variance, the filte
 where the signal is noisy and preserves detail where it has converged. Variance itself is filtered
 with the squared tap weights, and all guide buffers are point-sampled to avoid bleeding across edges.
 Disabling the variance term (\texttt{LumaPhi = 0}) reduces the filter to a plain bilateral blur, a
-useful baseline in Chapter~\ref{ch:analiza}.
+useful baseline in Chapter~\ref{ch:analiza}. This implementation was not compared with other filters, for
+example NVIDIA NRD.
 
 
 \begin{lstlisting}[float=htbp, caption={Edge-stopping weights for the \`a-trous filter (the SVGF kernel, HLSL).}, label={lst:atrous}]
@@ -946,10 +947,8 @@ The failure mode this exposes is disocclusion. A pixel revealed from behind an o
 has no previous position to point at, so its history is meaningless and reusing it would smear the
 occluder's colour across the newly visible surface. The denoiser's temporal pass therefore
 pairs the reprojection with a depth test, and where that test fires the pixel falls back to the current
-frame alone, which is noisier but correct. The TAA resolve has a depth test too, but it is off by default,
-because no threshold tried on the animated scene scored better in ColorVideoVDP than no test; that trial
-was run during development and is not among this thesis's measurements. The resolve relies on the
-neighbourhood clip instead.
+frame alone, which is noisier but correct. The TAA resolve has a depth test too, but it is off by default;
+the resolve relies on the neighbourhood clip instead.
 
 \begin{figure}[tbp]
 \centering
@@ -1028,6 +1027,8 @@ at a maximum path length of 8 with Russian-roulette termination. The capture is 
 convergence test passes (or 3000 frames) rather than stopped at a fixed count. The test measures how
 much the image still changes, not how far it is from the exact solution, so the error of the reference
 was not measured separately.
+The reference follows light over several bounces, while the real-time global illumination computes one.
+How much of the difference from the reference comes from this was not measured separately.
 
 Its random numbers are white noise by
 default. An Owen-scrambled Sobol sequence can be selected instead (\texttt{render.pathtrace.sampler}),

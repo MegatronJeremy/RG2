@@ -95,7 +95,8 @@ one-directional, driver-dependent contributor to the per-effect GPU-ms gap where
 geometry, and this evaluation does not isolate it further.
 
 \paragraph{Scene and controls.} The test scene is Sponza, a standard scene with strong indirect
-bounce, lit by five enabled lights: four point torches and one directional sun. Three spot lights and
+bounce and about 262 thousand triangles,
+lit by five enabled lights: four point torches and one directional sun. Three spot lights and
 two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
@@ -403,8 +404,8 @@ mean of 24.4 levels out of 255, and Section~\ref{sec:poredjenje} finds it the do
 the reference as well. The
 ambient-occlusion buffer is close to white over most of the frame because Sponza's atrium is open, so
 occlusion is confined to crevices: the foliage, the drape folds and the edges where surfaces meet. The raw GI term is dim in absolute
-terms yet carries what a
-constant ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
+terms yet carries what the
+unoccluded sky ambient cannot reproduce: warm light bounced under the arches and onto the floor along the
 drape hems.
 
 In Figure~\ref{fig:vendor-ratio} the largest ratio, on \texttt{TemporalResolve}, rests on an unstable time. Across the five ladder
@@ -936,8 +937,9 @@ differ visibly.}
 \label{fig:ssvsrt-ao}
 \end{figure} The two shadow producers are likewise a near-tie here, \qRtShadowFlip{} for the inline path against
 \qMegalightsFlip{} for the stochastic one, which matters for how Section~\ref{sec:analiza-shadow-strategy}
-should be read: the strategies are statically indistinguishable in image terms, so the vendor
-inversion found there is a pure cost result and not a quality tradeoff.
+should be read: on a still image the strategies are nearly indistinguishable, so the vendor
+inversion found there is a difference in cost. The equality does not hold under camera motion, where
+the stochastic path smears shadows.
 Screen-space GI sits between those two tiers: its FLIP (\qSsgiFlip{}) is markedly better than
 the AO/reflection pairs but well short of RT GI (\qRtGiFlip{}), consistent with SSGI only gathering bounce
 light from on-screen geometry, where RT GI also reaches off-screen and behind-camera surfaces.
