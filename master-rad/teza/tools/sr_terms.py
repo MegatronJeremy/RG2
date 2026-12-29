@@ -42,7 +42,7 @@ SR = {
     "stochastic shadows (no spec.)": r"stohasti\v{c}ke senke (bez spek.)",
     "all RT (all-RT)": r"sve RT (all-RT)",
     "metric": r"metrika",
-    "lag": r"ka\v{s}njenje",
+    "lag": r"zaostajanje slike",
     "dolly": r"primicanje",
     "strafe": r"bo\v{c}no",
     "reversal": r"obrtanje",

@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Reč „engine” i zaostajanje slike (po vlasniku)
+
+- Srpsko izdanje: „mašina” za iscrtavanje → „engine” (muški rod); „na jednoj mašini” (3.5) → „na jednom računaru”. Rečnik usklađen.
+- Mera „kašnjenje” → „zaostajanje slike” (Tabela 3.4, 5.5, tekst, rečnik); uz prvo pominjanje, u oba izdanja, da to nije vreme slike.
+- 5.7 (EN: odeljak o kretanju): utisak autora o artefaktima pri pomeranju kamere, kao utisak jednog posmatrača.
+
 ## Četiri dopune po odgovorima autora
 
 - Oba izdanja, uvod (cilj rada): zašto sopstvena mašina; tvrdnja o neuronskim postupcima svedena na ono što podržavaju radovi iz 2.5.
