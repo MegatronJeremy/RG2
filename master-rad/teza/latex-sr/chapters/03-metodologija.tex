@@ -181,12 +181,15 @@ Pragovi za kvalitet dobijeni su iz dva snimanja svih tehnika, pre i posle isprav
 Merni alati su deo same mašine za iscrtavanje, pa se svako merenje može ponoviti jednom komandom. Konfiguracija se zadaje iz komandne linije, a sačuvana podešavanja korisnika se pri merenju zanemaruju. Kamera je nepomična u svakom poređenju mirnih slika. Skripte \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) porede rezultat sa vrednostima sačuvanim u repozitorijumu i prijavljuju neuspeh kada se pogorša. \texttt{smoke-test} prijavljuje pad, zamrzavanje i greške u pozivima interfejsa Vulkan. Ostali alati samo izveštavaju.
 
 Brojevi u ovom izdanju ne potiču iz jedne revizije programa: vremena i podaci o registrima noviji su od ocena kvaliteta. Poreklo svakog broja popisano je u Odeljku~\ref{sec:zapis}.
-U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}), i \emph{trenutna}:
+U radu se razlikuju \emph{merene} verzije mašine, iz kojih potiču vremena po efektima, ocene tehnika i slike (osim Slike~\ref{fig:ssvsrt-refl}, koja je iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{df4dc095}):
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
   \item Mape senki u merenim nisu radile alfa test, pa je na primer lišće bacalo senku celog trougla. To se tiče Slike~\ref{fig:shadow-vs-map}, ocena sa mapom senki i vremena konfiguracije \texttt{rt-off}.
   \item U merenim je od usmerenih svetala senku imalo samo prvo, što na sceni sa jednim takvim ne menja ništa.
+  \item Kod AO su zraci u merenim verzijama stajali kod prvog pogotka, a u trenutnoj traže najbliži. To može da promeni i sliku i cenu AO, što nije izmereno.
+  \item Merene su pre izgradnje TLAS-a čekale grafičku karticu, a trenutna ne čeka. Vremena su merena na nepomičnoj sceni, gde se TLAS ne gradi iznova.
+  \item Trenutna uz globalno osvetljenje zaklanja i odsjaj iz slike okruženja (Glava~\ref{ch:zakljucak}), što menja sliku.
 \end{itemize}
 
 \section{Referentna slika praćenjem putanja}
