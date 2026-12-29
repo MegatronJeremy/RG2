@@ -17,10 +17,10 @@ Table~\ref{tab:summary} collects the headline
 numbers from Chapter~\ref{ch:analiza}. The two cards agree that \perfTopEffectAMD{} cost most, but only the
 RX 9070 XT separates it from the other effects by more than the run-to-run spread; on the RTX 5070 it
 is tied with global illumination. Where they do disagree is the engineering decision
-itself. With this scene's five lights the stochastic shadow strategy is the cheaper of the two on the
+itself. With this scene's five lights the stochastic shadow strategy (experimental, off by default) is the cheaper of the two on the
 RX 9070 XT (\perfShadowStochAMD{} against \perfShadowInlineAMD{} ms) and \perfShadowRatioNV{}x the
-more expensive on the RTX 5070 (\perfShadowStochNV{} against \perfShadowInlineNV{} ms), so a renderer
-that hard-codes either is wrong on one of these two cards
+more expensive on the RTX 5070 (\perfShadowStochNV{} against \perfShadowInlineNV{} ms), so the strategy
+has to be measured on the target card rather than chosen in advance
 (Section~\ref{sec:analiza-shadow-strategy}).
 
 \begin{table}[tbp]
@@ -50,7 +50,7 @@ SSIM: raster $\rightarrow$ all RT  & \multicolumn{2}{c}{\qRasterSsim{} $\rightar
 
 For global illumination two rays per pixel at half resolution are enough
 (Sections~\ref{sec:raycount} and~\ref{sec:halfres}), and the spatial filter buys stability rather than
-static fidelity (Section~\ref{sec:denoise-eval}).
+static fidelity (a single measurement, Section~\ref{sec:denoise-eval}).
 
 The cost of inlining a ray query
 is also visible statically: on the RX 9070 XT the forward shading pass rises from 87 to 130 registers
@@ -72,7 +72,13 @@ The measurements are taken on two GPUs of comparable market tier and a single sc
 absolute numbers do not generalize across hardware or content. Content coverage is the weakest part
 of the evaluation: one scene and one camera route are used, so an artifact specific to other content would
 not be found by this protocol. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
-least four different types of scene should be chosen. The reference path tracer has also not been confirmed against an
+least four different types of scene should be chosen. The scene has few lights, timings come from one
+camera pose and still-image scores from three viewpoints at one position. The effect of ray count, the GI
+filter and half resolution on quality was measured from one viewpoint on the RX 9070 XT only. The
+reference uses the same kind of surface model and the same light model as the scored techniques, so it
+does not check the model itself. Memory use, CPU time and the cost of rebuilding the acceleration
+structure in a changing scene were not measured, per-effect costs were taken at one resolution
+($\perfWidth \times \perfHeight$), and there was no study with observers. The reference path tracer has also not been confirmed against an
 independent program (Section~\ref{sec:pathtracer}).
 
 Global illumination is limited to a

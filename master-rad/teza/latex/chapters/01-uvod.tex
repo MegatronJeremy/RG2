@@ -65,7 +65,8 @@ quality and cost of the denoiser with it enabled versus disabled; the impact of 
 versus full resolution; and how the identical Vulkan implementation performs across GPU vendors
 (AMD RDNA4 versus NVIDIA Blackwell). The scope is deliberately bounded: a single scene
 (Sponza), two current-generation GPUs of comparable tier (Table~\ref{tab:gpus}), diffuse global illumination, and a
-converged path-traced reference for the quality metrics.
+converged path-traced reference for the quality metrics. Transparency, refraction and caustics are not
+covered.
 
 Three of the answers run against intuition. Eight times the ray budget buys only \rcPsnrGain{} dB of
 PSNR. The gain is real, clearing the measurement floor by roughly three times, but it costs
@@ -90,7 +91,8 @@ ad-hoc captures;
 quality it recovers, its cost, and its temporal stability;
 \item a same-code performance comparison of the identical ray-query pipeline on AMD RDNA4 and NVIDIA
 Blackwell hardware, which shows the ranking of the two shadow strategies inverting between vendors
-(Section~\ref{sec:analiza-shadow-strategy}, Table~\ref{tab:shadow-strategy}): stochastic wins by
+(Section~\ref{sec:analiza-shadow-strategy}, Table~\ref{tab:shadow-strategy}): stochastic, which is
+experimental and off by default, wins by
 \perfShadowGapAMD{} ms on the RX 9070 XT and loses by a factor of \perfShadowRatioNV{} on the
 RTX 5070.
 \end{itemize}
