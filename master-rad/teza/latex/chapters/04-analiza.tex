@@ -210,7 +210,8 @@ difference each can resolve. The three floors are repeatability, measured by rec
 matrix and reading how far the five techniques that could not have changed moved anyway
 (fifteen captures), by the method the paragraph below gives. The FLIP, PSNR and SSIM floors
 are for still frames. The tFLIP and lag floors are the largest difference between two runs on a third
-card, an RX 9060 XT; JOD has none.}
+card, an RX 9060 XT, whose technique frames were offset by one route frame
+(Section~\ref{sec:motion}); JOD has none.}
 \label{tab:metrics}
 \centering
 \small
@@ -245,7 +246,9 @@ techniques) were each made three times from one build, on a third card, an RX 90
 larger. Two separate runs of the whole measurement on that card and revision differed, over eleven
 configurations, by up to 0.021 FLIP, 0.81~dB PSNR, 0.014 SSIM, 0.020 tFLIP and 0.031 lag, while their
 still-image scores differed by at most 0.0004 FLIP. That is not an upper bound: the all-effects configuration,
-captured again in another step of the same run, differed by 0.023 FLIP and 1.55~dB.
+captured again in another step of the same run, differed by 0.023 FLIP and 1.55~dB. In all these motion captures
+the technique frame was drawn one route frame after its reference (Section~\ref{sec:motion}), so this spread holds
+only for captures made that way.
 
 \section{Per-effect cost (GPU ms)}
 \label{sec:cena}
@@ -706,16 +709,14 @@ temporal accumulation already active, the spatial à-trous does not measurably i
 for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
 reflections, for the reason given next.
 
-\paragraph{The same filter does not help reflections.} The same à-trous can run on the reflection
+\paragraph{The filter on reflections.} The same à-trous can run on the reflection
 signal, and there it is disabled by default. This pair was measured under camera motion
 (\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), while the floors come from
-the still image. Turning it off moved all three spatial metrics for the
-better, FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70, SSIM 0.6473 against 0.6419, although only
-the SSIM change exceeds its still-frame floor in Table~\ref{tab:metrics}, and it too is below the spread under
-motion. It has the same sign in both repeated comparisons on the third card (SSIM 0.002 better without the
-filter). The filter therefore brings no measurable gain there and probably harms the image's structure slightly.
+the still image. With it off the scores were FLIP 0.1742 against 0.1746, PSNR 21.75 against 21.70 and SSIM
+0.6473 against 0.6419. The technique frames were offset by one route frame from the reference
+(Section~\ref{sec:motion}), so these scores do not decide whether the filter helps.
 
-The structural reason is that the filter is guided by the receiving surface's normal and depth, which is correct
+The filter stays off for a structural reason: it is guided by the receiving surface's normal and depth, which is correct
 for a diffuse gather although wrong for reflections. Reflected radiance is view-dependent, so on a
 flat reflective surface those guides are constant and the kernel opens wide exactly where reflected
 detail lives.
@@ -993,9 +994,7 @@ occluder that moves independently is what forces it to reject history. Brightene
 
 Flying a fixed route, capturing frames along it and scoring each against a converged path trace of
 the same instant is the protocol BMFR uses for animated sequences
-\cite{koskela2019bmfr}. It produces a caution about the method before any fact about the renderer: across the
-eleven techniques, the per-frame FLIP measured this way correlates with the static FLIP of
-Section~\ref{sec:poredjenje} at $r = +0.99$, very nearly the same measurement taken twice. A
+\cite{koskela2019bmfr}. It needs a caution about the method: a
 converged per-frame path trace is a sequence of independent still images with no temporal structure,
 since nothing in its construction relates one frame to the next, so error measured against it has no
 temporal component to carry however much the camera moves.
@@ -1012,12 +1011,13 @@ how much the technique changes between consecutive frames against how much the \
 changes over the same interval, so that motion inherent to the scene is subtracted and only the mismatch remains, whether the technique changes more than the reference or less.
 
 Subtracting matters: on this route the reference itself moves by a FLIP of about
-0.09 between adjacent frames, which a naive frame difference would report as instability. In the
-capture of Table~\ref{tab:motion}, \texttt{rtgi} and \texttt{all-rt} are the most stable by it and plain
-rasterization the least, but two repeated runs on the third card did not reproduce that order. The
-differences in the table are below the measure's spread, so no technique is ranked by tFLIP. By FLIP,
-\texttt{all-rt} and then \texttt{rtgi} lead in all three captures. \texttt{all-rt} also has the best
-JOD, which was captured only once.
+0.09 between adjacent frames, which a naive frame difference would report as instability.
+
+\paragraph{Capture offset.} Because of a fault in the capture code, each technique frame under motion was
+drawn from the pose one route frame after the one its path-traced reference and static control were captured
+at. Part of the error in FLIP, tFLIP, lag and JOD is therefore that offset, and how large a part was not
+measured. Tables~\ref{tab:motion} and~\ref{tab:motion-probes} give the numbers as captured; no ranking of
+techniques and no effect of the kind of motion is concluded from them. Still-image scores are not affected.
 
 \begin{table}[tbp]
 \caption[Stability under motion per technique]{Stability under motion, averaged over the route's four
@@ -1025,38 +1025,31 @@ probe points (RX 9070 XT), ranked by FLIP. tFLIP measures how far the technique'
 adjacent frames is from the reference's own change, in either direction, which is TecoGAN's tLP
 construction \cite{chu2020tecogan} with FLIP substituted for LPIPS, and lag is the moving frame
 against its own converged still frame at the same pose. JOD is ColorVideoVDP
-\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).}
+\cite{mantiuk2024cvvdp}, the only measure here that models temporal contrast sensitivity directly. ``No spec.'' is the stochastic path without its specular chain (Section~\ref{sec:analiza-shadow-strategy}).
+Technique frames are offset by one route frame.}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
 \end{table}
 
 The second is lag: the moving frame scored against this renderer's own converged still at the same
-pose, which measures how far reconstruction trails the camera, read across the route in
-Table~\ref{tab:motion-probes} for the two ends of the ranking. Velocity reversal is the costliest
-motion, and not because of speed, since the route holds translation essentially constant: what is
-special about a reversal is that the velocity vector changes sign, the documented pathological case
-for history rejection. The parked probe is far below the moving ones and acts as
-the control that makes them readable. In the two repeated runs the parked probe stayed the lowest, by
-a smaller margin, and the reversal stayed the worst except for rasterization in one run.
+pose, which measures how far reconstruction trails the camera. Table~\ref{tab:motion-probes} reads both temporal
+measures across the route for two techniques.
 
 \begin{table}[tbp]
 \caption[Stability and lag per route probe]{The same two temporal measures broken down by probe point,
-for the ends of the ranking. Values are not compared across columns: each probe looks at different
-content, so the difference between them is mostly a difference in what is on screen.}
+for rasterization and all effects. Values are not compared across columns: each probe looks at different
+content, so the difference between them is mostly a difference in what is on screen. Technique frames are
+offset by one route frame.}
 \label{tab:motion-probes}
 \centering
 \input{data/motion-probes.tex}
 \end{table}
 
-Three cautions belong with these numbers. They must not be compared across probes as if the probes
-were equally hard, because each looks at different scene content: among the three moving probes plain
-rasterization scores its \emph{best} per-frame FLIP on the reversal probe while showing its worst lag
-there. The lag measure is
+Two cautions belong with these measures. The lag measure is
 this renderer against its own still, so it can be driven to zero by degrading the still and must never
-be used as an optimisation target. And its absolute scale depends on the capture protocol, which was
-corrected during this work, so only figures from the current baselines may be quoted and never mixed
-with earlier ones.
+be used as an optimisation target. And its absolute scale depends on the capture protocol, so figures from
+different protocols must not be mixed.
 
 \paragraph{Stability measures reward blur, and tFLIP is not exempt.} Any measure that scores a result
 by how little it changes between consecutive frames prefers one that has been smoothed, because
@@ -1067,15 +1060,9 @@ preference: subtracting the reference's inter-frame change takes the scene's own
 score, not the technique's blur, so a result that is stable and one that is smeared still both score
 well.
 
-This is not hypothetical here. The two shadow producers of Section~\ref{sec:analiza-shadow-strategy}
-are spatially indistinguishable on this route, FLIP \mRtShadowFlip{} for the inline path against
-\mMegalightsFlip{} for the stochastic one, yet tFLIP separates them, \mRtShadowTflip{}
-against \mMegalightsTflip{}, in favour of the stochastic path. The gap is below the measure's spread,
-although it had the same sign in all three captures. FLIP was not equal in all of them: in one of the two
-repeated runs the stochastic path was worse by 0.031. The stochastic path is the one that smears under camera
-motion, which is part of why it is not the default (Section~\ref{sec:senke}). Read alone, tFLIP would
-have recommended it. Every temporal number in this section is therefore reported beside a spatial one,
-and none of them is an optimisation target.
+The stochastic shadow path smears under camera motion, which is part of why it is not the default
+(Section~\ref{sec:senke}). Every temporal number is therefore reported beside a spatial one, and none of them
+is an optimisation target.
 
 \section{Quality across vendors}
 \label{sec:cross-vendor-quality}
