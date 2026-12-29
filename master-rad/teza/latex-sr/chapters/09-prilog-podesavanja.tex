@@ -89,3 +89,26 @@ Slika~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & isti pogled za SS
 Vremena po efektu i prolazu i podaci o registrima uzeti su iz osnovnih vrednosti sačuvanih u reviziji \texttt{7e63037}. Ocene mirne slike, merenja broja zraka, rezolucije i filtra na globalnom osvetljenju, kao i slike osim Slike~\ref{fig:ssvsrt-refl}, potiču iz odbranjenog izdanja. Merenja broja zraka, rezolucije i filtra na globalnom osvetljenju starija su od revizije \texttt{b253f916}, koja zadaje rezoluciju merenja vremena, pa su merena pri nezabeleženoj veličini prikaza u editoru. Ni za dva merenja raspoređivanja prolaza, takođe starija, rezolucija nije zabeležena.
 
 \paragraph{Ocene mirne slike.} Program za samo izvršavanje otvara prozor uvećan preko ekrana, a rezolucija iscrtavanja nije zadata, pa zavisi od računara i nije zabeležena. SSIM skripta računa bibliotekom scikit-image ako je instalirana, a inače sopstvenom varijantom (prozor $11 \times 11$ po osvetljenosti). Na istim parovima slika iz rada te dve varijante razlikuju se za oko 0{,}01 do 0{,}03, što je više od praga. Ocene u radu odgovaraju sopstvenoj varijanti (provereno na tri ocene).
+
+\section{Merene i trenutna verzija}
+\label{sec:verzije}
+
+U radu se razlikuju \emph{merene} verzije engine-a, iz kojih potiču vremena po efektima, ocene mirne slike i slike (osim Slike~\ref{fig:ssvsrt-refl}, koja je iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{df4dc095}):
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+  \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
+  \item Mape senki u merenim nisu radile alfa test, pa je na primer lišće bacalo senku celog trougla. To se tiče Slike~\ref{fig:shadow-vs-map}, ocena sa mapom senki i vremena konfiguracije \texttt{rt-off}.
+  \item U merenim je od usmerenih svetala senku imalo samo prvo, što na sceni sa jednim takvim ne menja ništa.
+  \item Kod AO su zraci u merenim verzijama stajali kod prvog pogotka, a u trenutnoj traže najbliži. To može da promeni i sliku i cenu AO, što nije izmereno.
+  \item Merene su pre izgradnje TLAS-a čekale grafičku karticu, a trenutna ne čeka. Vremena su merena na nepomičnoj sceni, gde se TLAS ne gradi iznova.
+  \item Trenutna uz globalno osvetljenje zaklanja i odsjaj iz slike okruženja (Odeljak~\ref{sec:ogranicenja}), što menja sliku.
+\end{itemize}
+
+\section{Pragovi za kvalitet po tehnikama}
+\label{sec:pragovi}
+
+Pragovi iz Odeljka~\ref{sec:ponovljivost} dobijeni su iz dva snimanja svih tehnika, pre i posle ispravke proračuna varijanse u prostornom filtru. Pet konfiguracija koje taj filter ne koriste (raster, SSAO, SSR, RT refleksije i RT senke (inline)) daje ukupno 15 snimaka. Kod konfiguracija koje ga koriste promene sadrže i dejstvo same ispravke, pa ne ulaze u prag: stohastičke senke promenile su se do 0{,}0010 FLIP i 0{,}0057 SSIM, SSGI i RT GI do 0{,}0096 odnosno 0{,}0039 FLIP, sve RT do 0{,}0007 FLIP, a RT AO manje od praga.
+
+Kontrola na trećoj kartici, RX 9060 XT (revizija \texttt{638503a3}), sa po tri snimanja istih 15 slika iz istog programa, dala je razlike do 0{,}00006 FLIP, 0{,}0011~dB i 0{,}0002 SSIM, daleko ispod pragova.
+
+Merenje u kretanju ponovljeno je na istoj kartici u reviziji \texttt{\mEngine}, sa zaključanim početkom rute. Dva pokretanja celog merenja razlikuju se, za jedanaest postupaka, najviše za \mFloorTflip{} tFLIP i \mFloorLag{} zaostajanja slike, a manje od 0{,}0001 FLIP, 0{,}01~dB, 0{,}0001 SSIM i 0{,}01 JOD.
