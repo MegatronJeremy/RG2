@@ -212,6 +212,7 @@ def main() -> int:
         check_captions(edition)
         check_emdash(edition)
         flag = ["--sr"] if edition == "latex-sr" else []
+        check_subscript(f"all refs have a label ({edition})", "check_refs.py", [*flag, "--refs-only"])
         check_subscript(f"float labels all referenced ({edition})", "check_float_refs.py", flag)
         check_subscript(f"no stray control chars ({edition})", "scan_control_chars.py", flag)
         check_subscript(f"abbreviations sorted ({edition})", "check_abbrev_order.py", flag)
