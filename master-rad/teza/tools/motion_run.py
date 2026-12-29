@@ -9,7 +9,8 @@
   3. Results go to teza/gpu-runs/<date>-motion-<adapter>/; the engine's baselines are not written.
 
 The engine must hold the #645 fix and the camera.path.start_frame CVar. Every capture is checked to have
-started the route at exactly that renderer frame.
+started the route at exactly that renderer frame; one that started elsewhere (a slow load) is retried by the
+engine scripts, and one that does not log its start at all stops the run.
 
 Exit: 0 done, 1 failed, 3 alignment gate failed (gate.json says where).
 """
@@ -23,6 +24,8 @@ import subprocess
 import sys
 import types
 from pathlib import Path
+
+import numpy as np
 
 import reflection_denoise_ab as refl
 
@@ -59,13 +62,18 @@ def pin(qm, exe: Path, start: int, tag: list) -> None:
     The cache keys do not know the start frame, so each run gets its own tag and reuses nothing.
     """
     os.environ["SS_CAMERA_PATH_START_FRAME"] = str(start)
-    line = f"Camera path: started at renderer frame {start}."
+    logged = "Camera path: started at renderer frame "
+    line = f"{logged}{start}."
 
     def run(cmd, *a, **k):
         proc = subprocess.run(cmd, *a, **k)
         if cmd[0] == str(exe) and proc.returncode == 0 and line not in proc.stdout:
-            raise Unpinned(f"the Runtime did not log '{line}': the engine lacks camera.path.start_frame, "
-                           "or loading took longer than the start frame")
+            if logged not in proc.stdout:
+                raise Unpinned(f"the Runtime did not log '{line}': the engine lacks camera.path.start_frame")
+            # A slow load: fail this capture only, so that the engine script's retry loop repeats it.
+            got = proc.stdout.split(logged, 1)[1].splitlines()[0]
+            print(f"  route started at renderer frame {got} instead of {start}.")
+            proc.returncode = 1
         return proc
 
     shim = types.SimpleNamespace(run=run, TimeoutExpired=subprocess.TimeoutExpired)
@@ -175,8 +183,20 @@ def git_head(path: Path) -> str:
                           text=True).stdout.strip()
 
 
+def try_cvvdp(qm) -> None:
+    """One probe on a synthetic pair: the engine script swallows ColorVideoVDP errors and returns None,
+    which one_run would notice only after a whole technique set."""
+    frames = qm.PROBES[MOVING_PROBES[0]]
+    ref = np.zeros((qm.qb.CANON_H, qm.qb.CANON_W, 4), np.uint8)
+    ref[:, : qm.qb.CANON_W // 2] = 200
+    mean, _ = qm.colorvideovdp({f: ref // 2 for f in frames}, {f: ref for f in frames}, MOVING_PROBES[:1])
+    if mean is None:
+        raise RuntimeError("ColorVideoVDP does not work here (see the note above); nothing measured")
+
+
 def measure(qm, exe: Path, repo: Path, layer: Path, start: int, gpu_runs: Path, manifest: dict,
             now: datetime.datetime) -> int:
+    try_cvvdp(qm)
     stamp = now.strftime("%Y%m%dT%H%M%S")
     tag = [f"{stamp}-gate"]
     pin(qm, exe, start, tag)

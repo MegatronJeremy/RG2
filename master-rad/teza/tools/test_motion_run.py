@@ -30,8 +30,8 @@ def picture(route_frame: int, extra: int = 0) -> np.ndarray:
 
 
 class FakeRuntime:
-    def __init__(self, fault=0, pinned=True):
-        self.fault, self.pinned, self.calls = fault, pinned, []
+    def __init__(self, fault=0, pinned=True, late=()):
+        self.fault, self.pinned, self.late, self.calls = fault, pinned, late, []
 
     def __call__(self, cmd, env=None, **_):
         self.calls.append(env)
@@ -46,10 +46,11 @@ class FakeRuntime:
                 {"frames": [{"frame": f, "camera": [f, 0, 0, 0, 0, 0]} for f in frames]}))
         else:
             np.save(f"{base}_ldr.npy", picture(int(freeze), 0 if "SS_RENDER_PATHTRACE" in env else 4))
-        start = env["SS_CAMERA_PATH_START_FRAME"] if self.pinned else 37
-        return types.SimpleNamespace(returncode=0, stdout=(
-            "Selected GPU [0]: AMD Radeon RX 9060 XT (of 2 candidate(s)).\n"
-            f"Camera path: started at renderer frame {start}.\n"))
+        out = "Selected GPU [0]: AMD Radeon RX 9060 XT (of 2 candidate(s)).\n"
+        if self.pinned:     # late: the numbers (from 1) of the captures whose load outlasts the start frame
+            start = START + 12 if len(self.calls) in self.late else env["SS_CAMERA_PATH_START_FRAME"]
+            out += f"Camera path: started at renderer frame {start}.\n"
+        return types.SimpleNamespace(returncode=0, stdout=out)
 
 
 class Run(unittest.TestCase):
@@ -70,12 +71,13 @@ class Run(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def measure(self, runtime, jod=9.0):
+    def measure(self, runtime, jods=()):
         with mock.patch.object(mr.refl, "REPO_ROOT", self.repo):
             qm = mr.refl.load_engine_script("quality-motion")
             qm.qb.CANON_W, qm.qb.CANON_H = 64, 36
             qm.qb.flip = lambda a, b: float(np.mean(np.abs(a - b)) / 255)
-            qm.colorvideovdp = lambda *a: (jod, {})
+            values = iter(jods)     # ColorVideoVDP means in call order, then 9.0
+            qm.colorvideovdp = lambda *a: (next(values, 9.0), {})
             with mock.patch("subprocess.run", runtime), contextlib.redirect_stdout(io.StringIO()):
                 return mr.measure(qm, self.exe, self.repo, self.tmp, START, self.tmp / "gpu-runs", {},
                                   datetime.datetime(2026, 12, 29, 12, 0))
@@ -124,13 +126,36 @@ class Run(unittest.TestCase):
         self.assertFalse(report["detectsOneFrameOff"])
         self.assertTrue(all(r["ok"] for r in report["frames"]))
 
-    def test_an_engine_that_does_not_pin_is_refused(self):
+    def test_an_engine_that_does_not_log_the_start_is_refused(self):
+        runtime = FakeRuntime(pinned=False)
         with self.assertRaises(mr.Unpinned):
-            self.measure(FakeRuntime(pinned=False))
+            self.measure(runtime)
+        self.assertEqual(len(runtime.calls), 1)
+
+    def test_a_late_route_start_repeats_only_that_capture(self):
+        clean = FakeRuntime()
+        self.assertEqual(self.measure(clean), 0)
+        shutil.rmtree(self.tmp / "gpu-runs")
+        late = FakeRuntime(late=(1, 140))   # a motion capture and a later one
+        self.assertEqual(self.measure(late), 0)
+        self.assertEqual(len(late.calls), len(clean.calls) + 2)
+        self.assertTrue(json.loads((self.out() / "manifest.json").read_text())["complete"])
+
+    def test_a_route_that_always_starts_late_fails(self):
+        runtime = FakeRuntime(late=range(1, 1000))
+        with self.assertRaisesRegex(RuntimeError, "motion capture failed"):
+            self.measure(runtime)
+        self.assertEqual(len(runtime.calls), 3)
+
+    def test_broken_cvvdp_stops_before_any_capture(self):
+        runtime = FakeRuntime()
+        with self.assertRaisesRegex(RuntimeError, "ColorVideoVDP"):
+            self.measure(runtime, jods=[None])
+        self.assertFalse(runtime.calls)
 
     def test_empty_jod_fails_the_run(self):
         with self.assertRaisesRegex(RuntimeError, "cvvdpJod"):
-            self.measure(FakeRuntime(), jod=None)
+            self.measure(FakeRuntime(), jods=[9.0, None])
 
     def test_start_frame_bounds(self):
         mr.check_start_frame(START)

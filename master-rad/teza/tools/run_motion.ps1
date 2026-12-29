@@ -4,7 +4,8 @@
 #
 # Builds the engine at <branch> of its repository, runs the alignment gate and two measurement runs, and
 # commits the new folder under teza/gpu-runs/ (only that) to a new branch thesis-motion-run-<time>. A failed gate
-# is pushed too, so that its numbers can be read. Ends on main with the pinned engine.
+# is pushed too, so that its numbers can be read. Ends on main with the pinned engine, unless the clone was not
+# on main: then it is left as it was.
 # ASCII only: Windows PowerShell 5.1 reads a file without a BOM as ANSI.
 param([Parameter(Mandatory = $true)][string]$EngineRef)
 
@@ -30,10 +31,12 @@ function Step([string]$Name, [scriptblock]$Command) {
 }
 
 $exit = 1
+$cleanup = $false
 try {
     Set-Location $Root
     $script:Current = 'check the current branch'
     if ("$(git rev-parse --abbrev-ref HEAD)" -ne 'main') { throw 'switch this clone to main and start again' }
+    $cleanup = $true
     Step 'update this repository' { git pull --ff-only }
     Step 'check out the pinned engine' { git submodule update --init --recursive }
     Set-Location $Engine
@@ -49,6 +52,10 @@ try {
     Write-Host "`n=== warm-up (result ignored) ==="
     & { $ErrorActionPreference = 'Continue'; py Scripts/quality-bench.py --fresh-ref }
 
+    # An earlier failed run may have left an untracked folder: only this run's files are committed.
+    Set-Location $Teza
+    $before = @(git ls-files --others --exclude-standard -- gpu-runs)
+
     Set-Location $Tools
     $script:Current = 'measure'
     & { $ErrorActionPreference = 'Continue'; py motion_run.py }
@@ -56,7 +63,7 @@ try {
     if ($exit -ne 0 -and $exit -ne 3) { throw "exit code $exit" }
 
     Set-Location $Teza
-    $new = @(git ls-files --others --exclude-standard -- gpu-runs)
+    $new = @(git ls-files --others --exclude-standard -- gpu-runs | Where-Object { $before -notcontains $_ })
     if (-not $new) { throw 'no result files' }
     Step 'fetch' { git fetch --prune origin }
     Step 'create the result branch' { git switch -c "$Branch-$(Get-Date -Format yyyyMMdd-HHmm)" }
@@ -68,10 +75,12 @@ try {
     Write-Host "$_"
     $exit = 1
 } finally {
-    $ErrorActionPreference = 'Continue'
-    Set-Location $Root
-    git switch main
-    git submodule update --init --recursive
+    if ($cleanup) {
+        $ErrorActionPreference = 'Continue'
+        Set-Location $Root
+        git switch main
+        git submodule update --init --recursive
+    }
 }
 if ($exit -eq 3) { Write-Host "`nThe alignment gate FAILED; its report was pushed." }
 exit $exit
