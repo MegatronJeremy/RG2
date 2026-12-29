@@ -37,7 +37,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 
 | Skripta | GPU | Sta proizvodi |
 |---|---|---|
-| `thesis_shots.py` | da | 33 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, screen-space naspram RT parovi i `Sponza-Motion` scena. Pise i `image_diff_results.json` (dva snimka se ponavljaju radi razlike izmedju pokretanja). Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576 |
+| `thesis_shots.py` | da | 33 snimka u `latex/figures/`: teaser, senke (mapa/RT, tvrde/meke), refleksije (bez/SSR/RT), GI (bez/sa, polovicna/puna rezolucija), path-traced referenca, deset `render.debugview` rezima, screen-space naspram RT parovi i `Sponza-Motion` scena. Pise i `image_diff_results.json` (dva snimka se ponavljaju radi razlike izmedju pokretanja). Isecci i par `shadow_map`/`shadow_rt` su iz native rendera (1920x1080), ostalo je 1024x576. Taj par se snima nad privremenom kopijom scene sa samo dve ukljucene baklje, jer mapa senki drzi najvise dve tackaste svetlosti |
 | `gen_teaser_print.py` | ne | `figures/teaser_print.png` i `teaser_raster_print.png`: Slika 1.1 srpskog izdanja, iste dve slike isecene i jednako posvetljene radi crno-bele stampe. `thesis_shots.py` ga poziva posle snimanja |
 | `gen_flip_compare.py` | ne | `latex-sr/figures/flip_cmp_*.png` i `latex-sr/data/flip-compare-macros.tex`: slika poređenja sa referencom i mape greške FLIP, iz `latex/figures/` (`--check`; treba `flip_evaluator`) |
 | `check_page_fill.py` | ne | nista: cita izgradjeni `main.pdf` i pada ako je neka strana od prve glave nadalje popunjena manje od trecine, osim poslednje strane glave ili priloga; pada i ako naslov apstrakta i njegove kljucne reci (svi njihovi redovi) nisu na istoj strani, za jedan apstrakt u srpskom i oba u engleskom izdanju (`--sr`; trazi `pdfinfo`, `pdftoppm` i `pdftotext`). `check_thesis.py` ga poziva posle izgradnje, a CI posao `thesis-pdf` za oba izdanja |
@@ -80,7 +80,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | Skripta | Cemu sluzi |
 |---|---|
 | `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). Za `gen_*` provere treba submodul `master-rad/Snowstorm-Engine`; CI posao `thesis-pdf` je pokrece sa `--fast`. |
-| `check_refs.py [--sr]` | Citati i labele izgubljeni u odnosu na git `HEAD`, necitirane stavke literature. |
+| `check_refs.py [--sr] [--refs-only]` | `\ref`, `\eqref` i `\pageref` bez `\label` (ili `label=` listinga) u istom izdanju: `main.tex` i fajlovi koje on uvlači. Uz to citati i labele izgubljeni u odnosu na git `HEAD` i necitirane stavke literature. `--refs-only` radi samo prvu proveru; `check_thesis.py` je tako pokreće za oba izdanja. |
 | `check_float_refs.py [--sr]` | Slike i tabele na koje nijedan `\ref` ne upucuje. |
 | `check_abbrev_order.py [--sr] [--fix]` | Azbucni red spiska skracenica; `--fix` ga presloži. |
 | `scan_control_chars.py [--sr]` | Zalutali kontrolni znakovi u LaTeX izvoru koje build ne prijavljuje. |
@@ -103,6 +103,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `repeatability_floors.py` | da | `repeatability_results.json`: pragovi ponovljivosti za `tab:metrics`, najveca razlika dva snimanja iste konfiguracije |
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
 | `test_motion_set.py` | ne | nista: proverava `gen_quality_tables.py --motion-set` nad skupom koji `motion_run.py` upise sa laznim Runtime procesom |
+| `test_check_refs.py` | ne | nista: proverava `check_refs.py` nad malim privremenim izdanjima (referenca na labelu koja postoji samo u drugom izdanju mora da padne) |
 | `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
 
 ## Tabele kretanja iz skupa

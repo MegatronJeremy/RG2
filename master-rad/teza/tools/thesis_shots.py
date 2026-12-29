@@ -8,8 +8,10 @@ quality-bench.py run_capture/camera_env (headless Snowstorm-Runtime.exe, env-var
 Lives in the thesis rather than in the engine because which shots the thesis needs is thesis
 knowledge: the engine submodule is standalone and must not reach up into its parent.
 """
+import atexit
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -54,10 +56,11 @@ FLOOR = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "r
 GRAZING = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "rot": [0.22, 1.496, 0.0]}
 # Further down the nave and lower, so two urns stand ON the sunlit floor rather than beside it. Chosen
 # by measuring six candidate poses for the share of pixels differing strongly between
-# render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's 2.3%), and
-# the extra difference sits on the urn bases rather than on a global brightness shift. The difference
-# that reads in print is the long shadow edge on the floor (sharp with the map, soft when traced), not
-# a detached or smeared contact shadow at the urns, so the caption of fig:shadow-vs-map claims only that.
+# render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's 2.3%,
+# measured with all four torches on), and the extra difference sits on the urn bases rather than on a
+# global brightness shift. The difference that reads in print is the long shadow edge on the floor
+# (sharp with the map, soft when traced), not a detached or smeared contact shadow at the urns, so the
+# caption of fig:shadow-vs-map claims only that.
 NAVE_URNS = {"pos": [4.0, 1.30, -0.4308139383792877], "rot": [-0.32, 1.496, 0.0]}
 
 BASE_ENV = {"SS_RENDER_AA": "2"}
@@ -206,8 +209,28 @@ SHOTS = [
     ("sponza_motion", ATRIUM, ALL_RT, False),
 ]
 
+# The raster path maps at most two point lights (MAX_SHADOW_POINTS) and draws the rest unshadowed,
+# while the traced path shadows all four torches. The extra torchlight tints the raster panel and hides
+# the sun's shadow edge, which is what the pair is there to show. Both panels therefore use a copy of
+# SCENE with only two casting torches on, so neither depends on which lights the engine picks.
+TWO_TORCH_SCENE = "Projects/Sandbox/assets/scenes/thesis-two-torches.world"
+
 # Shots of a scene other than SCENE.
-SCENES = {"sponza_motion": _qm.MOTION_SCENE}
+SCENES = {"sponza_motion": _qm.MOTION_SCENE, "shadow_map": TWO_TORCH_SCENE, "shadow_rt": TWO_TORCH_SCENE}
+
+
+def keep_two_torches(world: dict) -> dict:
+    """Turn off, in place, all but the two casting point lights nearest NAVE_URNS."""
+    casters = []
+    for entity in world["Entities"]:
+        components = entity.get("Components", {})
+        light = components.get("Snowstorm::PointLightComponent")
+        if light and light["Enabled"] and light["CastShadows"]:
+            position = components["Snowstorm::TransformComponent"]["Position"]
+            casters.append((math.dist(position, NAVE_URNS["pos"]), entity["UUID"], light))
+    for _distance, _uuid, light in sorted(casters, key=lambda c: c[:2])[2:]:
+        light["Enabled"] = False
+    return world
 
 # Second captures of one configuration, for the run-to-run numbers in the prose. Not figures.
 REPEATS = ("gi_fullres", "ssvsrt_rtao")
@@ -319,6 +342,10 @@ def main() -> int:
     tmp = THESIS_DIR / "tools" / ".capture-cache"
     tmp.mkdir(parents=True, exist_ok=True)
     ok = True
+    two_torches = REPO_ROOT / TWO_TORCH_SCENE
+    world = json.loads((REPO_ROOT / SCENE).read_text(encoding="utf-8"))
+    atexit.register(two_torches.unlink, missing_ok=True)  # also after a crash or Ctrl+C
+    two_torches.write_text(json.dumps(keep_two_torches(world), indent=2) + "\n", encoding="utf-8")
     frames_by_name = {}  # what image_diffs.compute reads
     by_name = {s[0]: s for s in SHOTS}
     shots = SHOTS + [(f"{n}_repeat", *by_name[n][1:]) for n in REPEATS]
