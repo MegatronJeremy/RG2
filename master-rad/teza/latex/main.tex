@@ -5,6 +5,11 @@
 \documentclass[master,a4paper,12pt,oneside]{etf}
 
 \usepackage[T1]{fontenc}
+% Text search and copy: T1 has one glyph for Eth and Dstroke (\DJ), and pdfTeX names it Eth, so
+% without this the capital in the author's name extracts as U+00D0 and a search for it fails.
+\input{glyphtounicode}
+\pdfglyphtounicode{Eth}{0110}
+\pdfgentounicode=1
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
 \usepackage[a4paper, top=30mm, bottom=30mm, left=20mm, right=20mm]{geometry} % PPK margins
