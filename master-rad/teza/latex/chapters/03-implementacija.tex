@@ -796,8 +796,7 @@ $7\times7$ spatial variance estimate.
 A neighborhood color clamp is added over stock SVGF: the reprojected history is clipped toward the
 mean of a $3\times3$ current-frame neighborhood, weakened when the pixel is static and tightened when
 it moves. This TAA-style clamp suppresses ghosting on moving edges and in reflections, where the
-depth test alone is insufficient. Stochastic shadows skip it: their per-frame estimate is bimodal, and
-clamping would darken the history where lights overlap.
+depth test alone is insufficient. Stochastic shadows skip it (Section~\ref{sec:senke}).
 
 \subsection{The spatial \`a-trous filter}
 
