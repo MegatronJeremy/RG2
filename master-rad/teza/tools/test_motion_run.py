@@ -245,20 +245,79 @@ class Run(unittest.TestCase):
             self.assertEqual({json.loads(p.read_text())["cvvdpJod"] for p in self.results(run)}, {9.0})
 
     def test_no_engine_commit_file_no_run(self):
-        pin = self.tmp / "motion-run.json"
+        pin = self.tmp / "motion_engine.txt"
         with self.assertRaisesRegex(RuntimeError, "no run"):
             mr.pinned_engine(pin)
-        pin.write_text(json.dumps({"engine_commit": "638503a3"}))
-        with self.assertRaisesRegex(RuntimeError, "40-digit"):
-            mr.pinned_engine(pin)
-        pin.write_text(json.dumps({"engine_commit": SHA}))
+        for bad in ("638503a3", f"{SHA} {SHA}", f"{SHA}\n{SHA}"):
+            pin.write_text(bad)
+            with self.assertRaisesRegex(RuntimeError, "40-digit"):
+                mr.pinned_engine(pin)
+        pin.write_text(SHA + "\n")
         self.assertEqual(mr.pinned_engine(pin), SHA)
+
+    def test_a_folder_without_git_fails_with_a_line_for_the_engine_only(self):
+        pin = self.tmp / "motion_engine.txt"
+        pin.write_text(SHA)
+        out = io.StringIO()
+        # the ceiling keeps git from finding a repository above the temp folder
+        with mock.patch.dict(os.environ, GIT_CEILING_DIRECTORIES=str(self.tmp.resolve().parent)), \
+                mock.patch.object(mr, "PIN_FILE", pin), mock.patch.object(mr, "THESIS_DIR", self.tmp), \
+                mock.patch.object(mr.refl, "REPO_ROOT", self.repo), contextlib.redirect_stdout(out):
+            self.assertEqual(mr.main(["--out", str(self.out())]), 1)
+            self.assertEqual(mr.thesis_commit(), "unknown")
+        self.assertIn("FAIL: cannot read the git commit", out.getvalue())
 
     def test_start_frame_bounds(self):
         mr.check_start_frame(START)
         for bad in (100, 500, 1200):
             with self.assertRaises(ValueError):
                 mr.check_start_frame(bad)
+
+    def test_the_runner_functions_check_the_start_when_the_exe_is_named_through_a_link(self):
+        """The thesis runner calls pin() itself, with its own spelling of the path."""
+        link = self.tmp / "link"
+        link.symlink_to(self.repo, target_is_directory=True)
+        with mock.patch("subprocess.run", FakeRuntime(pinned=False)):
+            qm = self.load_qm()
+            mr.pin(qm, link / self.exe.relative_to(self.repo), START, ["t"])
+            with self.assertRaises(mr.Unpinned):
+                qm.subprocess.run([str(self.exe)], env={"SS_QUALITY_CAPTURE_PATH": str(self.tmp / "c"),
+                                                        "SS_SIM_FREEZE_FRAME": "60"})
+
+
+class LinkedEngine(Run):
+    """The engine folder is a link to another one, as a Windows junction would be."""
+
+    def setUp(self):
+        super().setUp()
+        real = self.tmp / "real-engine"
+        self.repo.rename(real)
+        self.repo.symlink_to(real, target_is_directory=True)
+
+
+class LinkedBuild(Run):
+    """Only the build folder is a link."""
+
+    def setUp(self):
+        super().setUp()
+        real = self.tmp / "real-build"
+        (self.repo / "build").rename(real)
+        (self.repo / "build").symlink_to(real, target_is_directory=True)
+
+
+class LateStartOnATechnique(unittest.TestCase):
+    def test_every_layout_refuses_a_technique_whose_route_always_starts_late(self):
+        for layout in (Run, LinkedEngine, LinkedBuild):
+            with self.subTest(layout.__name__):
+                case = layout("test_start_frame_bounds")
+                case.setUp()
+                try:
+                    case.assertEqual(case.measure(FakeRuntime(), only="gate"), 0)
+                    with case.assertRaisesRegex(RuntimeError, "quality-motion exited|no result|empty values"):
+                        case.measure(FakeRuntime(late=range(1, 1000)), only="run1/raster")
+                    case.assertFalse(mr.is_done(case.out(), "run1/raster"))
+                finally:
+                    case.doCleanups()
 
 
 if __name__ == "__main__":

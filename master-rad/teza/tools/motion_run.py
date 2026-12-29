@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Motion re-measure after the capture fault of engine #642. Needs a GPU; SkyNet's thesis runner calls it.
+"""Motion re-measure after the capture fault of engine #642. Needs a GPU.
+
+SkyNet's thesis runner imports pin, gate and the start frame from here and splits the units itself.
 
   1. Alignment gate: raster with render.aa=0, captured in motion at route frame N, against the frozen
      capture at N. Both are scored against the same path-traced reference and must agree within the
@@ -17,8 +19,8 @@ skipped and every unit writes its own results, so the same command continues an 
 The set is --out (default teza/gpu-runs/motion-<engine, 12 digits>). Its manifest.json keeps the engine
 commit and the tag of the reference and control cache; another engine or start frame is refused.
 
-The engine must be checked out at the commit named by motion-run.json next to this script, built, with its
-shaders warmed up. It must hold the #645 fix and the camera.path.start_frame CVar. Every capture is checked
+The engine must be checked out at the commit named by motion_engine.txt next to this script (one full
+commit id; without the file there is no run), built, with its shaders warmed up. It must hold the #645 fix and the camera.path.start_frame CVar. Every capture is checked
 to have started the route at exactly that renderer frame; one that started elsewhere (a slow load) is retried
 by the engine scripts, and one that does not log its start at all stops the run.
 
@@ -44,8 +46,12 @@ from PIL import Image
 
 import reflection_denoise_ab as refl
 
+# The engine folder may be a link on the measuring machine, and quality-motion works with resolved paths.
+# Set here, not in reflection_denoise_ab, so that the tool behind the published numbers stays as it was.
+refl.REPO_ROOT = refl.REPO_ROOT.resolve()
+
 THESIS_DIR = Path(__file__).resolve().parents[1]           # master-rad/teza
-PIN_FILE = Path(__file__).resolve().with_name("motion-run.json")
+PIN_FILE = Path(__file__).resolve().with_name("motion_engine.txt")
 RUNS = (1, 2)
 
 # Largest repeatability differences of the still-image scores (thesis Table 3.4).
@@ -83,7 +89,7 @@ def pin(qm, exe: Path, start: int, tag: list) -> None:
 
     def run(cmd, *a, **k):
         proc = subprocess.run(cmd, *a, **k)
-        if cmd[0] == str(exe) and proc.returncode == 0 and line not in proc.stdout:
+        if Path(cmd[0]).resolve() == exe.resolve() and proc.returncode == 0 and line not in proc.stdout:
             if logged not in proc.stdout:
                 raise Unpinned(f"the Runtime did not log '{line}': the engine lacks camera.path.start_frame")
             # A slow load: fail this capture only, so that the engine script's retry loop repeats it.
@@ -255,8 +261,20 @@ def technique_unit(qm, repo: Path, tmp: Path, run_dir: Path, technique: str) -> 
 
 
 def git_head(path: Path) -> str:
-    return subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], check=True, capture_output=True,
-                          text=True).stdout.strip()
+    try:
+        return subprocess.run(["git", "-C", str(path), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as e:
+        why = (getattr(e, "stderr", None) or str(e)).strip()
+        raise RuntimeError(f"cannot read the git commit of {path}: {why}") from e
+
+
+def thesis_commit() -> str:
+    """Recorded only, so an exported copy without git must not stop the run."""
+    try:
+        return git_head(THESIS_DIR)
+    except RuntimeError:
+        return "unknown"
 
 
 def open_set(out: Path, engine: str, rg2: str, start: int, now: datetime.datetime) -> dict:
@@ -279,6 +297,7 @@ def drop_cache(repo: Path, tag: str) -> None:
 
 def measure(qm, exe: Path, repo: Path, layer: Path, start: int, out: Path, engine: str,
             now: datetime.datetime, only: str = None, rg2: str = "unknown") -> int:
+    repo, exe = repo.resolve(), exe.resolve()
     units = unit_names(qm)
     if only is not None and only not in units:
         raise RuntimeError(f"no unit '{only}': see --units")
@@ -354,9 +373,9 @@ def measure(qm, exe: Path, repo: Path, layer: Path, start: int, out: Path, engin
 def pinned_engine(pin_file: Path) -> str:
     if not pin_file.exists():
         raise RuntimeError(f"no {pin_file.name}: no engine commit is named for this run, so there is no run")
-    commit = read_json(pin_file).get("engine_commit", "")
+    commit = pin_file.read_text().strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise RuntimeError(f"{pin_file.name}: engine_commit must be a full 40-digit commit id")
+        raise RuntimeError(f"{pin_file.name} must hold one full 40-digit commit id and nothing else")
     return commit
 
 
@@ -386,7 +405,7 @@ def main(argv=None) -> int:
             raise RuntimeError(f"{exe} not found (build Snowstorm-Runtime first)")
         return measure(qm, exe, repo, repo / "vcpkg" / "installed" / "x64-windows" / "bin", args.start_frame,
                        out, engine, datetime.datetime.now(datetime.timezone.utc), args.unit,
-                       git_head(THESIS_DIR))
+                       thesis_commit())
     except (RuntimeError, ValueError) as e:
         print(f"FAIL: {e}")
         return 1
