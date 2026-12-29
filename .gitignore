@@ -7,6 +7,8 @@ build/
 __pycache__/
 master-rad/teza/tools/.capture-cache/
 master-rad/teza/tools/.session.diff
+# Images motion_run.py keeps for motion_jod.py (100-200 MB per set); the scores are committed, these are not
+master-rad/teza/gpu-runs/*/run*/png/
 # Contact sheets rendered from main.pdf for a visual sweep; regenerable, stale on the next build
 master-rad/teza/latex/_sheets/
 # Line-numbered review copy, regenerable with tools/review_build.py
