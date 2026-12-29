@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Verzije programa u Prilogu C (SR, po vlasniku)
+
+- Spisak razlika merene i trenutne verzije (3.6) i pojedinosti o pragovima po tehnikama (3.5) preneti u Prilog C; oznake revizija ostaju samo tamo. U 3.5 ostaje šta je prag i kako je dobijen.
+- Ograničenja ponovljena u glavama 3 i 4 rečena jednom. Brojevi su isti.
+
 ## Reč „engine” i zaostajanje slike (po vlasniku)
 
 - Srpsko izdanje: „mašina” za iscrtavanje → „engine” (muški rod); „na jednoj mašini” (3.5) → „na jednom računaru”. Rečnik usklađen.

@@ -21,7 +21,7 @@ RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vre
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
-reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sačuvanih merenja.}
+reda neposredno porede.}
 \label{tab:cena}
 \centering
 \input{data/perf-effects.tex}
@@ -29,7 +29,7 @@ reda neposredno porede. Tabelu pravi \texttt{tools/gen\_perf\_tables.py} iz sač
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
 RTX 5070 (Slika~\ref{fig:cost}). Cela slika sa njima staje u 16{,}7~ms, koliko je na raspolaganju za jednu
-sliku pri 60 slika u sekundi. Cene refleksija i AO važe za merene verzije (Odeljak~\ref{sec:alati}).
+sliku pri 60 slika u sekundi. Cene refleksija i AO važe za merene verzije (Odeljak~\ref{sec:verzije}).
 
 Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna
 okluzija. Ostale efekte merenje ne ređa potpuno, jer svaka cena nosi rasipanje dve konfiguracije. Na RX 9070 XT
@@ -349,7 +349,7 @@ FLIP pojedinačne slike poredi sliku sa referencom za isti trenutak i ne meri ka
 ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
 znači da se slika ne razlikuje od reference. Sve tri opisuje Tabela~\ref{tab:metrics}.
 
-Merenje je snimljeno na kartici RX 9060 XT, u reviziji \texttt{\mEngine}, novijoj od one za ocene mirne slike,
+Merenje je snimljeno na kartici RX 9060 XT, u verziji programa novijoj od one za ocene mirne slike (Odeljak~\ref{sec:zapis}),
 pa se ta dva skupa brojeva ne porede. Početak rute je zaključan, i dva pokretanja daju gotovo iste vrednosti
 (Odeljak~\ref{sec:ponovljivost}). Tabela~\ref{tab:motion} prikazuje prvo pokretanje.
 
