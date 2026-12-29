@@ -33,10 +33,10 @@ counts, and reconstruct a clean image with a denoiser \cite{schied2017svgf}
 \includegraphics[width=0.69\textwidth]{figures/teaser_raster_print.png}\\[2mm]
 \includegraphics[width=0.69\textwidth]{figures/teaser_print.png}
 \caption[The same frame rasterized and with ray-traced lighting]{The same frame, camera and exposure
-on the test scene (Sponza). \textbf{Top:} the rasterized forward pass alone, where a constant ambient
-term stands in for everything light does after its first bounce. \textbf{Bottom:} the same pass with
+on the test scene (Sponza). \textbf{Top:} the rasterized forward pass alone, where sky light from
+the environment map stands in for everything light does after its first bounce. \textbf{Bottom:} the same pass with
 ray-traced shadows, ambient occlusion, reflections and global illumination. The top image is the
-brighter one, which is the point: its ambient lifts every surface equally, lit or not, while below it
+brighter one, which is the point: its sky light reaches every surface, whether or not the sky can be seen from there, while below it
 that fill is replaced by light that actually travelled. For print, both are brightened by the same
 amount (gamma 0.5) and show the left three quarters of the frame.}
 \label{fig:teaser}
