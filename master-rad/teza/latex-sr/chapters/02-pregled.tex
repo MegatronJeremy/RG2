@@ -304,12 +304,49 @@ jedno odbijanje, pa im rekurzija nije ni potrebna.
 \label{sec:postojeca}
 
 Četiri efekta iz ovog rada dugo su računata samo približno (Tabela~\ref{tab:postojeca}).  Senke se pri rasterizaciji najčešće računaju mapom senki (eng. shadow map) \cite{williams1978shadows}.
-Scena se prvo iscrta iz ugla svetla, pri čemu se za svaku tačku te slike pamti samo dubina. Pri senčenju se
+Scena se prvo iscrta iz ugla svetla, pri čemu se za svaku tačku te slike pamti samo dubina (Slika~\ref{fig:shadowmap}). Pri senčenju se
 tačka površine preslika u tu sliku. Ako je od svetla dalja od zapamćene dubine, ona je u senci. Mapa ima
 ograničenu rezoluciju, pa ivice senki postaju nazubljene. Filtriranje po udelu bližih tačaka (eng. percentage
 closer filtering, PCF) to ublažava tako što dubinu uporedi sa više susednih tačaka mape i usredni ishode
 \cite{reeves1987shadows}. Potreban je i mali pomak dubine (eng. depth bias), koji sprečava da površina zaseni
 samu sebe, ali može da odvoji senku od podnožja objekta. Zrak senke proverava stvarnu geometriju, pa nema ograničenje rezolucije mape ni pomak dubine vezan za nju. I njemu treba mali pomeraj početka, da površina ne zaseni samu sebe (Listing~\ref{lst:shadow}), ali taj pomeraj ne zavisi od rezolucije mape. Cena zraka raste sa brojem svetala. Isti prizor sa oba postupka prikazuje Slika~\ref{fig:shadow-vs-map}, a razliku u ceni meri Odeljak~\ref{sec:cena}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, scale=0.95, font=\footnotesize]
+  % Cross-section. Light at (2.6,3.4); map plane at y=2.6; rays through texel centres hit the blocker
+  % (y=1.65, x from 1.6 to 3.3) or the floor (x = 2.6 + 4.25 (xc - 2.6)).
+  \def\scene{
+    \draw[thick] (-1.1,0) -- (6.3,0);
+    \draw[fill=black!20] (1.6,1.4) rectangle (3.3,1.65);
+    \draw (2.6,3.4) circle (4pt); \fill (2.6,3.4) circle (1.6pt);
+    \node[right] at (2.75,3.4) {svetlo};
+    \node[below] at (2.2,1.38) {zaklon};
+    \fill (3.2,0) circle (2pt) node[below] {P};
+  }
+  \begin{scope}
+    \node at (2.6,3.95) {\textbf{(a) mapa senki}};
+    \scene
+    \fill[black!50] (2.4,2.5) rectangle (2.8,2.7);
+    \foreach \x in {1.6,2.0,2.4,2.8,3.2,3.6} \draw (\x,2.5) -- (\x,2.7);
+    \draw (1.6,2.6) -- (3.6,2.6);
+    \node[left] at (1.55,2.6) {mapa senki};
+    \foreach \x/\y in {-0.8/0, 1.72/1.65, 2.6/1.65, 4.3/0, 6.0/0} {
+      \draw[dashed, black!55] (2.6,3.4) -- (\x,\y);
+      \fill[black!55] (\x,\y) circle (1.6pt);
+    }
+    \draw[very thick] (2.6,3.4) -- (3.2,0);
+  \end{scope}
+  \begin{scope}[xshift=8.3cm]
+    \node at (2.6,3.95) {\textbf{(b) zrak senke}};
+    \scene
+    \draw[very thick, ->] (3.2,0) -- (2.953,1.4);
+    \draw[dashed, black!55] (2.91,1.65) -- (2.6,3.4);
+  \end{scope}
+\end{tikzpicture}
+\caption[Mapa senki i zrak senke]{Dva načina da se sazna da li je tačka P u senci, u preseku. (a) Scena se iscrta iz svetla, i svaki teksel (element mape) pamti rastojanje do prve površine (sive tačke). Tačka P pada u tamni teksel i dalja je od svetla nego površina zapamćena u njemu, pa je u senci. (b) Zrak od P ka svetlu nailazi na zaklon.}
+\label{fig:shadowmap}
+\end{figure}
 
 U tabeli su SSAO i HBAO postupci za ambijentalnu okluziju u prostoru ekrana, SSR za refleksije, a SSGI za globalno osvetljenje
 (GI). Postupci u prostoru ekrana (eng. screen space) koriste samo ono što je već na slici, pa greše kada je

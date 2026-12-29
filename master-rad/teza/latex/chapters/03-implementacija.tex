@@ -889,7 +889,7 @@ remove aliasing and to converge the residual noise the per-effect denoisers leav
 is sub-pixel jittered each frame on a 16-phase low-discrepancy sequence, so successive frames
 sample different points inside the pixel. The resolve reprojects the previous output by the motion
 vectors and clips it against the current pixel's local neighbourhood, loosely for a static pixel and
-more tightly under motion. Specifically, the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
+more tightly under motion. The clipped history is then blended with the current image, and the result is the history of the next frame (Figure~\ref{fig:taa}). Specifically, the jitter is Halton(2,3), the reprojection uses a closest-depth dilation
 so thin features fetch the right velocity and a Catmull-Rom history reconstruction to reduce
 reprojection blur, and the clip is a Karis rounded-box bound over the $3\times3$ neighborhood in
 YCoCg space.
@@ -899,6 +899,37 @@ perceptual or display-space operation (sharpening, contrast) is kept out of this
 after tonemap, since a per-channel curve applied before tonemap turns an accumulation overshoot into
 a hue shift. Sharpening therefore lives in a separate post-tonemap pass, not here, and that pass is
 off by default (\texttt{render.sharpen} 0), so nothing measured in Chapter~\ref{ch:analiza} runs it.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\footnotesize,
+  box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum height=11mm, text width=3.5cm,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  res/.style={box, fill=black!10}]
+  % Sample positions inside one pixel: Halton(2,3), indices 1..16, as HaltonJitterPixels in the engine.
+  \begin{scope}[shift={(0,-1.2)}]
+    \draw[thick] (0,0) rectangle (2.4,2.4);
+    \foreach \x/\y in {1.200/0.800,0.600/1.600,1.800/0.267,0.300/1.067,1.500/1.867,0.900/0.533,2.100/1.333,0.150/2.133,1.350/0.089,0.750/0.889,1.950/1.689,0.450/0.356,1.650/1.156,1.050/1.956,2.250/0.622,0.075/1.422} \fill (\x,\y) circle (1.6pt);
+    \node[align=center] at (1.2,-0.55) {camera offsets\\inside one pixel};
+  \end{scope}
+  \node[box] (cur) at (5.0,0) {shaded image with the offset camera};
+  \node[box] (mix) at (10.0,0) {blend with the current image};
+  \node[res] (out) at (14.2,0) [text width=2.7cm] {result,\\then tonemap};
+  \node[box] (his) at (0.9,-3.3) [text width=2.6cm] {previous result};
+  \node[box] (rep) at (5.0,-3.3) {reproject along motion vectors (Catmull-Rom)};
+  \node[box] (clp) at (10.0,-3.3) {clip to the range of the $3 \times 3$ neighbours (YCoCg)};
+  \draw[->] (2.4,0) -- (cur);
+  \draw[->] (cur) -- (mix);
+  \draw[->] (cur.south east) -- node[above right=-2pt, pos=0.35] {neighbours} (clp.north west);
+  \draw[->] (his) -- (rep);
+  \draw[->] (rep) -- (clp);
+  \draw[->] (clp) -- (mix);
+  \draw[->] (mix) -- (out);
+  \draw[->, dashed] (out.south) -- (14.2,-4.9) -- node[above] {the result is kept for the next frame} (0.9,-4.9) -- (his.south);
+\end{tikzpicture}
+\caption[Temporal anti-aliasing (TAA)]{One TAA step. Each frame the camera moves to one of 16 positions inside the pixel (dots on the left). The previous result is reprojected along the motion vectors, clipped to the range of the neighbours in the current image and blended with it.}
+\label{fig:taa}
+\end{figure}
 
 Motion vectors are the shared prerequisite of three consumers: the SVGF temporal pass, the TAA
 resolve, and the screen-space effects that gather last frame's colour. The velocity pass

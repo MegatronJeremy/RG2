@@ -90,6 +90,7 @@ Realizacija: sa 18 na 11 strana; ceo PDF sa 66 na 60. Glave 2 do 5 sada 36 stran
 
 - Novi prilog C: podešavanja `render.*` iz glave 4, sa početnim vrednostima u `638503a3`. Iz teksta su uklonjena ta imena, osim nekoliko potrebnih čitaocu.
 - Izbačene slike: konus meke senke, signal stohastičkih senki pre i posle filtra, polulopta AO, pravac odraza i konus, međurezultat refleksija sa dve širine konusa, polulopta GI, tri à-trous iteracije, vektori kretanja. Ostalih devet slika ima kraće potpise.
+- Dve nove šeme u oba izdanja (TikZ): mapa senki i zrak senke u preseku (`fig:shadowmap`, pregled literature) i jedan korak TAA (`fig:taa`). Položaji pomeraja kamere su Haltonov niz (2, 3), 16 članova, kao u mašini.
 - Izbačena dva listinga (AO, težine à-trous filtra); ostaje listing zraka senke.
 - Izbačeno iz teksta: biblioteke (EnTT, volk, Vulkan Memory Allocator, spirv-reflect, ImGui), slojevi izvornog koda, pomoćne ekstenzije, zašto se mekoća na slici podešava uglom sunca a ne poluprečnikom izvora (i zatamnjenje od širokog konusa), formula širine polusenke i njenih 36 piksela, imena prolaza stohastičkih senki, finoća detalja refleksija (srednja razlika susednih piksela), SSGI bez hardverske podrške, prozori varijanse 7×7, izbor najbliže dubine za vektore kretanja u TAA, iznosi srednjeg i najvećeg pomeraja.
 - Zauzeće registara prostornog filtra (58 naspram 191) premešteno u prilog B.
@@ -315,7 +316,7 @@ Englesko izdanje menjano je samo u redu listinga.
 - Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji: nijedno merenje ne razdvaja njen doprinos od TAA.
 - Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
 - Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
-- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
+- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), invertovane slike okluzije.
 
 ## Glava 3 posle prvog čitanja
 
