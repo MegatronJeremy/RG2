@@ -18,7 +18,7 @@ Jedna slika nastaje u nizu prolaza (eng. render passes). Svaki prolaz se prijavl
 Graf mo\v{z}e i sam da promeni redosled, tako da prolaze sa pra\'cenjem zraka spoji u blok za asinhroni red (eng. asynchronous compute), koji bi se izvr\v{s}avao istovremeno sa rasterizacijom. Isprobane su obe mogu\'cnosti, novi redosled i asinhroni red, i nijedna ne ubrzava sliku. Sam novi redosled na kartici RX 9070 XT menja vreme slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red je meren zajedno sa novim redosledom, samo na slabijoj RX 9060 XT (tako\dj{}e RDNA4), koja ne ulazi u pore\dj{}enja, i tu usporava sliku za $0{,}675$~ms ($4{,}1\%$), jer razdvajanje i spajanje redova ko\v{s}ta vi\v{s}e nego \v{s}to se dobija, a za preklapanje ostaje samo 1{,}46~ms rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene.
 
 Tok slike prikazuje Slika~\ref{fig:overview}, a prolaze slike sa sva \v{c}etiri efekta redom Tabela~\ref{tab:framegraph} u Prilogu~\ref{sec:occupancy}.
-Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer), odnosno dubina i normala vidljive povr\v{s}ine za svaki piksel. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
+Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}. Na po\v{c}etku slike se upisuje G-bafer (eng. geometry buffer), odnosno dubina i normala vidljive povr\v{s}ine za svaki piksel. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
 \begin{figure}[!htbp]
 \centering
@@ -264,6 +264,37 @@ Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje,
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
 \label{sec:taa}
 
-Poslednji korak posle sen\v{c}enja je TAA \cite{karis2014taa}. On sabira uzastopne slike, \v{c}ime uklanja nazubljene ivice i \v{s}um koji je ostao posle filtera. Kamera se u svakoj slici pomera za deo piksela, po nizu od 16 polo\v{z}aja (Haltonov niz sa osnovama 2 i 3). Kao i kod efekata, prethodna slika se pomera prema vektorima kretanja i odseca prema susedima trenutne (u prostoru boja YCoCg), a \v{c}ita se Catmull-Rom filterom, koji manje zamu\'cuje od linearnog. Izo\v{s}travanje je zaseban, isklju\v{c}en prolaz.
+Poslednji korak posle sen\v{c}enja je TAA \cite{karis2014taa}. On sabira uzastopne slike, \v{c}ime uklanja nazubljene ivice i \v{s}um koji je ostao posle filtera. Kamera se u svakoj slici pomera za deo piksela, po nizu od 16 polo\v{z}aja (Haltonov niz sa osnovama 2 i 3). Kao i kod efekata, prethodna slika se pomera prema vektorima kretanja i odseca prema susedima trenutne (u prostoru boja YCoCg), a \v{c}ita se Catmull-Rom filterom, koji manje zamu\'cuje od linearnog. Tako dobijena vrednost me\v{s}a se sa trenutnom, a rezultat slu\v{z}i kao prethodna slika u slede\'cem koraku (Slika~\ref{fig:taa}). Izo\v{s}travanje je zaseban, isklju\v{c}en prolaz.
 
 Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtera ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona isklju\v{c}ena, jer na animiranoj sceni nijedna ispitana vrednost praga nije dala bolju ocenu metrike ColorVideoVDP od slike bez provere. Ta proba je ra\dj{}ena tokom razvoja i nije deo merenja ovog rada.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\footnotesize,
+  box/.style={draw, rounded corners, align=center, inner sep=4pt, minimum height=11mm, text width=3.5cm,
+    execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  res/.style={box, fill=black!10}]
+  % Sample positions inside one pixel: Halton(2,3), indices 1..16, as HaltonJitterPixels in the engine.
+  \begin{scope}[shift={(0,-1.2)}]
+    \draw[thick] (0,0) rectangle (2.4,2.4);
+    \foreach \x/\y in {1.200/0.800,0.600/1.600,1.800/0.267,0.300/1.067,1.500/1.867,0.900/0.533,2.100/1.333,0.150/2.133,1.350/0.089,0.750/0.889,1.950/1.689,0.450/0.356,1.650/1.156,1.050/1.956,2.250/0.622,0.075/1.422} \fill (\x,\y) circle (1.6pt);
+    \node[align=center] at (1.2,-0.55) {pomeraj kamere\\unutar piksela};
+  \end{scope}
+  \node[box] (cur) at (5.0,0) {osenčena slika sa pomerenom kamerom};
+  \node[box] (mix) at (10.0,0) {mešanje sa trenutnom slikom};
+  \node[res] (out) at (14.2,0) [text width=2.7cm] {rezultat,\\zatim mapiranje tonova};
+  \node[box] (his) at (0.9,-3.3) [text width=2.6cm] {prethodni rezultat};
+  \node[box] (rep) at (5.0,-3.3) {pomeranje po vektorima kretanja (Catmull-Rom)};
+  \node[box] (clp) at (10.0,-3.3) {odsecanje na raspon $3 \times 3$ suseda (YCoCg)};
+  \draw[->] (2.4,0) -- (cur);
+  \draw[->] (cur) -- (mix);
+  \draw[->] (cur.south east) -- node[above right=-2pt, pos=0.35] {susedi} (clp.north west);
+  \draw[->] (his) -- (rep);
+  \draw[->] (rep) -- (clp);
+  \draw[->] (clp) -- (mix);
+  \draw[->] (mix) -- (out);
+  \draw[->, dashed] (out.south) -- (14.2,-4.9) -- node[above] {rezultat se čuva za sledeću sliku} (0.9,-4.9) -- (his.south);
+\end{tikzpicture}
+\caption[Vremensko ujednačavanje ivica (TAA)]{Jedan korak TAA. Kamera se u svakoj slici pomera na jedan od 16 položaja unutar piksela (tačke levo). Prethodni rezultat se pomera prema vektorima kretanja, odseca na raspon vrednosti suseda u trenutnoj slici i meša sa njom.}
+\label{fig:taa}
+\end{figure}
