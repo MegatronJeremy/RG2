@@ -306,7 +306,7 @@ Englesko izdanje menjano je samo u redu listinga.
 - Uklonjen savet da se vreme za rekonstrukciju prvo da temporalnoj akumulaciji: nijedno merenje ne razdvaja njen doprinos od TAA.
 - Prilog B: broj talasa je gornja granica, a ne izmerena cena; rast glavnog prolaza od 3,522 ms obuhvata praćenje zraka i mogući uticaj manje zauzetosti, a njihovi udeli nisu mereni. Izostavljena rečenica o `NeuralConv.comp`, koji nije na putanji iscrtavanja.
 - Broj zraka: 5.3, 5.8 i preporuke sada kažu isto (isplativ je jedan, podrazumevano se prate dva).
-- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), isečak kod slika šuma, invertovane slike okluzije.
+- Slike za štampu (`tools/gen_sr_print_figures.py`): posvetljenje (gama 0,4), invertovane slike okluzije.
 
 ## Glava 3 posle prvog čitanja
 
