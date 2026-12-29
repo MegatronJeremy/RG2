@@ -298,3 +298,14 @@ Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upra
 \caption[Vremensko ujednačavanje ivica (TAA)]{Jedan korak TAA. Kamera se u svakoj slici pomera na jedan od 16 položaja unutar piksela (tačke levo). Prethodni rezultat se pomera prema vektorima kretanja, odseca na raspon vrednosti suseda u trenutnoj slici i meša sa njom.}
 \label{fig:taa}
 \end{figure}
+
+\section{Podešavanje postupaka i filtra}
+\label{sec:podesavanje}
+
+Najteži deo bio je podešavanje stohastičkih postupaka i filtra, u mnogo ponavljanja, dok slika ne postane
+dovoljno dobra. Slika je ocenjivana na oko, a deo podešavanja je automatizovan pomoću agenata zasnovanih na
+velikim jezičkim modelima (eng. large language models, LLM). Njihove izmene proveravale su skripte koje
+sliku porede sa referentnom slikom dobijenom praćenjem putanja, \texttt{quality-bench} za mirnu sliku i
+\texttt{quality-motion} za kretanje (Odeljci \ref{sec:alati} i~\ref{sec:pathtracer}). Za mirnu sliku to se
+pokazalo dobro. Kvalitet u pokretu je teže izmeriti, pa je slika morala i dalje da se proverava na oko, a
+skripte stalno da se popravljaju.
