@@ -77,7 +77,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 
 | Skripta | Cemu sluzi |
 |---|---|
-| `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). |
+| `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). Za `gen_*` provere treba submodul `master-rad/Snowstorm-Engine`; CI posao `thesis-pdf` je pokrece sa `--fast`. |
 | `check_refs.py [--sr]` | Citati i labele izgubljeni u odnosu na git `HEAD`, necitirane stavke literature. |
 | `check_float_refs.py [--sr]` | Slike i tabele na koje nijedan `\ref` ne upucuje. |
 | `check_abbrev_order.py [--sr] [--fix]` | Azbucni red spiska skracenica; `--fix` ga presloži. |

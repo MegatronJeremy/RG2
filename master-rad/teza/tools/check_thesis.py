@@ -11,6 +11,10 @@ here, since those cannot be automated and re-litigating them is what makes a rev
     py check_thesis.py --fast     # skip the pdflatex passes
 
 Exit 0 = all gates pass. Exit 1 = at least one failed.
+
+Four of the generator gates read the engine's baselines, so they need the submodule:
+git submodule update --init master-rad/Snowstorm-Engine
+CI (thesis-pdf) runs --fast; its Python needs Pillow, numpy and flip_evaluator for gen_flip_compare.
 """
 from __future__ import annotations
 
@@ -31,6 +35,9 @@ CHAPTERS = LATEX / "chapters"
 EDITIONS = ("latex", "latex-sr")
 GENERATORS = ["gen_perf_tables", "gen_quality_tables", "gen_shader_tables", "gen_perf_plots",
               "gen_flip_compare"]
+# gen_flip_compare reads only the committed figures; the others read the engine submodule.
+ENGINE_SCRIPTS = TOOLS.parents[1] / "Snowstorm-Engine" / "Scripts"
+NEEDS_ENGINE = set(GENERATORS) - {"gen_flip_compare"}
 
 results: list[tuple[str, bool, str]] = []
 
@@ -180,9 +187,15 @@ def modern_python() -> str:
 
 def check_generators() -> None:
     for g in GENERATORS:
+        if g in NEEDS_ENGINE and not ENGINE_SCRIPTS.is_dir():
+            # A failure, not a skip: a run that compared nothing must not read as clean.
+            record(f"{g} in sync", False, "NOT CHECKED: submodule master-rad/Snowstorm-Engine is not checked out")
+            continue
         python = modern_python() if g == "gen_shader_tables" else sys.executable
-        code, _ = run([python, f"{g}.py", "--check"], TOOLS)
-        record(f"{g} in sync", code == 0, "" if code == 0 else "STALE: regenerate")
+        code, out = run([python, f"{g}.py", "--check"], TOOLS)
+        # The generator's own last line tells stale output from a missing module or baseline.
+        last = out.strip().splitlines()[-1] if out.strip() else f"exit {code}"
+        record(f"{g} in sync", code == 0, "" if code == 0 else last)
 
 
 def main() -> int:
