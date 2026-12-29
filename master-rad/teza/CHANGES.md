@@ -6,7 +6,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 ## Pitanja za odbranu (provera kao ispitivač)
 
-- Oba izdanja, slika 1.1: rasterizacija nema „istu konstantnu vrednost na svakoj površini”, nego svetlost neba iz slike okruženja (`render.ibl`, uključeno), koja zavisi od orijentacije i materijala površine i ne zna da li se nebo vidi. Isto u `latex/` 3.x i 4.x („flat/constant ambient”).
+- Oba izdanja, slika 1.1: rasterizacija nema „istu konstantnu vrednost na svakoj površini”, nego svetlost neba iz slike okruženja (`render.ibl`, uključeno), koja zavisi od orijentacije i materijala površine i ne zna da li se nebo vidi. Isto u `latex/` 3.x i 4.x i u `latex-sr/` 4.x („flat/constant ambient”).
 - Oba izdanja, 3.x (referenca): referenca ima više odbijanja, GI u realnom vremenu jedno; udeo te razlike nije posebno meren.
 - `latex/`, kao već u `latex-sr/`: scena ima oko 262 hiljade trouglova; filter nije poređen sa NRD; jednakost dva postupka za senke važi samo za mirnu sliku.
 
