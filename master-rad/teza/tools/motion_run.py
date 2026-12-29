@@ -1,24 +1,38 @@
 #!/usr/bin/env python3
-"""Motion re-measure after the capture fault of engine #642. Needs a GPU; run_motion.ps1 drives it.
+"""Motion re-measure after the capture fault of engine #642. Needs a GPU; SkyNet's thesis runner calls it.
 
   1. Alignment gate: raster with render.aa=0, captured in motion at route frame N, against the frozen
      capture at N. Both are scored against the same path-traced reference and must agree within the
      still-image limits; the frozen capture at N+1 must NOT, or the gate could not see the fault.
-     A failed gate stops the run.
+     A failed gate stops the set for good.
   2. Two complete runs of quality-motion (every technique) plus reflection_denoise_ab.
-  3. Results go to teza/gpu-runs/<date>-motion-<adapter>/; the engine's baselines are not written.
 
-The engine must hold the #645 fix and the camera.path.start_frame CVar. Every capture is checked to have
-started the route at exactly that renderer frame; one that started elsewhere (a slow load) is retried by the
-engine scripts, and one that does not log its start at all stops the run.
+The work is cut into units (`gate`, `run1/<technique>`, `run1/reflections`, `run2/...`). A finished unit is
+skipped and every unit writes its own results, so the same command continues an interrupted set:
 
-Exit: 0 done, 1 failed, 3 alignment gate failed (gate.json says where).
+    python motion_run.py                  every unit not done yet
+    python motion_run.py --units          list the units and which are done (no GPU)
+    python motion_run.py --unit NAME      one unit; the gate must have passed first
+
+The set is --out (default teza/gpu-runs/motion-<engine, 12 digits>). Its manifest.json keeps the engine
+commit and the tag of the reference and control cache; another engine or start frame is refused.
+
+The engine must be checked out at the commit named by motion-run.json next to this script, built, with its
+shaders warmed up. It must hold the #645 fix and the camera.path.start_frame CVar. Every capture is checked
+to have started the route at exactly that renderer frame; one that started elsewhere (a slow load) is retried
+by the engine scripts, and one that does not log its start at all stops the run.
+
+Nothing is installed or pushed and ColorVideoVDP is not needed: each unit keeps the 8-bit images it scores
+as PNG, and motion_jod.py computes the JOD column from them afterwards. The engine's baselines are not written.
+
+Exit: 0 done, 1 failed or refused, 3 alignment gate failed (gate.json says where).
 """
 import argparse
 import datetime
-import importlib.metadata
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,11 +40,13 @@ import types
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 import reflection_denoise_ab as refl
 
 THESIS_DIR = Path(__file__).resolve().parents[1]           # master-rad/teza
-CVVDP_PIN = "git+https://github.com/gfxdisp/ColorVideoVDP.git@v0.5.8"
+PIN_FILE = Path(__file__).resolve().with_name("motion-run.json")
+RUNS = (1, 2)
 
 # Largest repeatability differences of the still-image scores (thesis Table 3.4).
 LIMITS = {"flip": 0.0024, "psnr": 0.06, "ssim": 0.0033}
@@ -40,7 +56,7 @@ MOVING_PROBES = ("dolly", "strafe", "reversal")
 DEFAULT_START_FRAME = 600
 CAPTURE_CAP, LOAD_MARGIN, SETTLE, LAST_ROUTE_FRAME = 3000, 500, 400, 901
 
-METRICS = ("flip", "psnr", "ssim", "tflip", "motionPenalty", "cvvdpJod")
+METRICS = ("flip", "psnr", "ssim", "tflip", "motionPenalty")     # cvvdpJod: motion_jod.py
 
 
 class Unpinned(RuntimeError):
@@ -135,47 +151,107 @@ def gate(qm, exe: Path, repo: Path, layer: Path, tmp: Path) -> dict:
             "frames": rows, "flipOneFrameOff": blind, "detectsOneFrameOff": sees}
 
 
-def one_run(qm, exe: Path, repo: Path, layer: Path, tmp: Path, out: Path) -> str:
-    """quality-motion over every technique, then the reflection filter pair, all written under out."""
+def write_json(path: Path, data) -> None:
+    """Whole or not at all: a unit killed half way must not leave a file that reads as a result."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2))
+    os.replace(tmp, path)
+
+
+def read_json(path: Path):
+    return json.loads(path.read_text())
+
+
+def unit_names(qm) -> list:
+    return ["gate"] + [f"run{i}/{t}" for i in RUNS for t in (*qm.qb.TECHNIQUES, "reflections")]
+
+
+def marker(out: Path, unit: str) -> Path:
+    return out / "done" / f"{unit}.json"
+
+
+def is_done(out: Path, unit: str) -> bool:
+    return (out / "gate.json" if unit == "gate" else marker(out, unit)).exists()
+
+
+def keep_images(qm, target: list) -> None:
+    """Replace quality-motion's ColorVideoVDP step: store exactly the images it would have scored."""
+    def png(path: Path, img) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(img[..., :3].astype(np.uint8)).save(path)
+
+    def keep(imgs, refs, probe_names, fps: float = 60.0):
+        run_dir, technique = target[0]
+        probes = {}
+        for name in probe_names:
+            probes[name] = []
+            for f in qm.PROBES[name]:
+                test = f"png/{technique}/f{f:06d}.png"
+                # by content: techniques share a reference, unless a resumed run had to capture it again
+                digest = hashlib.sha256(refs[f][..., :3].astype(np.uint8).tobytes()).hexdigest()[:16]
+                ref = f"png/reference/f{f:06d}-{digest}.png"
+                png(run_dir / test, imgs[f])
+                png(run_dir / ref, refs[f])
+                probes[name].append({"frame": f, "test": test, "ref": ref})
+        write_json(run_dir / "png" / f"{technique}.json", {"fps": fps, "probes": probes})
+        return None, {}
+
+    qm.colorvideovdp = keep
+
+
+def watch_poses(qm, seen: list) -> None:
+    capture = qm.run_motion_capture
+
+    def run_motion_capture(*a, **k):
+        imgs, poses, device = capture(*a, **k)
+        if poses:
+            seen.append(poses)
+        return imgs, poses, device
+
+    qm.run_motion_capture = run_motion_capture
+
+
+def check_poses(qm, out: Path, seen: list) -> None:
+    """quality-motion compares route poses only within one process: compare them across units too."""
+    frames = qm.probe_frames(list(qm.PROBES))
+    path = out / "poses.json"
+    for poses in seen:
+        poses = {str(f): poses[f] for f in frames}
+        if not path.exists():
+            write_json(path, poses)
+        elif not refl.same_poses(poses, read_json(path), [str(f) for f in frames]):
+            raise RuntimeError("the route was flown at other poses than in the first unit")
+
+
+def technique_unit(qm, repo: Path, tmp: Path, run_dir: Path, technique: str) -> str:
+    """quality-motion for one technique; its result goes under run_dir."""
     # quality-motion prints result paths relative to the engine, so it writes into its scratch folder first.
-    scratch = tmp / f"results-{out.parent.name}-{out.name}"
+    scratch = tmp / f"results-{run_dir.parent.name}-{run_dir.name}-{technique}"
     shutil.rmtree(scratch, ignore_errors=True)
 
-    def baseline_path(_repo, device, technique, route="nave"):
-        return scratch / qm.qb.device_slug(device) / f"{technique}.json"
+    def baseline_path(_repo, device, name, route="nave"):
+        return scratch / qm.qb.device_slug(device) / f"{name}.json"
 
     qm.baseline_path = baseline_path
-    argv, sys.argv = sys.argv, ["quality-motion.py", "--update-baseline", "--fresh-ref", "--timeout", "900"]
+    # No --fresh-ref: the cache keys carry the run's tag, so only this run's references are found.
+    argv, sys.argv = sys.argv, ["quality-motion.py", "--update-baseline", "--timeout", "900",
+                                "--only", technique]
     try:
         code = qm.main()
     finally:
         sys.argv = argv
-        if scratch.exists():
-            shutil.move(str(scratch), str(out / "quality-motion-baseline"))
     if code != 0:
         raise RuntimeError(f"quality-motion exited {code}")
-    records = {p.stem: json.loads(p.read_text()) for p in out.glob("quality-motion-baseline/*/*.json")}
-    missing = sorted(set(qm.qb.TECHNIQUES) - set(records))
-    if missing:
-        raise RuntimeError(f"no result for: {', '.join(missing)}")
-    empty = [f"{t}.{m}" for t, r in sorted(records.items()) for m in METRICS if r.get(m) is None]
+    found = list(scratch.glob(f"*/{technique}.json"))
+    if not found:
+        raise RuntimeError(f"no result for: {technique}")
+    record = read_json(found[0])
+    empty = [f"{technique}.{m}" for m in METRICS if record.get(m) is None]
     if empty:
         raise RuntimeError(f"empty values: {', '.join(empty)}")
-    result = refl.measure(qm, exe, layer, tmp)
-    (out / "reflection_denoise_results.json").write_text(json.dumps(result, indent=2))
-    devices = {r["device"] for r in records.values()} | {result["device"]}
-    if len(devices) != 1:
-        raise RuntimeError(f"the captures ran on different adapters: {sorted(devices)}")
-    return devices.pop()
-
-
-def ensure_cvvdp() -> str:
-    try:
-        import pycvvdp  # noqa: F401
-    except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", CVVDP_PIN], check=True)
-        import pycvvdp  # noqa: F401
-    return importlib.metadata.version("cvvdp")
+    write_json(run_dir / "quality-motion-baseline" / found[0].parent.name / found[0].name, record)
+    return record["device"]
 
 
 def git_head(path: Path) -> str:
@@ -183,71 +259,137 @@ def git_head(path: Path) -> str:
                           text=True).stdout.strip()
 
 
-def try_cvvdp(qm) -> None:
-    """One probe on a synthetic pair: the engine script swallows ColorVideoVDP errors and returns None,
-    which one_run would notice only after a whole technique set."""
-    frames = qm.PROBES[MOVING_PROBES[0]]
-    ref = np.zeros((qm.qb.CANON_H, qm.qb.CANON_W, 4), np.uint8)
-    ref[:, : qm.qb.CANON_W // 2] = 200
-    mean, _ = qm.colorvideovdp({f: ref // 2 for f in frames}, {f: ref for f in frames}, MOVING_PROBES[:1])
-    if mean is None:
-        raise RuntimeError("ColorVideoVDP does not work here (see the note above); nothing measured")
+def open_set(out: Path, engine: str, rg2: str, start: int, now: datetime.datetime) -> dict:
+    path = out / "manifest.json"
+    if not path.exists():
+        write_json(path, {"engine": engine, "rg2": rg2, "startFrame": start, "build": "Debug",
+                          "resolution": "1920x1080", "tag": f"{now:%Y%m%dT%H%M%S}", "complete": False})
+    manifest = read_json(path)
+    if manifest["engine"] != engine:
+        raise RuntimeError(f"{out} was measured on engine {manifest['engine']}, this one is {engine}")
+    if manifest["startFrame"] != start:
+        raise RuntimeError(f"{out} was measured with start frame {manifest['startFrame']}, not {start}")
+    return manifest
 
 
-def measure(qm, exe: Path, repo: Path, layer: Path, start: int, gpu_runs: Path, manifest: dict,
-            now: datetime.datetime) -> int:
-    try_cvvdp(qm)
-    stamp = now.strftime("%Y%m%dT%H%M%S")
-    tag = [f"{stamp}-gate"]
+def drop_cache(repo: Path, tag: str) -> None:
+    for f in (repo / "Scripts" / ".quality-ref-cache").glob(f"*{tag}*"):
+        f.unlink()
+
+
+def measure(qm, exe: Path, repo: Path, layer: Path, start: int, out: Path, engine: str,
+            now: datetime.datetime, only: str = None, rg2: str = "unknown") -> int:
+    units = unit_names(qm)
+    if only is not None and only not in units:
+        raise RuntimeError(f"no unit '{only}': see --units")
+    manifest = open_set(out, engine, rg2, start, now)
+    gate_file = out / "gate.json"
+    if gate_file.exists() and not read_json(gate_file)["passed"]:
+        print(f"ALIGNMENT GATE FAILED earlier, nothing is measured in this set: {gate_file}")
+        return 3
+    if only not in (None, "gate") and not gate_file.exists():
+        raise RuntimeError("run the gate first")
+
+    tag, target, seen = [""], [None], []
     pin(qm, exe, start, tag)
+    keep_images(qm, target)
+    watch_poses(qm, seen)
     tmp = repo / "Scripts" / ".quality-motion-tmp"
     tmp.mkdir(parents=True, exist_ok=True)
 
-    report = gate(qm, exe, repo, layer, tmp)
-    out = gpu_runs / f"{now:%Y-%m-%d-%H%M}-motion-{qm.qb.device_slug(report['device'])}"
-    out.mkdir(parents=True)  # never into an earlier set
-    (out / "gate.json").write_text(json.dumps(report, indent=2))
-    manifest = {**manifest, "startFrame": start, "device": report["device"], "complete": False}
-    save = lambda: (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    save()
-    for r in report["frames"]:
-        print(f"gate f{r['frame']}: {'ok  ' if r['ok'] else 'FAIL'} diff "
-              + " ".join(f"{k}={v:.4f}" for k, v in r["diff"].items())
-              + f"  FLIP(frozen,moving)={r['flipFrozenMoving']:.4f}")
-    print("gate: FLIP one frame off " + " ".join(f"{k}={v:.4f}" for k, v in report["flipOneFrameOff"].items()))
-    if not report["passed"]:
-        print(f"ALIGNMENT GATE FAILED, nothing else measured: {out / 'gate.json'}")
-        return 3
+    for unit in units if only is None else [only]:
+        if is_done(out, unit):
+            print(f"{unit}: already done")
+            continue
+        run_name, _, technique = unit.partition("/")
+        tag[0] = f"{manifest['tag']}-{run_name}"
+        started = out / "started" / unit
+        if started.exists():
+            drop_cache(repo, tag[0])    # the interrupted attempt may have left a half written capture
+        started.parent.mkdir(parents=True, exist_ok=True)
+        started.touch()
+        print(f"\n######## {unit} ########")
 
-    for i in (1, 2):
-        print(f"\n######## run {i} of 2 ########")
-        tag[0] = f"{stamp}-run{i}"
-        if one_run(qm, exe, repo, layer, tmp, out / f"run{i}") != report["device"]:
-            raise RuntimeError("a run used another adapter than the gate")
+        if unit == "gate":
+            report = gate(qm, exe, repo, layer, tmp)
+            manifest["device"] = report["device"]
+            write_json(out / "manifest.json", manifest)
+            write_json(gate_file, report)
+            for r in report["frames"]:
+                print(f"gate f{r['frame']}: {'ok  ' if r['ok'] else 'FAIL'} diff "
+                      + " ".join(f"{k}={v:.4f}" for k, v in r["diff"].items())
+                      + f"  FLIP(frozen,moving)={r['flipFrozenMoving']:.4f}")
+            print("gate: FLIP one frame off "
+                  + " ".join(f"{k}={v:.4f}" for k, v in report["flipOneFrameOff"].items()))
+            if not report["passed"]:
+                print(f"ALIGNMENT GATE FAILED, nothing else measured: {gate_file}")
+                return 3
+            continue
+
+        seen.clear()
+        run_dir = out / run_name
+        if technique == "reflections":
+            result = refl.measure(qm, exe, layer, tmp)
+            device = result["device"]
+            write_json(run_dir / "reflection_denoise_results.json", result)
+        else:
+            target[0] = (run_dir, technique)
+            device = technique_unit(qm, repo, tmp, run_dir, technique)
+        if device != manifest["device"]:
+            raise RuntimeError(f"{unit} ran on '{device}', the gate on '{manifest['device']}'")
+        check_poses(qm, out, seen)
+        write_json(marker(out, unit), {"rg2": rg2, "device": device})
+
+    left = [u for u in units if not is_done(out, u)]
+    if left:
+        print(f"{len(left)} units left, next: {left[0]}")
+        return 0
     manifest["complete"] = True
-    save()
-    for f in (repo / "Scripts" / ".quality-ref-cache").glob(f"*{stamp}-*"):
-        f.unlink()  # nothing can reuse them
+    write_json(out / "manifest.json", manifest)
+    drop_cache(repo, manifest["tag"])      # nothing can reuse them
     print(f"DONE: {out}")
     return 0
 
 
-def main() -> int:
+def pinned_engine(pin_file: Path) -> str:
+    if not pin_file.exists():
+        raise RuntimeError(f"no {pin_file.name}: no engine commit is named for this run, so there is no run")
+    commit = read_json(pin_file).get("engine_commit", "")
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise RuntimeError(f"{pin_file.name}: engine_commit must be a full 40-digit commit id")
+    return commit
+
+
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--start-frame", type=int, default=DEFAULT_START_FRAME)
-    args = ap.parse_args()
-    check_start_frame(args.start_frame)
-    repo = refl.REPO_ROOT
-    exe = repo / "build" / "Snowstorm-Runtime" / "Debug" / "Snowstorm-Runtime.exe"
-    layer = repo / "vcpkg" / "installed" / "x64-windows" / "bin"
-    if not exe.exists():
-        print(f"FAIL: {exe} not found (build Snowstorm-Runtime first)")
+    ap.add_argument("--out", type=Path, help="folder of the set (default: gpu-runs/motion-<engine>)")
+    which = ap.add_mutually_exclusive_group()
+    which.add_argument("--unit", help="run only this unit")
+    which.add_argument("--units", action="store_true", help="list the units and which are done")
+    args = ap.parse_args(argv)
+    try:
+        check_start_frame(args.start_frame)
+        engine = pinned_engine(PIN_FILE)
+        out = (args.out or THESIS_DIR / "gpu-runs" / f"motion-{engine[:12]}").resolve()
+        repo = refl.REPO_ROOT
+        qm = refl.load_engine_script("quality-motion")
+        if args.units:
+            for unit in unit_names(qm):
+                print(f"{'done   ' if is_done(out, unit) else 'pending'} {unit}")
+            return 0
+        head = git_head(repo)
+        if head != engine:
+            raise RuntimeError(f"the engine is at {head}, {PIN_FILE.name} names {engine}")
+        exe = repo / "build" / "Snowstorm-Runtime" / "Debug" / "Snowstorm-Runtime.exe"
+        if not exe.exists():
+            raise RuntimeError(f"{exe} not found (build Snowstorm-Runtime first)")
+        return measure(qm, exe, repo, repo / "vcpkg" / "installed" / "x64-windows" / "bin", args.start_frame,
+                       out, engine, datetime.datetime.now(datetime.timezone.utc), args.unit,
+                       git_head(THESIS_DIR))
+    except (RuntimeError, ValueError) as e:
+        print(f"FAIL: {e}")
         return 1
-    manifest = {"engine": git_head(repo), "rg2": git_head(THESIS_DIR), "cvvdp": ensure_cvvdp(),
-                "build": "Debug", "resolution": "1920x1080"}
-    qm = refl.load_engine_script("quality-motion")
-    return measure(qm, exe, repo, layer, args.start_frame, THESIS_DIR / "gpu-runs", manifest,
-                   datetime.datetime.now(datetime.timezone.utc))
 
 
 if __name__ == "__main__":
