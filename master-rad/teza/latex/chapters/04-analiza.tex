@@ -126,13 +126,17 @@ of the reflection-filter measurement. Appendix~\ref{sec:record} lists the revisi
 number.
 
 The text distinguishes the \emph{measured} version of the engine, which produced the per-effect timings, the technique scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}),
-from the \emph{current} one. The measured version traced a reflection ray at every pixel with geometry,
+from the \emph{current} one (revision \texttt{df4dc095}). The measured version traced a reflection ray at every pixel with geometry,
 while the current one skips rough surfaces; the final image is the same there, since the forward pass
 weighted the result by zero, and reflections are expected to cost less now, which was not measured on these
 two cards. Its shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the
 whole triangle; that affects Figure~\ref{fig:shadow-vs-map}, every score with a shadow map and the timing the
 ray-traced shadows are compared against. Of the directional lights, only the first had a shadow, which changes
-nothing on a scene with one such light.
+nothing on a scene with one such light. Its AO rays stopped at the first hit, while the current ones find the
+closest, which may change both the AO image and its cost; neither was measured. It waited for the GPU before
+rebuilding the TLAS, which the current one no longer does; the timings are on a static scene, where the TLAS is
+not rebuilt. With global illumination, the current engine also occludes the environment specular
+(Chapter~\ref{ch:zakljucak}), which changes the image.
 
 \paragraph{Performance measurement.} GPU time comes from the per-pass timestamp scopes and the
 \texttt{perf-bench} harness of Section~\ref{sec:alati}, averaged over a fixed frame budget once a
@@ -350,7 +354,7 @@ contributes to the image.
 Three of the four rankings follow from where the rays go. Shadows trace the most rays, up to ten per
 pixel (two per light for five enabled lights), at full resolution. AO is cheapest because it traces only
 half a ray per image pixel (two rays at half resolution), its rays are bounded by
-\texttt{render.ao.radius}, and they stop at the first hit. GI also traces half a ray per image pixel but
+\texttt{render.ao.radius}, and in the measured version they stopped at the first hit. GI also traces half a ray per image pixel but
 shades every point it hits, with further rays towards the lights. A reflection ray can cross the scene
 and then shade what it finds.
 

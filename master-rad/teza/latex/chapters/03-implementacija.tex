@@ -176,8 +176,9 @@ single unrepeated mesh set: 25 instances over 25 BLAS, one to one.
 transforms of one mesh, so its 29 instances share 26 BLAS.
 
 The TLAS is rebuilt in full on every frame the scene is marked dirty (\texttt{TlasBuildSystem}, in
-the \texttt{PreRender} phase). There is no refit path: a dirty frame destroys and rebuilds the
-structure (\texttt{MODE_BUILD_KHR}) behind a device wait. The dirty check excludes the camera, so a
+the \texttt{PreRender} phase). There is no refit path: a dirty frame rebuilds the whole
+structure (\texttt{MODE_BUILD_KHR}). The measured version waited for the GPU before doing so, while the current
+one records the build into the frame's commands without waiting (Section~\ref{sec:metodologija}). The dirty check excludes the camera, so a
 scene whose geometry and transforms are static does not rebuild the TLAS even as the camera moves,
 which is the common case for the benchmark scene. The cost of a rebuild was not measured, since timings
 are taken on a static scene. A full rebuild on every dynamic frame is heavier
@@ -277,7 +278,8 @@ ray count than an effect that must shade what it finds.
 \caption[Parameters of the four effects]{How the four effects differ under the same inline ray query
 operation. Ray count and scale are the defaults of the corresponding CVars. ``First hit'' is
 \texttt{RAY\_FLAG\_ACCEPT\_FIRST\_HIT\_AND\_END\_SEARCH}, which stops traversal as soon as it finds
-any intersection.}
+any intersection. AO is shown as in the current engine; the measured version used first hit for it
+(Section~\ref{sec:metodologija}).}
 \label{tab:effect-params}
 \centering
 \begin{tabular}{lllll}
@@ -285,7 +287,7 @@ any intersection.}
 Effect & rays/pixel & traversal & hit result & scale \\
 \midrule
 shadows      & 2 per light & first hit & visibility (0/1)  & 1.0 \\
-AO           & 2           & first hit & occlusion + distance & 0.5 \\
+AO           & 2           & closest   & occlusion + distance & 0.5 \\
 reflections  & 1           & closest   & shaded radiance   & 1.0 \\
 GI           & 2           & closest   & shaded radiance   & 0.5 \\
 \bottomrule
@@ -294,8 +296,9 @@ GI           & 2           & closest   & shaded radiance   & 0.5 \\
 
 The effects that shade their hits (reflections and GI) share one routine, \texttt{ShadeSurfaceHit} in
 \texttt{RTHitShading.hlsli}, which resolves the hit triangle through the bindless geometry table and
-evaluates a single bounce, while shadows and AO need only a visibility answer and use the cheaper
-any-hit traversal. Primary shading in the forward pass uses the material model of
+evaluates a single bounce, while shadows need only a visibility answer and use the cheaper
+any-hit traversal. AO used it too in the measured version, and now traces to the closest hit because its
+falloff reads the distance. Primary shading in the forward pass uses the material model of
 Section~\ref{sec:rastervsrt} (Equation~\eqref{eq:brdf}), with the ambient term from a prefiltered environment cube and a precomputed BRDF lookup
 table.
 
@@ -529,11 +532,11 @@ black receives no light. The left panel shows how noisy the raw estimate is at t
 Ambient occlusion is a compute pass (\texttt{AO.comp.hlsl}) run at half resolution. Each pixel
 reconstructs world position from the depth G-buffer and casts \texttt{render.ao.rays} short rays
 (default 2, clamped to $[1,16]$) over the cosine-weighted hemisphere around the geometric normal,
-rotated per pixel by interleaved gradient noise, using the same
-\texttt{ACCEPT_FIRST_HIT_AND_END_SEARCH} visibility traversal as shadows. Rays are limited to
+rotated per pixel by interleaved gradient noise, and traces each to the closest hit. Rays are limited to
 \texttt{render.ao.radius}, and a hit contributes \texttt{1 - saturate(t / AORadius)}, so nearer occluders
-darken more (only approximately, since the ray stops at the first hit found, which need not be the
-nearest), and the result is scaled by \texttt{render.ao.intensity} (Listing~\ref{lst:ao}).
+darken more. The measured version stopped at the first hit found, which need not be the nearest
+(\texttt{ACCEPT_FIRST_HIT_AND_END_SEARCH}, as for shadows), so there the falloff was approximate. The result
+is scaled by \texttt{render.ao.intensity} (Listing~\ref{lst:ao}).
 Figure~\ref{fig:ao-composited} shows what that contributes to the finished image, and
 Figure~\ref{fig:ssvsrt-ao} shows the term on its own against the screen-space alternative.
 
@@ -557,7 +560,7 @@ float occlusion = 0.0;
 for (uint k = 0; k < RayCount; ++k)
 {
     float3 dir = CosineHemisphere(k, RayCount, ign, N); // cosine-weighted, IGN-rotated around N
-    RayQuery<RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
+    RayQuery<RAY_FLAG_NONE> q; // closest hit: the falloff reads its distance
     RayDesc ray = MakeRay(positionWS + N * 0.02, dir, 0.0, AORadius);
     q.TraceRayInline(SceneTLAS, RAY_FLAG_NONE, 0xFF, ray);
     while (q.Proceed()) { /* alpha-test cutout candidates, as in Listing 3.1 */ }
