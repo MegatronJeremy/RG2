@@ -8,6 +8,7 @@ quality-bench.py run_capture/camera_env (headless Snowstorm-Runtime.exe, env-var
 Lives in the thesis rather than in the engine because which shots the thesis needs is thesis
 knowledge: the engine submodule is standalone and must not reach up into its parent.
 """
+import atexit
 import importlib.util
 import json
 import math
@@ -55,10 +56,11 @@ FLOOR = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "r
 GRAZING = {"pos": [8.519126892089844, 1.4949023723602295, -0.4308139383792877], "rot": [0.22, 1.496, 0.0]}
 # Further down the nave and lower, so two urns stand ON the sunlit floor rather than beside it. Chosen
 # by measuring six candidate poses for the share of pixels differing strongly between
-# render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's 2.3%), and
-# the extra difference sits on the urn bases rather than on a global brightness shift. The difference
-# that reads in print is the long shadow edge on the floor (sharp with the map, soft when traced), not
-# a detached or smeared contact shadow at the urns, so the caption of fig:shadow-vs-map claims only that.
+# render.shadows.mode 1 and 2: this doubles it (4.2% over 30/255 against the sunlit strip's 2.3%,
+# measured with all four torches on), and the extra difference sits on the urn bases rather than on a
+# global brightness shift. The difference that reads in print is the long shadow edge on the floor
+# (sharp with the map, soft when traced), not a detached or smeared contact shadow at the urns, so the
+# caption of fig:shadow-vs-map claims only that.
 NAVE_URNS = {"pos": [4.0, 1.30, -0.4308139383792877], "rot": [-0.32, 1.496, 0.0]}
 
 BASE_ENV = {"SS_RENDER_AA": "2"}
@@ -342,6 +344,7 @@ def main() -> int:
     ok = True
     two_torches = REPO_ROOT / TWO_TORCH_SCENE
     world = json.loads((REPO_ROOT / SCENE).read_text(encoding="utf-8"))
+    atexit.register(two_torches.unlink, missing_ok=True)  # also after a crash or Ctrl+C
     two_torches.write_text(json.dumps(keep_two_torches(world), indent=2) + "\n", encoding="utf-8")
     frames_by_name = {}  # what image_diffs.compute reads
     by_name = {s[0]: s for s in SHOTS}
@@ -369,8 +372,6 @@ def main() -> int:
         frames_by_name[f"figure:{name}"] = shown
         save_png(shown, out_png)
         print(f"  OK -> {out_png} (device={device})")
-
-    two_torches.unlink()
 
     for name, route_frame, env in ROUTE_SHOTS:
         print(f"capturing {name} (route frame {route_frame}) ...")

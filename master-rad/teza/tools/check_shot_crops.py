@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs thesis_shots.main() without a GPU: a fake capture writes synthetic frames, and every figure must
-come out non-empty at its expected size, and every image-difference number must be computed. Needs the engine submodule, numpy and Pillow. Writes only to a
-temporary directory."""
+come out non-empty at its expected size, and every image-difference number must be computed. Needs the engine submodule, numpy and Pillow. Writes to a temporary
+directory, plus the short-lived scene copy thesis_shots.py makes in the engine tree."""
 import contextlib
 import io
 import json
