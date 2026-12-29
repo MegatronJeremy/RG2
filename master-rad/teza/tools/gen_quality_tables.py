@@ -9,9 +9,16 @@ Generating them from raycount_denoise_results.json means re-running the sweep up
 The high-frequency energies are recomputed here from the committed figures rather than stored, so the
 number in the text and the image a reader looks at cannot disagree.
 
-    py gen_quality_tables.py [--check]
+    py gen_quality_tables.py [--check] [--motion-set DIR [--omit-jod]]
+
+The motion tables and \\m... macros come from the engine's committed baseline unless a motion_run.py set is
+named: by --motion-set, or by motion_set.txt next to this script (one line: the set's folder relative to teza/,
+then "omit-jod" if it has no JOD), which is what keeps --check green once a set's numbers are committed. A set
+adds the run-to-run floors (\\mFloor...), the adapter (\\mAdapter) and engine (\\mEngine) as macros and prints
+the old-vs-new summary. See motion_set.py for which run is printed.
 """
 import argparse
+import functools
 import json
 import sys
 from pathlib import Path
@@ -19,6 +26,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import motion_set
 from sr_terms import tr, with_serbian
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +37,7 @@ FIGS = THESIS / "latex" / "figures"
 RESULTS = HERE / "raycount_denoise_results.json"
 HALFRES = HERE / "halfres_results.json"
 EXPOSURE = HERE / "exposure_results.json"
+MOTION_SET = HERE / "motion_set.txt"
 
 QUALITY = ENGINE / "Scripts" / "quality-baseline" / "amd-radeon-rx-9070-xt"
 MOTION = ENGINE / "Scripts" / "quality-motion-baseline" / "amd-radeon-rx-9070-xt"
@@ -80,7 +89,25 @@ def high_freq(name):
     return float(np.abs(g[1:, :] - g[:-1, :]).mean())
 
 
-def build(lang):
+def engine_motion():
+    mot = {}
+    for f in sorted(MOTION.glob("*.json")):
+        m = json.loads(f.read_text(encoding="utf-8"))
+        mot[m["technique"]] = m
+    return mot
+
+
+def pinned_set():
+    """(folder, omit_jod) from motion_set.txt, or (None, False) without the file."""
+    if not MOTION_SET.exists():
+        return None, False
+    words = MOTION_SET.read_text(encoding="utf-8").split()
+    if len(words) not in (1, 2) or words[1:] not in ([], ["omit-jod"]):
+        sys.exit(f'FAIL: {MOTION_SET.name} must hold the set folder, optionally followed by "omit-jod"')
+    return THESIS / words[0], len(words) == 2
+
+
+def build(lang, runs=None):
     t = lambda text: tr(lang, text)
 
     if not RESULTS.exists():
@@ -135,18 +162,18 @@ def build(lang):
                     rf"\newcommand{{\q{name}FlipHi}}{{{max(flips[slug]):.3f}}}"]
 
     # Motion: the section had no table at all, so its eleven techniques lived only in prose.
-    mot = {}
-    for f in sorted(MOTION.glob("*.json")):
-        m = json.loads(f.read_text(encoding="utf-8"))
-        mot[m["technique"]] = m
+    mot = runs["run1"] if runs else engine_motion()
     if not mot:
         sys.exit(f"FAIL: no committed motion baselines in {MOTION}")
+    jod = not runs or "cvvdpJod" in runs["metrics"]
     order = sorted(mot, key=lambda k: mot[k]["flip"])
     out["motion.tex"] = tabular(
-        "lrrrr",
-        rf"{t('Technique')} & FLIP $\downarrow$ & tFLIP $\downarrow$ & {t('lag')} $\downarrow$ & JOD $\uparrow$",
+        "lrrrr" if jod else "lrrr",
+        rf"{t('Technique')} & FLIP $\downarrow$ & tFLIP $\downarrow$ & {t('lag')} $\downarrow$"
+        + (r" & JOD $\uparrow$" if jod else ""),
         [rf"{t(MOTION_LABELS.get(k, k)):<32} & {mot[k]['flip']:.3f} & {mot[k]['tflip']:.4f} & "
-         rf"{mot[k]['motionPenalty']:.3f} & {mot[k]['cvvdpJod']:.2f} \\" for k in order])
+         rf"{mot[k]['motionPenalty']:.3f}" + (rf" & {mot[k]['cvvdpJod']:.2f}" if jod else "") + r" \\"
+         for k in order])
 
     # Per-probe lag for the two endpoints of the ranking, which is where the probe ordering argument lives:
     # the costliest motion is the direction reversal, and it is not the fastest or the most angular.
@@ -170,7 +197,7 @@ def build(lang):
             continue
         qmacros += [rf"\newcommand{{\m{name}Tflip}}{{{m['tflip']:.4f}}}",
                     rf"\newcommand{{\m{name}Flip}}{{{m['flip']:.3f}}}",
-                    rf"\newcommand{{\m{name}Jod}}{{{m['cvvdpJod']:.2f}}}",
+                    *([rf"\newcommand{{\m{name}Jod}}{{{m['cvvdpJod']:.2f}}}"] if jod else []),
                     rf"\newcommand{{\m{name}Lag}}{{{m['motionPenalty']:.3f}}}"]
 
     # all-rt at the reversal and parked: the case against reading tFLIP on its own (sec:motion).
@@ -179,8 +206,20 @@ def build(lang):
     rev = [p["flip"] for p in ar["perFrame"] if p["probe"] == "reversal"]
     qmacros += [rf"\newcommand{{\mAllRtRevTflip}}{{{tf['reversal']:.4f}}}",
                 rf"\newcommand{{\mAllRtStillTflip}}{{{tf['static']:.4f}}}",
-                rf"\newcommand{{\mAllRtRevFlip}}{{{sum(rev) / len(rev):.3f}}}",
-                rf"\newcommand{{\mAllRtRevJod}}{{{ar['cvvdpPerProbe']['reversal']:.2f}}}"]
+                rf"\newcommand{{\mAllRtRevFlip}}{{{sum(rev) / len(rev):.3f}}}"]
+    if jod:
+        qmacros.append(rf"\newcommand{{\mAllRtRevJod}}{{{ar['cvvdpPerProbe']['reversal']:.2f}}}")
+
+    # A JOD macro left out stays undefined on purpose: a sentence still quoting it fails the LaTeX build.
+    if runs:
+        digits = {"flip": 4, "tflip": 4, "motionPenalty": 4, "cvvdpJod": 2, "psnr": 2, "ssim": 4}
+        macro = {"flip": "Flip", "tflip": "Tflip", "motionPenalty": "Lag", "cvvdpJod": "Jod",
+                 "psnr": "Psnr", "ssim": "Ssim"}
+        for prefix, values in (("mFloor", motion_set.floors(runs)),
+                               ("mFloorProbe", motion_set.probe_floors(runs))):
+            qmacros += [rf"\newcommand{{\{prefix}{macro[k]}}}{{{v:.{digits[k]}f}}}" for k, v in values.items()]
+        qmacros += [rf"\newcommand{{\mAdapter}}{{{runs['device']}}}",
+                    rf"\newcommand{{\mEngine}}{{{runs['manifest']['engine'][:8]}}}"]
 
     # Half- versus full-resolution GI/AO tracing (sec:halfres). Previously hand-typed from an
     # uncommitted sweep, which is how its stated +54% came to disagree with its own cells.
@@ -268,10 +307,23 @@ def build(lang):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--check", action="store_true", help="write nothing, exit 1 if a file would change")
+    ap.add_argument("--motion-set", type=Path, help="folder of a finished motion_run.py set")
+    ap.add_argument("--omit-jod", action="store_true", help="with --motion-set: no JOD column and macros")
     args = ap.parse_args()
+    if args.omit_jod and not args.motion_set:
+        ap.error("--omit-jod needs --motion-set")
 
-    out = with_serbian(build)
+    folder, omit_jod = (args.motion_set, args.omit_jod) if args.motion_set else pinned_set()
+    runs = None
+    if folder:
+        try:
+            runs = motion_set.load(folder, MOTION_LABELS, omit_jod)
+        except motion_set.BadSet as e:
+            sys.exit(f"FAIL: {e}")
+        print(motion_set.summary(runs, engine_motion()) + "\n")
+
+    out = with_serbian(functools.partial(build, runs=runs))
     DATA.mkdir(parents=True, exist_ok=True)
     stale = []
     for name, text in out.items():
