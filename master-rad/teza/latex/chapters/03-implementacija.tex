@@ -973,8 +973,9 @@ $0.24\%$ of the screen diagonal and at most $0.75\%$, with no sample saturated.}
 \section{Reproducibility and tooling}
 \label{sec:alati}
 
-The measurements in Chapter~\ref{ch:analiza} come from instrumentation built into the engine, which
-is what makes them reproducible rather than one-off captures. Every effect is toggled and tuned
+Most measurements in Chapter~\ref{ch:analiza} come from instrumentation built into the engine; the
+ray-count, half-resolution and denoiser sweeps are scripts kept with the thesis that drive the same
+tools. This is what makes them reproducible rather than one-off captures. Every effect is toggled and tuned
 through a console-variable registry, so a benchmark configuration is a set of CVar values rather than
 a code change, settable from the command line for headless runs, and each render-graph pass is
 bracketed by a GPU timestamp scope. Five of the harnesses built on top (Table~\ref{tab:tooling})
@@ -982,7 +983,7 @@ compare against a committed baseline and fail the run on a regression, which is 
 from a report: a number nobody checks drifts.
 
 \begin{table}[tbp]
-\caption[Measurement tooling]{The tools that produce the numbers in Chapter~\ref{ch:analiza}.
+\caption[Measurement tooling]{The engine's tools for the measurements in Chapter~\ref{ch:analiza}.
 ``Gate'' means the tool compares against a committed baseline and fails the run on a regression,
 while the ungated tools only report. LPIPS and HDR-FLIP are reported but not gated. All except \texttt{rga-occupancy} need a real GPU, so they run
 locally, not on CI.}
