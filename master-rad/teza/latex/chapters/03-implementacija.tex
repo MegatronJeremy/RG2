@@ -964,6 +964,17 @@ $0.24\%$ of the screen diagonal and at most $0.75\%$, with no sample saturated.}
 \label{fig:motion}
 \end{figure}
 
+\section{Tuning the methods and the filter}
+\label{sec:podesavanje}
+
+The hardest part was tuning the stochastic methods and the filter, over many iterations, until the image was
+good enough. The image was judged by eye, and part of the tuning was automated with agents based on large
+language models (LLMs). Their changes were checked by scripts that compare the image with a path-traced
+reference, \texttt{quality-bench} for the still image and \texttt{quality-motion} for motion
+(Sections~\ref{sec:alati} and~\ref{sec:pathtracer}). For the still image this worked well. Quality in motion
+is harder to measure, so the image still had to be checked by eye, and the scripts had to be improved all
+the time.
+
 \section{Reproducibility and tooling}
 \label{sec:alati}
 

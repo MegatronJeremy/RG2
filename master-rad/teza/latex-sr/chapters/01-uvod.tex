@@ -51,7 +51,15 @@ posvetljene (gama 0{,}5) i prikazane su leve tri četvrtine slike.}
 Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
 rendering engine), napisanoj nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
 prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
-odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja proizlaze sledeća istraživačka pitanja.
+odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}).
+
+Mašina Snowstorm je napravljena od nule prvo radi učenja, da bi autor imao kontrolu nad što većim delom
+postupka iscrtavanja. Ideja je bila da se važnije metode računarske grafike implementiraju redom kojim su
+nastajale, i da se vidi kako svaka nadograđuje prethodnu. To je važno i za novije postupke sa neuronskim
+mrežama, jer i oni polaze od slike dobijene sa malo nasumičnih zraka
+\cite{intel_oidn, thomas2022joint}.
+
+Iz cilja proizlaze sledeća istraživačka pitanja.
 
 \begin{enumerate}
 \setlength{\itemsep}{0pt}

@@ -71,6 +71,12 @@ versus full resolution; and how the identical Vulkan implementation performs acr
 converged path-traced reference for the quality metrics. Transparency, refraction and caustics are not
 covered.
 
+The Snowstorm engine was written from scratch primarily to learn, so that the author would control as much
+of the rendering process as possible. The idea was to implement the more important methods of computer
+graphics in the order in which they appeared, and to see how each builds on the previous one. This also
+matters for the newer methods based on neural networks, because they too start from an image produced with
+few random rays \cite{intel_oidn, thomas2022joint}.
+
 Three of the answers run against intuition. Eight times the ray budget buys only \rcPsnrGain{} dB of
 PSNR. The gain is real, clearing the measurement floor by roughly three times, but it costs
 \rcGpuPct\% more GPU time, and most of it already comes with the second ray, which puts the operating

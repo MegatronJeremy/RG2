@@ -4,6 +4,13 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Četiri dopune po odgovorima autora
+
+- Oba izdanja, uvod (cilj rada): zašto sopstvena mašina; tvrdnja o neuronskim postupcima svedena na ono što podržavaju radovi iz 2.5.
+- Metodologija, scena: zašto Sponza i gde je slabija.
+- Kraj glave o realizaciji: podešavanje postupaka i filtra, uz agente zasnovane na LLM.
+- Dalji pravci: automatizovana optimizacija (nije ispitana). Skraćenica LLM; dve stavke literature pomerene po redosledu navođenja.
+
 ## Mere kretanja: ponovljeno merenje (skup `m4`, endzin `815d6ea9`, RX 9060 XT)
 
 - Oba izdanja: tabela kretanja (i po tačkama rute u `latex/`), pragovi i rasipanje, filter na refleksijama iz dva poravnata pokretanja. `staro → novo` (staro: RX 9070 XT, sa pomerajem): sve RT FLIP 0,173 → 0,134, JOD 4,81 → 6,84; raster FLIP 0,362 → 0,329, JOD 3,05 → 4,45; RT GI FLIP 0,208 → 0,170; prag tFLIP 0,020 → 0,0001, kašnjenja 0,031 → 0,0001.
