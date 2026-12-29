@@ -85,8 +85,8 @@ declared per-viewport order.
   \node[lbl, below=1mm of refl] {shaded grey = ray-traced};
 \end{tikzpicture}
 \caption[The frame at a glance]{The frame at a glance. A rasterized G-buffer feeds three ray-traced
-effects that are reconstructed to textures before shading, while the fourth (shadows) is traced
-inline inside the forward pass. Each grey chain repeats the same trace-then-accumulate shape, which
+effects that are reconstructed to textures before shading, while the fourth (shadows with a ray per
+light) is traced inline inside the forward pass. Each grey chain repeats the same trace-then-accumulate shape, which
 is what lets one denoiser serve all of them, although only the half-resolution ones (GI and AO) add
 the spatial filter and the upsample: reflections run at full resolution with the filter off by
 default (Section~\ref{sec:denoise-eval}). Table~\ref{tab:framegraph} gives the same thing pass by
@@ -748,8 +748,9 @@ drives a temporal accumulation and a spatial \`a-trous filter, with all per-view
 (history, moments, scratch ping-pong textures) in a \texttt{DenoiserInstance} component the caller
 owns. It is instantiated for four effects, shadows, GI, AO, and reflections, each with its own
 configuration but identical code (Figure~\ref{fig:svgf}); stochastic shadows use a second instance
-for their separate specular signal. The reuse is possible because the noisy
-estimate, its variance inputs, and the depth/normal G-buffer are the only signal-specific data.
+for their separate specular signal. The reuse is possible because the only
+signal-specific inputs are the noisy estimate and its variance; the depth and normal G-buffer is
+shared by all.
 
 A hit-distance edge-stopping weight can be set for AO and reflections; both settings default to zero, so
 the term is a no-op in the measured configuration. The stochastic shadow path instead sizes its kernel by occluder
