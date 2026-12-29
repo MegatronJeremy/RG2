@@ -1,4 +1,4 @@
-# Builds both thesis editions. The job name `thesis-pdf` is the build check a merge relies on.
+# Builds both thesis editions and runs their checks. The job name `thesis-pdf` is the build check a merge relies on.
 # No path filter: every pull request must report this check.
 name: thesis
 
@@ -21,6 +21,9 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          # master-rad/Snowstorm-Engine (public) at its pinned commit: the generator checks read its baselines.
+          submodules: true
       - name: Install TeX Live
         run: |
           sudo apt-get update
@@ -64,3 +67,11 @@ jobs:
           python3 master-rad/teza/tools/check_page_fill.py || status=1
           python3 master-rad/teza/tools/check_page_fill.py --sr || status=1
           exit $status
+      # Text and generated-data gates of check_thesis.py; --fast because both editions are built above.
+      # Runs even if an earlier step failed, so one push shows every problem.
+      - name: Check the thesis
+        if: ${{ !cancelled() }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet pillow==10.4.0 numpy==1.26.4 flip-evaluator==1.7
+          "$RUNNER_TEMP/venv/bin/python" master-rad/teza/tools/check_thesis.py --fast
