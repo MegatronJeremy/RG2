@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Literatura: provera unosa
+
+- Oba izdanja: unosi su upoređeni sa zapisom izdavača (DOI) ili samim dokumentom; dodati su tom, broj, strane i izdavač gde postoje, a veb-izvorima i dokumentima na vebu adresa i pun datum pristupa. Spisak, redosled i ključevi citata su isti; spisak je za stranu duži.
+- Ispravljeno: naslov Möller i Trumbore je `Ray-Triangle`, a ne `Ray/Triangle`; Karis (2014) `High-Quality`; kod ReSTIR GI puna imena autora; uz P.910 stoji izdanje 10/2023; stara adresa članka o RDNA4 vodila je na naslovnu stranu sajta.
+
 ## Stohastička varijanta senki
 
 - `latex/` 3 je i dalje opisivao raniji oblik (jedan zbirni udeo vidljivosti). Merena verzija računa difuzno direktno svetlo sa senkama, bez boje površine, i udeo nezaklonjenog odsjaja; tekst i potpis slike `fig:shadow-denoise-ab` (prikazuje crveni kanal tog svetla) su ispravljeni prema programu u reviziji `b253f916`.
