@@ -147,7 +147,7 @@ the alternative stochastic path of Section~\ref{sec:senke} exists to address.
 GI and AO are traced at half resolution (\texttt{render.gi.scale}, \texttt{render.ao.scale}, both
 0.5 by default) and bilaterally upsampled before the forward pass samples them, while reflections are
 traced at full resolution. Half-res tracing quarters the ray count of the two hemispheric
-gather effects, and Section~\ref{sec:cena} quantifies what it buys.
+gather effects, and Section~\ref{sec:halfres} quantifies what it buys.
 
 Which effects tolerate it is not arbitrary: reconstructing three pixels in four from their neighbours
 is only safe when the signal varies slowly across the surface. Ambient occlusion and diffuse global
@@ -179,7 +179,8 @@ The TLAS is rebuilt in full on every frame the scene is marked dirty (\texttt{Tl
 the \texttt{PreRender} phase). There is no refit path: a dirty frame destroys and rebuilds the
 structure (\texttt{MODE_BUILD_KHR}) behind a device wait. The dirty check excludes the camera, so a
 scene whose geometry and transforms are static does not rebuild the TLAS even as the camera moves,
-which is the common case for the benchmark scene. A full rebuild on every dynamic frame is heavier
+which is the common case for the benchmark scene. The cost of a rebuild was not measured, since timings
+are taken on a static scene. A full rebuild on every dynamic frame is heavier
 than a refit would be. This is called out as a limitation in Chapter~\ref{ch:zakljucak} and was
 chosen for implementation simplicity given that the test scenes are largely static.
 
@@ -245,7 +246,7 @@ GI.
   \node[box, right=16mm of vtx] (tex) {\textbf{Bindless texture array}\\\footnotesize
     \texttt{NonUniformResourceIndex}};
   \node[src, below=8mm of vtx] (out) {\textbf{\texttt{HitSurface}}\\\footnotesize albedo, normal,
-    metallic, roughness};
+    metallic, emissive};
   \draw[->] (hit) -- node[right, font=\scriptsize] {table by address} (rec);
   \draw[->] (rec) -- (idx);
   \draw[->] (rec) -- (vtx);
@@ -301,9 +302,8 @@ table.
 Secondary hits are shaded more cheaply, deliberately: \texttt{ShadeSurfaceHit} evaluates a Lambertian
 diffuse term scaled by $(1 - \text{metallic})$, plus the surface's emissive term and an image-based
 ambient fill, with no specular lobe at all. Consequently, a conductor seen in a reflection or through a GI bounce
-returns black rather than a mirrored highlight. A second-bounce specular highlight is rare and
-low-contrast once convolved by the denoiser, while a full BRDF evaluation at every hit would roughly
-double the cost of the hit-shading path. The cost of the approximation is that metal-on-metal
+returns black rather than a mirrored highlight. A full BRDF evaluation at every hit would make this
+part more expensive; by how much was not measured. The cost of the approximation is that metal-on-metal
 interreflection is absent, which the path-traced reference in Section~\ref{sec:pathtracer} does
 reproduce and which therefore shows up as a small systematic difference in the reflection metrics.
 
@@ -312,8 +312,11 @@ illumination can each also be produced by a screen-space approximation, selected
 setting (\texttt{render.ao.mode}, \texttt{render.reflections.mode}, \texttt{render.gi.mode}). SSAO,
 SSR and SSGI read the same depth+normal G-buffer and write into the same slot their ray-traced
 counterpart does (SSGI marches the depth buffer into the same half-res GI target, then flows through
-the same temporal/denoise/upsample/forward tail). The two versions of a given effect differ only
-in how the signal is produced. They are the baselines of Section~\ref{sec:poredjenje}. SSGI's gather
+the same temporal/denoise/upsample/forward tail). SSR and SSGI then go through the same processing as
+their ray-traced counterparts, while SSAO has only a spatial blur instead of it. These are basic
+versions of the three techniques (SSAO takes 16 samples per pixel at half resolution, SSR marches at
+most 64 steps per ray, SSGI traces two rays per pixel of at most 32 steps), so conclusions about the
+advantage of ray tracing apply to them. They are the baselines of Section~\ref{sec:poredjenje}. SSGI's gather
 has no device-support check and runs on any GPU, while ray-traced GI (mode 2) is the one that
 degrades to off without ray-tracing support.
 
@@ -401,7 +404,7 @@ light, spreading the two-sample penumbra across frames for the temporal accumula
 image cannot show: a hash re-rolled every frame is white in time, leaving the accumulator nothing to
 average down, and deriving both cone coordinates from one scalar collapses the cone to a curve. Per-light
 dimensions also decorrelate the lights from each other, so their error falls with light count instead
-of reinforcing. The cost is \(+0.088\) ms on the Forward pass.
+of reinforcing. The cost is \(+0.088\) ms on the Forward pass on the RX 9070 XT.
 
 \begin{figure}[tbp]
 \centering
@@ -479,7 +482,7 @@ by default
 \texttt{RTShadow} $\rightarrow$ \texttt{ShadowTemporal} $\rightarrow$ \texttt{ShadowDenoise0..2}
 $\rightarrow$ \texttt{ShadowUpsample}, reusing the shared denoiser, with a parallel
 demodulated-specular chain for the specular occlusion term. Those passes carry their own GPU timestamp
-scopes, which Section~\ref{sec:cena} accounts for separately from the forward pass.
+scopes, which Section~\ref{sec:analiza-shadow-strategy} accounts for separately from the forward pass.
 
 Its ray count does not depend on the light count, which is the whole point, although picking a light
 still walks the whole list. The inline path is therefore expected to lose once a scene has many
@@ -982,7 +985,9 @@ converged path trace is the ground truth for all of them at once (Figure~\ref{fi
 
 It accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
 at a maximum path length of 8 with Russian-roulette termination. The capture is held until a
-convergence test passes rather than stopped at a fixed count.
+convergence test passes (or 3000 frames) rather than stopped at a fixed count. The test measures how
+much the image still changes, not how far it is from the exact solution, so the error of the reference
+was not measured separately.
 
 Its random numbers are white noise by
 default. An Owen-scrambled Sobol sequence can be selected instead (\texttt{render.pathtrace.sampler}),

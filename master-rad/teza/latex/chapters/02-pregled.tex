@@ -183,7 +183,8 @@ triangle count (Figure~\ref{fig:bvh}).
 \caption[How a bounding-volume hierarchy saves work]{A bounding-volume hierarchy on four triangles.
 Each box encloses everything below it, so a ray that misses a box cannot hit anything inside it and
 the whole subtree is skipped without a single triangle test. Here the ray enters A and B and misses
-C, so it tests one triangle instead of four. Real hierarchies are deeper and wider, which is what
+C. In box B each triangle also has its own smaller box (not drawn) and the ray crosses only the lower
+one, so one triangle is tested instead of four. Real hierarchies are deeper and wider, which is what
 turns this into roughly logarithmic rather than linear cost, and the two GPUs differ in who walks the
 tree rather than in the shape of it (Figure~\ref{fig:traversal}).}
 \label{fig:bvh}
@@ -204,7 +205,8 @@ while on AMD's RDNA architectures the traversal loop is driven by shader instruc
 hardware intersection tests \cite{amd_rdna_isa}, so traversal competes with shading for the same
 execution resources. That is a structural reason to \emph{expect} the same shader to cost differently
 on the two vendors, not an attribution. Section~\ref{sec:cena} measures a per-pass AMD/NVIDIA cost
-ratio spanning \perfRatioMin{} to \perfRatioMax{} in the \texttt{+gi} configuration, so the
+ratio spanning \perfRatioMin{} to \perfRatioMax{} over the passes longer than \perfRatioFloor{}~ms in
+the \texttt{+gi} configuration, so the
 difference is not one global
 clock factor. This evaluation does not isolate how much of that gap comes from this mechanism rather
 than from clocks, cache, or driver.

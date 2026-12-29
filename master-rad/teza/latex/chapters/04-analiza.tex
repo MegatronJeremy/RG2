@@ -101,8 +101,9 @@ two further point lights are authored but disabled, and the distinction matters 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
 omni shadow maps (\texttt{MAX\_SHADOW\_POINTS}, six depth passes each), so two of the four enabled
 point lights render unshadowed. Ray-traced shadows have no such cap, tracing every light, so
-every technique in Table~\ref{tab:quality} except \texttt{all-RT} sits on a weaker shadow baseline
-than a renderer without that limit, which flatters the ray-traced side. The effect is bounded and
+every technique in Table~\ref{tab:quality} other than the ray-traced shadows and \texttt{all-RT} sits
+on a weaker shadow baseline than a renderer without that limit, which flatters the ray-traced side in
+quality and counts against it in cost (five lights traced, three with maps). The effect is bounded and
 small: the shadow technique alone moves PSNR 0.66 dB of the \qRtLiftPsnr{} dB between raster and all effects,
 and FLIP 0.024 of 0.349, so the lift in Section~\ref{sec:poredjenje} is dominated by global
 illumination rather than by this cap.
@@ -437,8 +438,8 @@ If shader-driven traversal were the
 dominant term, adding ray tracing should widen the gap rather than close it. The honest reading is
 that this engine is broadly slower on this AMD card for reasons the measurement does not identify,
 and that ray tracing is not where the penalty concentrates. The \texttt{rt-off} rung is the least
-trustworthy of these numbers, at \perfSpreadBaseAMD{}\% run-to-run spread against \perfSpreadBaseNV{}\% on the NVIDIA side for the
-reason given in Section~\ref{sec:metodologija}. The trend survives without it, however, since the two
+trustworthy of these numbers, at \perfSpreadBaseAMD{}\% run-to-run spread against \perfSpreadBaseNV{}\% on the NVIDIA side,
+probably because clocks were not locked and it is the shortest configuration. The trend survives without it, however, since the two
 rungs either side of it spread at most \perfSpreadNeighbourMax{}\% on either card.
 
 \section{Two shadow strategies: inline versus stochastic}
@@ -509,7 +510,7 @@ the same \texttt{rt-off} is subtracted from both.
 Which strategy wins on a card also depends on the cost of the inline path itself, \perfShadowInlineAMD{} ms
 on the RX 9070 XT and \perfShadowInlineNV{} ms on the RTX 5070. The shadow maps do not affect this, since
 both strategies remove them. On the AMD card the path being replaced is dearer and the filtering being
-added is cheaper, so the swap pays. The slower traversal on the AMD card
+added is cheaper, so the swap pays. The shader-driven traversal on the AMD card
 (Section~\ref{sec:accel-pregled}) could contribute to the dearer inline path, but that was not measured:
 \texttt{Forward} mixes tracing with shading, and \texttt{RTShadow} mixes tracing with light selection. In
 practice, an engine that has only one of the two strategies does not use the cheaper one on one of these
@@ -590,7 +591,8 @@ the two configurations differ in exactly one variable.
 \begin{table}[tbp]
 \caption[Half versus full resolution tracing]{Half versus full resolution for GI and AO tracing (RX 9070 XT). Time is the total GPU time of
 the \texttt{+gi} configuration, and quality is measured from the atrium viewpoint against the
-converged path-traced reference.}
+converged path-traced reference. This is a separate, earlier run on an older engine version, so times
+and scores differ from the other tables.}
 \label{tab:halfres}
 \centering
 \input{data/halfres.tex}
@@ -661,13 +663,13 @@ With temporal accumulation already active, the spatial SVGF pass changes the sta
 Table~\ref{tab:denoise-eval}
 (PSNR, SSIM, FLIP) by less than measurement noise, well inside the floors of
 Table~\ref{tab:metrics}. Figure~\ref{fig:denoise-compare} shows what the whole reconstruction
-chain does to the same frame. The temporal history is doing essentially all of
-the visible convergence at this settled frame, and the filter's own contribution shows up in temporal stability instead.
+chain does to the same frame. The temporal history is probably doing most of
+the visible convergence at this settled frame (the shares were not measured), and the filter's own contribution shows up in temporal stability instead.
 
 A frame-to-frame RMS delta on the same static view (frames 200 and 201, captured in two separate
 engine runs, a flicker proxy under a static camera, not motion) drops from \flickerOff{} with
 the denoiser off to \flickerOn{} with it on, a \flickerPct\% reduction. That proxy is the only
-denoiser-specific stability number here, and it likely understates the filter, since a static camera
+denoiser-specific stability number here (one pair of frames per setting, with no repeatability floor), and it likely understates the filter, since a static camera
 cannot exercise a temporal one. Section~\ref{sec:motion} measures stability properly under motion,
 but it varies the technique rather than the filter, so it bounds what the whole reconstruction chain
 achieves and not what this pass contributes to it.
@@ -679,8 +681,8 @@ reduction to near 40\%, so figures captured with and without that clear are not 
 
 The denoiser's GPU cost is read from its own timestamp scopes rather than from a whole-frame A/B.
 The three \texttt{GIDenoise} à-trous iterations total \perfDenoiseAMD{} ms on the 9070 XT and
-\perfDenoiseNV{} ms on the 5070 (Table~\ref{tab:pass-cost}), against a full-frame budget near nine
-milliseconds. They are cheap partly because they run at half resolution. Toggling the denoiser
+\perfDenoiseNV{} ms on the 5070 (Table~\ref{tab:pass-cost}), in whole frames of \perfTotalAMD{} and
+\perfTotalNV{} ms. They are cheap partly because they run at half resolution. Toggling the denoiser
 in the ray-count sweep moves the whole-frame total by 0.16 ms (3.69 to 3.85 ms). That is one pair of
 runs from an earlier engine revision than the scope timings, so the scopes are the figure quoted.
 
@@ -693,9 +695,9 @@ share), while the mean level rises because the pixels where every ray happened t
 
 So accumulation and the filter together transform the intermediate buffer almost completely, and yet
 removing the filter leaves the finished image unchanged to within measurement noise. Temporal accumulation
-reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer goes through
+probably reduces the noise without it, and the pipeline downstream absorbs the difference: the buffer goes through
 the same later steps as in Section~\ref{sec:raycount}, then through a temporal resolve that is itself a strong
-low-pass in time. At two rays per pixel with
+low-pass in time. That explanation is likely but the share of each step was not measured. At two rays per pixel with
 temporal accumulation already active, the spatial à-trous does not measurably improve a static frame
 for global illumination. It is kept at three iterations there, where it reduces flicker, and disabled for
 reflections, for the reason given next.
@@ -767,7 +769,7 @@ stability.}
 \section{Comparison against existing solutions}
 \label{sec:poredjenje}
 
-The engine implements raster screen-space baselines for ambient occlusion and reflections (SSAO, SSR;
+The engine implements screen-space baselines for ambient occlusion, reflections and global illumination (SSAO, SSR, SSGI;
 Section~\ref{sec:efekti}), so the comparison against the solutions surveyed in
 Chapter~\ref{ch:pregled} is a same-scene, same-camera A/B. It exposes the cases the screen-space method
 structurally cannot handle: occluders and reflectors that are off screen or
@@ -1028,7 +1030,7 @@ pose, which measures how far reconstruction trails the camera, read across the r
 Table~\ref{tab:motion-probes} for the two ends of the ranking. Velocity reversal is the costliest
 motion, and not because of speed, since the route holds translation essentially constant: what is
 special about a reversal is that the velocity vector changes sign, the documented pathological case
-for history rejection. The parked probe is an order of magnitude below the moving ones and acts as
+for history rejection. The parked probe is far below the moving ones and acts as
 the control that makes them readable. In the two repeated runs the parked probe stayed the lowest, by
 a smaller margin, and the reversal stayed the worst except for rasterization in one run.
 
