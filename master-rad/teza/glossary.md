@@ -1,63 +1,59 @@
 # Glossary (EN → SR)
 
-Consistent Serbian terminology for the translation pass. `keep` means the English term is the
-standard in Serbian CS writing and should stay in English (optionally glossed on first use).
-Fill/adjust as we translate; this is the single source of truth for terms.
+Terms as [`latex-sr/`](latex-sr/) uses them. `keep` marks an English term that stays in English.
 
 | English | Serbian (preferred) | Note |
 |---|---|---|
-| ray tracing | praćenje zraka / ray tracing (`keep`) | `praćenje zraka` kao u naslovu rada |
+| ray tracing | praćenje zraka | pri prvom pominjanju `(eng. ray tracing)` |
 | rasterization | rasterizacija | |
 | hybrid rendering | hibridno renderovanje | |
 | inline ray tracing / ray query | upit zraka (eng. ray query) | `VK_KHR_ray_query` |
-| ray tracing pipeline | ray tracing pipeline (`keep`) | vs ray query |
-| shader binding table (SBT) | SBT (`keep`) | |
-| acceleration structure | struktura ubrzanja | akceleraciona struktura also ok |
+| ray tracing pipeline | posebna protočna obrada za praćenje zraka | nasuprot upitu zraka |
+| shader binding table (SBT) | tabela vezivanja (eng. shader binding table) | |
+| acceleration structure | struktura ubrzanja | |
 | bounding volume hierarchy (BVH) | BVH (`keep`) | hijerarhija graničnih zapremina |
 | TLAS / BLAS | TLAS / BLAS (`keep`) | top/bottom-level accel structure |
 | global illumination (GI) | globalno osvetljenje | |
 | ambient occlusion (AO) | ambijentalna okluzija | |
-| instance (TLAS) | primerak | (eng. instances) pri prvom pominjanju, u 2.2 |
+| instance (TLAS) | primerak | pri prvom pominjanju `(eng. instances)` |
 | reflections | refleksije | |
-| shadows | senke | |
-| soft shadows | meke senke | |
-| denoising | uklanjanje šuma (eng. denoising); denoiser: filter za uklanjanje šuma | |
+| shadows / soft shadows | senke / meke senke | |
+| denoising | uklanjanje šuma; denoiser: filter za uklanjanje šuma (eng. denoiser) | |
 | SVGF | SVGF (`keep`) | spatiotemporal variance-guided filtering |
-| à-trous wavelet filter | à-trous filter | |
+| à-trous wavelet filter | filter à-trous | |
 | temporal accumulation | temporalna akumulacija | |
 | temporal anti-aliasing (TAA) | TAA (`keep`) | |
 | reprojection | reprojekcija | |
-| disocclusion | disokluzija | |
+| disocclusion | novootkriveni delovi (eng. disocclusion) | |
 | G-buffer | G-bafer | |
-| forward rendering | forward (direktno) renderovanje | |
-| depth prepass / early-Z | depth prepass / rani-Z | |
+| forward rendering | prolaz unapred (eng. forward pass); rasterizacija sa prolazom unapred (eng. forward rendering) | |
 | motion vectors | vektori kretanja | |
-| jitter | džiter / pomeraj poduzorka | |
+| jitter | pomeraj kamere za deo piksela | opisno, bez `džiter` |
 | engine | mašina za iscrtavanje (eng. rendering engine) | ne `engine` |
-| pipeline | protočna obrada (eng. pipeline) | |
-| render graph | graf renderovanja | |
-| render pass | prolaz (renderovanja) | |
+| pipeline | protočna obrada | |
+| render graph | graf iscrtavanja (eng. render graph) | |
+| render pass | prolaz (iscrtavanja) | |
 | compute shader | program za računanje (eng. compute shader) | oblik iz gl. 2 |
 | samples per pixel (spp) | uzoraka po pikselu | |
+| tone mapping | preslikavanje tonova (eng. tone mapping) | |
+| specular | odsjaj (eng. specular) | |
 | frame time | vreme slike (eng. frame time) | |
 | variance | varijansa | |
-| irradiance / radiance | iradijansa / radijansa | |
+| irradiance / radiance | primljena svetlost (eng. irradiance) / radijansa | |
 | path tracing | praćenje putanja (eng. path tracing) | referentni postupak |
-| ground truth | referentni izlaz / ground truth (`keep`) | |
+| ground truth | referentna slika | |
 | PSNR / SSIM / LPIPS | PSNR / SSIM / LPIPS (`keep`) | metrike kvaliteta |
-| screen-space | screen-space (`keep`) | u prostoru ekrana |
-| probe / irradiance probe | proba iradijanse | DDGI |
-| reservoir sampling | reservoir sampling (`keep`) | ReSTIR |
+| screen-space | u prostoru ekrana (eng. screen space) | SSAO, SSR, SSGI ostaju skraćenice |
+| probe / irradiance probe | probe; mreža proba / tačaka (eng. probes) | DDGI |
+| reservoir sampling | ReSTIR (`keep`) | eng. reservoir spatiotemporal importance resampling |
 | occupancy | zauzetost (occupancy) | RGA/GPU |
 | entity-component-system (ECS) | ECS (`keep`) | |
-| ladder / rung | lestvica / prečka | konfiguracije koje dodaju po jedan efekat (ch.4) |
 | lag | kašnjenje | quality-motion |
 | frame | slika | ne `frejm`, ne `kadar` |
 | shading / shader | senčenje / program za senčenje (eng. shader) | ne `šejder` |
 | mesh | mreža | |
-| baseline | bazna linija | |
-| gate (benchmark) | kapija | |
+| baseline | osnovne vrednosti | sačuvana merenja iz repozitorijuma mašine |
 | vendor | proizvođač | u složenicama `međuvendorski`, `cross-vendor` |
-| penumbra | penumbra | ne `polusenka` |
+| penumbra | polusenka (eng. penumbra) | |
 
 Srpski oblik sa engleskim u zagradi pri prvom pominjanju, dalje samo srpski. Uvod i sažetak ga već koriste.

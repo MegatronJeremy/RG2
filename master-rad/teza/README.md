@@ -27,7 +27,7 @@
   figure in `latex/figures/` and the raycount and denoiser tables; see
   [tools/README.md](tools/README.md). `gpu-runs/` holds the numbers (no pictures) of whole GPU runs on other adapters as sets of their own;
   no generator reads them.
-- **Writing rules (global AGENTS.md):** maximal info / minimal text; no em-dashes anywhere; no
+- **Writing rules ([CLAUDE.md](../../CLAUDE.md)):** maximal info / minimal text; no em-dashes anywhere; no
   "not just X but Y"; no rule-of-three padding; keep Vuk's voice. Every measured number must be
   produced, never estimated and stated as fact (mark assumptions).
 - One chapter per file. Tracking mirrors chapters as GitHub issues on `MegatronJeremy/RG2`.
@@ -44,9 +44,21 @@
 | 4 | **Analiza** (compare vs existing) | §6 Evaluacija | [04-analiza.tex](latex/chapters/04-analiza.tex) |
 | 5 | **Zaključak** (done + future) | §7 Zaključak i budući rad | [05-zakljucak.tex](latex/chapters/05-zakljucak.tex) |
 
-The table and the order below describe `latex/`. `latex-sr/` has six chapters and three appendices ([latex-sr/README.md](latex-sr/README.md)).
+The table above and the order below describe `latex/`. `latex-sr/`:
 
-References: [99-literatura.tex](latex/chapters/99-literatura.tex); working notes in [literatura.md](literatura.md).
+| # | Glava | File |
+|---|---|---|
+| 1 | Uvod | [01-uvod.tex](latex-sr/chapters/01-uvod.tex) |
+| 2 | Pregled literature i postojećih rešenja | [02-pregled.tex](latex-sr/chapters/02-pregled.tex) |
+| 3 | Metodologija istraživanja | [03-metodologija.tex](latex-sr/chapters/03-metodologija.tex) |
+| 4 | Realizacija | [04-realizacija.tex](latex-sr/chapters/04-realizacija.tex) |
+| 5 | Rezultati i diskusija | [05-rezultati.tex](latex-sr/chapters/05-rezultati.tex) |
+| 6 | Zaključak i dalji pravci | [06-zakljucak.tex](latex-sr/chapters/06-zakljucak.tex) |
+| A | Kvalitet slike na dve kartice | [07-prilog-kvalitet.tex](latex-sr/chapters/07-prilog-kvalitet.tex) |
+| B | Zauzetost i cena programa za senčenje | [08-prilog-zauzetost.tex](latex-sr/chapters/08-prilog-zauzetost.tex) |
+| C | Podešavanja i zapis merenja | [09-prilog-podesavanja.tex](latex-sr/chapters/09-prilog-podesavanja.tex) |
+
+References: [99-literatura.tex](latex/chapters/99-literatura.tex).
 
 ## PPK vodič (applied, from `PPK_kako_napisati_diplomski_rad`)
 
@@ -82,30 +94,3 @@ in sync.
 (hand-formatted `thebibliography`, no BibTeX), in the ETF style (Prezime Ime, "Naslov: podnaslov,"
 izdanje, izdavač, mesto, godina; journals add vol/issue/pp; web adds URL + access date), ordered by
 citation order.
-
-## Status
-
-Source of truth is the LaTeX projects: `latex-sr/` (Serbian, main) and `latex/` (English). Both are
-the revised edition; `defended/` is the frozen defended text.
-
-| Part | Written (EN) | Translated (SR) |
-|---|---|---|
-| Naslovna, sažetak | ☑ | ☑ |
-| Skraćenice | ☑ | ☑ |
-| 1 Uvod | ☑ | ☑ |
-| 2 Pregled | ☑ | ☑ |
-| 3 Implementacija | ☑ | ☑ |
-| 4 Analiza | ◐ | ◐ |
-| 5 Zaključak | ☑ | ☑ |
-
-(◐ Ch4: perf and register numbers come from the baselines present in the pinned engine
-revision, captured earlier (revisions listed in the chapter); quality scores, sweeps and figures are
-those of the defended edition until a GPU run. The Serbian text awaits the author's
-reading.)
-
-## Open logistics (from Đukić's email)
-
-- Pick a formal mentor (professor with a PhD).
-- Find the prodekan's email with the master-rad deadlines (prijava teme, predaja, ...).
-- Meeting with Đukić 21.08. or later for open questions.
-- RG2: defend both domaći; no seminarski needed since the master covers it.
