@@ -17,9 +17,8 @@ Jedna slika nastaje u nizu prolaza (eng. render passes). Svaki prolaz se prijavl
 
 Graf mo\v{z}e i sam da promeni redosled, tako da prolaze sa pra\'cenjem zraka spoji u blok za asinhroni red (eng. asynchronous compute), koji bi se izvr\v{s}avao istovremeno sa rasterizacijom. Isprobane su obe mogu\'cnosti, novi redosled i asinhroni red, i nijedna ne ubrzava sliku. Sam novi redosled na kartici RX 9070 XT menja vreme slike za 0{,}2\%, \v{s}to je manje od razlike izme\dj{}u dva pokretanja. Asinhroni red je meren zajedno sa novim redosledom, samo na slabijoj RX 9060 XT (tako\dj{}e RDNA4), koja ne ulazi u pore\dj{}enja, i tu usporava sliku za $0{,}675$~ms ($4{,}1\%$), jer razdvajanje i spajanje redova ko\v{s}ta vi\v{s}e nego \v{s}to se dobija, a za preklapanje ostaje samo 1{,}46~ms rasterizacije. Zato su obe mogu\'cnosti isklju\v{c}ene.
 
-Tok slike prikazuje Slika~\ref{fig:overview}, a prolaze slike sa sva \v{c}etiri efekta redom Tabela~\ref{tab:framegraph} u Prilogu~\ref{sec:occupancy}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer), odnosno dubina i normala vidljive povr\v{s}ine za svaki piksel. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
-
-Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}.
+Tok slike prikazuje Slika~\ref{fig:overview}, a prolaze slike sa sva \v{c}etiri efekta redom Tabela~\ref{tab:framegraph} u Prilogu~\ref{sec:occupancy}.
+Vreme svakog prolaza meri grafi\v{c}ka kartica vremenskim oznakama (eng. timestamp queries), i ta vremena su redovi Tabele~\ref{tab:pass-cost}. Na po\v{c}etku se upisuje G-bafer (eng. geometry buffer), odnosno dubina i normala vidljive povr\v{s}ine za svaki piksel. Iz njega kre\'cu zraci za globalno osvetljenje (GI), ambijentalnu okluziju (AO) i refleksije. Na kraju prolaz unapred (eng. forward pass) ra\v{c}una boju svakog vidljivog piksela i spaja direktno osvetljenje sa ta tri rezultata. Sistem Lumen u ma\v{s}ini Unreal Engine na sli\v{c}an na\v{c}in odvaja prolaze koji rade nad slikom na ekranu od sen\v{c}enja pogodaka.
 
 \begin{figure}[!htbp]
 \centering
@@ -58,8 +57,7 @@ GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zra
 \section{Izgradnja struktura ubrzanja}
 \label{sec:accel}
 
-Zraci se prate kroz strukturu ubrzanja sa dva nivoa, BLAS i TLAS (Odeljak~\ref{sec:accel-pregled}). 
-
+Zraci se prate kroz strukturu ubrzanja sa dva nivoa, BLAS i TLAS (Odeljak~\ref{sec:accel-pregled}).
 BLAS se gradi kad mre\v{z}a prvi put zatreba i zatim \v{c}uva uz nju, sa predno\v{s}\'cu br\v{z}eg pra\'cenja nad br\v{z}om izgradnjom. Trouglovi su po pravilu neprozirni, pa se pogodak prihvata bez provere. Izuzetak su ise\v{c}eni materijali (eng. alpha mask), na primer li\v{s}\'ce, kod kojih tekstura odre\dj{}uje \v{s}ta su rupe. Za njih program za sen\v{c}enje sam proverava da li je zrak pogodio pun deo, \v{s}to je takozvani alfa test. TLAS ima po jedan primerak za svaki entitet sa mre\v{z}om. Primerak \v{c}uva polo\v{z}aj, adresu svog BLAS-a i redni broj po kome se posle pogotka nalaze podaci o povr\v{s}ini. Scena \texttt{Sponza} ima 25 primeraka i 25 BLAS-ova, a scena sa kretanjem (Odeljak~\ref{sec:motion}) 29 primeraka i 26 BLAS-ova, jer \v{c}etiri rotiraju\'ca objekta dele jedan BLAS.
 
 TLAS se gradi ceo iznova u svakoj slici u kojoj se scena promeni, na primer kad se predmet pomeri, a pre toga procesor \v{c}eka da grafi\v{c}ka kartica zavr\v{s}i zapo\v{c}eti posao. U mirnoj sceni se ne gradi, jer pomeranje kamere nije promena. Cena toga nije merena, jer se vremena mere na nepomi\v{c}noj sceni. Osve\v{z}avanje postoje\'ce strukture (eng. refit) nije napravljeno, jer su test scene uglavnom nepomi\v{c}ne.
@@ -135,7 +133,6 @@ Za tvrdu senku prati se jedan zrak pravo ka svetlu, a za meku, koja je podrazume
 Pravci zraka dolaze iz unapred pripremljenog \v{s}uma ravnomerno raspore\dj{}enog po slici i kroz vreme (eng. spatiotemporal blue noise) \cite{wolfe2022stbn}, pa dva zraka po slici vremenom pokriju ceo izvor. Svako svetlo dobija svoje brojeve, da se gre\v{s}ke ne bi sabirale. Zbog toga je prolaz unapred na kartici RX 9070 XT za 0{,}088~ms skuplji nego sa jednim brojem za sva svetla.
 
 \paragraph{Stohasti\v{c}ka varijanta.} Pra\'cenje svakog svetla u svakom pikselu ne podnosi scenu sa stotinama izvora. Zato ma\v{s}ina ima i drugu, podrazumevano isklju\v{c}enu varijantu, po uzoru na tehniku MegaLights \cite{epic_megalights}. Za razliku od prve, ona zrake prati u zasebnom prolazu (\texttt{RTShadow}) pre prolaza unapred. Svaki piksel uzima \texttt{render.shadows.rays} uzoraka (podrazumevano 4). Za svaki nasumi\v{c}no bira jedno svetlo, \v{c}e\v{s}\'ce ono koje bi ga ja\v{c}e osvetlilo, i prati jedan zrak ka njemu (eng. resampled importance sampling) \cite{talbot2005ris}. Broj zraka zato ne zavisi od broja svetala, dok izbor svetla i dalje prolazi kroz ceo spisak. Taj spisak prima najvi\v{s}e 16 ta\v{c}kastih i 16 reflektorskih svetala (i \v{c}etiri usmerena), a svetla preko toga ma\v{s}ina zanemaruje. Za stotine izvora zato bi i spisak morao da bude ve\'ci. Varijanta radi u punoj rezoluciji i daje dva zbirna signala: difuzno direktno svetlo sa senkama, bez boje povr\v{s}ine, i udeo odsjaja koji nije zaklonjen. Oba signala prolaze kroz isti filter kao ostali efekti, svaki zasebno. Prolaz unapred zatim difuzni signal mno\v{z}i bojom povr\v{s}ine, ali u ovoj varijanti izostavlja činilac $1-F$ iz Jednačine~\eqref{eq:brdf}. Zaseban lanac za odsjaj (\emph{spekularni} lanac, \texttt{render.shadows.specular.demodulated}) podrazumevano je uključen. Bez njega odsjaj koristi istu vidljivost kao difuzna svetlost, što je jeftinije, ali slabi odsjaj vidljivog svetla tamo gde je difuzna vidljivost mala.
-
 O\v{c}ekuje se da je varijanta sa zrakom za svako svetlo bolja za mali broj svetala, a stohasti\v{c}ka za veliki, ali granica nije merena.
 
 Stohasti\v{c}ka varijanta je podrazumevano isklju\v{c}ena jer jo\v{s} ima vidljiv nedostatak. U jednoj slici piksel dobija ili nulu ili, retko, vrlo veliku vrednost, zavisno od toga koje je svetlo izabrano. Temporalni korak filtera ina\v{c}e odseca staru vrednost na raspon susednih piksela (Odeljak~\ref{sec:temporalna}). Za ovakav signal to ne radi, jer gde se dva svetla preklapaju ostaje crni \v{s}av. Zato je kod ove varijante odsecanje isklju\v{c}eno, i sva njena merenja ura\dj{}ena su tako. Cena je razmazivanje senke dok se kamera kre\'ce. Zato je me\dj{}u senkama pra\'cenjem zraka podrazumevana varijanta sa zrakom za svako svetlo, izabrana prema izgledu slike, a ne prema metrikama (Odeljak~\ref{sec:motion}).
@@ -251,6 +248,7 @@ Temporalni korak spaja novi rezultat sa rezultatom iz pro\v{s}lih slika. Pomo\'c
 \subsection{Prostorni \`a-trous filter}
 
 Prostorni korak je \`a-trous filter iz SVGF. Svaka iteracija uzima 25 uzoraka u mre\v{z}i $5\times5$, a razmak me\dj{}u njima se udvostru\v{c}uje. Sa tri iteracije filter pokriva prozor $29\times29$ sa 75 uzoraka umesto 841. Svaki uzorak ima tri te\v{z}ine za ivice: po normali, po dubini i po svetlini. Te\v{z}ina po svetlini zavisi od varijanse, \v{s}to je glavna ideja SVGF filtera. Gde je signal \v{s}umovit, filter ja\v{c}e zamu\'cuje, a gde se smirio, \v{c}uva detalje. Bez te te\v{z}ine dobija se obi\v{c}an bilateralni filter, koji u Glavi~\ref{ch:analiza} slu\v{z}i za pore\dj{}enje.
+Sa drugim filterima, na primer NVIDIA NRD, ova implementacija nije poređena.
 
 \subsection{Odstupanja od SVGF}
 
@@ -262,8 +260,6 @@ Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje,
 \item kao istorija se \v{c}uva rezultat temporalnog koraka, a SVGF \v{c}uva rezultat prve iteracije prostornog filtera,
 \item nova povr\v{s}ina se prepoznaje samo po dubini, a SVGF proverava i normale i oznaku mre\v{z}e (eng. mesh ID).
 \end{itemize}
-
-Sa drugim filterima, na primer NVIDIA NRD, ova implementacija nije poređena.
 
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
 \label{sec:taa}
