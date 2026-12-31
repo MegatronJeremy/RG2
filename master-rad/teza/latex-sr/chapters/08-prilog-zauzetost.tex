@@ -17,8 +17,8 @@ senčenje piksela (eng. fragment shader), čiju širinu talasa ovaj rad ne utvr�
 Zauzetost se računa iz broja registara prevedenog programa, ne meri se tokom rada. Za AMD program za analizu (eng. offline
 analyzer) prevodi svaki program i sve njegove varijante, pa je pokrivenost potpuna i ponovljiva. Za NVIDIA takvog alata nema, jer registre raspoređuje upravljački program pri
 pokretanju, pa se vrednosti čitaju iz upravljačkog programa preko proširenja
-\texttt{VK\_KHR\_pipeline\_executable\_properties}. Na AMD-u program za analizu i upravljački program daju iste
-brojeve za programe koje oba prevode.
+\texttt{VK\_KHR\_pipeline\_executable\_properties}. Upravljački program kartice RX 9070 XT, u starijem snimku, za programe iz Tabele~\ref{tab:occupancy}
+daje brojeve koji se od brojeva programa za analizu razlikuju za najviše tri registra, pa je broj talasa isti.
 
 \paragraph{Rezultat.} Na RX 9070 XT samo je jedan program na putanji iscrtavanja ograničen zauzetošću:
 \texttt{DefaultLit.frag} u varijanti sa senkama u prolazu unapred, sa 130 registara i 10 od 16 talasa. Upit
@@ -57,8 +57,8 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
   \addplot[const plot, thick, black] table[col sep=tab, x=vgpr, y=waves] {data/occupancy-curve.dat};
   \addplot[only marks, mark=*, mark size=1.9pt, black]
     table[col sep=tab, x=vgpr, y=waves] {data/occupancy-marks.dat};
-  \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (inline senke)};
-  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:92,13.4) {\texttt{DefaultLit} (bez inline senki)};
+  \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (senke inline)};
+  \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:92,13.4) {\texttt{DefaultLit} (bez senki inline)};
   \draw[black!55, thin] (nobez.north -| {axis cs:87,0}) -- (axis cs:87,15.6);
 \end{axis}
 \end{tikzpicture}

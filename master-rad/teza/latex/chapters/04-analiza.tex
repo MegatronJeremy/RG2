@@ -1060,8 +1060,9 @@ measures.
 Two artifacts feed it, with deliberately different authority. For AMD the offline analyser compiles
 every shader and permutation, so its coverage is complete and deterministic. For NVIDIA no offline analyser exists, since register allocation happens inside the
 driver's just-in-time compiler, so those figures are read back from the driver through
-\texttt{VK\_KHR\_pipeline\_executable\_properties} after the pipelines are built. The two agree on
-every AMD register count they share.
+\texttt{VK\_KHR\_pipeline\_executable\_properties} after the pipelines are built. An older capture from the
+AMD driver differs by at most three registers for the programs in Table~\ref{tab:occupancy}, so the wave
+counts are the same.
 
 \begin{table}[tbp]
 \caption[Shader registers and theoretical occupancy]{Registers and theoretical occupancy of the key shaders on both GPUs. For AMD: VGPR count and
