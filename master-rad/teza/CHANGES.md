@@ -689,3 +689,10 @@ Obe verzije.
 - Par `shadow_map`/`shadow_rt` zamenjen snimcima sa dve uključene baklje (engine `638503a3`, prozor 1280x720): mapa senki prima najviše dve tačkaste svetlosti, pa sada obe slike osvetljavaju isti izvori. Potpisi to kažu; zapis merenja navodi reviziju i karticu.
 - Alfa test mapa senki u merenoj verziji više se ne odnosi na ovu sliku.
 - Engleski potpis više ne tvrdi da su snimci bit za bit ponovljivi, niti da je duga ivica oštra kod mape, a meka kod zraka.
+
+## Provera brojeva i tvrdnji posle novih mera kretanja (oba izdanja)
+
+- `latex/` 4, zauzetost: tekst je upućivao na rast prolaza `Forward` u Odeljku o ceni, kog tamo nema; rast (prema `rt-off`) je sada naveden na mestu.
+- `latex/` 4, slika raspona FLIP: „razlike među zbijenim tačkama su stvarne” nije važilo za parove ispod praga 0,0024 (senke inline i stohastičke: 0,002).
+- 4 (EN) i 5 (SR), cena: uz refleksije i AO i cena senki važi za merenu verziju, jer mape senki tada nisu radile alfa test (vreme `rt-off`).
+- `latex-sr/` 3: uputnica na Tabelu mera stajala je uz „pet konfiguracija”, koje ta tabela ne navodi.

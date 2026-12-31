@@ -29,7 +29,7 @@ reda neposredno porede.}
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
 RTX 5070 (Slika~\ref{fig:cost}). Cela slika sa njima staje u 16{,}7~ms, koliko je na raspolaganju za jednu
-sliku pri 60 slika u sekundi. Cene refleksija i AO važe za merene verzije (Odeljak~\ref{sec:verzije}).
+sliku pri 60 slika u sekundi. Cene senki, refleksija i AO važe za merene verzije (Odeljak~\ref{sec:verzije}).
 
 Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna
 okluzija. Ostale efekte merenje ne ređa potpuno, jer svaka cena nosi rasipanje dve konfiguracije. Na RX 9070 XT
@@ -79,9 +79,9 @@ Senke se mogu dobiti pomoću dva postupka iz Odeljka~\ref{sec:senke}. Osnovni (\
 svakom svetlu (deset po pikselu), u glavnom prolazu. \emph{Stohastički} prati četiri zraka po pikselu, svaki ka
 jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
-Napravljena su oba, jer je stohastički moderan pristup za ogroman broj senki, kakav koristi MegaLights u Unreal
+Napravljena su oba, jer je stohastički moderan pristup za ogroman broj svetala, kakav koristi MegaLights u Unreal
 Engine-u \cite{epic_megalights}. Cilj je bio da se vidi kako se on pravi, kako se poredi sa klasičnim
-praćenim senkama, koliku uštedu donosi na AMD hardveru i šta se time gubi. Korist kod veoma velikog broja
+praćenim senkama i koliku uštedu donosi na AMD hardveru. Korist kod veoma velikog broja
 svetala bila je razlog za izradu, a nije rezultat. Stohastički postupak po pikselu prati isti broj zraka za
 svaki broj svetala, mada izbor svetla prolazi kroz ceo spisak, pa se očekuje da mu cena raste sporije nego kod
 inline postupka. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene izjednačavaju.
@@ -315,7 +315,7 @@ od geometrije na slici.
 \paragraph{Gde je dobit najveća.} Po svemu sudeći, najveću dobit donosi praćenje zraka za globalno
 osvetljenje, dok su dobici ostalih efekata mali. Od refleksija se očekuje više u scenama sa mnogo ogledala i
 sličnih površina, ali Sponza takvih nema, pa to nije provereno. Ambijentalna okluzija je od četiri efekta
-najjeftinija na obe kartice (\perfEffAoAMD{} i \perfEffAoNV{}~ms), ali u proseku ne donosi mnogo. Vidi se na
+najjeftinija na obe kartice (\perfEffAoAMD{} i \perfEffAoNV{}~ms), ali u proseku ne donosi mnogo. Po utisku autora, vidi se na
 pojedinim mestima, kao što su urne i cveće, mada tu globalno osvetljenje i senke već rade dobar posao.
 
 \paragraph{Šta se dobija za cenu.} Onoga ko pravi engine zanima da li praćenje zraka opravdava veću cenu od
