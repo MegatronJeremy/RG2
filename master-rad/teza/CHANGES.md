@@ -727,3 +727,8 @@ Obe verzije.
 
 - 5.6 (EN 4): tabela sa vremenom efekta sa praćenjem zraka i zamene u prostoru ekrana na obe kartice i dobitkom FLIP (generiše `gen_perf_plots.py`).
 - Tabela mera: FLIP ide od 0 (iste slike) do 1.
+
+## Cene po efektima u odgovoru 1 i Ograničenja u tri pasusa
+
+- Oba izdanja: odgovor na prvo potpitanje (SR 5.8, EN 4.11) navodi i vreme svakog od četiri efekta na obe kartice (isti makroi kao tabela cena).
+- Samo `latex-sr/` (6.2): prvi pasus ograničenja podeljen na tri (gde zaključci ne moraju da važe / koliko se brojevima može verovati / šta nije mereno), bez novih tvrdnji i brojeva. EN nije deljen, jer bi porastao za stranu.
