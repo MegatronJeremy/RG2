@@ -846,8 +846,8 @@ lighting.}
 \label{sec:motion}
 
 Except for the reflection-filter pair in Section~\ref{sec:denoise-eval}, every quality figure so far
-comes from a static camera. That section found that a static camera
-hides most of what the spatial denoiser does: it cuts frame-to-frame flicker by \flickerPct\% while
+comes from a static camera. That section expects a static camera to
+understate what the spatial denoiser does: there it cuts frame-to-frame flicker by \flickerPct\% while
 moving the static metrics by less than measurement noise, an argument made there only by proxy. This
 section moves the camera, but it compares techniques under motion and does not isolate the filter on
 global illumination.
@@ -961,7 +961,8 @@ two engine revisions. If the reconstructed images did not also agree, a timing d
 always be dismissed as the two cards having done different amounts of work.
 
 The whole quality matrix was captured a second time on the RTX 5070, giving 33 viewpoint and technique
-pairs. Across all 33 the largest absolute difference in FLIP between the adapters is \textbf{0.0037},
+pairs (the techniques of Table~\ref{tab:quality} and stochastic shadows without the specular
+chain). Across all 33 the largest absolute difference in FLIP between the adapters is \textbf{0.0037},
 the median is \textbf{0.0007}, and 24 of the 33 fall below 0.001. The secondary metrics agree to the
 same degree: PSNR never differs by more than 0.10 dB and SSIM never by more than 0.0045.
 
