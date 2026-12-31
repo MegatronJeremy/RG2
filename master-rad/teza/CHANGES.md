@@ -716,3 +716,8 @@ Obe verzije.
 ## Poreklo broja parova u Prilogu A (samo `latex-sr/`)
 
 - Objašnjeno odakle 33 para pogleda i postupka (tabela ocena ima 10 postupaka, jedanaesti su stohastičke senke bez spekularnog lanca), kao u engleskom izdanju.
+
+## Cena i dobitak po efektu; raspon mere FLIP (oba izdanja)
+
+- 5.6 (EN 4): tabela sa vremenom efekta sa praćenjem zraka i zamene u prostoru ekrana na obe kartice i dobitkom FLIP (generiše `gen_perf_plots.py`).
+- Tabela mera: FLIP ide od 0 (iste slike) do 1.
