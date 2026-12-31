@@ -11,12 +11,28 @@ from PIL import Image, ImageChops, ImageOps
 TEZA = Path(__file__).resolve().parent.parent
 SRC, DST = TEZA / "latex" / "figures", TEZA / "latex-sr" / "figures"
 
-# names, crop box in source pixels, gamma (< 1 brightens), integer upscale, resampling
+# names, source size the box was chosen on, crop box in its pixels, gamma (< 1 brightens), integer upscale,
+# resampling
 PAIRS = [
-    (("shadow_map", "shadow_rt"), (1640, 520, 2160, 960), 0.8, 1, Image.LANCZOS),
-    (("ao_off", "ao_on"), (120, 20, 500, 342), 0.6, 2, Image.LANCZOS),
-    (("refl_off", "refl_rt"), (300, 40, 540, 240), 0.55, 3, Image.LANCZOS),
+    (("shadow_map", "shadow_rt"), (2560, 1369), (1640, 520, 2160, 960), 0.8, 1, Image.LANCZOS),
+    (("ao_off", "ao_on"), (640, 342), (120, 20, 500, 342), 0.6, 2, Image.LANCZOS),
+    (("refl_off", "refl_rt"), (640, 342), (300, 40, 540, 240), 0.55, 3, Image.LANCZOS),
 ]
+
+
+def source_box(box, ref, size):
+    """The box in a capture of another size, framing the same content.
+
+    The capture size follows the engine's window, not the thesis, and PIL pads a box that leaves the
+    image with black instead of failing. Content scales with height and stays centred horizontally
+    (the same rule as thesis_shots.crop_window).
+    """
+    s = size[1] / ref[1]
+    x0, x1 = (round(size[0] / 2 + (x - ref[0] / 2) * s) for x in box[::2])
+    y0, y1 = (round(y * s) for y in box[1::2])
+    if x0 < 0 or y0 < 0 or x1 > size[0] or y1 > size[1]:
+        raise ValueError(f"crop box {box} of a {ref[0]}x{ref[1]} capture does not fit {size[0]}x{size[1]}")
+    return x0, y0, x1, y1
 
 
 def brighten(img, gamma):
@@ -24,9 +40,14 @@ def brighten(img, gamma):
 
 
 def main():
-    for names, box, gamma, scale, resample in PAIRS:
+    for names, ref, box, gamma, scale, resample in PAIRS:
         for name in names:
-            img = Image.open(SRC / f"{name}.png").convert("RGB").crop(box)
+            img = Image.open(SRC / f"{name}.png").convert("RGB")
+            x0, y0, x1, y1 = source_box(box, ref, img.size)
+            if img.height < ref[1]:
+                print(f"WARNING: {name}: {img.width}x{img.height} source, smaller than {ref[0]}x{ref[1]}: "
+                      f"the print crop has only {x1 - x0}x{y1 - y0} px of detail")
+            img = img.crop((x0, y0, x1, y1))
             img = img.resize((img.width * scale, img.height * scale), resample)
             brighten(img, gamma).save(DST / f"print_{name}.png", optimize=True)
     # AO barely shows in grey, so a third panel: how much it darkens, dark = more (gain 6).
