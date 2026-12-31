@@ -37,13 +37,14 @@ control of the floors & \texttt{638503a3} & RX 9060 XT & three captures from one
 Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint for SSR and RT reflections \\
 \addlinespace
 Figure~\ref{fig:shadow-vs-map} & \texttt{638503a3} & RX 9060 XT & window $1280 \times 720$; scene copy with two torches on \\
+Figure~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & one crop of one frame of the motion run \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Per-effect and per-pass timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
 still-image quality scores, the ray-count, half-resolution and GI denoiser sweeps and the rendered figures (all
-but Figures~\ref{fig:shadow-vs-map} and~\ref{fig:ssvsrt-refl}) are those of the defended edition.
+but Figures~\ref{fig:shadow-vs-map}, \ref{fig:ssvsrt-refl} and~\ref{fig:motion-shadow}) are those of the defended edition.
 
 \paragraph{Still-image scores.} The runtime opens a maximised window and the script sets no render
 resolution, so that resolution depends on the machine and was not recorded. Each capture is resampled to
@@ -61,7 +62,7 @@ queue) also predate that revision, and their resolution was not recorded.
 
 The thesis distinguishes the \emph{measured} versions of the engine, which produced the per-effect timings, the
 still-image scores and the figures (all but Figures~\ref{fig:shadow-vs-map} and~\ref{fig:ssvsrt-refl}, which are from revision
-\texttt{638503a3}), from the \emph{current} one (revision \texttt{ef17a52a}):
+\texttt{638503a3}, and Figure~\ref{fig:motion-shadow}, which is from the motion run at revision \texttt{815d6ea9}), from the \emph{current} one (revision \texttt{ef17a52a}):
 
 \begin{itemize}
 \setlength{\itemsep}{0pt}
