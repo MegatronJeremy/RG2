@@ -14,7 +14,7 @@ frame in time for 60 frames per second.
 A second global-illumination ray per pixel still improves the image measurably, and beyond two the gain is barely
 measurable. Temporal accumulation and the spatial filter together remove the noise well, while the spatial filter alone
 does not change the still image measurably. Full instead of half resolution for global illumination and ambient
-occlusion lengthens the frame by \hrDeltaPct\% with no measurable difference in the image (older engine version).
+occlusion lengthens the frame by \hrDeltaPct\% with no measurable difference in a still image (older engine version; not measured under motion).
 Under camera motion, measured on the RX 9060 XT, the first three places by FLIP are the same as on the still image:
 all four effects, ray-traced global illumination, then SSGI. Which shadow strategy is cheaper depends on the card. The full
 answers and recommendations are in Section~\ref{sec:answers}.
@@ -32,7 +32,8 @@ scripts (Section~\ref{sec:podesavanje}) default to the evaluation scenes, Sponza
 moving objects, so the settings may favour them. The scene has few lights, timings come from one
 camera pose and still-image scores from three viewpoints at one position. The reported effect of ray count, the
 GI filter and half resolution on quality comes from one viewpoint and one card, the RX 9070 XT, at a resolution
-that was not recorded (Appendix~\ref{sec:record}). The
+that was not recorded (Appendix~\ref{sec:record}); half resolution and ray count were not measured under motion, nor the timing build (Debug
+or Release) recorded. The
 reference uses the same kind of surface model and the same light model as the scored techniques, so it
 does not check the model itself. Memory use, CPU time and the cost of rebuilding the acceleration
 structure in a changing scene were not measured, and per-effect costs were taken at one resolution
@@ -57,6 +58,8 @@ integration; this would matter for deeper or more numerous bounces.
 
 \section{Future work}
 \label{sec:pravci}
+% Keeps the last lines of the chapter off an otherwise empty page.
+\enlargethispage{2\baselineskip}
 
 Sampling is the most immediate direction. The stochastic shadow path already resamples within a
 frame but does not reuse reservoirs across
@@ -73,15 +76,9 @@ measured.
 The stochastic shadow strategy
 is still a prototype: before it can be the default, its smearing under camera
 motion must go without bringing back the black seam where two point
-lights overlap. The shared denoiser already
-scales its kernel by occluder distance on this path (\texttt{render.shadows.denoise.penumbra}); a
-dedicated shadow denoiser in its place is a related refinement.
+lights overlap. A dedicated shadow denoiser in place of the shared one is a related refinement.
 
-More cards and a second rendering backend (DirectX 12) would broaden the comparison.
-
-% Keeps the last lines of the chapter off an otherwise empty page.
-\enlargethispage{2\baselineskip}
-On AMD cards, traversal might be sped up with compiler optimisations and
+More cards and a second rendering backend (DirectX 12) would broaden the comparison. On AMD cards, traversal might be sped up with compiler optimisations and
 a dedicated ray-tracing library, used instead of the traversal that the driver provides through Vulkan. One
 such library is AMD's open-source HIPRT framework, written in HIP \cite{meister2024hiprt}. Its authors report
 performance comparable with Vulkan in a path tracer on a Radeon PRO W7900. The figure of up to 1.8 times
