@@ -319,11 +319,20 @@ najjeftinija na obe kartice (\perfEffAoAMD{} i \perfEffAoNV{}~ms), ali u proseku
 pojedinim mestima, kao što su urne i cveće, mada tu globalno osvetljenje i senke već rade dobar posao.
 
 \paragraph{Šta se dobija za cenu.} Onoga ko pravi engine zanima da li praćenje zraka opravdava veću cenu od
-zamene u prostoru ekrana (cene su u Odeljku~\ref{sec:cena}).
-Dobitak u FLIP prema zameni je 0{,}198 za globalno osvetljenje, 0{,}0069 za refleksije i 0{,}0027 za
-okluziju, uz prag od 0{,}0024. Za globalno osvetljenje je dakle veliki, za refleksije mali, a za okluziju na
-nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo da pomere prosek. Njihova
-prednost je tačnost za geometriju izvan slike.
+zamene u prostoru ekrana. Tabela~\ref{tab:dobitak} stavlja jedno pored drugog cenu svakog efekta u oba
+izvođenja i dobitak u oceni FLIP koji praćenje zraka donosi. Za globalno osvetljenje dobitak je veliki, za
+refleksije mali, a za okluziju na nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo
+da pomere prosek. Njihova prednost je tačnost za geometriju izvan slike.
+
+\begin{table}[!htbp]
+\caption[Cena i dobitak po efektu]{Cena i dobitak po efektu. Kolone ,,zraci'' i ,,ekran'' daju vreme (ms)
+efekta sa praćenjem zraka i njegove zamene u prostoru ekrana, oba nad istom osnovom, kao u
+Tabeli~\ref{tab:cena}. Dobitak FLIP je koliko je ocena sa praćenjem zraka niža od ocene zamene. Meren je samo
+na kartici RX 9070 XT, a prag merenja je 0{,}0024.}
+\label{tab:dobitak}
+\centering
+\input{data/perf-tradeoff.tex}
+\end{table}
 
 \paragraph{Koliko dobitak zavisi od osvetljenosti.} Scena je tamna, jer \exDarkShare\% piksela reference ima
 luminansu ispod desetine pune vrednosti. U pogledu niz atrijum dobitak od rasterizacije do sva četiri efekta

@@ -177,7 +177,7 @@ floors are the largest difference between two runs of the motion measurement on 
 \toprule
 Measure & What it compares & Better & Floor \\
 \midrule
-FLIP  & the frame against the path-traced reference, weighted by what an observer notices & lower & 0.0024 \\
+FLIP  & the frame against the path-traced reference, weighted by what an observer notices; from 0 (identical images) to 1 & lower & 0.0024 \\
 PSNR  & the same, as log mean-squared error, which favours a blurrier image & higher & 0.06 dB \\
 SSIM  & the same, as local luminance, contrast and structure & higher & 0.0033 \\
 \addlinespace[3pt]
@@ -747,7 +747,7 @@ whole-frame average does not isolate. Figures~\ref{fig:ssvsrt-ao} and~\ref{fig:s
 it for AO and for reflections by showing those buffers themselves instead of the composited frame.
 
 Read against the costs, the three effects separate in the return rather than the price
-(Figure~\ref{fig:tradeoff}). Each does improve the frame over plain rasterization, RT AO and RT reflections by
+(Table~\ref{tab:tradeoff}, Figure~\ref{fig:tradeoff}). Each does improve the frame over plain rasterization, RT AO and RT reflections by
 0.0205 and 0.0122 FLIP against a floor of 0.0024. Over the screen-space version, however, the ray-traced
 advantage is decisive for global illumination, marginal for reflections and unresolved for ambient occlusion.
 This evaluation therefore demonstrates the value of ray tracing for indirect diffuse illumination, and does not
@@ -759,6 +759,16 @@ small. Reflections can be expected to matter more in scenes with many mirrors an
 none, so this was not tested. Ambient occlusion is the cheapest of the four effects on both cards, but on
 average it does not bring much. The author's impression is that it shows in particular places, such as the urns and flowers, although global
 illumination and shadows already do a good job there.
+
+\begin{table}[!htbp]
+\caption[Price and gain per effect]{Price and gain per effect. ``RT'' and ``screen'' are the time (ms) of the
+ray-traced effect and of its screen-space counterpart, both over the same baseline, as in
+Table~\ref{tab:cena}. FLIP gain is how much lower the ray-traced score is than the screen-space one. It was
+measured on the RX 9070 XT only, and the measurement floor is 0.0024.}
+\label{tab:tradeoff}
+\centering
+\input{data/perf-tradeoff.tex}
+\end{table}
 
 \begin{figure}[tbp]
 \centering
