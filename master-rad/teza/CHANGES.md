@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Jasniji odlomci u glavama 2 i 4 i prilozima
+
+- `latex-sr/`: uvod tabele u 2.5 više ne tvrdi da su svi postupci samo približni; stohastičke senke (4.4) u tri pasusa; redosled prolaza (4.2) kraće; Control i mape neprozirnosti jasnije; imena iz koda izbačena iz 4.3; „glavni prolaz“ je svuda „prolaz unapred“; Prilog B bez opisa alata.
+- Oba izdanja: legenda slike hijerarhije i opis filtra na dijagramu usklađeni sa tekstom; bez razloga o 1,46 ms za asinhroni red; poreklo broja 0,088 ms upisano u zapis merenja.
+
 ## Zaključak, sažetak i kratki odgovori
 
 - Oba izdanja: Zaključak odgovara i na pitanja 3 do 5 i pominje merenje u kretanju; sažeci (sva tri) imaju rečenicu o kretanju. Sažetak u `latex-sr/` je na nekoliko mesta skraćen da ostane na jednoj strani.
