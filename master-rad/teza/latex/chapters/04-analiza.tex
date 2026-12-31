@@ -558,8 +558,8 @@ brightened for print (gamma 0.5); the energy values are for the whole, unbrighte
 \end{figure}
 
 The conclusion is specific to diffuse gather signals: as Section~\ref{sec:rendergraph} argues, the same
-treatment applied to shadows or reflections would destroy exactly the high-frequency detail those effects exist
-to produce, which is why neither is traced at half resolution in the first place.
+treatment applied to shadows or reflections would probably lose the sharp, high-frequency detail those effects
+exist to produce, which is why neither is traced at half resolution in the first place.
 
 \section{Denoiser evaluation (SVGF)}
 \label{sec:denoise-eval}
@@ -749,6 +749,14 @@ much, whichever way it is computed. The ray-traced advantage is off-screen corre
 whole-frame average does not isolate. Figures~\ref{fig:ssvsrt-ao} and~\ref{fig:ssvsrt-refl} isolate
 it for AO and for reflections by showing those buffers themselves instead of the composited frame.
 
+The two shadow strategies are likewise a near-tie, FLIP \qRtShadowFlip{} for the inline path against
+\qMegalightsFlip{} for the stochastic one. On a still image they are nearly indistinguishable, so the vendor
+inversion of Section~\ref{sec:analiza-shadow-strategy} is a difference in cost. The equality does not hold under
+camera motion, where the stochastic path smears shadows. Screen-space GI sits in between: its FLIP
+(\qSsgiFlip{}) is markedly better than that of the AO and reflection methods but well short of RT GI
+(\qRtGiFlip{}), consistent with SSGI gathering bounce light only from on-screen geometry, while RT GI also
+reaches off-screen and behind-camera surfaces.
+
 Read against the costs, the three effects separate in the return rather than the price
 (Table~\ref{tab:tradeoff}, Figure~\ref{fig:tradeoff}). Each does improve the frame over plain rasterization, RT AO and RT reflections by
 0.0205 and 0.0122 FLIP against a floor of 0.0024. Over the screen-space version, however, the ray-traced
@@ -827,14 +835,7 @@ because the occluding geometry need not be on screen. Read it structurally rathe
 raw stochastic buffer does not reproduce bit for bit, and two captures of one configuration already
 differ visibly.}
 \label{fig:ssvsrt-ao}
-\end{figure} The two shadow producers are likewise a near-tie here, \qRtShadowFlip{} for the inline path against
-\qMegalightsFlip{} for the stochastic one, which matters for how Section~\ref{sec:analiza-shadow-strategy}
-should be read: on a still image the strategies are nearly indistinguishable, so the vendor
-inversion found there is a difference in cost. The equality does not hold under camera motion, where
-the stochastic path smears shadows.
-Screen-space GI sits between those two tiers: its FLIP (\qSsgiFlip{}) is markedly better than
-the AO/reflection pairs but well short of RT GI (\qRtGiFlip{}), consistent with SSGI only gathering bounce
-light from on-screen geometry, where RT GI also reaches off-screen and behind-camera surfaces.
+\end{figure}
 
 \paragraph{Against other solutions.} Lumen \cite{epic_lumen,wright2022lumen}, RTXGI \cite{nvidia_rtxgi} and
 ReSTIR \cite{bitterli2020restir,ouyang2021restirgi} work on other scenes, hardware and goals, so they are not
@@ -892,16 +893,14 @@ Flying a fixed route, capturing frames along it and scoring each against a conve
 the same instant is the protocol BMFR uses for animated sequences
 \cite{koskela2019bmfr}. The route is scored at four probe points, on two consecutive frames at each: moving
 forward (dolly), moving sideways (strafe), reversing direction (reversal) and standing still (parked).
-It needs a caution about the method: a
-converged per-frame path trace is a sequence of independent still images with no temporal structure,
-since nothing in its construction relates one frame to the next, so error measured against it has no
-temporal component to carry however much the camera moves.
+It needs a caution about the method. A converged per-frame path trace is a sequence of independent still
+images, and nothing in its construction relates one frame to the next. The FLIP of one frame against it therefore
+says how accurate that frame is, and nothing about how the image changes between frames.
 
-The defect is in that experimental design
-rather than in the implementation, and it is a known conflation: k-DOP Clipping
-\cite{ikkala2024kdop} states outright that a supersampled reference introduces a constant error by
-also comparing general temporal-antialiasing quality against supersampling. The canonical denoiser
-papers avoid it by reporting accuracy against a reference and temporal behaviour separately, the
+This is a limit of the experimental design rather than of the implementation. k-DOP Clipping
+\cite{ikkala2024kdop} states that a supersampled reference introduces a constant error, because the comparison
+then also includes the general difference between temporal anti-aliasing and supersampling. The canonical
+denoiser papers avoid this by reporting accuracy against a reference and temporal behaviour separately, the
 latter with a reference-free measure.
 
 Two quantities in the moving capture do carry information the static gate cannot. The first, tFLIP, compares
