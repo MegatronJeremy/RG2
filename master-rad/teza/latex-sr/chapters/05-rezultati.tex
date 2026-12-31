@@ -120,7 +120,7 @@ prati zrake, traje na obe kartice praktično jednako. Uklanjanje šuma i uvećan
 
 Cene na Slici~\ref{fig:cost} su neto: od vremena novih prolaza oduzet je rad koji postupak čini nepotrebnim
 (mape senki i deo prolaza \texttt{Forward}). Cene stohastičkog postupka na dve kartice razlikuju se za
-\perfStochCardGap{}~ms. Od te razlike, \perfStochGapFilter{}~ms dolazi od filtriranja. Ostatak je uglavnom od toga što se na AMD kartici od cene oduzima više rada (\perfStochGapRemoved{}~ms). Taj deo se ne može pripisati samoj kartici, jer su na njoj u
+\perfStochCardGap{}~ms. Od te razlike \perfStochGapFilter{}~ms dolazi od filtriranja. Ostatak je uglavnom od toga što se na AMD kartici od cene oduzima više rada (\perfStochGapRemoved{}~ms). Taj deo se ne može pripisati samoj kartici, jer su na njoj u
 merenju \texttt{rt-off} bili sporiji i prolazi koje postupak ne menja.
 
 Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, engine koji ima samo jedan od njih na
@@ -486,7 +486,7 @@ efekata, bez TAA, traje \perfReconAllAMD{}~ms i \perfReconAllNV{}~ms. Na
 refleksijama, pri kretanju kamere, prostorni filter ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
-\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji engine-a), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
+\item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji engine-a), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od senki inline na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
 Preporuke za scenu i kartice ovog rada su sledeće.
