@@ -7,6 +7,16 @@ Numbers come from the same code path, so the editions cannot disagree.
 import re
 
 SR = {
+    # DDGI probe study
+    "all RT": r"sve RT",
+    "RT GI + probes": r"RT GI + probe",
+    "all RT + probes": r"sve RT + probe",
+    "Quantity": r"Veli\v{c}ina",
+    "whole frame without probes": r"cela slika bez proba",
+    "whole frame with probes": r"cela slika sa probama",
+    "difference, median of pairs": r"razlika, medijana parova",
+    "smallest pair difference": r"najmanja razlika u paru",
+    "largest pair difference": r"najve\'{c}a razlika u paru",
     # performance
     "spread": "rasip.",
     "Configuration": r"Konfiguracija",
