@@ -1,0 +1,26 @@
+diff --git a/master-rad/teza/CHANGES.md b/master-rad/teza/CHANGES.md
+index 6d583c0..0d58d6c 100644
+--- a/master-rad/teza/CHANGES.md
++++ b/master-rad/teza/CHANGES.md
+@@ -6,7 +6,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka
+ 
+ ## Filter na refleksijama, legenda slika konusa, prelom
+ 
+-- Oba izdanja: odgovor 4 i zaključak pišu „prostorni filter“ uz temporalnu akumulaciju (SVGF je oboje); legenda slika konusa kaže da je snimljena verzija pratila i hrapave piksele (ne zbog `max_roughness`); u EN 4. poglavlju filter na refleksijama bira susede i po svetlini.
++- Oba izdanja: odgovor 4, zaključak i EN 4. poglavlje pišu „prostorni filter“ uz temporalnu akumulaciju (SVGF je oboje); legenda slika konusa kaže da je snimljena verzija pratila i hrapave piksele (ne zbog `max_roughness`); u EN 4. poglavlju filter na refleksijama bira susede i po svetlini.
+ - Prelom bez kratkih poslednjih strana (`latex-sr/` 4. glava i prilog C, `latex/` zaključak): kraće rečenice u 4.5.3 i EN zaključku, niži dijagram TAA, oznake ispod slika konusa.
+ 
+ ## Vreme grafičkog procesora, redosled Glave 5, sitnice
+diff --git a/master-rad/teza/latex/chapters/04-analiza.tex b/master-rad/teza/latex/chapters/04-analiza.tex
+index e7a5a1b..d9b6082 100644
+--- a/master-rad/teza/latex/chapters/04-analiza.tex
++++ b/master-rad/teza/latex/chapters/04-analiza.tex
+@@ -606,7 +606,7 @@ later steps of Section~\ref{sec:raycount}, with the temporal resolve, absorb the
+ measured. The filter is kept at three iterations for global illumination, where it reduces flicker, and disabled
+ for reflections, for the reason given below.
+ 
+-The raw ray-traced signal is very noisy. Temporal accumulation and SVGF together clean it well, but SVGF has
++The raw ray-traced signal is very noisy. Temporal accumulation and the spatial filter together clean it well, but SVGF has
+ to be tuned for each effect. Filters based on neural networks would probably give a better image, but they
+ were not compared here (Section~\ref{sec:pravci}).
+ 
