@@ -310,6 +310,10 @@ def build(lang):
     for tag, passes in (("AMD", p9), ("NV", p5)):
         tot = sum(pass_ms(passes, f"GIDenoise{i}") or 0.0 for i in range(3))
         macros.append(rf"\newcommand{{\perfDenoise{tag}}}{{{tot:.3f}}}")
+        # All reconstruction of the +gi frame: temporal, a-trous and upsample of GI and AO, reflection temporal.
+        rec = sum(v["avgMs"] for k, v in passes.items()
+                  if k.startswith(("GI", "AO", "Reflection")) and k not in ("GI", "AO", "Reflection"))
+        macros.append(rf"\newcommand{{\perfReconAll{tag}}}{{{rec:.2f}}}")
     # Derived ratios the Section 4.2 prose quotes. All of them were typed by hand and two of them
     # (the ladder ratios) no longer matched the baselines after a re-capture.
     amd_t = lambda c: totals[("9070", c)]
