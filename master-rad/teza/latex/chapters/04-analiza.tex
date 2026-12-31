@@ -606,7 +606,7 @@ later steps of Section~\ref{sec:raycount}, with the temporal resolve, absorb the
 measured. The filter is kept at three iterations for global illumination, where it reduces flicker, and disabled
 for reflections, for the reason given below.
 
-The raw ray-traced signal is very noisy. Temporal accumulation and SVGF together clean it well, but SVGF has
+The raw ray-traced signal is very noisy. Temporal accumulation and the spatial filter together clean it well, but SVGF has
 to be tuned for each effect. Filters based on neural networks would probably give a better image, but they
 were not compared here (Section~\ref{sec:pravci}).
 

@@ -6,7 +6,7 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 ## Filter na refleksijama, legenda slika konusa, prelom
 
-- Oba izdanja: odgovor 4 i zaključak pišu „prostorni filter“ uz temporalnu akumulaciju (SVGF je oboje); legenda slika konusa kaže da je snimljena verzija pratila i hrapave piksele (ne zbog `max_roughness`); u EN 4. poglavlju filter na refleksijama bira susede i po svetlini.
+- Oba izdanja: odgovor 4, zaključak i EN 4. poglavlje pišu „prostorni filter“ uz temporalnu akumulaciju (SVGF je oboje); legenda slika konusa kaže da je snimljena verzija pratila i hrapave piksele (ne zbog `max_roughness`); u EN 4. poglavlju filter na refleksijama bira susede i po svetlini.
 - Prelom bez kratkih poslednjih strana (`latex-sr/` 4. glava i prilog C, `latex/` zaključak): kraće rečenice u 4.5.3 i EN zaključku, niži dijagram TAA, oznake ispod slika konusa.
 
 ## Vreme grafičkog procesora, redosled Glave 5, sitnice
