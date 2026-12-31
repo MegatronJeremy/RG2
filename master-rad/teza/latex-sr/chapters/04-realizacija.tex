@@ -10,6 +10,30 @@ Snowstorm je engine za iscrtavanje koji je autor napisao od nule, nad grafi\v{c}
 
 Za pra\'cenje zraka najva\v{z}niji je model bez vezivanja resursa (eng. bindless). Teksture stoje u jednom velikom nizu, a baferi su dostupni preko svoje adrese u memoriji grafi\v{c}ke kartice. Zato program za sen\v{c}enje mo\v{z}e da dohvati podatke bilo koje mre\v{z}e trouglova (eng. mesh), a ne samo one koja se upravo iscrtava. Grafi\v{c}ka kartica se bira pri pokretanju, pa isti izvr\v{s}ni program meri obe kartice iz Glave~\ref{ch:analiza}.
 
+Glavne delove i veze me\dj{}u njima prikazuje Slika~\ref{fig:engine}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>={Stealth[]}, font=\footnotesize,
+  part/.style={draw, rounded corners, align=center, text width=3.5cm, minimum height=11mm, inner xsep=3pt},
+  lbl/.style={font=\scriptsize\itshape, align=center}]
+
+  \node[part] (scene) at (0,0) {Scena (ECS)\\polo\v{z}aji, mre\v{z}e,\\materijali, svetla};
+  \node[part] (graph) at (5.2,0) {Graf iscrtavanja\\redosled prolaza\\i barijere};
+  \node[part] (passes) at (10.4,0) {Prolazi\\programi za sen\v{c}enje\\(HLSL)};
+  \node[part] (accel) at (5.2,-2.1) {Strukture ubrzanja\\BLAS, TLAS\\i tabela primeraka};
+  \node[part] (bind) at (10.4,-2.1) {Resursi bez vezivanja\\niz tekstura,\\baferi preko adresa};
+
+  \draw[->] (scene) -- node[lbl, above] {prijava\\prolaza} (graph);
+  \draw[->] (graph) -- node[lbl, above] {izvr\v{s}a-\\vanje} (passes);
+  \draw[->] (scene.south) |- node[lbl, above, pos=0.75] {izgradnja} (accel.west);
+  \draw[->] (accel.north east) -- node[lbl, above, sloped] {upiti zraka} (passes.south west);
+  \draw[->] (bind) -- (passes);
+\end{tikzpicture}
+\caption[Glavni delovi engine-a]{Glavni delovi engine-a i veze me\dj{}u njima. Iz scene nastaju prolazi, koje graf iscrtavanja izvr\v{s}ava redom, i strukture ubrzanja. Prolazi \v{c}itaju teksture i bafere bez vezivanja, a oni sa pra\'cenjem zraka i strukture ubrzanja.}
+\label{fig:engine}
+\end{figure}
+
 \section{Graf iscrtavanja i struktura slike}
 \label{sec:rendergraph}
 
