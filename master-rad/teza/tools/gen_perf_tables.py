@@ -123,6 +123,14 @@ def build(lang):
     def delta(col, cfg):
         return totals[(col, cfg)] - totals[(col, PREV[cfg])]
 
+    # Spread of a difference of two configs, as Section 3.5 combines it: both ranges in ms, added in
+    # quadrature. A measured total carries its own range of runs.
+    def combined(col, a, b):
+        return (spreads[(col, a)] ** 2 + spreads[(col, b)] ** 2) ** 0.5
+
+    def cells(value, spread):
+        return rf"{value['9070']:.3f} & {spread['9070']:.3f} & {value['5070']:.3f} & {spread['5070']:.3f}"
+
     # 1. chart data for pgfplots
     lines = ["effect\tms9070\tms5070"]
     for cfg, chart, _ in LADDER:
@@ -130,25 +138,37 @@ def build(lang):
     out["perf-cost.dat"] = "\n".join(lines) + "\n"
 
     # 2. per-effect table rows
-    rows = [rf"\texttt{{rt-off}}   & {t('baseline (total)')} & {rtoff['9070']:.3f} & {rtoff['5070']:.3f} \\"]
+    cols = [col for _, col in ADAPTERS]
+    off_spread = {c: spreads[(c, "rt-off")] for c in cols}
+    rows = [rf"\texttt{{rt-off}}   & {t('baseline (total)')} & {cells(rtoff, off_spread)} \\"]
     for cfg, _, label in LADDER:
         tag = "+shadows" if cfg == "shadows" else cfg
-        rows.append(rf"\texttt{{{tag}}} & {t(label)} & {delta('9070', cfg):.3f} & {delta('5070', cfg):.3f} \\")
+        d = {c: delta(c, cfg) for c in cols}
+        u = {c: combined(c, PREV[cfg], cfg) for c in cols}
+        rows.append(rf"\texttt{{{tag}}} & {t(label)} & {cells(d, u)} \\")
     rows.append(r"\midrule")
     # The Configuration cell is deliberately blank here. Repeating "+gi" put the same tag on two
     # adjacent rows carrying very different numbers (the GI delta and the whole frame), which reads as
     # a duplicated row rather than as a change of quantity. Which rung the total comes from is in the
     # Effect cell instead, where it cannot be mistaken for another ladder step.
     rows.append(rf" & \textbf{{{t('whole frame at')} \texttt{{+gi}}}} & "
-                rf"\textbf{{{totals[('9070', '+gi')]:.3f}}} & \textbf{{{totals[('5070', '+gi')]:.3f}}} \\")
+                + " & ".join(rf"\textbf{{{totals[(c, '+gi')]:.3f}}} & {spreads[(c, '+gi')]:.3f}" for c in cols)
+                + r" \\")
     # The three screen-space alternatives. Each repeats one rung with the screen-space producer, so it
     # is diffed against the rung BELOW that one, exactly as the ray-traced row above it is. Same
     # baseline for both members of each pair is what makes the two directly comparable.
     rows.append(r"\midrule")
     for cfg, base, label in SCREEN_SPACE:
         d = {col: load(slug, cfg)["totalGpuMs"] - totals[(col, base)] for slug, col in ADAPTERS}
-        rows.append(rf"\texttt{{{cfg}}} & {t(label)} & {d['9070']:.3f} & {d['5070']:.3f} \\")
-    out["perf-effects.tex"] = tabular("llrr", rf"{t('Configuration')} & {t('Effect')} & ms (9070 XT) & ms (5070)", rows)
+        u = {}
+        for slug, col in ADAPTERS:
+            data = load(slug, cfg)
+            own = data.get("totalSpreadPct", 0.0) / 100.0 * data["totalGpuMs"]
+            u[col] = (spreads[(col, base)] ** 2 + own ** 2) ** 0.5
+        rows.append(rf"\texttt{{{cfg}}} & {t(label)} & {cells(d, u)} \\")
+    out["perf-effects.tex"] = tabular(
+        "llrrrr",
+        rf"{t('Configuration')} & {t('Effect')} & ms (9070 XT) & {t('spread')} & ms (5070) & {t('spread')}", rows)
 
     # the two shadow strategies, both expressed as cost over rt-off
     st = {}

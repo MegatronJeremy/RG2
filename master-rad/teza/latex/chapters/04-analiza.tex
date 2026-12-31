@@ -207,7 +207,7 @@ questions: the ladder gives what each ray-traced effect costs, the middle row gi
 frame costs once all four are on, and the last block prices the screen-space alternative to each of
 the three effects that has one. Those are not further rungs, so each is diffed against the same
 baseline as its ray-traced counterpart rather than accumulated on top of it, which is what makes the
-two directly comparable.}
+two directly comparable. The spread columns give, for a measured total, the range of the five runs, and for a difference the two configurations' ranges added in quadrature; neither is a confidence interval.}
 \label{tab:cena}
 \centering
 \input{data/perf-effects.tex}
@@ -579,7 +579,7 @@ With temporal accumulation already active, the spatial SVGF pass changes the sta
 Table~\ref{tab:denoise-eval}
 (PSNR, SSIM, FLIP) by less than measurement noise, well inside the floors of
 Table~\ref{tab:metrics}. Figure~\ref{fig:denoise-compare} shows what the whole reconstruction
-chain does to the same frame. The temporal history is probably doing most of
+chain does to one part of the same view. The temporal history is probably doing most of
 the visible convergence at this settled frame (the shares were not measured), and the filter's own contribution shows up in temporal stability instead.
 
 A frame-to-frame RMS delta on the same static view (frames 200 and 201, captured in two separate
@@ -645,20 +645,16 @@ grainy two-ray signal, right the same buffer after reconstruction. Both are brig
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_noisy.png}
-
-\vspace{5pt}
-
-\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_denoised.png}
-
-\vspace{5pt}
-
-\includegraphics[width=0.62\textwidth]{figures/print_denoise_compare_reference.png}
-\caption[Raw signal, reconstruction and reference]{Reconstruction at 2 rays per pixel: the raw signal with denoiser, temporal resolve and TAA
-all off (top), the full real-time result with all three enabled (middle), and the path-traced
-reference (bottom). The top-to-middle difference is the whole reconstruction's contribution, while the
-denoiser's own is isolated by the metrics in the text, where it shows up chiefly in temporal
-stability. All three are brightened for print (gamma 0.5).}
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_noisy.png}\\{\small raw}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_denoised.png}\\{\small reconstructed}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_reference.png}\\{\small path traced}
+\end{minipage}
+\caption[Raw signal, reconstruction and reference]{Reconstruction at 2 rays per pixel, the same part of the shadowed floor enlarged twice: the raw signal with the GI denoiser, GI temporal accumulation and TAA all off (left), the real-time result with all three enabled (middle), and the path-traced reference (right). The left-to-middle difference is the whole reconstruction's contribution, while the denoiser's own is isolated by the metrics in the text, where it shows up chiefly in temporal stability. All three are brightened for print (gamma 0.5).}
 \label{fig:denoise-compare}
 \end{figure}
 

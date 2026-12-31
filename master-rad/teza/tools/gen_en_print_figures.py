@@ -24,13 +24,14 @@ SHARED = {
 # gamma (< 1 brightens), names
 BRIGHTEN = [
     (0.4, ("dbg_gi",)),
-    (0.5, ("pt_ref", "ss_all", "rt_all", "sponza_motion", "denoise_compare_noisy",
-           "denoise_compare_denoised", "denoise_compare_reference")),
+    (0.5, ("pt_ref", "ss_all", "rt_all", "sponza_motion")),
 ]
 # Noise does not survive print at full-frame size: crop box, enlarged 2x without smoothing.
 CROPS = [
     (("spp_sweep_1", "spp_sweep_8"), (512, 96, 1024, 384)),
     (("gi_halfres", "gi_fullres"), (0, 160, 512, 448)),
+    # Shadowed floor, raw / reconstructed / path traced (both editions).
+    (("denoise_compare_noisy", "denoise_compare_denoised", "denoise_compare_reference"), (500, 320, 756, 576)),
 ]
 CROP_GAMMA = 0.5
 
