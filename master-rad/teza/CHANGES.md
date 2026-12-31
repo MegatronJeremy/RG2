@@ -797,3 +797,7 @@ Obe verzije.
 ## EN 4. poglavlje: tri nejasna mesta (čitanje celog teksta)
 
 - Samo `latex/`: poređenje dva postupka za senke i ocena SSGI premešteni iza pasusa o skoro jednakim ocenama, pa „likewise“ i „in between“ imaju na šta da se odnose; upozorenje o referenci pri kretanju napisano jednostavnije; „would destroy“ (senke i refleksije u pola rezolucije, nije mereno) sada „would probably lose“, kao u SR. Bez novih brojeva.
+
+## Čitanje SR izdanja (krug 19, prvo čitanje)
+
+- Samo `latex-sr/`: izbačena rečenica u 5.7 o razlikama među tačkama rute (SR ne prikazuje brojeve po tačkama). Glava 6 staje na dve strane bez `\enlargethispage`, a red u C.2 više ne prelazi desnu marginu. Bez novih tvrdnji i brojeva.

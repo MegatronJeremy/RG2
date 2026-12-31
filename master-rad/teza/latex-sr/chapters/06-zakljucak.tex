@@ -37,8 +37,7 @@ Skripte kojima se proveravaju podešavanja (Odeljak~\ref{sec:podesavanje}) podra
 kojima se i ocenjuje, Sponzu i njenu verziju sa pokretnim objektima, pa podešavanja mogu njima odgovarati bolje
 nego drugima.
 
-Koliko se brojevima može verovati, zavisi od ponovljivosti merenja i od reference. Pragovi ispod kojih se
-razlika ne tumači dati su u Odeljku~\ref{sec:ponovljivost}. Referentna slika koristi istu vrstu modela
+Pragovi ispod kojih se razlika ne tumači dati su u Odeljku~\ref{sec:ponovljivost}. Referentna slika koristi istu vrstu modela
 površine i isti model svetla kao ocenjivane tehnike, pa ne proverava tačnost samog modela. Ni sama referenca,
 program za praćenje putanja istog engine-a, nije potvrđena nezavisnim programom
 (Odeljak~\ref{sec:pathtracer}), pa njene greške dele sve ocene.
@@ -55,8 +54,8 @@ od površine na kojoj leži.
 
 U merenoj verziji odsjaj iz slike okruženja zaklanjala je samo ambijentalna okluzija, dakle samo
 bliska geometrija, a svetlo neba u tački koju pogodi zrak globalnog osvetljenja ništa nije zaklanjalo. Zato
-zatvoreni delovi mogu biti presvetli. Trenutna verzija engine-a odsjaj smanjuje i prema tome koliko svetlosti do
-tačke stiže, pa bi za nju ocene sa globalnim osvetljenjem trebalo ponovo izmeriti.
+zatvoreni delovi mogu biti presvetli. Trenutna verzija odsjaj smanjuje i prema tome koliko svetlosti do
+tačke stiže, pa bi ocene sa globalnim osvetljenjem trebalo ponovo izmeriti.
 
 \section{Dalji pravci}
 \label{sec:pravci}
@@ -71,23 +70,21 @@ ovde nije merena.
 
 Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje šuma mogao bi da dopuni ili
 zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
-eksperimentalno i nije mereno, a uz engine ne dolazi istreniran model.
+eksperimentalno, bez istreniranog modela, i nije mereno.
 
 Treći pravac je šira provera: merenja treba ponoviti na više scena i na više
 kartica. Snowstorm zasad radi samo preko interfejsa Vulkan. Podršku za DirectX 12 tek treba napisati.
 
-% Keeps the last lines of the chapter off an otherwise empty page.
-\enlargethispage{2\baselineskip}
 Četvrti pravac je brzina na AMD karticama. Obilazak strukture na njima bi možda mogao da se ubrza
 kompajlerskim optimizacijama i posebnom bibliotekom za praćenje zraka, umesto obilaska koji daje
 upravljački program. Takva je AMD-ova biblioteka otvorenog koda HIPRT, pisana u jeziku HIP \cite{meister2024hiprt}.
 Njeni
 autori su na kartici Radeon PRO W7900, u programu za praćenje putanja, dobili performanse uporedive sa
 Vulkanom. U jednoj sceni sa strukturom ubrzanja u dva nivoa HIPRT je zrake senki pratio do 1,8 puta brže, dok su za
-scenu spojenu u jednu geometriju HIPRT i Vulkan bili izjednačeni. Taj rad ne poredi sa NVIDIA karticama.
-Koliko bi se ovako AMD kartica približila NVIDIA kartici, nije mereno.
+scenu spojenu u jednu geometriju HIPRT i Vulkan bili izjednačeni. Taj rad ne poredi sa NVIDIA karticama, pa nije poznato koliko bi se ovako AMD kartica
+njima približila.
 
 Sledeći korak bi bio da se optimizacija automatizuje do kraja: da agenti zasnovani na velikim jezičkim
 modelima predlažu izmene, a da se svaka zadrži samo ako popravi performanse ili kvalitet slike, mirne i u
 pokretu, bez pogoršanja ostalog. Cilj bi bio da se zaostatak AMD kartice smanji što više, bez neuronskih
-mreža u samom iscrtavanju. Koliko je to moguće, ovde nije ispitano.
+mreža u samom iscrtavanju. To ovde nije ispitano.
