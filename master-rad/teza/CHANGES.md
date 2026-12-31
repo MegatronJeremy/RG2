@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Slike refleksija čitljive u štampi
+
+- `latex-sr/`: nova slika u 4.4 (bafer refleksija, ogledalski zrak prema zraku u konusu); legenda Slike sa i bez refleksija skraćena.
+- Oba izdanja: SSR i praćeni bafer su isečeni i sa navedenom gamom (2,5 i 0,5); slike konusa isečene i posvetljene (0,6); Prilog C navodi reviziju slika konusa (`650cc54`, prate i hrapave piksele).
+
 ## Jasniji odlomci u glavama 2 i 4 i prilozima
 
 - `latex-sr/`: uvod tabele u 2.5 više ne tvrdi da su svi postupci samo približni; stohastičke senke (4.4) u tri pasusa; redosled prolaza (4.2) kraće; Control i mape neprozirnosti jasnije; imena iz koda izbačena iz 4.3; „glavni prolaz“ je svuda „prolaz unapred“; Prilog B bez opisa alata.

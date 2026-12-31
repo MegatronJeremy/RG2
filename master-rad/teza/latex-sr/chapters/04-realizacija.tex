@@ -188,7 +188,7 @@ Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometri
 
 Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Zrak ide u pravcu ogledalskog odraza, prema normali sa mapom normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. To va\v{z}i za trenutnu verziju; merena verzija pratila je zrak i u tim pikselima (Odeljak~\ref{sec:verzije}). Zrak koji proma\v{s}i scenu uzima boju neba.
 
-U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, isprobano je tokom razvoja, ali je ko\v{s}talo oko dvostruko vi\v{s}e nego u GI, a sliku nije merljivo popravilo. Ta proba nije deo merenja ovog rada. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija.
+U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, isprobano je tokom razvoja, ali je ko\v{s}talo oko dvostruko vi\v{s}e nego u GI, a sliku nije merljivo popravilo. Ta proba nije deo merenja ovog rada. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija, a Slika~\ref{fig:refl-cone} šta vraća sam zrak i šta mu radi konus.
 
 \begin{figure}[!htbp]
 \centering
@@ -201,8 +201,16 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 \begin{minipage}{0.32\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_refl_diff.png}\\{\small razlika, poja\v{c}ana}
 \end{minipage}
-\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo), sa njima (u sredini) i poja\v{c}ana razlika (desno, tamnije zna\v{c}i ve\'ca promena); uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa \v{s}ara gubi kontrast: svetli delovi zlatnog konca sa refleksijama su vidno tamniji. Na celoj slici prose\v{c}na razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8.}
+\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo), sa njima (u sredini) i pojačana razlika (desno, tamnije znači veća promena); uvećan i posvetljen isečak sa zlatnim koncem na tkanini. Odraz okolne geometrije zamenjuje svetlije nebo iz slike okruženja, pa su svetli delovi konca vidno tamniji. Na celoj slici prosečna razlika je 3{,}3 od 255 nivoa, a na većem isečku oko konca 11{,}8.}
 \label{fig:refl-onoff}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/print_cone_sharp.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_cone_glossy.png}
+\caption[Bafer refleksija sa konusom i bez njega]{Ono što vraćaju zraci refleksije, pre spajanja sa slikom: levo ogledalski zrak (\texttt{render.reflections.cone\_scale} 0), desno zrak pomeren unutar konusa (vrednost 3). Levo se na podu vidi odraz zida sa lavljim reljefom, a desno se taj odraz gubi. Snimljeno sa \texttt{max\_roughness} 1{,}0, pa zrak prate i hrapavi pikseli; isečak iz sredine donjeg dela slike, posvetljen radi štampe (gama 0{,}6).}
+\label{fig:refl-cone}
 \end{figure}
 
 \subsection{Globalno osvetljenje (GI)}
