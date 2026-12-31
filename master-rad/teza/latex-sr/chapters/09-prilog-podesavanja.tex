@@ -96,7 +96,7 @@ Vremena po efektu i prolazu i podaci o registrima uzeti su iz osnovnih vrednosti
 \section{Merene i trenutna verzija}
 \label{sec:verzije}
 
-U radu se razlikuju \emph{merene} verzije engine-a, iz kojih potiču vremena po efektima, ocene mirne slike i slike (osim Slika~\ref{fig:shadow-vs-map} i~\ref{fig:ssvsrt-refl}, koje su iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{df4dc095}):
+U radu se razlikuju \emph{merene} verzije engine-a, iz kojih potiču vremena po efektima, ocene mirne slike i slike (osim Slika~\ref{fig:shadow-vs-map} i~\ref{fig:ssvsrt-refl}, koje su iz revizije \texttt{638503a3}), i \emph{trenutna} (revizija \texttt{ef17a52a}):
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Očekivana ušteda na karticama RX 9070 XT i RTX 5070 nije izmerena.
@@ -105,6 +105,8 @@ U radu se razlikuju \emph{merene} verzije engine-a, iz kojih potiču vremena po 
   \item Kod AO su zraci u merenim verzijama stajali kod prvog pogotka, a u trenutnoj traže najbliži. To može da promeni i sliku i cenu AO, što nije izmereno.
   \item Merene su pre izgradnje TLAS-a čekale grafičku karticu, a trenutna ne čeka. Vremena su merena na nepomičnoj sceni, gde se TLAS ne gradi iznova.
   \item Trenutna uz globalno osvetljenje zaklanja i odsjaj iz slike okruženja (Odeljak~\ref{sec:ogranicenja}), što menja sliku.
+  \item Trenutna na ekranu sama podešava ekspoziciju prema osvetljenosti slike. Pri snimanju slika i merenju vremena ekspozicija ostaje stalna, pa to merenja ne menja.
+  \item U merenim je TAA na ivici geometrije prema nebu mogao da uzme kretanje od neba, a trenutna ga uzima od geometrije. Uticaj na ocene nije izmeren.
 \end{itemize}
 
 \section{Pragovi za kvalitet po tehnikama}

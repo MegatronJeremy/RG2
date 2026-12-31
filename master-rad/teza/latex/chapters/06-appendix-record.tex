@@ -61,7 +61,7 @@ queue) also predate that revision, and their resolution was not recorded.
 
 The thesis distinguishes the \emph{measured} versions of the engine, which produced the per-effect timings, the
 still-image scores and the figures (all but Figures~\ref{fig:shadow-vs-map} and~\ref{fig:ssvsrt-refl}, which are from revision
-\texttt{638503a3}), from the \emph{current} one (revision \texttt{df4dc095}):
+\texttt{638503a3}), from the \emph{current} one (revision \texttt{ef17a52a}):
 
 \begin{itemize}
 \setlength{\itemsep}{0pt}
@@ -79,6 +79,10 @@ AO image and its cost; neither was measured.
 on a static scene, where the TLAS is not rebuilt.
 \item With global illumination, the current engine also occludes the environment specular
 (Chapter~\ref{ch:zakljucak}), which changes the image.
+\item The current engine adapts exposure to the image brightness on screen. Captures and timing runs keep it
+fixed, so the measurements are not affected.
+\item At silhouettes against the sky, TAA in the measured versions could take the motion of the sky, while the
+current one takes that of the geometry. The effect on the scores was not measured.
 \end{itemize}
 
 \section{Quality floors per technique}
