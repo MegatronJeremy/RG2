@@ -392,7 +392,7 @@ bool shadowed = (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT);
 Two quality levels are exposed through the \texttt{render.shadow.soft} CVar. The hard path casts one
 ray straight at the light, while the soft path casts \texttt{SHADOW_RAY_COUNT = 2} rays sampling,
 uniformly by solid angle, the cone the source subtends at the shaded point (Figure~\ref{fig:shadow}),
-averaging the hits into a penumbra factor in $[0,1]$. The half-angle follows the source: half the
+averaging the hits into a penumbra (soft shadow edge) factor in $[0,1]$. The half-angle follows the source: half the
 angular diameter \texttt{render.shadow.sun\_angle\_deg} for the sun, and $\arcsin(r/d)$ for a local
 light of radius \texttt{render.shadow.source\_radius} at distance $d$, so a physically larger or
 nearer source gives a softer edge. Sampling the solid angle rather than a tangent-plane disk is what makes the real-time
@@ -402,7 +402,7 @@ compile-time constant, a cost class rather than a live knob.
 
 Directions come from noise computed in the shader: a fixed interleaved-gradient value per pixel,
 advanced every frame by a golden-ratio step. It approximates spatiotemporal blue noise
-\cite{wolfe2022stbn} without precomputed textures. Each light takes two decorrelated dimensions, spreading the two-sample penumbra across frames for the temporal accumulator to resolve
+\cite{wolfe2022stbn}, whose error sits at high frequencies and averages out faster, without precomputed textures. Each light takes two decorrelated dimensions, spreading the two-sample penumbra across frames for the temporal accumulator to resolve
 (Sections~\ref{sec:denoising} and \ref{sec:taa}). The sequence matters for two reasons a per-frame
 image cannot show: a hash re-rolled every frame is white in time, leaving the accumulator nothing to
 average down, and deriving both cone coordinates from one scalar collapses the cone to a curve. Per-light

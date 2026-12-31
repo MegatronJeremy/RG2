@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Spisak skraćenica na jednoj strani
+
+- Oba izdanja: spisak staje na jednu stranu (nešto gušći prored).
+- EN: kao SR, samo skraćenice sa kratkim razvojem; rečnik pojmova (à-trous, bindless, blue noise, radiance i dr.) izostavljen, pošto ih objašnjava ili koristi sam tekst; uz penumbra i blue noise dodato kratko objašnjenje u 3.
+
 ## Verzije programa u Prilogu C (SR, po vlasniku)
 
 - Spisak razlika merene i trenutne verzije (3.6) i pojedinosti o pragovima po tehnikama (3.5) preneti u Prilog C; oznake revizija ostaju samo tamo. U 3.5 ostaje šta je prag i kako je dobijen.
