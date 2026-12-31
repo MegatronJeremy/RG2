@@ -700,3 +700,8 @@ Obe verzije.
 - `latex/` 4, slika raspona FLIP: „razlike među zbijenim tačkama su stvarne” nije važilo za parove ispod praga 0,0024 (senke inline i stohastičke: 0,002).
 - 4 (EN) i 5 (SR), cena: uz refleksije i AO i cena senki važi za merenu verziju, jer mape senki tada nisu radile alfa test (vreme `rt-off`).
 - `latex-sr/` 3: uputnica na Tabelu mera stajala je uz „pet konfiguracija”, koje ta tabela ne navodi.
+
+## Čitanje celog teksta posle prerade (EN)
+
+- 1.1: rečenica je tvrdila da i AMD od RDNA2 ima fiksni hardver za obilazak BVH-a, suprotno odeljku 2.2; sada navodi samo testove zraka sa kutijom i trouglom.
+- 4.8: „statična kamera skriva veći deo” → potcenjuje (kako kaže 4.6, bez merenja). 4.9: objašnjeno odakle 33 para.
