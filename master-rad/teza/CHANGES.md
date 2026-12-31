@@ -13,6 +13,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 - `latex-sr/`, Prilog C: revizija `815d6ea9` je na grani `skynet/frost-thesis-motion`, ne na glavnoj.
 - `latex-sr/`, Glava 5: nešto manje slike cene, SSAO/RTAO, FLIP grafik i scena kretanja, da kraj glave ne prelazi na novu stranu.
 
+## EN: senke, cela rekonstrukcija, rezolucija merenja
+
+- EN 4. i 5. poglavlje, Prilog C: kao u SR (prosek odnosa po prolazima, senke prema mapama senki, cela rekonstrukcija, nezabeležena rezolucija, grana revizije `815d6ea9`); nema novih brojeva.
+
 ## EN 4.11 i 5.1: vreme grafičkog procesora
 
 - EN 4.11 (odgovor 1) i 5.1: kao u SR, rečeno da je to vreme grafičkog procesora, a ne broj slika u sekundi; nema novih brojeva.
