@@ -305,11 +305,10 @@ najveći deo kvaliteta \cite{schied2017svgf}. Razliku uz to ublažava i to što 
 \section{Šta donosi uklanjanje šuma}
 \label{sec:denoise-eval}
 
-Filter SVGF \mbox{(eng. denoiser)} \cite{schied2017svgf} čine temporalna akumulacija i prostorni deo od tri iteracije
-à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga zajedno dobro uklanjaju
+Filter SVGF \mbox{(eng. denoiser)} \cite{schied2017svgf} ovde čine temporalna akumulacija i tri iteracije prostornog filtra à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga dobro uklanjaju
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na
 \hfGiDenoised{}, oko 96\%. Ova mera pada i kod običnog zamućenja, a blizina cele rekonstrukcije referenci nije merena. Zato se rezultat proverava i okom, uz referencu (Slika~\ref{fig:denoise-compare}). Koliki je udeo samog prostornog filtra, mera šuma ne pokazuje. SVGF se mora podešavati za
-svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni
+svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali nisu poređeni
 (Odeljak~\ref{sec:pravci}).
 
 \begin{figure}[!htbp]
@@ -403,7 +402,7 @@ Dosadašnje ocene, osim uticaja filtra na refleksije (Odeljak~\ref{sec:denoise-e
 (primicanje, bočno kretanje, obrtanje smera i mirovanje), u svakoj dve uzastopne slike. Svaka se poredi sa
 praćenjem putanja za isti trenutak, kao u radu o filtru BMFR \cite{koskela2019bmfr}.
 
-FLIP poredi po jednu sliku sa referencom za isti trenutak, pa ne meri kako se slika menja kroz vreme
+FLIP poredi po jednu sliku sa referencom za isti trenutak, pa se promena kroz vreme meri zasebno
 \cite{ikkala2024kdop}. Zato se koriste i mere
 \emph{tFLIP} (po uzoru na meru tLP iz \cite{chu2020tecogan}) i \emph{zaostajanje slike}, kod kojih je manje bolje, i ocena
 ColorVideoVDP \cite{mantiuk2024cvvdp} u jedinicama JOD (eng. just-objectionable-difference), gde 10
