@@ -12,7 +12,12 @@ Razlika od referentne slike, merena metrikom FLIP (manje je bolje, a 0 znači da
 \qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta (prosek tri pogleda na RX 9070 XT), najviše zahvaljujući globalnom osvetljenju. Na RX 9070 XT i RTX 5070 cela
 slika sa sva četiri efekta staje u vreme potrebno za 60 slika u sekundi.
 
-Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
+Drugi zrak po pikselu za globalno osvetljenje još merljivo popravlja sliku, a preko dva zraka dobitak je jedva
+merljiv. Temporalna akumulacija i filter SVGF zajedno dobro uklanjaju šum, dok sam prostorni filter mirnu sliku ne
+menja merljivo. Puna umesto polovine rezolucije za globalno osvetljenje i ambijentalnu okluziju produžava vreme
+slike za \hrDeltaPct\% bez merljive razlike u slici (starija verzija engine-a). Pri kretanju kamere, mereno na RX
+9060 XT, prva tri mesta po meri FLIP ista su kao na mirnoj slici: sva četiri efekta, globalno osvetljenje praćenjem
+zraka, pa SSGI. Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
 istraživačka pitanja i preporuke dati su u Odeljku~\ref{sec:odgovori}.
 
 \section{Ograničenja}
@@ -38,17 +43,15 @@ Nekoliko veličina nije mereno. Cene po efektima merene su na rezoluciji $\perfW
 rast cene sa rezolucijom nije poznat. Nisu mereni ni potrošnja memorije, ni vreme procesora, ni cena izgradnje
 strukture ubrzanja u sceni koja se menja. Ocena sa posmatračima nije rađena.
 
-Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za
+Ostala ograničenja potiču od same implementacije. Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za
 uklanjanje šuma, pa pri brzom kretanju mogu da nastanu zaostajanje slike i tragovi (eng. ghosting). Refleksije su tome
 posebno izložene, jer koriste temporalni deo filtra napravljen za difuznu svetlost, a odraz se pomera drugačije
 od površine na kojoj leži.
 
-U merenoj verziji odsjaj iz slike okruženja zaklanjala je samo ambijentalna okluzija, dakle samo bliska
-geometrija. Kada je globalno osvetljenje bilo uključeno, on je dodatno slabio sa hrapavošću površine, a kada su
-bile uključene praćene refleksije, one su ga zamenjivale utoliko više što je površina bila glađa. I tačka koju pogodi zrak globalnog osvetljenja dobija svetlo neba
-koje ništa ne zaklanja, pa zatvoreni delovi mogu biti presvetli. Trenutna verzija engine-a odsjaj smanjuje i prema
-tome koliko svetlosti do tačke zaista stiže. To menja sliku, pa bi za tu verziju ocene sa globalnim osvetljenjem
-trebalo ponovo izmeriti.
+U merenoj verziji odsjaj iz slike okruženja od geometrije je zaklanjala samo ambijentalna okluzija, dakle samo
+bliska geometrija, a svetlo neba u tački koju pogodi zrak globalnog osvetljenja ništa nije zaklanjalo. Zato
+zatvoreni delovi mogu biti presvetli. Trenutna verzija engine-a odsjaj smanjuje i prema tome koliko svetlosti do
+tačke stiže, pa bi za nju ocene sa globalnim osvetljenjem trebalo ponovo izmeriti.
 
 \section{Dalji pravci}
 \label{sec:pravci}

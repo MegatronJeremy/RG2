@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Zaključak, sažetak i kratki odgovori
+
+- Oba izdanja: Zaključak odgovara i na pitanja 3 do 5 i pominje merenje u kretanju; sažeci (sva tri) imaju rečenicu o kretanju. Sažetak u `latex-sr/` je na nekoliko mesta skraćen da ostane na jednoj strani.
+- Oba izdanja, kratki odgovori: 2 navodi FLIP prema zamenama u prostoru ekrana; 3 vreme slike za drugi zrak (3,51 na 3,85 ms); 4 prvo celu rekonstrukciju (mera šuma 41,7 na 1,5), pa sam prostorni filter.
+- Oba izdanja, Ograničenja: uvodna rečenica pre ograničenja implementacije; pasus o odsjaju skraćen.
+
 ## Slika rekonstrukcije, poređenje sa zamenama i rasipanje cena
 
 - Oba izdanja: slika 2 zraka po pikselu / rekonstrukcija / referenca (`fig:denoise-compare`) pokazuje uvećan i posvetljen isečak (x2, gama 0.5) u tri kolone, da se šum vidi i u štampi; potpis navodi da su isključeni filter i akumulacija globalnog osvetljenja i TAA. U `latex-sr/` (5.5) je nova.
