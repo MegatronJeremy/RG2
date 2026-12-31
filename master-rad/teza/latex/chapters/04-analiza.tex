@@ -73,7 +73,7 @@ and is lit by five enabled lights: four point torches and one directional sun. T
 two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
-omni shadow maps (\texttt{MAX\_SHADOW\_POINTS}, six depth passes each), so two of the four enabled
+omni shadow maps (six depth passes each), so two of the four enabled
 point lights render unshadowed. Ray-traced shadows have no such cap, tracing every light, so
 every technique in Table~\ref{tab:quality} other than the ray-traced shadows and \texttt{all-RT} sits
 on a weaker shadow baseline than a renderer without that limit, which flatters the ray-traced side in
@@ -301,9 +301,9 @@ shades every point it hits, with further rays towards the lights. A reflection r
 and then shade what it finds.
 
 Reflections and shadows still trace at full resolution: reflections in a compute pass of their own,
-shadows inline in \texttt{Forward}. That reflections are no longer the most
-expensive effect is a default change rather than an optimisation: their à-trous brought no measurable
-gain and now runs zero iterations (Section~\ref{sec:denoise-eval}), removing a full-resolution three-pass chain.
+shadows inline in \texttt{Forward}. Reflections are not the most
+expensive effect because of a default rather than an optimisation: their à-trous brought no measurable
+gain and runs zero iterations (Section~\ref{sec:denoise-eval}), which removes a full-resolution three-pass chain.
 
 Every effect with a screen-space alternative is cheaper in that form, on both cards, by \perfSsFactorMin{} to
 \perfSsFactorMax{} times (Table~\ref{tab:cena}). That factor is what asking about off-screen geometry costs.
@@ -427,13 +427,11 @@ traces the rays, takes almost the same time on both cards. Denoising and upsampl
 the whole inline path.
 
 The costs in Table~\ref{tab:shadow-strategy} are net: the work the strategy makes unnecessary (the shadow maps
-and part of the \texttt{Forward} pass) is subtracted, so they are smaller than tracing and filtering together.
-Of the \perfStochCardGap{} ms by which the stochastic path's cost differs between the cards, filtering explains
-\perfStochGapFilter{} ms. The rest comes mostly from more work being removed on the AMD card, by
-\perfStochGapRemoved{} ms. That part cannot be attributed to the card alone, because in the \texttt{rt-off}
-measurement on the RX 9070 XT passes the strategy does not change (\texttt{Velocity}) were slower too.
-The choice of the cheaper strategy on one card does not depend on this, since the same \texttt{rt-off} is
-subtracted from both.
+and part of the \texttt{Forward} pass) is subtracted. The stochastic path's cost differs between the cards by
+\perfStochCardGap{} ms, of which filtering explains \perfStochGapFilter{} ms and the rest comes mostly from more
+work being removed on the AMD card (\perfStochGapRemoved{} ms). That part cannot be attributed to the card alone,
+because passes the strategy does not change were slower too in its \texttt{rt-off} measurement. The choice on one
+card does not depend on this, since both strategies are measured against the same \texttt{rt-off}.
 
 Since each strategy is cheaper on one card, an engine that has only one of them pays more than it needs to on
 one of these two cards, which a single-vendor evaluation could not show. The stochastic path is experimental and
@@ -837,13 +835,11 @@ implementation, not a system that beats a production global-illumination solutio
 \begin{minipage}{0.48\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small RT reflections}
 \end{minipage}
-\caption[Raw reflection buffer: SSR versus RT]{The raw reflection buffer (\texttt{render.debugview}
-3), same viewpoint, on an RX 9060 XT (Table~\ref{tab:record}). SSR and RT write into the
+\caption[Raw reflection buffer: SSR versus RT]{The raw reflection buffer same viewpoint, on an RX 9060 XT (Table~\ref{tab:record}). SSR and RT write into the
 same buffer. When the depth-buffer march finds nothing, SSR falls back to the prefiltered environment
 map: 18.7\% of pixels are near white as a result (RGB mean above 200), against 0.0\% on the right. The
 black areas on the right, such as the floor, are largely pixels of roughness 0.8 or more, which trace no
-ray; the composited frame keeps the environment specular there. The two buffer means, 182.7 and 40.2,
-are therefore not directly comparable. In the composited frame the difference is lost under direct
+ray; the composited frame keeps the environment specular there. In the composited frame the difference is lost under direct
 lighting.}
 \label{fig:ssvsrt-refl}
 \end{figure}
