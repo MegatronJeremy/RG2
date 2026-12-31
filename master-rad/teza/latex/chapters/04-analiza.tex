@@ -349,13 +349,14 @@ unit; on the AMD card the traversal loop runs in the shader (Section~\ref{sec:ac
 The measurements confirm this only in part. The passes that trace average an AMD / NVIDIA ratio of
 \perfVendorTracingMean{}, against \perfVendorOtherMean{} for all the other passes. The RX 9070 XT is
 nevertheless \perfLadderRatioBase{} times slower with no ray tracing at all and \perfLadderRatioGi{} times
-slower with all four effects, so the relative gap \emph{narrows} as ray tracing is added. This engine is
-broadly slower on this AMD card for reasons the measurement does not identify, and ray tracing is not where the
-penalty concentrates. The \texttt{RTShadow} pass, which traces the stochastic shadow rays, even takes almost the
+slower with all four effects, so the relative gap \emph{narrows} as ray tracing is added. Ray tracing therefore cannot be
+called the reason this card is slower: the engine is broadly slower on it for reasons the measurement does not
+identify. The \texttt{RTShadow} pass, which traces the stochastic shadow rays, even takes almost the
 same time on both cards. The \texttt{rt-off} rung is the least trustworthy of these numbers, at
 \perfSpreadBaseAMD{}\% run-to-run spread on the AMD card, probably because clocks were not locked and it is the
-shortest configuration. The trend survives without it, since the two rungs either side of it spread at most
-\perfSpreadNeighbourMax{}\% on either card.
+shortest configuration. The trend survives without it: from shadows alone
+(\perfLadderRatioShadows{} times) to all four effects (\perfLadderRatioGi{} times) the gap still narrows, and
+the shadows rung spreads at most \perfSpreadNeighbourMax{}\% on either card.
 
 A per-pass ratio is also not a property of a shader. The three \`a-trous rows of Figure~\ref{fig:vendor-ratio} are
 one shader dispatched three times with a widening tap stride, and the ratio falls across them. A controlled
@@ -376,9 +377,9 @@ sampling, and reconstructs the noisy result with the shared denoiser in two sepa
 diffuse and one for the specular part (\texttt{render.shadows.specular.demodulated}, on by default).
 Both paths run at full resolution. Table~\ref{tab:shadow-strategy} measures both on the same scene.
 
-Both were built because the stochastic one is a modern approach for a very large number of shadows, the one
+Both were built because the stochastic one is a modern approach for a very large number of lights, the one
 MegaLights in Unreal Engine takes \cite{epic_megalights}. The aim was to see how it is implemented, how it
-compares with classic traced shadows, how much it saves on AMD hardware, and what is traded for that. The
+compares with classic traced shadows, and how much it saves on AMD hardware. The
 benefit with very many lights was the reason for building it, not a result. The stochastic path's ray count per
 pixel does not depend on the number of lights, although choosing a light walks the whole list, so its cost is
 expected to grow far more slowly than the inline path's. Only five lights were measured, so where the two costs
@@ -414,7 +415,8 @@ stochastic path is cheaper, while on the 5070 the inline path is cheaper by a fa
 \end{figure}
 
 The two cards disagree about which strategy is cheaper (Figure~\ref{fig:shadow-strategy}). On the RX 9070 XT
-the stochastic path wins, \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms. On the RTX 5070 it loses,
+the stochastic path wins, \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms, a saving of
+\perfShadowGapAMD{} ms. On the RTX 5070 it loses,
 \perfShadowStochNV{} ms against \perfShadowInlineNV{} ms. On a still frame the two have almost the same quality
 on the RX 9070 XT (Table~\ref{tab:quality}); the main drawback of the stochastic path is that its shadows smear
 in motion (Section~\ref{sec:senke}).
@@ -520,7 +522,8 @@ to the second decimal. SSIM and FLIP move by 0.0008 and 0.0002, both far inside 
 spread. The reading is not \rqt{full resolution is slightly better} but \rqt{the measurement cannot
 distinguish them at all}.
 
-Not much important information is lost. The half-resolution image looks very good. The author's impression is
+Not much important information is lost, and the half-resolution image looks very good, which is roughly what
+was expected. The author's impression is
 that TAA and the denoiser help a lot here, but their shares were not measured.
 
 The extra samples are likely lost in later processing. Temporal accumulation averages over frames,
@@ -754,7 +757,7 @@ cannot.
 By all appearances, global illumination is where ray tracing pays most, and the gains of the other effects are
 small. Reflections can be expected to matter more in scenes with many mirrors and similar surfaces; Sponza has
 none, so this was not tested. Ambient occlusion is the cheapest of the four effects on both cards, but on
-average it does not bring much. It shows in particular places, such as the urns and flowers, although global
+average it does not bring much. The author's impression is that it shows in particular places, such as the urns and flowers, although global
 illumination and shadows already do a good job there.
 
 \begin{figure}[tbp]
