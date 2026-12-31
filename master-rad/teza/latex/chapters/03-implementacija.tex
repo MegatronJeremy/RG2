@@ -152,7 +152,7 @@ shadow boundary is a step function and a reflection is view-dependent, so there 
 can legitimately see something completely different, and halving the resolution destroys the detail
 that made the effect worth tracing rather than blurring noise.
 
-\section{Building the acceleration structures (BLAS/TLAS)}
+\section{Acceleration structures and ray queries}
 \label{sec:accel}
 
 Ray queries trace against the two-level structure described in Section~\ref{sec:accel-pregled}. Each
@@ -298,11 +298,33 @@ table.
 
 Secondary hits are shaded more cheaply, deliberately: \texttt{ShadeSurfaceHit} evaluates a Lambertian
 diffuse term scaled by $(1 - \text{metallic})$, plus the surface's emissive term and an image-based
-ambient fill, with no specular lobe at all. Consequently, a conductor seen in a reflection or through a GI bounce
+ambient fill, with no specular lobe at all (Table~\ref{tab:hit-shading}). Consequently, a conductor seen in a reflection or through a GI bounce
 returns black rather than a mirrored highlight. A full BRDF evaluation at every hit would make this
 part more expensive; by how much was not measured. The cost of the approximation is that metal-on-metal
 interreflection is absent, which the path-traced reference in Section~\ref{sec:pathtracer} does
 reproduce and which therefore shows up as a small systematic difference in the reflection metrics.
+
+\begin{table}[!htbp]
+\caption[What is computed on a surface]{What is computed on a surface in the current version. At hits and in the reference, every light that is
+counted is checked with a shadow ray. On the visible surface it is checked with a ray or a shadow map, and
+lights without a map then shine unshadowed (Section~\ref{sec:senke}).}
+\label{tab:hit-shading}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lllll}
+\toprule
+ & visible surface & reflection hit & GI hit & reference \\
+\midrule
+diffuse term & with $1-F$ & no $1-F$ & no $1-F$ & no $1-F$ \\
+specular & approximate $G$ & none & none & Smith $G$ \\
+direct lights & all & sun only & sun and one more & all \\
+ambient light & environment map & environment map & env.\ map $\times\,0.5$ & none (sky by ray) \\
+emission & yes & yes & yes & yes \\
+bounces after visible surface & -- & 1 & 1 & at most 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 For the evaluation in Chapter~\ref{ch:analiza}, ambient occlusion, reflections, and global
 illumination can each also be produced by a screen-space approximation, selected through a mode
@@ -1035,7 +1057,8 @@ occlusion, reflections, and indirect light all emerge from the same multi-bounce
 converged path trace is the ground truth for all of them at once (Figure~\ref{fig:pt-ref}).
 
 It accumulates 2 paths per pixel per frame over at least 400 frames, so at least 800 paths per pixel,
-at a maximum path length of 8 with Russian-roulette termination. The capture is held until a
+at a maximum path length of 8, counting the bounce at the visible surface, with Russian-roulette
+termination. The capture is held until a
 convergence test passes (or 3000 frames) rather than stopped at a fixed count. The test measures how
 much the image still changes, not how far it is from the exact solution, so the error of the reference
 was not measured separately.
