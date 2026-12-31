@@ -116,6 +116,8 @@ Merenje (samo pri pore\dj{}enju) & \texttt{Compare}, \texttt{Metrics} (mere kval
 \end{tabular}
 \end{table}
 
+% The pass-cost table may end up alone on the appendix's last page: set it at the top, not centred.
+\makeatletter\setlength{\@fptop}{0pt}\makeatother
 \begin{table}[!htbp]
 \caption[Najskuplji prolazi sa sva četiri efekta]{Najskuplji prolazi konfiguracije \texttt{+gi} (ms,
 prosek \perfFrames{} slika), poređani po vremenu na RX 9070 XT. \texttt{Forward} sadrži i zrake za senke. Prolazi \texttt{*Denoise*}

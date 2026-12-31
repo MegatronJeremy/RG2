@@ -354,13 +354,13 @@ This describes the current engine (Section~\ref{sec:versions}).
 \begin{figure}[tbp]
 \centering
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_map.png}\\{\small shadow map (raster)}
+\includegraphics[width=\linewidth]{figures/print_shadow_map.png}\\{\small shadow map (raster)}
 \end{minipage}\hfill
 \begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_rt.png}\\{\small ray-traced shadows}
+\includegraphics[width=\linewidth]{figures/print_shadow_rt.png}\\{\small ray-traced shadows}
 \end{minipage}
 \caption[Shadow map versus ray-traced shadows]{The same pose and the same light,
-\texttt{render.shadows.mode} 1 versus 2. The two far torches are off, because a shadow map holds only two
+\texttt{render.shadows.mode} 1 versus 2, cropped, enlarged and brightened around the urn (gamma 0.8). The two far torches are off, because a shadow map holds only two
 point lights. Look at the shadow edge at the lower right of the floor: it is jagged with the raster map and
 smooth in the traced version.}
 \label{fig:shadow-vs-map}
