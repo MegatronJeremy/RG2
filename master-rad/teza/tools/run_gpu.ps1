@@ -98,6 +98,12 @@ try {
     foreach ($tool in 'raycount_denoise_sweep.py', 'halfres_sweep.py', 'exposure_check.py', 'thesis_shots.py') {
         Step $tool { py $tool }
     }
+    # Print and comparison figures derived from the new captures. In this order: gen_en_print_figures.py
+    # copies what the two Serbian generators write.
+    foreach ($tool in 'sr_print_figures.py', 'gen_sr_print_figures.py', 'gen_en_print_figures.py',
+            'gen_flip_compare.py') {
+        Step $tool { py $tool }
+    }
     # reflection_denoise_ab.py reuses quality-motion's path-traced references, so it stays after it.
     foreach ($tool in 'repeatability_floors.py', 'reflection_denoise_ab.py') {
         if (Test-Path $tool) {
@@ -112,7 +118,7 @@ try {
     Set-Location $Engine
     Save-Results 'engine' @('Scripts/quality-baseline', 'Scripts/quality-motion-baseline') 'Quality baselines, 9070 XT'
     Set-Location $Teza
-    Save-Results 'thesis' @('tools/*.json', 'latex/figures') 'Thesis GPU results, 9070 XT'
+    Save-Results 'thesis' @('tools/*.json', 'latex/figures', 'latex-sr/figures', 'latex-sr/data') 'Thesis GPU results, 9070 XT'
 
     Set-Location $Engine
     Step 'push the engine branch' { git push -u origin $Branch }
