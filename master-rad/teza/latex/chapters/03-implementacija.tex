@@ -851,9 +851,8 @@ depth, and the variance-guided luminance term that is the defining idea of SVGF.
 luminance weight scales with the square root of the filtered variance, the filter blurs aggressively
 where the signal is noisy and preserves detail where it has converged. Variance itself is filtered
 with the squared tap weights, and all guide buffers are point-sampled to avoid bleeding across edges.
-Disabling the variance term (\texttt{LumaPhi = 0}) reduces the filter to a plain bilateral blur, a
-useful baseline in Chapter~\ref{ch:analiza}. This implementation was not compared with other filters, for
-example NVIDIA NRD.
+Disabling the variance term (\texttt{LumaPhi = 0}) reduces the filter to a plain bilateral blur. This
+implementation was not compared with other filters, for example NVIDIA NRD.
 
 
 \begin{lstlisting}[float=htbp, caption={Edge-stopping weights for the \`a-trous filter (the SVGF kernel, HLSL).}, label={lst:atrous}]
