@@ -1,0 +1,44 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== megalights-nospec ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 1081 (fixed window)
+  captured at frame 1321 (fixed window)
+  captured at frame 1521 (fixed window)
+  captured at frame 1929 (fixed window)
+    dolly     f60    FLIP 0.3195  PSNR 18.0776  SSIM 0.5939  HDR-FLIP 0.6688 (not gated)
+    dolly     f61    FLIP 0.3174  PSNR 18.1328  SSIM 0.5979  HDR-FLIP 0.6671 (not gated)
+    strafe    f300   FLIP 0.3227  PSNR 19.1286  SSIM 0.6688  HDR-FLIP 0.6590 (not gated)
+    strafe    f301   FLIP 0.3230  PSNR 19.1187  SSIM 0.6637  HDR-FLIP 0.6620 (not gated)
+    reversal  f500   FLIP 0.2347  PSNR 22.5613  SSIM 0.7814  HDR-FLIP 0.5587 (not gated)
+    reversal  f501   FLIP 0.2336  PSNR 22.7202  SSIM 0.7832  HDR-FLIP 0.5499 (not gated)
+    static    f900   FLIP 0.3101  PSNR 18.7179  SSIM 0.6325  HDR-FLIP 0.6277 (not gated)
+    static    f901   FLIP 0.3099  PSNR 18.7199  SSIM 0.6329  HDR-FLIP 0.6277 (not gated)
+    dolly     pair  tFLIP 0.0078  motionPen 0.0463
+    strafe    pair  tFLIP 0.0206  motionPen 0.0370
+    reversal  pair  tFLIP 0.0014  motionPen 0.0352
+    static    pair  tFLIP 0.0007  motionPen 0.0314
+  MEAN  FLIP 0.2964  PSNR 19.6471  SSIM 0.6693  tFLIP 0.0077  motionPen 0.0375
+  updated baseline: Scripts\.quality-motion-tmp\results-run1\amd-radeon-rx-9060-xt\megalights-nospec.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS

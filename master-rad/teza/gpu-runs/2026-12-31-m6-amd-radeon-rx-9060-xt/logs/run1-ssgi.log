@@ -1,0 +1,44 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== ssgi ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 1081 (fixed window)
+  captured at frame 1321 (fixed window)
+  captured at frame 1529 (fixed window)
+  captured at frame 2087 (fixed window)
+    dolly     f60    FLIP 0.2406  PSNR 19.8158  SSIM 0.6502  HDR-FLIP 0.5765 (not gated)
+    dolly     f61    FLIP 0.2391  PSNR 19.8499  SSIM 0.6532  HDR-FLIP 0.5739 (not gated)
+    strafe    f300   FLIP 0.2737  PSNR 20.4893  SSIM 0.7257  HDR-FLIP 0.5914 (not gated)
+    strafe    f301   FLIP 0.2743  PSNR 20.4762  SSIM 0.7208  HDR-FLIP 0.5937 (not gated)
+    reversal  f500   FLIP 0.2541  PSNR 21.4719  SSIM 0.7823  HDR-FLIP 0.5210 (not gated)
+    reversal  f501   FLIP 0.2487  PSNR 21.7981  SSIM 0.7864  HDR-FLIP 0.5085 (not gated)
+    static    f900   FLIP 0.2490  PSNR 20.1605  SSIM 0.6751  HDR-FLIP 0.5738 (not gated)
+    static    f901   FLIP 0.2487  PSNR 20.1621  SSIM 0.6754  HDR-FLIP 0.5737 (not gated)
+    dolly     pair  tFLIP 0.0049  motionPen 0.0510
+    strafe    pair  tFLIP 0.0201  motionPen 0.0505
+    reversal  pair  tFLIP 0.0207  motionPen 0.0360
+    static    pair  tFLIP 0.0026  motionPen 0.0438
+  MEAN  FLIP 0.2535  PSNR 20.5280  SSIM 0.7086  tFLIP 0.0121  motionPen 0.0453
+  updated baseline: Scripts\.quality-motion-tmp\results-run1\amd-radeon-rx-9060-xt\ssgi.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS
