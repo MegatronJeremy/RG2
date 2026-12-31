@@ -77,7 +77,8 @@ omni shadow maps (six depth passes each), so two of the four enabled
 point lights render unshadowed. Ray-traced shadows have no such cap, tracing every light, so
 every technique in Table~\ref{tab:quality} other than the ray-traced shadows and \texttt{all-RT} sits
 on a weaker shadow baseline than a renderer without that limit, which flatters the ray-traced side in
-quality and counts against it in cost (five lights traced, three with maps). The effect is bounded and
+quality and counts against it in cost (five lights traced, three with maps). The measured shadow maps also had no
+alpha test (Section~\ref{sec:versions}). The effect is bounded and
 small: the shadow technique alone moves PSNR 0.66 dB of the \qRtLiftPsnr{} dB between raster and all effects,
 and FLIP 0.024 of 0.349, so the lift in Section~\ref{sec:poredjenje} is dominated by global
 illumination rather than by this cap.
@@ -102,11 +103,11 @@ how they differ, and Table~\ref{tab:record} the revision behind each number.
 steady state has been detected rather than assumed (Figure~\ref{fig:measure-flow} shows this path and the quality one). Each configuration is run five times and the
 median is reported. The script launches the Debug build by default, with Vulkan validation on. That slows
 the CPU side, while shaders are compiled optimized in that build too and GPU-assisted validation is off, so
-the GPU times in the tables are not expected to change much; this was not measured. Detection matters because frame time takes about fifty frames to settle on this scene. A fixed short warmup would average part of the clock ramp into the result, by an
+the GPU times in the tables are not expected to change much; this was not measured, and which of the Debug and Release builds produced them was not recorded. Detection matters because frame time takes about fifty frames to settle on this scene. A fixed short warmup would average part of the clock ramp into the result, by an
 amount depending on how warm the machine already was and with nothing in the output to indicate it.
 
 The benchmark sweeps a fixed matrix of configurations, enabling one more effect at each step, so an
-effect's cost is the difference between adjacent ones (Table~\ref{tab:cena}). This sequence is the
+effect's cost is the difference between adjacent ones (Table~\ref{tab:cena}), measured in that order only. This sequence is the
 \emph{ladder} of configurations, and each step on it a \emph{rung}. A difference is used rather
 than an isolated timing because effects share fixed work: the acceleration structure is built once,
 the G-buffer filled once, the tonemap run once. Timing an effect alone would charge it for all of
@@ -421,7 +422,11 @@ stochastic path is cheaper, while on the 5070 the inline path is cheaper by a fa
 The two cards disagree about which strategy is cheaper (Figure~\ref{fig:shadow-strategy}). On the RX 9070 XT
 the stochastic path wins, \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms, a saving of
 \perfShadowGapAMD{} ms. On the RTX 5070 it loses,
-\perfShadowStochNV{} ms against \perfShadowInlineNV{} ms. On a still frame the two have almost the same quality
+\perfShadowStochNV{} ms against \perfShadowInlineNV{} ms. Both differences are larger than the run-to-run spread.
+This shows on the whole-frame times, which do not involve \texttt{rt-off}: inline and stochastic give
+\perfFrameInlineAMD{} and \perfFrameStochAMD{} ms on the RX 9070 XT, with a combined spread of
+\perfFrameShadowSpreadAMD{} ms, and \perfFrameInlineNV{} and \perfFrameStochNV{} ms on the RTX 5070, with
+\perfFrameShadowSpreadNV{} ms. On a still frame the two have almost the same quality
 on the RX 9070 XT (Table~\ref{tab:quality}); the main drawback of the stochastic path is that its shadows smear
 in motion (Section~\ref{sec:senke}).
 
@@ -466,7 +471,7 @@ clear the floors of Table~\ref{tab:metrics}, so the gain is real, although small
 improve monotonically along the sweep, rising from 0.1449 at two rays to 0.1458 at four before falling
 again, so the ordering between those two settings is not resolved.
 
-Two rays per pixel are worth paying for. That was the engine's default before this measurement, which
+On a still image two rays per pixel are worth paying for; under motion this was not measured. That was the engine's default before this measurement, which
 supports it. The second ray improves
 PSNR by 0.13 dB and FLIP by 0.0037, both above the floors, for a GPU total of 3.85 instead of 3.51 ms.
 Going from two to four rays changes both measures by less than the floors while the total rises to
@@ -533,7 +538,8 @@ The extra samples are likely lost in later processing. Temporal accumulation ave
 and both configurations feed the same \`a-trous filter, whose edge-stopping kernel blurs over a
 neighbourhood wider than the factor of two separating them. The later steps are those of Section~\ref{sec:raycount}.
 The half-resolution plus bilateral-upsample pattern is therefore close to free in this measurement
-rather than a quality compromise accepted for speed.
+rather than a quality compromise accepted for speed. This holds for a still image; half resolution was not
+measured under motion.
 
 Figure~\ref{fig:halfres-buffer} shows the raw GI irradiance under both settings, taken through the
 debug view that bypasses the upsample, denoiser and composite. The half-resolution buffer carries
@@ -606,7 +612,9 @@ reflections. TAA is not in this sum.
 Debug views 6 and 7 show the half-resolution GI irradiance buffer as the trace leaves it and after temporal
 accumulation plus the \`a-trous, before either is upsampled or composited (Figure~\ref{fig:gi-denoise-ab}). The
 high-frequency energy defined in Section~\ref{sec:raycount} falls from \hfGiRaw{} to \hfGiDenoised{}, some 96\%,
-which belongs to temporal accumulation and the filter together. Removing the filter alone leaves the finished
+which belongs to temporal accumulation and the filter together. Plain blur lowers this measure too, and how close
+the whole reconstruction comes to the reference was not measured, so the result is also checked by eye next to the
+reference (Figure~\ref{fig:denoise-compare}). Removing the filter alone leaves the finished
 image unchanged to within measurement noise, probably because accumulation reduces the noise without it and the
 later steps of Section~\ref{sec:raycount}, with the temporal resolve, absorb the rest; the share of each was not
 measured. The filter is kept at three iterations for global illumination, where it reduces flicker, and disabled
@@ -774,7 +782,8 @@ illumination and shadows already do a good job there.
 Shadows have no screen-space counterpart, so they are compared with shadow maps. With ray-traced (inline)
 shadows FLIP falls from \qRasterFlip{} to \qRtShadowFlip{}. The net cost is \perfEffShadowsAMD{} ms on the
 RX 9070 XT and \perfEffShadowsNV{} ms on the RTX 5070 (Table~\ref{tab:cena}). The gain is not only in the shape
-of the shadows, because two point lights have no shadow map (Section~\ref{sec:metodologija}).
+of the shadows, because two point lights have no shadow map (Section~\ref{sec:metodologija}), and the measured
+shadow maps had no alpha test either (Section~\ref{sec:versions}).
 
 \begin{table}[!htbp]
 \caption[Price and gain per effect]{Price and gain per effect. ``RT'' and ``screen'' are the time (ms) of the
@@ -1165,18 +1174,20 @@ Ray-traced shadows lower FLIP against shadow maps from \qRasterFlip{} to \qRtSha
 \perfEffShadowsAMD{} ms on the RX 9070 XT and \perfEffShadowsNV{} ms on the RTX 5070.
 \item \textbf{Ray count.} A second global-illumination ray still improves the image measurably, and beyond two
 the gain is barely measurable while the time grows. The second ray lengthens the frame with global illumination
-only from \rcGpuLow{} to 3.85 ms. Two are worth paying for, which is what Snowstorm traces
+only from \rcGpuLow{} to 3.85 ms. Two are worth paying for on a still image, which is what Snowstorm traces
 (Section~\ref{sec:raycount}).
 \item \textbf{Denoising.} Temporal accumulation and the spatial filter together remove the noise well: on the
 global-illumination signal the noise measure falls from \hfGiRaw{} to \hfGiDenoised{}
-(Figures~\ref{fig:gi-denoise-ab} and~\ref{fig:denoise-compare}). In a single measurement the spatial filter alone reduced flicker, and it does not change the
+(Figures~\ref{fig:gi-denoise-ab} and~\ref{fig:denoise-compare}), although that measure does not say how close the
+image is to the reference. In a single measurement the spatial filter alone reduced flicker, and it does not change the
 still image measurably. The global-illumination spatial
 filter takes \perfDenoiseAMD{} ms on the RX 9070 XT and \perfDenoiseNV{} ms on the RTX 5070. The whole
 reconstruction of all effects, without TAA, takes \perfReconAllAMD{} ms and \perfReconAllNV{} ms. On
 reflections, under camera motion, the spatial filter does not improve the image and is
 disabled there (Section~\ref{sec:denoise-eval}).
 \item \textbf{Half resolution.} Full resolution for global illumination and AO lengthens the frame on the
-RX 9070 XT by \hrDeltaPct\% with no measurable difference in the final image (Section~\ref{sec:halfres}).
+RX 9070 XT by \hrDeltaPct\% with no measurable difference in the final image of a still camera; it was not measured under motion
+(Section~\ref{sec:halfres}).
 \item \textbf{Two vendors.} Image quality is practically the same (compared on an older version of the engine),
 and time is not. Even the choice of shadow strategy differs: stochastic shadows are cheaper than inline ones on
 the RX 9070 XT and dearer on the RTX 5070 (Section~\ref{sec:analiza-shadow-strategy}).
@@ -1193,8 +1204,9 @@ For the scene and cards of this thesis, the recommendations are these.
 \setlength{\parsep}{0pt}
 \item If there is time for only one effect, it should be global illumination.
 \item Trace global illumination and ambient occlusion at half resolution, with two rays per pixel for global
-illumination.
-\item For ambient occlusion the screen-space method is enough if the average of the whole image is what counts.
+illumination (both choices were measured on a still image only).
+\item For ambient occlusion the screen-space method is enough if the average of the whole image is what counts; for geometry off screen, ray tracing is
+more accurate.
 \item Choose the shadow strategy only after measuring on the target card.
 \item Report a measure of accuracy next to any measure of stability, so that blur does not pass as an
 improvement.
