@@ -80,7 +80,7 @@ Senke se mogu dobiti pomoću dva postupka iz Odeljka~\ref{sec:senke}. Senke \emp
 svakom svetlu (deset po pikselu), u prolazu unapred. \emph{Stohastički} postupak prati četiri zraka po pikselu, svaki ka
 jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
-Uz senke inline napravljen je i stohastički postupak, jer je to moderan pristup za ogroman broj svetala, kakav koristi MegaLights u Unreal
+Uz senke inline napravljen je i stohastički postupak, jer je to moderan pristup za ogroman broj svetala, kakav koristi tehnika MegaLights u Unreal
 Engine-u \cite{epic_megalights}. Cilj je bio da se vidi kako se on pravi, kako se poredi sa senkama inline i koliku uštedu donosi na AMD hardveru. Očekivana korist kod veoma velikog broja
 svetala bila je razlog za izradu, ali ovde nije izmerena. Izbor svetla kod stohastičkog postupka prolazi kroz ceo spisak, ali broj zraka po pikselu ne zavisi od broja svetala. Zato se očekuje da mu cena raste sporije nego kod senki inline. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene izjednačavaju.
 
@@ -419,7 +419,7 @@ pa se ta dva skupa brojeva ne porede. Početak rute je zaključan, i dva pokreta
 \label{fig:sponza-motion}
 \end{figure}
 
-Po FLIP i JOD najbolja su sva četiri efekta zajedno, zatim RT globalno osvetljenje, pa SSGI, kao i na mirnoj
+Po merama FLIP i JOD najbolja su sva četiri efekta zajedno, zatim RT globalno osvetljenje, pa SSGI, kao i na mirnoj
 slici: globalno osvetljenje menja najveći deo slike. Ostali postupci su blizu rasterizacije. Zaostajanje slike je najveće
 kod SSGI, RT globalnog osvetljenja, svih RT efekata i stohastičkih senki.
 
