@@ -19,6 +19,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 - `latex/`: legende Slika 4.2 i 4.5 imaju crne uzorke linija (kao i krive) i poravnate su levo; poslednji pasus i preporuke na kraju glave 4 počinju na novoj strani; u 5.2 rečenica o zaklanjanju odsjaja i svetla neba napisana razumljivije, isto značenje.
 
+## Slike refleksija čitljive u štampi
+
+- `latex-sr/`: nova slika u 4.4 (bafer refleksija, ogledalski zrak prema zraku u konusu); legenda Slike sa i bez refleksija skraćena.
+- Oba izdanja: SSR i praćeni bafer su isečeni i sa navedenom gamom (2,5 i 0,5); slike konusa isečene i posvetljene (0,6); Prilog C navodi reviziju slika konusa (`650cc54`, prate i hrapave piksele).
+
 ## Zaključak, sažetak i kratki odgovori
 
 - Oba izdanja: Zaključak odgovara i na pitanja 3 do 5 i pominje merenje u kretanju; sažeci (sva tri) imaju rečenicu o kretanju. Sažetak u `latex-sr/` je na nekoliko mesta skraćen da ostane na jednoj strani.

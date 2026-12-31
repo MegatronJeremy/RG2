@@ -34,6 +34,13 @@ CROPS = [
     (("denoise_compare_noisy", "denoise_compare_denoised", "denoise_compare_reference"), (500, 320, 756, 576)),
 ]
 CROP_GAMMA = 0.5
+# Pairs whose halves need their own gamma to be readable in grey: crop box, then name -> gamma, enlarged 2x.
+# The reflection buffer pairs: floor and far wall (cone), and the same part of the view for SSR against
+# ray tracing, where SSR is nearly white and has to be darkened (> 1) and the traced one brightened.
+PAIR_GAMMAS = [
+    ((256, 288, 768, 576), {"cone_sharp": 0.6, "cone_glossy": 0.6}),
+    ((256, 224, 768, 512), {"ssvsrt_ssr": 2.5, "ssvsrt_rtrefl": 0.5}),
+]
 
 
 def brighten(img: Image.Image, gamma: float) -> Image.Image:
@@ -59,6 +66,11 @@ def main() -> None:
             img = load(name).crop(box)
             img = img.resize((img.width * 2, img.height * 2), Image.NEAREST)
             save(brighten(img, CROP_GAMMA), name)
+    for box, gammas in PAIR_GAMMAS:
+        for name, gamma in gammas.items():
+            img = load(name).crop(box)
+            img = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
+            save(brighten(img, gamma), name)
 
 
 if __name__ == "__main__":
