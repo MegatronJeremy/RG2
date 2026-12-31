@@ -387,8 +387,8 @@ MegaLights in Unreal Engine takes \cite{epic_megalights}. The aim was to see how
 compares with classic traced shadows, and how much it saves on AMD hardware. The
 benefit with very many lights was the reason for building it, not a result. The stochastic path's ray count per
 pixel does not depend on the number of lights, although choosing a light walks the whole list, so its cost is
-expected to grow far more slowly than the inline path's. Only five lights were measured, so where the two costs
-cross is not seen.
+expected to grow far more slowly than the inline path's. Only five lights were measured, so the light count at which
+the two costs cross is not known.
 
 \begin{table}[tbp]
 \caption[Inline versus stochastic shadow cost]{Two shadow strategies on the same scene with five enabled lights (GPU ms, delta over
