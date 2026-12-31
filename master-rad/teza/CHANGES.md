@@ -6,10 +6,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 ## Senke, cela rekonstrukcija, rezolucija merenja
 
-- `latex-sr/` (5.1, 5.8): prosek odnosa AMD / NVIDIA računat je po prolazima od bar 0,05 ms.
+- `latex-sr/` (5.1): prosek odnosa AMD / NVIDIA računat je po prolazima od bar 0,05 ms.
 - `latex-sr/` (5.3, 5.8): šta praćene senke donose prema mapama senki (FLIP i neto cena).
 - `latex-sr/` (5.5, 5.8): cela rekonstrukcija bez TAA 1,02 / 1,00 ms (novi makroi `\perfReconAll*`, `tools/gen_perf_tables.py`).
-- `latex-sr/` (tabele 5.4 i 5.5, zaključak): rezolucija merenja broja zraka i polovine rezolucije nije zabeležena.
+- `latex-sr/` (tabele 5.4 i 5.5, zaključak): rezolucija merenja broja zraka i polovine rezolucije (u zaključku i filtra na globalnom osvetljenju) nije zabeležena.
 - `latex-sr/`, Prilog C: revizija `815d6ea9` je na grani `skynet/frost-thesis-motion`, ne na glavnoj.
 - `latex-sr/`, Glava 5: nešto manje slike cene, SSAO/RTAO, FLIP grafik i scena kretanja, da kraj glave ne prelazi na novu stranu.
 

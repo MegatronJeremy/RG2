@@ -497,7 +497,7 @@ i~\ref{fig:denoise-compare}). Sam prostorni filter je u jednom merenju malo sman
 menja merljivo. Prostorni filter globalnog
 osvetljenja traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070. Cela rekonstrukcija svih
 efekata, bez TAA, traje \perfReconAllAMD{}~ms i \perfReconAllNV{}~ms. Na
-refleksijama, pri kretanju kamere, ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
+refleksijama, pri kretanju kamere, prostorni filter ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
 \item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji engine-a), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od inline senki na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
