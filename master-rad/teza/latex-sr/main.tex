@@ -107,6 +107,11 @@
 % titles take English quotes and the one macro switches the whole bibliography either way.
 \newcommand{\rqt}[1]{\textquotedblleft #1\textquotedblright}
 
+% etf.cls hardcodes a Serbian label in `keywords`; as in ../latex/main.tex, with less space above so that the abstract fits one page.
+\newenvironment{keywordsen}
+  {\vspace{2ex}\parindent 0pt {\bfseries Keywords:}}
+  {\par\vfil\null\endtitlepage}
+
 % Both titles are registered on the topic-application form (master-rad/prijava/); the Serbian one leads
 % here because this edition is in Serbian. Keep both in step with the form and with ../latex/main.tex.
 \title{Hibridno osvetljenje u realnom vremenu primenom pra\'cenja zraka\\[0.6ex]
@@ -198,6 +203,63 @@ razmazuju dok se kamera kreće. Na AMD kartici je jeftiniji od prvog, dok je na 
 praćenje zraka u realnom vremenu; hibridno renderovanje; upit zraka; Vulkan; globalno osvetljenje;
 ambijentalna okluzija; refleksije; senke; uklanjanje šuma; SVGF; AMD RDNA4; NVIDIA Blackwell
 \end{keywords}
+
+% The same abstract in English, claim by claim: change both together.
+\begin{otherlanguage}{english}
+% This edition's generated macros carry a decimal comma and Serbian effect names; take the decimal-point
+% ones from ../latex/data/ (same generator, same measurements), only for this abstract.
+\let\newcommand\renewcommand
+\input{../latex/data/perf-macros.tex}
+\input{../latex/data/quality-macros.tex}
+\begin{abstract}
+Computer games and similar applications most often render their images by rasterization. It quickly
+determines what the camera sees, but not what a point on a surface sees, so it only approximates shadows,
+reflections and bounced light. Ray tracing answers that question directly, and newer graphics cards
+support it in hardware.
+
+This thesis builds four ray-traced effects into a custom rendering engine written on the Vulkan API:
+shadows, ambient occlusion (the darkening of corners and
+joints), reflections and diffuse global illumination (light bounced off other surfaces). Rays are cast by
+a ray query from a shader, as an addition to rasterization. Because only a few rays are traced per pixel,
+ambient occlusion, reflections and global illumination are noisy. A shared SVGF filter (spatiotemporal
+variance-guided filtering) removes the noise by combining samples from previous frames and neighbouring
+pixels (for reflections, from previous frames only).
+
+The cost of each effect is measured on the graphics processor, and image quality by comparison with a reference image from path tracing, a slow method with many light paths per pixel. All measurements
+are of only one scene (the Sponza atrium model). The main measurements are on AMD Radeon RX 9070 XT and
+NVIDIA GeForce RTX 5070 cards, and the frame and effect times on both were measured with the same code, at
+$\perfWidth \times \perfHeight$.
+
+With all four effects, the graphics processor renders a frame in \perfTotalAMD{} ms and \perfTotalNV{} ms on the two
+cards, of which the effects take \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms. Both times are below the 16.7 ms needed for 60 frames per second. On the
+RX 9070 XT the difference from the reference, measured by the FLIP perceptual metric (lower is better) as
+a mean of three views, is \qRasterFlip{} with rasterization alone and \qAllRtFlip{} with all four effects.
+The peak signal-to-noise ratio (PSNR, higher is better) rises from \qRasterPsnr{} to \qAllRtPsnr{} dB.
+Compared with the screen-space alternatives, which see only what is in the image, the advantage of ray
+tracing is large for global illumination and small for reflections and ambient occlusion. The order of the
+three best methods by FLIP is the same under camera motion (RX 9060 XT). On both cards shadows are the most
+expensive, on the RTX 5070 in a tie with global illumination.
+
+The spatial part of the SVGF filter for global illumination takes \perfDenoiseAMD{} ms on the RX 9070 XT
+and \perfDenoiseNV{} ms on the RTX 5070. It averages neighbouring pixels and so reduces flicker by
+\flickerPct\% (a single measurement), but does not measurably change a still image. For global
+illumination, two rays per pixel are worthwhile; more than that brings a barely measurable gain at a
+considerably longer time. Tracing global illumination and ambient occlusion at full instead of half
+resolution lengthens the frame time on the RX 9070 XT by \hrDeltaPct\%, with no measurable difference in
+the image (an older version of the engine).
+
+Which of the two shadow methods is cheaper depends on the card. The first traces ten rays per pixel (two
+towards each of five lights) and needs no filtering. The second traces four, each towards a randomly chosen
+light, and then removes the noise. The second method is experimental: it is off by default, because the
+shadows smear while the camera moves. On the AMD card it is cheaper than the first, while on the NVIDIA
+card it is \perfShadowRatioNV{} times more expensive. One card alone would not have shown this.
+\end{abstract}
+
+\begin{keywordsen}
+real-time ray tracing; hybrid rendering; ray query; Vulkan; global illumination; ambient occlusion;
+reflections; shadows; denoising; SVGF; AMD RDNA4; NVIDIA Blackwell
+\end{keywordsen}
+\end{otherlanguage}
 
 % PPK: front matter in roman numerals; arabic count restarts at Uvod.
 \pagenumbering{roman}

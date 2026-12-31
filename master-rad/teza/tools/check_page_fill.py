@@ -8,8 +8,8 @@ chapter or appendix (the next page opens a new one) and the last page of the doc
 "Full" is the height covered by ink, page number excluded, relative to the tallest text block in the
 document. Gaps up to MAX_GAP (paragraph, heading and float spacing) count as covered.
 
-Each abstract before chapter 1 (one in the Serbian edition, two in the English one) must hold its
-heading and its keywords on one page: the keywords line is on the heading's page, and the next page
+Each of the two abstracts before chapter 1 (both editions have an English and a Serbian one) must hold
+its heading and its keywords on one page: the keywords line is on the heading's page, and the next page
 opens another abstract or the table of contents, so no wrapped keywords line is left over.
 
     py check_page_fill.py            # latex/main.pdf
@@ -136,7 +136,7 @@ def main() -> int:
         if fill < MIN_FILL:
             thin.append(f"sheet {page} ({fill:.0%})")
     print(f"page fill: {len(body)} body pages, under a third full: {', '.join(thin) or 'none'}")
-    abstracts = [SERBIAN] if args.sr else [ENGLISH, SERBIAN]
+    abstracts = [SERBIAN, ENGLISH]  # both editions carry both
     split = keyword_problems(sheets, abstracts)
     print(f"keywords: {len(abstracts)} abstract(s), {'; '.join(split) or 'each on one sheet with its keywords'}")
     return 1 if thin or split else 0
