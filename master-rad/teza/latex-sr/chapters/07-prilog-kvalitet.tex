@@ -28,6 +28,7 @@ Oba skupa su starija od ispravke proračuna varijanse u prostornom filtru i od p
 sunca. Tabela~\ref{tab:quality} daje novije ocene za RX 9070 XT, snimljene posle tih izmena, pa se one ne
 porede sa skupom za RTX 5070. Zaključak o dve kartice zato važi za stariju verziju engine-a.
 
+\enlargethispage{3\baselineskip}
 \paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Moguće
 objašnjenje je razlika u podršci za mape neprozirnosti
 (Odeljak~\ref{sec:metodologija}), jer su to efekti čiji zraci prolaze kroz isečenu geometriju, na primer
@@ -35,38 +36,3 @@ lišće. To je malo verovatno. Priprema mapa neprozirnosti je konzervativna: sva
 slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan alfa test. Pogodak se zato razrešava
 jednako sa mapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
 ipak bi mogao da bude propušten, pa ovaj argument ne zatvara pitanje. Ostatak razlike nije objašnjen.
-
-\paragraph{Sami rezultati dva efekta.} Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju
-ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i praćenjem zraka
-(Odeljak~\ref{sec:poredjenje}).
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.485\textwidth]{figures/ssvsrt_ssao.png}\hfill
-\includegraphics[width=0.485\textwidth]{figures/ssvsrt_rtao.png}
-\caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
-pogleda niz atrijum, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
-Tamno je ono što je zaklonjeno. Oba postupka nalaze zaklonjenost na
-spojevima površina i u lišću. Praćenje zraka je u lišću i na naborima zavesa izrazitije, verovatno zato što
-geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
-ne pojedinačni pikseli, jer se i dva snimka iste konfiguracije primetno razlikuju.}
-\label{fig:ssvsrt-ao}
-\end{figure}
-
-\begin{figure}[!htbp]
-\centering
-\begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}
-\end{minipage}\hfill
-\begin{minipage}{0.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
-\end{minipage}
-\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
-istog pogleda, na kartici RX 9060 XT (Odeljak~\ref{sec:zapis}). Kada SSR ne nađe ništa u dubini slike,
-uzima boju iz slike okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
-a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
-prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i
-srednje vrednosti, 182{,}7 levo i 40{,}2 desno, ne porede neposredno. Na krajnjoj slici razlika se gubi pod
-direktnim osvetljenjem.}
-\label{fig:ssvsrt-refl}
-\end{figure}

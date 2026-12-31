@@ -1,17 +1,17 @@
-\begin{tabular}{llrr}
+\begin{tabular}{llrrrr}
 \toprule
-Configuration & Effect & ms (9070 XT) & ms (5070) \\
+Configuration & Effect & ms (9070 XT) & spread & ms (5070) & spread \\
 \midrule
-\texttt{rt-off}   & baseline (total) & 2.375 & 1.319 \\
-\texttt{+shadows} & shadows & 2.292 & 1.526 \\
-\texttt{+ao} & ambient occlusion & 0.859 & 0.775 \\
-\texttt{+refl} & reflections & 1.749 & 1.121 \\
-\texttt{+gi} & global illumination (RT) & 1.717 & 1.413 \\
+\texttt{rt-off}   & baseline (total) & 2.375 & 0.345 & 1.319 & 0.006 \\
+\texttt{+shadows} & shadows & 2.292 & 0.368 & 1.526 & 0.096 \\
+\texttt{+ao} & ambient occlusion & 0.859 & 0.134 & 0.775 & 0.154 \\
+\texttt{+refl} & reflections & 1.749 & 0.053 & 1.121 & 0.179 \\
+\texttt{+gi} & global illumination (RT) & 1.717 & 0.051 & 1.413 & 0.136 \\
 \midrule
- & \textbf{whole frame at \texttt{+gi}} & \textbf{8.991} & \textbf{6.155} \\
+ & \textbf{whole frame at \texttt{+gi}} & \textbf{8.991} & 0.031 & \textbf{6.155} & 0.029 \\
 \midrule
-\texttt{ssao} & ambient occlusion (SSAO) & 0.505 & 0.336 \\
-\texttt{ssr} & reflections (SSR) & 0.513 & 0.462 \\
-\texttt{ssgi} & global illumination (SSGI) & 0.763 & 0.920 \\
+\texttt{ssao} & ambient occlusion (SSAO) & 0.505 & 0.133 & 0.336 & 0.110 \\
+\texttt{ssr} & reflections (SSR) & 0.513 & 0.038 & 0.462 & 0.128 \\
+\texttt{ssgi} & global illumination (SSGI) & 0.763 & 0.044 & 0.920 & 0.367 \\
 \bottomrule
 \end{tabular}

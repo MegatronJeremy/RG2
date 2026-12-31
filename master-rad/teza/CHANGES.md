@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Slika rekonstrukcije, poređenje sa zamenama i rasipanje cena
+
+- Oba izdanja: slika 1 zraka po pikselu / rekonstrukcija / referenca (`fig:denoise-compare`) pokazuje uvećan i posvetljen isečak (x2, gama 0.5) u tri kolone, da se šum vidi i u štampi; potpis navodi da su isključeni filter i akumulacija globalnog osvetljenja i TAA. U `latex-sr/` (5.5) je nova.
+- `latex-sr/`: obe slike screen-space naspram RT i pasus uz njih premešteni iz priloga A u 5.6.
+- Oba izdanja: tabela cene po efektu ima kolonu rasipanja po kartici (`tools/gen_perf_tables.py`): za ukupne vrednosti raspon pet pokretanja, za razlike rasponi sabrani kvadratno; nije interval poverenja.
+
 ## Spisak skraćenica na jednoj strani
 
 - Oba izdanja: spisak staje na jednu stranu (nešto gušći prored).
