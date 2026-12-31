@@ -2,7 +2,7 @@
 \label{sec:podesavanja}
 \makeatletter\setlength{\@fptop}{0pt plus 1fil}\makeatother
 
-U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}uju pona\v{s}anje opisano u Glavi~\ref{ch:implementacija}, sa vredno\v{s}\'cu koju ima program pre primene konfiguracije za merenje.
+Prilog navodi pode\v{s}avanja, zapis merenja i pragove. Tabela~\ref{tab:podesavanja} daje pode\v{s}avanja (CVar) iz Glave~\ref{ch:implementacija}, sa vredno\v{s}\'cu pre konfiguracije za merenje.
 
 \begin{table}[htbp]
 \caption[Pode\v{s}avanja efekata]{Pode\v{s}avanja i njihove po\v{c}etne vrednosti u reviziji \texttt{638503a3}. Svako ime po\v{c}inje sa \texttt{render.}}
@@ -101,7 +101,7 @@ Vremena po efektu i prolazu i podaci o registrima uzeti su iz osnovnih vrednosti
 \section{Merene i trenutna verzija}
 \label{sec:verzije}
 
-U radu se razlikuju \emph{merene} verzije engine-a, iz kojih potiču vremena po efektima, ocene mirne slike i slike (osim Slika~\ref{fig:shadow-vs-map} i~\ref{fig:ssvsrt-refl}, koje su iz revizije \texttt{638503a3}, i Slike~\ref{fig:motion-shadow}, koja je iz merenja u kretanju na reviziji \texttt{815d6ea9}), i \emph{trenutna} (revizija \texttt{ef17a52a}):
+U radu se razlikuju \emph{merene} verzije engine-a i \emph{trenutna} (revizija \texttt{ef17a52a}). Iz merenih potiču vremena po efektima, ocene mirne slike i slike. Izuzetak su Slike~\ref{fig:shadow-vs-map} i~\ref{fig:ssvsrt-refl}, koje su iz revizije \texttt{638503a3}, i Slika~\ref{fig:motion-shadow}, koja je iz merenja u kretanju na reviziji \texttt{815d6ea9}. Trenutna se od merenih razlikuje ovako:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
   \item Merene su pratile zrak refleksije u svakom pikselu sa geometrijom, a trenutna preskače hrapave površine (Odeljak~\ref{sec:efekti}). Na tim površinama krajnja slika je ista, jer je prolaz unapred taj rezultat množio nulom. Ušteda nije izmerena.
