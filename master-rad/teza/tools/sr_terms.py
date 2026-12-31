@@ -25,7 +25,7 @@ SR = {
     "reflections (SSR)": r"refleksije (SSR)",
     "global illumination (SSGI)": r"globalno osvetljenje (SSGI)",
     "Pass": r"Prolaz",
-    "includes inline shadows": r"sa inline senkama",
+    "includes inline shadows": r"sa senkama inline",
     "Strategy": r"Strategija",
     "inline, per light (default traced variant)": r"inline, po svetlu (podrazumevano)",
     "stochastic, RIS + denoiser": r"stohasti\v{c}ke, RIS + filter",
@@ -70,8 +70,8 @@ SR = {
     "waves/SIMD": r"talasa/SIMD",
     "registers": r"registri",
     "warps/SM": r"grupa niti/SM",
-    "inline shadows": r"inline senke",
-    "no inline shadows": r"bez inline senki",
+    "inline shadows": r"senke inline",
+    "no inline shadows": r"bez senki inline",
 }
 
 
