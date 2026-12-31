@@ -81,7 +81,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 
 | Skripta | Cemu sluzi |
 |---|---|
-| `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). Za `gen_*` provere treba submodul `master-rad/Snowstorm-Engine`; CI posao `thesis-pdf` je pokrece sa `--fast`. |
+| `check_thesis.py` | Sve mehanicke provere oba izdanja odjednom (`--fast` preskace pdflatex). Za `gen_*` provere treba submodul `master-rad/Snowstorm-Engine`; CI posao `thesis-pdf` je pokrece sa `--fast`. I sa `--fast` pokrece svaki `test_*.py` ovog foldera: pad bilo kog je `FAIL`, a fajl kome fali paket (`numpy`, `PIL`, `flip_evaluator`, `matplotlib`) ispisuje se po imenu kao `SKIP`. |
 | `check_refs.py [--sr] [--refs-only]` | `\ref`, `\eqref` i `\pageref` bez `\label` (ili `label=` listinga) u istom izdanju: `main.tex` i fajlovi koje on uvlači. Uz to citati i labele izgubljeni u odnosu na git `HEAD` i necitirane stavke literature. `--refs-only` radi samo prvu proveru; `check_thesis.py` je tako pokreće za oba izdanja. |
 | `check_float_refs.py [--sr]` | Slike i tabele na koje nijedan `\ref` ne upucuje. |
 | `check_abbrev_order.py [--sr] [--fix]` | Azbucni red spiska skracenica; `--fix` ga presloži. |
