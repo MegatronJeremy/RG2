@@ -275,14 +275,14 @@ Drugi način je upit zraka (eng. ray query). Bilo koji postojeći program za sen
 prolazi kroz preseke i odmah čita rezultat. Ne postoje ni tabela vezivanja ni rekurzija, pa je svako novo
 odbijanje nova iteracija petlje.
 
-Najveća razlika je u senčenju pogotka. Kod posebne protočne obrade hardver odlučuje o redosledu i
-grupisanju tih poslova. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
+Najveća razlika je u tome kako se senče pogođene tačke. Kod posebne protočne obrade o redosledu i
+grupisanju tog senčenja odlučuje hardver. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
 shader execution reordering), kojom se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
-upita zraka program senči odmah, a pošto grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
-wave), zraci različite dužine u istoj grupi čekaju na najsporiji.
+upita zraka program odmah senči pogođenu tačku. Grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
+wave), pa cela grupa čeka na zrak čije praćenje traje najduže.
 
 Uputstva proizvođača govore kada koji način odgovara. NVIDIA upozorava da upit zraka
-može da uspori senčenje koje se razlikuje od pogotka do pogotka, pa za više modela senčenja preporučuje posebnu
+može da uspori senčenje koje se razlikuje od pogotka do pogotka, pa kada scena ima više modela senčenja, preporučuje posebnu
 protočnu obradu \cite{sjoholm2022bestpractices}. AMD
 za interfejs DirectX navodi da upit zraka najbolje radi u programima za računanje (eng. compute shader)
 \cite{amd2023rdnaguide}, to jest u programima koji ne crtaju geometriju, već samo računaju. Nijedno od ova
@@ -413,7 +413,7 @@ mreža različite gustine za velike svetove, i ušla su u NVIDIA biblioteku za g
 \cite{majercik2021scaling}.
 
 Sistem Lumen u Unreal Engine-u 5 prati zrake softverski ili hardverski i kešira osvetljenje površina
-\cite{wright2022lumen}. Softverska putanja postoji zbog kartica bez hardverske podrške i zbog scena sa mnogo
+\cite{wright2022lumen}. Softversko praćenje postoji zbog kartica bez hardverske podrške i zbog scena sa mnogo
 preklopljenih objekata. U demonstraciji The Matrix Awakens na konzoli PS5, u rezoluciji $1920 \times 1080$, praćenje zraka za indirektnu svetlost
 traje 1{,}83~ms softverski i 1{,}72~ms hardverski.
 
@@ -449,7 +449,7 @@ zraka. U realnom vremenu ima ih svega nekoliko po pikselu, pa je uklanjanje šum
 
 Ovaj rad koristi prostorno-vremensko filtriranje vođeno varijansom (eng. spatiotemporal variance-guided
 filtering, SVGF) \cite{schied2017svgf}. Postupak spaja trenutnu sliku sa prethodnim slikama, preslikanim na nove položaje
-piksela, pa je zaglađuje prostornim filtrom à-trous, koji u više prolaza uzima sve udaljenije susede. Što je
+piksela, pa je zaglađuje prostornim filtrom à-trous, koji u više iteracija uzima sve udaljenije susede. Što je
 procenjena varijansa piksela veća, to je zaglađivanje jače, a smirene oblasti zadržavaju detalje.
 
 SVGF pri promeni osvetljenja kasni i ostavlja tragove, zbog čega njegov adaptivni naslednik A-SVGF

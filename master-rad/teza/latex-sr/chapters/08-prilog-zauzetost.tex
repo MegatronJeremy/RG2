@@ -32,8 +32,7 @@ grupa niti (kartice poredi Diskusija). Na RX 9070 XT nijedan program u tabeli ne
 posledicu. Registri se dodeljuju u koracima od 24, a broj talasa je skup registara podeljen dodelom. Između
 24 i 96 registara svaki program dobija svih 16 talasa, pa se pet programa iz tog opsega razlikuje u broju
 registara do 1{,}5 puta (58 do 87) bez ikakve cene. Iznad 96 broj talasa opada u stepenicama. Program sa
-senkama koristi 130 registara, pa mu se dodeljuje 144 i radi sa 10 talasa. Da je ostao na 96 ili ispod, kao varijanta bez upita, ne bi
-koštao ništa.
+senkama koristi 130 registara, pa mu se dodeljuje 144 i radi sa 10 talasa. Da je ostao na 96 ili ispod, kao varijanta bez upita, ne bi izgubio nijedan talas.
 
 \begin{table}[!htbp]
 \caption[Broj registara i teorijska zauzetost]{Broj registara i teorijski najveći broj talasa za ključne programe za
@@ -72,7 +71,7 @@ Poređenje dva proizvođača obrće očekivanje. NVIDIA za isti program koristi 
 prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 grupa niti (52\%) prema 10 od 16
 talasa (62\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
 Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 43 registra po niti pri punoj zauzetosti,
-pa pritisak počinje ranije nego što goli brojevi govore.
+pa zauzetost počinje da opada ranije nego što bi se reklo po samom broju registara.
 
 Zauzetost mo\v{z}e da se promeni i izmenom koda koja ne menja sliku. U programu \texttt{GIDenoise.comp} spoljna petlja po redovima mre\v{z}e $5\times5$ namerno nije razmotana (eng. unrolled), pa se u registrima dr\v{z}i jedan red uzoraka, a ne svih 25. Na kartici RX 9070 XT program tako tro\v{s}i 58 registara i radi u punih 16 od 16 talasa (Tabela~\ref{tab:occupancy}), dok bi razmotana petlja tra\v{z}ila 191 registar i dozvolila samo 8.
 

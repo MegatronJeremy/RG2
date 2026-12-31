@@ -14,8 +14,7 @@ kartica. Zato se vremena po efektu (Odeljak~\ref{sec:cena}) i obrnut redosled po
 (Odeljak~\ref{sec:analiza-shadow-strategy}) mogu čitati kao razlike u brzini.
 
 \paragraph{Kako je mereno.} Obe kartice ocenjuju se prema \emph{istoj} referentnoj slici, dobijenoj
-praćenjem putanja. Sačuvana referenca određuje se scenom, položajem kamere, brojem slika i kodom za
-praćenje putanja, a namerno ne karticom. Zato druga kartica koristi referencu prve. Da svaka ima svoju,
+praćenjem putanja. Sačuvana referenca prepoznaje se po sceni, položaju kamere, broju slika i kodu za praćenje putanja, a namerno ne po kartici. Zato druga kartica koristi referencu prve. Da svaka ima svoju,
 svako poređenje sadržalo bi i razliku dva nezavisno konvergirana praćenja putanja, koja ne mora biti
 zanemarljiva. Kod za praćenje putanja i veličina sunca isti su u obe revizije iz kojih potiču skupovi (Odeljak~\ref{sec:zapis}). Ovako je greška reference zajednička za obe strane i poništava se. Deljenje reference je moguće zato što su obe
 kartice merene na istom računaru. Da su bile u dva računara, referencu bi trebalo preneti.
@@ -32,7 +31,7 @@ porede sa skupom za RTX 5070. Zaključak o dve kartice zato važi za stariju ver
 \paragraph{Ograničenja.} Neslaganje nije nula, a najveće je kod ambijentalne okluzije i senki. Moguće
 objašnjenje je razlika u podršci za mape neprozirnosti
 (Odeljak~\ref{sec:metodologija}), jer su to efekti čiji zraci prolaze kroz isečenu geometriju, na primer
-lišće. To je malo verovatno. Priprema mapa neprozirnosti je konzervativna: svaki mikrotrougao čiji se uzorci ne
+lišće. To objašnjenje je ipak malo verovatno. Priprema mapa neprozirnosti je konzervativna: svaki mikrotrougao čiji se uzorci ne
 slažu dobija stanje \texttt{UNKNOWN}, za koje se radi tačan alfa test. Pogodak se zato razrešava
 jednako sa mapama i bez njih, a menja se samo brzina. Detalj providnosti uži od mreže uzoraka
 ipak bi mogao da bude propušten, pa ovaj argument ne zatvara pitanje. Ostatak razlike nije objašnjen.
