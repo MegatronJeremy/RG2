@@ -16,7 +16,8 @@ FIGURES, SR = TEZA / "latex" / "figures", TEZA / "latex-sr" / "figures"
 
 # Serbian variant -> English file name
 SHARED = {
-    **{f"print_{n}": f"print_{n}" for n in ("ao_off", "ao_on", "ao_diff", "refl_off", "refl_rt",
+    **{f"print_{n}": f"print_{n}" for n in ("ao_off", "ao_on", "ao_diff", "refl_off", "refl_rt", "refl_diff",
+                                   "shadow_hard", "shadow_soft",
                                    "shadow_map", "shadow_rt")},
     **{n: f"print_{n}" for n in ("gi_off", "gi_on", "dbg_gi_raw", "dbg_gi_denoised")},
 }

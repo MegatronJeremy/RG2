@@ -8,8 +8,9 @@ from PIL import Image
 sys.dont_write_bytecode = True
 from sr_print_figures import PAIRS, source_box
 
-# Sizes a headless run at a 1280x720 window wrote for the three pairs.
-RUN_SIZES = {"shadow_map": (1280, 720), "ao_off": (337, 180), "refl_off": (337, 180)}
+# Sizes a headless run at a 1280x720 window wrote for the pairs.
+RUN_SIZES = {"shadow_map": (1280, 720), "ao_off": (337, 180), "refl_off": (337, 180),
+             "shadow_hard": (1280, 720)}
 
 
 class SourceBox(unittest.TestCase):

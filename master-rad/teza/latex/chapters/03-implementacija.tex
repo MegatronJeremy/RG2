@@ -450,10 +450,10 @@ meeting the floor where nothing is horizon-rejected.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/shadow_hard.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/shadow_soft.png}
-\caption[Hard versus soft ray-traced shadows]{Hard (left) versus soft (right) ray-traced shadows on
-the sunlit floor strip, cast by the roof light-well lip about 10.4 units above it: the only
+\includegraphics[width=0.48\textwidth]{figures/print_shadow_hard.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/print_shadow_soft.png}
+\caption[Hard versus soft ray-traced shadows]{Hard (left) versus soft (right) ray-traced shadows, an
+enlarged part of the right edge of the sunlit floor strip, cast by the roof light-well lip about 10.4 units above it: the only
 difference is \texttt{render.shadow.soft}. The sun's angular diameter is raised to $3^\circ$, about
 six times the physical $0.53^\circ$, since at the true value the penumbra is narrower than what print
 resolves. Read the width of the transition rather than its cleanliness: the hard edge also carries
@@ -656,10 +656,11 @@ for the same reason the effect gallery in Section~\ref{sec:cena} does.
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/print_refl_off.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/print_refl_rt.png}
-\caption[Reflections off versus ray-traced reflections]{Without reflections (left) versus with them
-(right), cropped, enlarged and brightened (gamma 0.55) to show the gold thread on a drape at a near-grazing angle where the Fresnel
+\includegraphics[width=0.32\textwidth]{figures/print_refl_off.png}\hfill%
+\includegraphics[width=0.32\textwidth]{figures/print_refl_rt.png}\hfill%
+\includegraphics[width=0.32\textwidth]{figures/print_refl_diff.png}
+\caption[Reflections off versus ray-traced reflections]{Without reflections (left), with them
+(middle) and the amplified difference (right, darker means a larger change), cropped, enlarged and brightened (gamma 0.55) to show the gold thread on a drape at a near-grazing angle where the Fresnel
 contribution is largest. Cropped for the same reason as Figure~\ref{fig:ao-composited}: over the
 whole frame the pass is worth 3.3 levels of 255, and on a larger crop around the thread it is 11.8. What it changes is the tone of the thread: the traced
 reflection of the surrounding geometry replaces the brighter environment-cube specular, leaving a

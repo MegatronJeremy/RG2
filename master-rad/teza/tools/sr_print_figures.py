@@ -16,7 +16,9 @@ SRC, DST = TEZA / "latex" / "figures", TEZA / "latex-sr" / "figures"
 PAIRS = [
     (("shadow_map", "shadow_rt"), (2560, 1369), (1640, 520, 2160, 960), 0.8, 1, Image.LANCZOS),
     (("ao_off", "ao_on"), (640, 342), (120, 20, 500, 342), 0.6, 2, Image.LANCZOS),
-    (("refl_off", "refl_rt"), (640, 342), (300, 40, 540, 240), 0.55, 3, Image.LANCZOS),
+    (("refl_off", "refl_rt"), (640, 342), (300, 0, 620, 342), 0.55, 2, Image.LANCZOS),
+    # The point is the width of one edge: the same part of the sunlit strip's right border, enlarged.
+    (("shadow_hard", "shadow_soft"), (1024, 576), (570, 270, 730, 390), 1.0, 4, Image.LANCZOS),
 ]
 
 
@@ -50,10 +52,13 @@ def main():
             img = img.crop((x0, y0, x1, y1))
             img = img.resize((img.width * scale, img.height * scale), resample)
             brighten(img, gamma).save(DST / f"print_{name}.png", optimize=True)
-    # AO barely shows in grey, so a third panel: how much it darkens, dark = more (gain 6).
-    off, on = (Image.open(DST / f"print_ao_{n}.png").convert("L") for n in ("off", "on"))
-    diff = ImageChops.subtract(off, on).point(lambda v: min(255, v * 6))
-    ImageOps.invert(diff).save(DST / "print_ao_diff.png", optimize=True)
+    # AO and reflections barely show in grey, so a third panel: how much the effect changes the
+    # pixel, dark = more. AO only darkens (gain 6); reflections change it either way (gain 3).
+    for name, pair, change, gain in (("ao", ("off", "on"), ImageChops.subtract, 6),
+                                     ("refl", ("off", "rt"), ImageChops.difference, 3)):
+        off, on = (Image.open(DST / f"print_{name}_{n}.png").convert("L") for n in pair)
+        diff = change(off, on).point(lambda v: min(255, v * gain))
+        ImageOps.invert(diff).save(DST / f"print_{name}_diff.png", optimize=True)
 
 
 if __name__ == "__main__":
