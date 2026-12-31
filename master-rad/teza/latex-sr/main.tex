@@ -186,11 +186,11 @@ zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne 
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
-Usrednjava susedne piksele i tako smanjuje treperenje za \flickerPct\% (jedno merenje), a mirnu
+Usrednjava susedne piksele i tako smanjuje treperenje, a mirnu
 sliku ne menja merljivo. Za globalno osvetljenje isplativa su dva zraka po pikselu; više od toga donosi jedva
 merljiv dobitak uz znatno duže vreme. Praćenje globalnog osvetljenja i
 ambijentalne okluzije u punoj umesto u polovini rezolucije produžava na RX 9070 XT vreme slike za
-\hrDeltaPct\%, bez merljive razlike u slici (starija verzija engine-a).
+\hrDeltaPct\%, bez merljive razlike na mirnoj slici (starija verzija engine-a; u pokretu nije mereno).
 
 Koji je od dva postupka za senke jeftiniji, zavisi od kartice. Prvi
 prati deset zraka po pikselu (po dva ka svakom od pet svetala) i ne traži filtriranje. Drugi prati četiri,
@@ -241,12 +241,12 @@ three best methods by FLIP is the same under camera motion (RX 9060 XT). On both
 expensive, on the RTX 5070 in a tie with global illumination.
 
 The spatial part of the SVGF filter for global illumination takes \perfDenoiseAMD{} ms on the RX 9070 XT
-and \perfDenoiseNV{} ms on the RTX 5070. It averages neighbouring pixels and so reduces flicker by
-\flickerPct\% (a single measurement), but does not measurably change a still image. For global
+and \perfDenoiseNV{} ms on the RTX 5070. It averages neighbouring pixels and so reduces flicker, but does not
+measurably change a still image. For global
 illumination, two rays per pixel are worthwhile; more than that brings a barely measurable gain at a
 considerably longer time. Tracing global illumination and ambient occlusion at full instead of half
 resolution lengthens the frame time on the RX 9070 XT by \hrDeltaPct\%, with no measurable difference in
-the image (an older version of the engine).
+a still image (an older version of the engine; not measured under motion).
 
 Which of the two shadow methods is cheaper depends on the card. The first traces ten rays per pixel (two
 towards each of five lights) and needs no filtering. The second traces four, each towards a randomly chosen

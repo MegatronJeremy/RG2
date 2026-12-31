@@ -805,3 +805,10 @@ Obe verzije.
 ## Engleski apstrakt u SR izdanju (R20-1)
 
 - Samo `latex-sr/`: posle sažetka ista sadržina na engleskom, sa ključnim rečima, na svojoj strani. Brojevi su makroi iz `latex/data/`; bez novih tvrdnji. Uvodni deo dobija jednu stranu, glave ostaju na istim stranama.
+
+## Krug 21 (strogo čitanje, štampa, ponavljanje po uputstvu)
+
+- SR 5.2: razlika postupaka za senke potvrđena na ukupnom vremenu slike sa zbirnim rasipanjem (novi makroi `\perfFrame*` iz `gen_perf_tables.py`).
+- SR i EN 5.5/4.x: filter na refleksijama u kretanju je po sve tri mere malo lošiji, više od ponovljivosti kretanja (ranije „ispod praga za mirnu sliku“, pogrešno merilo). SR: merene mape senki bez alfa testa navedene i uz dobitak senki.
+- SR: polovina rezolucije i dva zraka izričito „na mirnoj slici“ (sažetak, 5.4, 5.6, 5.8, 6); mera šuma ne govori o blizini referenci; jedan redosled dodavanja efekata; Debug/Release u ograničenjima; „jedno merenje“ 6,7% izbačeno iz sažetka (ostaje u 5.5); uz AO preporuku geometrija izvan slike.
+- README-ovi: putanja podmodula i opis alata.

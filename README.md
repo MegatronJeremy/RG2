@@ -16,13 +16,13 @@ master studija na [Elektrotehničkom fakultetu Univerziteta u Beogradu](https://
 | [`materijali/dodatni/`](materijali/dodatni/) | Dodatna literatura |
 | [`materijali/RG2_Propozicije.pdf`](materijali/RG2_Propozicije.pdf) | Propozicije polaganja predmeta |
 | [`domaci/`](domaci/) | Domaći zadaci po godinama |
-| [`Snowstorm-Engine/`](Snowstorm-Engine/) | Projekat — render engine (git submodule) |
+| [`master-rad/Snowstorm-Engine/`](master-rad/Snowstorm-Engine/) | Projekat — render engine (git submodule) |
 
 Kompletan spisak svih fajlova sa direktnim linkovima nalazi se u **[INDEX.md](INDEX.md)**.
 
 ## Snowstorm-Engine (submodule)
 
-`Snowstorm-Engine/` je zaseban git repozitorijum uključen kao **submodule**
+`master-rad/Snowstorm-Engine/` je zaseban git repozitorijum uključen kao **submodule**
 ([MegatronJeremy/Snowstorm-Engine](https://github.com/MegatronJeremy/Snowstorm-Engine)).
 Pri kloniranju je potrebno inicijalizovati submodule:
 
@@ -38,7 +38,7 @@ git submodule update --init --recursive
 RG2/
 ├── README.md
 ├── INDEX.md
-├── Snowstorm-Engine/        # submodule (render engine)
+├── master-rad/              # teza, prijava i submodule Snowstorm-Engine (render engine)
 ├── domaci/
 │   └── 2025/
 └── materijali/

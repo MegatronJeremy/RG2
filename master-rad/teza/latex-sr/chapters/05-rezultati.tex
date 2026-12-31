@@ -110,7 +110,10 @@ svetala bila je razlog za izradu, a nije rezultat. Izbor svetla kod stohastičko
 
 Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema \perfShadowInlineAMD{}~ms,
 to jest uz uštedu od \perfShadowGapAMD{}~ms. Na RTX 5070 jeftinije su senke inline, \perfShadowInlineNV{}~ms prema
-\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Na mirnoj slici kvalitet im je gotovo isti na RX 9070 XT
+\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Obe razlike su veće od rasipanja. To se vidi na ukupnom vremenu slike, u kome \texttt{rt-off}
+ne učestvuje: inline i stohastički postupak daju \perfFrameInlineAMD{} i \perfFrameStochAMD{}~ms na RX 9070 XT, uz zbirno rasipanje od
+\perfFrameShadowSpreadAMD{}~ms, a \perfFrameInlineNV{} i \perfFrameStochNV{}~ms na RTX 5070, uz \perfFrameShadowSpreadNV{}~ms.
+Na mirnoj slici kvalitet im je gotovo isti na RX 9070 XT
 (Tabela~\ref{tab:quality}). Najveća mana stohastičkog postupka je to što se senke razmazuju pri pokretu
 (Odeljak~\ref{sec:senke}).
 
@@ -247,7 +250,7 @@ da pomere prosek. Njihova prednost je tačnost za geometriju izvan slike.
 Senke nemaju zamenu u prostoru ekrana, pa se porede sa mapama senki. Sa senkama inline FLIP pada sa
 \qRasterFlip{} na \qRtShadowFlip{}. Neto cena je \perfEffShadowsAMD{}~ms na RX 9070 XT i \perfEffShadowsNV{}~ms na
 RTX 5070 (Tabela~\ref{tab:cena}). Dobitak ne potiče samo od tačnijeg oblika senki, jer dva tačkasta svetla nemaju mapu senki
-(Odeljak~\ref{sec:metodologija}).
+(Odeljak~\ref{sec:metodologija}), a merene mape senki nisu radile ni alfa test (Odeljak~\ref{sec:verzije}).
 
 \begin{table}[!htbp]
 \caption[Cena i dobitak po efektu]{Cena i dobitak po efektu. Kolone ,,zraci'' i ,,ekran'' daju vreme (ms)
@@ -291,7 +294,7 @@ Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms (\rc
 pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno, pa se dva i četiri zraka ne mogu pouzdano poredati.
 Svako podešavanje mereno je jednim pokretanjem.
 
-Isplativa su dva zraka po pikselu. To je bila podrazumevana vrednost i pre ovog merenja, a merenje je
+Na mirnoj slici isplativa su dva zraka po pikselu; u pokretu to nije mereno. To je bila podrazumevana vrednost i pre ovog merenja, a merenje je
 potvrđuje. Drugi zrak još malo popravlja sliku: PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme malo produžava,
 sa 3{,}51 na 3{,}85~ms. Posle toga je dobitak jedva merljiv: prelaz sa dva na četiri zraka menja obe mere manje
 od praga, a vreme raste na 4{,}28~ms. Verovatan razlog je to što TAA i SVGF već iz malog broja zraka izvuku
@@ -303,9 +306,9 @@ najveći deo kvaliteta \cite{schied2017svgf}. Razliku uz to ublažava i to što 
 Filter SVGF \mbox{(eng. denoiser)} \cite{schied2017svgf} čine temporalna akumulacija i prostorni deo od tri iteracije
 à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga zajedno dobro uklanjaju
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na
-\hfGiDenoised{}, oko 96\%. Koliki je udeo samog prostornog filtra, ova mera ne pokazuje. SVGF se mora podešavati za
+\hfGiDenoised{}, oko 96\%. Ova mera pada i kod običnog zamućenja, a blizina cele rekonstrukcije referenci nije merena. Zato se rezultat proverava i okom, uz referencu (Slika~\ref{fig:denoise-compare}). Koliki je udeo samog prostornog filtra, mera šuma ne pokazuje. SVGF se mora podešavati za
 svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni
-(Odeljak~\ref{sec:pravci}). Koliko rekonstrukcija menja gotovu sliku, pokazuje Slika~\ref{fig:denoise-compare}.
+(Odeljak~\ref{sec:pravci}).
 
 \begin{figure}[!htbp]
 \centering
@@ -359,8 +362,8 @@ akumulacija refleksija. TAA u ovaj zbir ne ulazi.
 \paragraph{Prostorni filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
 \texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
 kartici RX 9060 XT. Bez filtra je FLIP 0{,}1336, a sa njim 0{,}1340, PSNR 27{,}74 prema 27{,}68 i SSIM 0{,}846
-prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Prostorni filter, dakle, ne popravlja sliku: razlika
-u FLIP je ispod praga za mirnu sliku, a SSIM je sa filtrom niži. Filter susedne piksele bira po normali, dubini i
+prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Prostorni filter, dakle, ne popravlja sliku: sa
+njim su sve tri mere malo lošije, i to više od ponovljivosti merenja u kretanju (Odeljak~\ref{sec:pragovi}), mada je razlika u FLIP mala. Filter susedne piksele bira po normali, dubini i
 svetlini. Na ravnoj sjajnoj površini normala i dubina su iste i tamo gde odraz ima detalje, pa ih može
 razmazati. Zato je za refleksije isključen prostorni filter.
 
@@ -387,7 +390,7 @@ filter za uklanjanje šuma, ali njihov udeo nije posebno meren.
 
 Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
 šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
-razlika postoji: šum u polovini rezolucije, meren kao srednja razlika sivih vrednosti vertikalno susednih piksela, veći je za 44\% (41{,}68 prema 28{,}91). Zaključak važi za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
+razlika postoji: šum u polovini rezolucije, meren kao srednja razlika sivih vrednosti vertikalno susednih piksela, veći je za 44\% (41{,}68 prema 28{,}91). Zaključak važi za mirnu sliku (u pokretu nije mereno) i za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
 uvećavanjem verovatno izgubile oštre detalje.
 
 \section{Stabilnost pod kretanjem}
@@ -476,13 +479,13 @@ uz znatno duže vreme. Kada je uključeno samo globalno osvetljenje, drugi zrak 
 (Odeljak~\ref{sec:raycount}).
 \item \textbf{Uklanjanje šuma.} Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum: na signalu
 globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} (Slike~\ref{fig:gi-denoise-ab}
-i~\ref{fig:denoise-compare}). Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
+i~\ref{fig:denoise-compare}), ali ta mera ne govori koliko je slika blizu referenci. Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
 menja merljivo. Prostorni filter globalnog
 osvetljenja traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070. Cela rekonstrukcija svih
 efekata, bez TAA, traje \perfReconAllAMD{}~ms i \perfReconAllNV{}~ms. Na
 refleksijama, pri kretanju kamere, prostorni filter ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
-za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
+za \hrDeltaPct\% bez merljive razlike na mirnoj slici; u pokretu nije mereno (Odeljak~\ref{sec:halfres}).
 \item \textbf{Dva proizvođača.} Kvalitet slike je praktično isti (poređen na starijoj verziji engine-a), a vreme nije. Razlikuje se čak i izbor postupka za senke, pošto su stohastičke senke jeftinije od senki inline na RX 9070 XT, a skuplje na RTX 5070 (Odeljak~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
 
@@ -493,8 +496,8 @@ Preporuke za scenu i kartice ovog rada su sledeće.
 \setlength{\parsep}{0pt}
 \item Ako ima vremena samo za jedan efekat, to treba da bude globalno osvetljenje.
 \item Globalno osvetljenje i ambijentalnu okluziju pratiti u polovini rezolucije, a za globalno osvetljenje
-koristiti dva zraka po pikselu.
-\item Za ambijentalnu okluziju zamena u prostoru ekrana dovoljna je ako se gleda prosek cele slike.
+koristiti dva zraka po pikselu (oba izbora su merena samo na mirnoj slici).
+\item Za ambijentalnu okluziju zamena u prostoru ekrana dovoljna je ako se gleda prosek cele slike; za geometriju izvan slike tačnije je praćenje zraka.
 \item Postupak za senke izabrati tek posle merenja na ciljnoj kartici.
 \item Uz meru stabilnosti navesti i meru tačnosti, da zamućenje ne prođe kao poboljšanje.
 \end{itemize}

@@ -1,6 +1,6 @@
 # Alati za generisanje slika i brojeva u tezi
 
-Svaka renderovana slika u `latex/figures/` i svaki izmereni broj u glavama 3 i 4 dolazi odavde ili
+Svaka renderovana slika u `latex/figures/` i svaki izmereni broj u glavama o realizaciji i rezultatima dolazi odavde ili
 iz benchmark skripti endzina. Nista se ne crta rucno i nista se ne prepisuje iz screenshot-a.
 
 ## Zavisnosti
@@ -43,7 +43,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `check_page_fill.py` | ne | nista: cita izgradjeni `main.pdf` i pada ako je neka strana od prve glave nadalje popunjena manje od trecine, osim poslednje strane glave ili priloga; pada i ako naslov apstrakta i njegove kljucne reci (svi njihovi redovi) nisu na istoj strani, za oba apstrakta (engleski i srpski) u svakom izdanju (`--sr` bira srpsko; trazi `pdfinfo`, `pdftoppm` i `pdftotext`). `check_thesis.py` ga poziva posle izgradnje, a CI posao `thesis-pdf` za oba izdanja |
 | `test_sr_print_figures.py` | ne | nista: proverava da isecci za stampu kadriraju isti sadrzaj i na manjem snimku, bez crnih ivica |
 | `check_shot_crops.py` | ne | nista: prolazi kroz `thesis_shots.py` nad sintetickim kadrom i pada ako je neka slika prazna ili pogresne velicine |
-| `image_diffs.py` | ne | brojevi razlika slika iz teksta glava 3 i 4; `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
+| `image_diffs.py` | ne | brojevi razlika slika iz teksta engleskog izdanja (glave 3 i 4); `thesis_shots.py` ga poziva posle snimanja. Pokrenut sam ispisuje ono sto se dobija iz committovanih slika |
 | `raycount_denoise_sweep.py` | da | `raycount_denoise_results.json` plus slike `spp_sweep_*.png` i `denoise_compare_*.png` |
 | `halfres_sweep.py` | da | `halfres_results.json`: GI i AO u pola naspram pune rezolucije (kvalitet i cena), ulaz za `gen_quality_tables.py` |
 | `exposure_check.py` | da | `exposure_results.json`: dobit kvaliteta samo nad osvetljenim pikselima (maska po referenci), ulaz za `gen_quality_tables.py` |
@@ -64,12 +64,12 @@ fajlovi koji se od engleskih razlikuju. Srpski `.tex` izlaz ima decimalni zarez
 (`{,}`); `.dat` fajlovi zadrzavaju tacku jer ih parsira pgfplots, a zarez na osama postavlja preambula
 `latex-sr/main.tex`.
 
-Svaki generator ima `--check` (pokriva oba izdanja), koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
+Generatori tabela i `gen_flip_compare.py` imaju `--check` (pokriva oba izdanja), koji ne pise nista i vraca ne-nulti kod ako je izlaz zastareo u
 odnosu na baseline. To je kapija: ako `--check` prijavi STALE, brojevi u tezi vise ne odgovaraju
 merenjima.
 
 ```
-py check_shot_crops.py
+py check_shot_crops.py   # svi alati: Python 3.8+, gen_shader_tables.py trazi 3.10+
 py thesis_shots.py
 py raycount_denoise_sweep.py
 for g in gen_perf_tables gen_perf_plots gen_quality_tables gen_shader_tables; do py $g.py --check; done
@@ -133,7 +133,7 @@ generisanu tabelu.
 
 ## Brojevi koji ne dolaze odavde
 
-Tabele 4.2 (cena po efektu), 4.5 (per-pass) i 4.7 (zauzetost) citaju se iz committovanih baseline-a
+Tabele cene po efektu, vremena po prolazu i zauzetosti registara citaju se iz committovanih baseline-a
 u endzinu, ne iz ovih skripti:
 
 ```
