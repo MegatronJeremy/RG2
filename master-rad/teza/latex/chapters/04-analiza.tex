@@ -763,8 +763,8 @@ illumination and shadows already do a good job there.
 \begin{table}[!htbp]
 \caption[Price and gain per effect]{Price and gain per effect. ``RT'' and ``screen'' are the time (ms) of the
 ray-traced effect and of its screen-space counterpart, both over the same baseline, as in
-Table~\ref{tab:cena}. FLIP gain is how much lower the ray-traced score is than the screen-space one. It was
-measured on the RX 9070 XT only, and the measurement floor is 0.0024.}
+Table~\ref{tab:cena}. FLIP gain is how much lower the ray-traced score is than the screen-space one. It is computed
+from the RX 9070 XT scores in Table~\ref{tab:quality}, and the measurement floor is 0.0024.}
 \label{tab:tradeoff}
 \centering
 \input{data/perf-tradeoff.tex}
@@ -798,7 +798,7 @@ measured on the RX 9070 XT only, and the measurement floor is 0.0024.}
 \end{tikzpicture}
 \caption[What ray tracing costs against what it returns]{What ray tracing costs against what it
 returns, per effect. Each segment spans the two adapters' cost multiples at that effect's quality
-gain, which is measured on the RX 9070 XT alone, and the dashed line is the measurement floor of
+gain, which is computed from the RX 9070 XT scores alone, and the dashed line is the measurement floor of
 Section~\ref{sec:metodologija}. The cost multiples span a far narrower range than the returns: global illumination sits an order of magnitude above the other two,
 and ambient occlusion lands on the floor. Both axes are computed
 inside one screen-space/ray-traced pair, a ratio and a difference, so neither depends on which
