@@ -177,8 +177,9 @@ one records the build into the frame's commands without waiting (Section~\ref{se
 scene whose geometry and transforms are static does not rebuild the TLAS even as the camera moves,
 which is the common case for the benchmark scene. The cost of a rebuild was not measured, since timings
 are taken on a static scene. A full rebuild on every dynamic frame is heavier
-than a refit would be. Deforming meshes, such as animated characters, are not supported. This is called out as a limitation in Chapter~\ref{ch:zakljucak} and was
-chosen for implementation simplicity given that the test scenes are largely static.
+than a refit would be. This is called out as a limitation in Chapter~\ref{ch:zakljucak} and was
+chosen for implementation simplicity given that the test scenes are largely static. Deforming meshes,
+such as animated characters, are not supported.
 
 \paragraph{Opacity micromaps for cutout geometry.} On a device exposing
 \texttt{VK\_EXT\_opacity\_micromap} (\texttt{render.omm}, on by default when supported), a cutout
