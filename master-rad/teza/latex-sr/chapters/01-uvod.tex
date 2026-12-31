@@ -48,10 +48,18 @@ posvetljene (gama 0{,}5) i prikazane su leve tri četvrtine slike.}
 
 \section{Cilj i istraživačka pitanja}
 
-Cilj rada je da se četiri navedena efekta implementiraju u sopstvenoj mašini za iscrtavanje (eng.
-rendering engine), napisanoj nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
+Cilj rada je da se četiri navedena efekta implementiraju u sopstvenom engine-u za iscrtavanje (eng.
+rendering engine), napisanom nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
 prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
-odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Iz cilja proizlaze sledeća istraživačka pitanja.
+odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}).
+
+Snowstorm je napravljen od nule prvo radi učenja, da bi autor imao kontrolu nad što većim delom
+postupka iscrtavanja. Ideja je bila da se važnije metode računarske grafike implementiraju redom kojim su
+nastajale, i da se vidi kako svaka nadograđuje prethodnu. To je važno i za novije postupke koji šum uklanjaju
+neuronskim mrežama, jer i oni mogu da polaze od slike dobijene sa malo nasumičnih zraka
+\cite{intel_oidn, thomas2022joint}.
+
+Iz cilja proizlaze sledeća istraživačka pitanja.
 
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
@@ -99,7 +107,7 @@ Slika~\ref{fig:cost}).
 
 Glava~\ref{ch:pregled} daje pregled literature i postojećih rešenja. Glava~\ref{ch:metodologija} opisuje
 metodologiju istraživanja, odnosno hardver, scenu, mere i alate. Glava~\ref{ch:implementacija} opisuje
-mašinu za iscrtavanje, četiri efekta i uklanjanje šuma. Glava~\ref{ch:analiza} iznosi
+engine za iscrtavanje, četiri efekta i uklanjanje šuma. Glava~\ref{ch:analiza} iznosi
 rezultate i diskusiju, sa sažetim odgovorima na istraživačka pitanja u
 Odeljku~\ref{sec:odgovori}, a Glava~\ref{ch:zakljucak} zaključak i dalje pravce. U prilozima su poređenje
 kvaliteta, zauzetost registara i podešavanja efekata.

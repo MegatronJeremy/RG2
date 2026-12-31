@@ -158,7 +158,7 @@ kamera vidi, ali ne i šta vidi neka tačka na površini, pa senke, refleksije i
 samo približno. Praćenje zraka (eng. ray tracing) na to pitanje odgovara neposredno, a novije grafičke
 kartice ga podržavaju u hardveru.
 
-U ovom radu su u sopstvenu mašinu za iscrtavanje (eng. rendering engine), napisanu nad programskim
+U ovom radu su u sopstveni engine za iscrtavanje (eng. rendering engine), napisan nad programskim
 interfejsom Vulkan, ugrađena četiri efekta zasnovana na praćenju zraka. To su senke, ambijentalna
 okluzija (zatamnjenje uglova i spojeva), refleksije i difuzno globalno osvetljenje (svetlost odbijena od
 drugih površina). Zraci se šalju upitom zraka (eng. ray query) iz programa za senčenje (eng. shader), kao
@@ -187,7 +187,7 @@ merenje), a mirnu sliku ne menja merljivo. Drugi zrak po pikselu za globalno osv
 popravlja sliku, a preko dva zraka dobitak je jedva
 merljiv, uz znatno duže vreme. Kada se zraci za globalno
 osvetljenje i ambijentalnu okluziju prate u punoj umesto u polovini rezolucije, vreme slike na kartici
-RX 9070 XT raste za \hrDeltaPct\% (merenje na starijoj verziji mašine), a razlika u kvalitetu krajnje slike manja je od praga
+RX 9070 XT raste za \hrDeltaPct\% (merenje na starijoj verziji engine-a), a razlika u kvalitetu krajnje slike manja je od praga
 ponovljivosti merenja.
 
 Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Prvi

@@ -94,9 +94,11 @@ It is a small,
 one-directional, driver-dependent contributor to the per-effect GPU-ms gap wherever a ray hits cutout
 geometry, and this evaluation does not isolate it further.
 
-\paragraph{Scene and controls.} The test scene is Sponza, a standard scene with strong indirect
-bounce and about 262 thousand triangles,
-lit by five enabled lights: four point torches and one directional sun. Three spot lights and
+\paragraph{Scene and controls.} The test scene is Sponza. It was chosen because it
+is a standard scene in this field, has a lot of detail and shows bounced light well. It is weaker for judging
+reflections, because it has no mirrors. It is also close to the author because it depicts the Sponza Palace
+in Dubrovnik \cite{sponza_gltf}, which the author has visited. The model has about 262 thousand triangles
+and is lit by five enabled lights: four point torches and one directional sun. Three spot lights and
 two further point lights are authored but disabled, and the distinction matters because the inline ray-traced shadow path costs two rays per light per pixel.
 
 One property of the raster path bounds every technique that uses it: the engine allocates at most two
@@ -202,7 +204,7 @@ Section~\ref{sec:denoise-eval}: both were taken on the camera route, on an RX 90
 This chapter uses six measures in all, three for a still frame and three that need motion.
 Table~\ref{tab:metrics} collects them, with the direction each improves in and the smallest
 difference this protocol can resolve, so a reader meeting one of them later does not have to
-reconstruct it from the text that introduced it.
+reconstruct it from the text that introduced it. One of them, lag, is not the frame time: it is how far a moving frame is from the still frame of the same technique.
 
 \begin{table}[tbp]
 \caption[The measures used in this chapter]{The measures used in this chapter, and the smallest
@@ -1091,6 +1093,11 @@ The stochastic shadow path smears under camera motion, which is part of why it i
 (Section~\ref{sec:senke}), yet its tFLIP is lower than that of inline RT shadows. Its lag, in contrast, is higher.
 Every temporal number is therefore reported beside a spatial one, and none of them
 is an optimisation target.
+
+When the camera moves, the author first notices trails behind the motion (ghosting). Noise is visible at once if
+the filter does not work. Smeared shadows are not always obvious and have to be looked at closely. While the
+frame rate is high, on a 144~Hz monitor, flicker bothers the author more, and slowness is felt only when
+performance drops sharply. This is the impression of one observer, not a measurement.
 
 \section{Quality across vendors}
 \label{sec:cross-vendor-quality}

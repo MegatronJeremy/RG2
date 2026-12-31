@@ -80,6 +80,12 @@ registers against 87 without it, crossing an allocation boundary that drops it f
 resident waves to 10, which is where that query's cost becomes visible statically
 (Section~\ref{sec:occupancy}).
 
+The Snowstorm engine was written from scratch primarily to learn, so that the author would control as much
+of the rendering process as possible. The idea was to implement the more important methods of computer
+graphics in the order in which they appeared, and to see how each builds on the previous one. This also
+matters for the newer methods that remove noise with neural networks, because they too can start from an
+image produced with few random rays \cite{intel_oidn, thomas2022joint}.
+
 \section{Contributions}
 
 The contributions are:

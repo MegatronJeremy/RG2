@@ -29,7 +29,7 @@ Terms as [`latex-sr/`](latex-sr/) uses them. `keep` marks an English term that s
 | forward rendering | prolaz unapred (eng. forward pass); rasterizacija sa prolazom unapred (eng. forward rendering) | |
 | motion vectors | vektori kretanja | |
 | jitter | pomeraj kamere za deo piksela | opisno, bez `džiter` |
-| engine | mašina za iscrtavanje (eng. rendering engine) | ne `engine` |
+| engine | engine za iscrtavanje (eng. rendering engine), dalje engine, engine-a, engine-u | reč vlasnika: ne `mašina`; računar je `računar` |
 | pipeline | protočna obrada | |
 | render graph | graf iscrtavanja (eng. render graph) | |
 | render pass | prolaz (iscrtavanja) | |
@@ -48,11 +48,11 @@ Terms as [`latex-sr/`](latex-sr/) uses them. `keep` marks an English term that s
 | reservoir sampling | ReSTIR (`keep`) | eng. reservoir spatiotemporal importance resampling |
 | occupancy | zauzetost (occupancy) | RGA/GPU |
 | entity-component-system (ECS) | ECS (`keep`) | |
-| lag | kašnjenje | quality-motion |
+| lag | zaostajanje slike | mera iz quality-motion (slika u pokretu prema mirnoj), ne vreme slike |
 | frame | slika | ne `frejm`, ne `kadar` |
 | shading / shader | senčenje / program za senčenje (eng. shader) | ne `šejder` |
 | mesh | mreža | |
-| baseline | osnovne vrednosti | sačuvana merenja iz repozitorijuma mašine |
+| baseline | osnovne vrednosti | sačuvana merenja iz repozitorijuma engine-a |
 | vendor | proizvođač | u složenicama `međuvendorski`, `cross-vendor` |
 | penumbra | polusenka (eng. penumbra) | |
 
