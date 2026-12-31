@@ -169,6 +169,17 @@ def check_emdash(edition: str) -> None:
     record(f"no em-dashes ({edition})", not hits, ", ".join(hits) or "clean")
 
 
+def check_conflict_markers(edition: str) -> None:
+    """A marker left by a merge is ordinary text to the other gates. Listings are scanned too: a marker
+    there would be printed, and none of them has a line that starts like one."""
+    root = TOOLS.parent / edition
+    hits = [f"{f.relative_to(TOOLS.parent).as_posix()}:{n}"
+            for f in sorted(root.rglob("*.tex"))
+            for n, line in enumerate(f.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
+            if line.startswith(("<<<<<<<", "=======", ">>>>>>>"))]
+    record(f"no merge conflict markers ({edition})", not hits, ", ".join(hits) or "clean")
+
+
 def check_subscript(name: str, script: str, args: list[str] | None = None) -> None:
     code, out = run([sys.executable, script, *(args or [])], TOOLS)
     record(name, code == 0, out.strip().splitlines()[-1] if out.strip() else f"exit {code}")
@@ -206,6 +217,7 @@ def main() -> int:
     check_citation_order()
     check_same_entries()
     for edition in EDITIONS:
+        check_conflict_markers(edition)
         if not args.fast:
             check_build(edition)
         check_citations(edition)

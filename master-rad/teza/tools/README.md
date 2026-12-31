@@ -106,6 +106,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `test_gpu_ab.py` | ne | nista: proverava gornje dve skripte nad sintetickim snimcima i pada na gresku |
 | `test_motion_set.py` | ne | nista: proverava `gen_quality_tables.py --motion-set` nad skupom koji `motion_run.py` upise sa laznim Runtime procesom |
 | `test_check_refs.py` | ne | nista: proverava `check_refs.py` nad malim privremenim izdanjima (referenca na labelu koja postoji samo u drugom izdanju mora da padne) |
+| `test_check_thesis.py` | ne | nista: proverava da kapija `check_thesis.py` za ostatke merge konflikta imenuje fajl i red svakog markera u oba izdanja, i da prolazi na `.tex` fajlovima iz repozitorijuma |
 | `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
 
 ## Tabele kretanja iz skupa
