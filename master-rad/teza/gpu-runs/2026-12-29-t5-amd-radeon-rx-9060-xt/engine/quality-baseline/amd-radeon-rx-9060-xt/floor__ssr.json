@@ -1,0 +1,15 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "viewpoint": "floor",
+  "technique": "ssr",
+  "flip": 0.40456992387771606,
+  "psnr": 16.43455375368506,
+  "ssim": 0.4213810584939815,
+  "flipHdr": 0.7675713300704956,
+  "flipHdrParams": {
+    "startExposure": -0.4870542883872986,
+    "stopExposure": 7.727621078491211,
+    "numExposures": 9.0,
+    "tonemapper": "aces"
+  }
+}

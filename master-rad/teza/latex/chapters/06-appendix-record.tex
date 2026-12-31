@@ -35,13 +35,15 @@ half resolution & \texttt{2141628b} & RX 9070 XT & one run per setting \\
 control of the floors & \texttt{638503a3} & RX 9060 XT & three captures from one build \\
 \addlinespace
 Figure~\ref{fig:ssvsrt-refl} & \texttt{638503a3} & RX 9060 XT & same viewpoint for SSR and RT reflections \\
+\addlinespace
+Figure~\ref{fig:shadow-vs-map} & \texttt{638503a3} & RX 9060 XT & window $1280 \times 720$; scene copy with two torches on \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 Per-effect and per-pass timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
 still-image quality scores, the ray-count, half-resolution and GI denoiser sweeps and the rendered figures (all
-but Figure~\ref{fig:ssvsrt-refl}) are those of the defended edition.
+but Figures~\ref{fig:shadow-vs-map} and~\ref{fig:ssvsrt-refl}) are those of the defended edition.
 
 \paragraph{Still-image scores.} The runtime opens a maximised window and the script sets no render
 resolution, so that resolution depends on the machine and was not recorded. Each capture is resampled to
@@ -58,7 +60,7 @@ queue) also predate that revision, and their resolution was not recorded.
 \label{sec:versions}
 
 The thesis distinguishes the \emph{measured} versions of the engine, which produced the per-effect timings, the
-still-image scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision
+still-image scores and the figures (all but Figures~\ref{fig:shadow-vs-map} and~\ref{fig:ssvsrt-refl}, which are from revision
 \texttt{638503a3}), from the \emph{current} one (revision \texttt{df4dc095}):
 
 \begin{itemize}
@@ -67,7 +69,7 @@ still-image scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which 
 rough surfaces. The final image is the same there, since the forward pass weighted the result by zero.
 Reflections are expected to cost less now, which was not measured on the RX 9070 XT and RTX 5070.
 \item Their shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the whole
-triangle. That affects Figure~\ref{fig:shadow-vs-map}, every still-image score with a shadow map and the timing
+triangle. That affects every still-image score with a shadow map and the timing
 of \texttt{rt-off}.
 \item Of the directional lights, only the first had a shadow, which changes nothing on a scene with one such
 light.
