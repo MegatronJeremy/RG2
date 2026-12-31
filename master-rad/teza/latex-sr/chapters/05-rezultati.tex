@@ -21,7 +21,9 @@ RTX 5070, pri $\perfWidth \times \perfHeight$, sa nepomičnom kamerom. Svaka vre
 Red \texttt{rt-off} je ukupno vreme bez efekata sa praćenjem zraka, a redovi do prve linije su razlike u
 odnosu na prethodni red. Srednji red je vreme cele slike sa sva četiri efekta. Zamene u prostoru ekrana
 u poslednjem bloku oduzimaju se od iste osnove kao odgovarajući efekat sa praćenjem zraka, pa se ta dva
-reda neposredno porede.}
+reda neposredno porede. Kolona ,,rasip.'' je, za izmerena ukupna vremena, razlika najvećeg i najmanjeg od pet
+pokretanja, a za razlike koren zbira kvadrata te dve vrednosti za obe konfiguracije. To nije interval
+poverenja.}
 \label{tab:cena}
 \centering
 \input{data/perf-effects.tex}
@@ -220,7 +222,23 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 
 Sirov rezultat praćenja zraka ima veoma mnogo šuma. Temporalna akumulacija i filter
 SVGF zajedno ga dobro uklanjaju, ali se SVGF mora podešavati za svaki efekat posebno. Filtri sa neuronskim
-mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni (Odeljak~\ref{sec:pravci}).
+mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni (Odeljak~\ref{sec:pravci}). Koliko rekonstrukcija
+menja gotovu sliku, pokazuje Slika~\ref{fig:denoise-compare}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_noisy.png}\\{\small sirovo}
+\end{minipage}\hspace{0.015\textwidth}
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_denoised.png}\\{\small rekonstruisano}
+\end{minipage}\hspace{0.015\textwidth}
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_reference.png}\\{\small referenca}
+\end{minipage}
+\caption[Isti isečak bez rekonstrukcije, sa njom i u referenci]{Isti deo senovitog poda, uvećan dva puta, sa dva zraka po pikselu. Levo su filter i temporalna akumulacija globalnog osvetljenja i TAA isključeni, u sredini uključeni, a desno je referenca dobijena praćenjem putanja. Razlika leve i srednje slike je doprinos cele rekonstrukcije, ne samo filtra à-trous. Posvetljeno za štampu (gama 0{,}5).}
+\label{fig:denoise-compare}
+\end{figure}
 
 Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
@@ -243,9 +261,42 @@ refleksije isključen.
 
 Ovde se meri koliko praćenje zraka popravlja sliku u odnosu na zamene u prostoru ekrana za ambijentalnu
 okluziju (SSAO), refleksije (SSR) i globalno osvetljenje (SSGI) (Odeljak~\ref{sec:efekti}). Sve ocene se računaju prema slici
-dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slike~\ref{fig:flip-compare} i~\ref{fig:flip-rank}). Sami rezultati okluzije i
-refleksija prikazani su u Prilogu~\ref{sec:cross-vendor-quality} (Slike~\ref{fig:ssvsrt-ao}
-i~\ref{fig:ssvsrt-refl}).
+dobijenoj praćenjem putanja (Tabela~\ref{tab:quality}, Slike~\ref{fig:flip-compare} i~\ref{fig:flip-rank}).
+
+\paragraph{Sami rezultati dva efekta.} Slike~\ref{fig:ssvsrt-ao} i~\ref{fig:ssvsrt-refl} prikazuju
+ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i praćenjem zraka
+(Tabela~\ref{tab:quality} daje njihove ocene na gotovoj slici).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.41\textwidth]{figures/ssvsrt_ssao.png}\hspace{0.02\textwidth}
+\includegraphics[width=0.41\textwidth]{figures/ssvsrt_rtao.png}
+\caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
+pogleda niz atrijum, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
+Tamno je ono što je zaklonjeno. Oba postupka nalaze zaklonjenost na
+spojevima površina i u lišću. Praćenje zraka je u lišću i na naborima zavesa izrazitije, verovatno zato što
+geometrija koja zaklanja ne mora biti na slici. Poredi se oblik, a
+ne pojedinačni pikseli, jer se i dva snimka iste konfiguracije primetno razlikuju.}
+\label{fig:ssvsrt-ao}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.41\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_ssr.png}\\{\small SSR}
+\end{minipage}\hspace{0.02\textwidth}
+\begin{minipage}{0.41\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
+\end{minipage}
+\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
+istog pogleda, na kartici RX 9060 XT (Odeljak~\ref{sec:zapis}). Kada SSR ne nađe ništa u dubini slike,
+uzima boju iz slike okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
+a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
+prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i
+srednje vrednosti, 182{,}7 levo i 40{,}2 desno, ne porede neposredno. Na krajnjoj slici razlika se gubi pod
+direktnim osvetljenjem.}
+\label{fig:ssvsrt-refl}
+\end{figure}
 
 \begin{figure}[!htbp]
 \centering

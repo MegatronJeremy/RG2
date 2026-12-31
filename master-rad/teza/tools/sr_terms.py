@@ -8,6 +8,7 @@ import re
 
 SR = {
     # performance
+    "spread": "rasip.",
     "Configuration": r"Konfiguracija",
     "Effect": r"Efekat",
     "baseline (total)": r"bazna linija (ukupno)",
