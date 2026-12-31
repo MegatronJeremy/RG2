@@ -33,7 +33,8 @@ GI filter and half resolution on quality comes from one viewpoint and one card, 
 reference uses the same kind of surface model and the same light model as the scored techniques, so it
 does not check the model itself. Memory use, CPU time and the cost of rebuilding the acceleration
 structure in a changing scene were not measured, per-effect costs were taken at one resolution
-($\perfWidth \times \perfHeight$), and there was no study with observers. The reference path tracer has also not been confirmed against an
+($\perfWidth \times \perfHeight$). The ray-count, half-resolution and global-illumination filter measurements
+were run at a resolution that was not recorded (Appendix~\ref{sec:record}). There was no study with observers. The reference path tracer has also not been confirmed against an
 independent program (Section~\ref{sec:pathtracer}).
 
 Global illumination is limited to a
