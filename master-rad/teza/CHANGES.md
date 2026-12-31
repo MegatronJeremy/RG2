@@ -768,3 +768,4 @@ Obe verzije.
 
 - Tabele i makroi kretanja u oba izdanja uzeti su iz `m6`, novog pokretanja celog merenja posle izmene alata; JOD je izračunat iz sačuvanih slika (ColorVideoVDP 0.5.8).
 - `m4 → m6`: tFLIP se kod šest postupaka i u dve ćelije po tačkama rute menja za jedan na četvrtoj decimali; prag tFLIP 0,0001 → 0,0002 (po tački rute 0,0004 → 0,0008). FLIP, zaostajanje slike i JOD ispisuju se isto. Nijedan zaključak se ne menja.
+- EN 4.11 (odgovor 1) i 5.1: kao u SR, rečeno da je to vreme grafičkog procesora, a ne broj slika u sekundi; nema novih brojeva.
