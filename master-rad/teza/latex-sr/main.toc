@@ -1,0 +1,90 @@
+\babel@toc {serbian}{}\relax 
+\babel@toc {english}{}\relax 
+\babel@toc {serbian}{}\relax 
+\contentsline {chapter}{Spisak slika}{iii}{section*.2}%
+\contentsline {chapter}{Spisak tabela}{iv}{section*.4}%
+\contentsline {chapter}{Spisak skra\'cenica}{v}{chapter*.6}%
+\contentsline {chapter}{\numberline {1}Uvod}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Problem i motivacija}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Cilj i istraživačka pitanja}{1}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Doprinosi}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Struktura rada}{3}{section.1.4}%
+\contentsline {chapter}{\numberline {2}Pregled literature i postoje\'cih re\v {s}enja}{4}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Rasterizacija naspram praćenja zraka}{4}{section.2.1}%
+\contentsline {paragraph}{Model materijala.}{5}{section*.7}%
+\contentsline {section}{\numberline {2.2}Strukture ubrzanja: BVH, TLAS/BLAS}{5}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Praćenje zraka u Vulkanu: protočna obrada i upit zraka}{8}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Hibridni efekti i globalno osvetljenje u realnom vremenu}{9}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Probe i Lumen}{9}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Hibridno renderovanje u praksi}{10}{subsection.2.4.2}%
+\contentsline {section}{\numberline {2.5}Uklanjanje šuma}{11}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Srodne studije i praznina u literaturi}{11}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Metodologija istraživanja}{12}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Istraživačka pitanja i plan merenja}{12}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Hardver i scena}{13}{section.3.2}%
+\contentsline {paragraph}{Dve grafičke kartice.}{13}{section*.8}%
+\contentsline {paragraph}{Scena.}{13}{section*.9}%
+\contentsline {paragraph}{Mape neprozirnosti.}{14}{section*.10}%
+\contentsline {section}{\numberline {3.3}Konfiguracije}{14}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Mere i postupak merenja}{14}{section.3.4}%
+\contentsline {paragraph}{Cena.}{15}{section*.11}%
+\contentsline {paragraph}{Kvalitet.}{15}{section*.12}%
+\contentsline {paragraph}{Treperenje mirne slike.}{16}{section*.13}%
+\contentsline {paragraph}{Kretanje.}{16}{section*.14}%
+\contentsline {section}{\numberline {3.5}Ponovljivost i pragovi razlikovanja}{16}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Reproduktivnost i alati}{17}{section.3.6}%
+\contentsline {section}{\numberline {3.7}Referentna slika praćenjem putanja}{17}{section.3.7}%
+\contentsline {chapter}{\numberline {4}Realizacija}{18}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Engine za iscrtavanje Snowstorm}{18}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Graf iscrtavanja i struktura slike}{19}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Strukture ubrzanja i upit zraka}{20}{section.4.3}%
+\contentsline {paragraph}{Mape neprozirnosti za ise\v {c}enu geometriju.}{20}{section*.15}%
+\contentsline {paragraph}{Upit zraka i pronala\v {z}enje pogo\dj {}ene povr\v {s}ine.}{21}{section*.16}%
+\contentsline {section}{\numberline {4.4}\v {C}etiri efekta preko upita zraka}{21}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Senke}{22}{subsection.4.4.1}%
+\contentsline {paragraph}{Stohasti\v {c}ka varijanta.}{23}{section*.17}%
+\contentsline {subsection}{\numberline {4.4.2}Ambijentalna okluzija (AO)}{25}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Refleksije}{25}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}Globalno osvetljenje (GI)}{25}{subsection.4.4.4}%
+\contentsline {section}{\numberline {4.5}Uklanjanje \v {s}uma (SVGF)}{27}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Temporalna akumulacija}{28}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Prostorni filter \`a-trous}{28}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Odstupanja od SVGF}{28}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Vremensko ujedna\v {c}avanje ivica (TAA)}{29}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Podešavanje postupaka i filtra}{29}{section.4.7}%
+\contentsline {chapter}{\numberline {5}Rezultati i diskusija}{30}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Cena po efektu}{30}{section.5.1}%
+\contentsline {paragraph}{Dve kartice.}{31}{section*.18}%
+\contentsline {section}{\numberline {5.2}Dva postupka za senke}{32}{section.5.2}%
+\contentsline {section}{\numberline {5.3}Praćenje zraka naspram postupaka u prostoru ekrana}{33}{section.5.3}%
+\contentsline {paragraph}{Sami rezultati dva efekta.}{33}{section*.19}%
+\contentsline {paragraph}{Gde je dobitak najveći.}{35}{section*.20}%
+\contentsline {paragraph}{Šta se dobija za cenu.}{35}{section*.21}%
+\contentsline {paragraph}{Koliko dobitak zavisi od osvetljenosti.}{36}{section*.22}%
+\contentsline {paragraph}{U odnosu na druga rešenja.}{36}{section*.23}%
+\contentsline {section}{\numberline {5.4}Broj zraka i kvalitet}{36}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Šta donosi uklanjanje šuma}{37}{section.5.5}%
+\contentsline {paragraph}{Prostorni filter.}{37}{section*.24}%
+\contentsline {paragraph}{Prostorni filter na refleksijama.}{38}{section*.25}%
+\contentsline {section}{\numberline {5.6}Polovina i puna rezolucija}{39}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Stabilnost pod kretanjem}{39}{section.5.7}%
+\contentsline {section}{\numberline {5.8}Odgovori na istraživačka pitanja i preporuke}{41}{section.5.8}%
+\contentsline {chapter}{\numberline {6}Zaključak i dalji pravci}{43}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Zaključak}{43}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Ograničenja}{43}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Dalji pravci}{44}{section.6.3}%
+\contentsline {chapter}{Literatura}{45}{section*.26}%
+\contentsline {chapter}{\numberline {A}Kvalitet slike na dve kartice}{50}{appendix.Alph1}%
+\contentsline {paragraph}{Rezultat.}{50}{section*.28}%
+\contentsline {paragraph}{Kako je mereno.}{50}{section*.29}%
+\contentsline {paragraph}{Ograničenja.}{50}{section*.30}%
+\contentsline {chapter}{\numberline {B}Zauzetost i cena programa za senčenje}{51}{appendix.Alph2}%
+\contentsline {paragraph}{Rezultat.}{51}{section*.31}%
+\contentsline {paragraph}{Diskusija.}{51}{section*.32}%
+\contentsline {paragraph}{Ograničenja.}{53}{section*.33}%
+\contentsline {paragraph}{Vremena po prolazima.}{53}{section*.34}%
+\contentsline {chapter}{\numberline {C}Pode\v {s}avanja i zapis merenja}{55}{appendix.Alph3}%
+\contentsline {section}{\numberline {C.1}Zapis merenja}{56}{section.Alph3.1}%
+\contentsline {paragraph}{Ocene mirne slike.}{57}{section*.35}%
+\contentsline {section}{\numberline {C.2}Merene i trenutna verzija}{57}{section.Alph3.2}%
+\contentsline {section}{\numberline {C.3}Pragovi za kvalitet po tehnikama}{57}{section.Alph3.3}%
