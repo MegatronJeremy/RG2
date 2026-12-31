@@ -78,7 +78,7 @@ Senke inline namerno nemaju zaseban prolaz. Zrak senke prati se unutar samog pro
 
 GI i AO prate zrake u polovini rezolucije, pa im treba \v{c}etiri puta manje zraka. Rezultat se zatim uve\'cava uz pomo\'c dubine i normala, da se vrednosti ne bi prelivale preko ivica. To je prihvatljivo jer se oba signala sporo menjaju du\v{z} povr\v{s}ine. Ivica senke ume da bude vrlo o\v{s}tra, a refleksija zavisi od ugla gledanja, pa bi prepolovljena rezolucija kod njih uni\v{s}tila detalj zbog kog se efekat i ra\v{c}una. Koliko se ovim dobija pokazuje Odeljak~\ref{sec:halfres}.
 
-\section{Izgradnja struktura ubrzanja}
+\section{Strukture ubrzanja i upit zraka}
 \label{sec:accel}
 
 Zraci se prate kroz strukturu ubrzanja sa dva nivoa, BLAS i TLAS (Odeljak~\ref{sec:accel-pregled}).
@@ -122,7 +122,26 @@ GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5
 \end{tabular}
 \end{table}
 
-Vidljive povr\v{s}ine sen\v{c}i prolaz unapred modelom materijala iz Odeljka~\ref{sec:rastervsrt} (Jednačina~\eqref{eq:brdf}), a ambijentalni deo uzima iz unapred filtrirane slike okru\v{z}enja (eng. environment cube map). Povr\v{s}ine koje pogodi zrak sen\v{c}e se namerno jeftinije: samo difuzni deo direktnog osvetljenja, sopstvena emisija i ambijentalno svetlo, bez odsjaja (eng. specular). Zato se metal vi\dj{}en u refleksiji ili posle odskoka prikazuje crn i ne odra\v{z}ava drugi metal. Puno sen\v{c}enje bi poskupelo ovaj deo. Referentni program za pra\'cenje putanja (Odeljak~\ref{sec:pathtracer}) senči ih potpuno, pa se razlika vidi u merama refleksija.
+Vidljive povr\v{s}ine sen\v{c}i prolaz unapred modelom materijala iz Odeljka~\ref{sec:rastervsrt} (Jednačina~\eqref{eq:brdf}), a ambijentalni deo uzima iz unapred filtrirane slike okru\v{z}enja (eng. environment cube map). Povr\v{s}ine koje pogodi zrak sen\v{c}e se namerno jeftinije, bez odsjaja (eng. specular) (Tabela~\ref{tab:hit-shading}). Zato se metal vi\dj{}en u refleksiji ili posle odskoka prikazuje crn i ne odra\v{z}ava drugi metal. Puno sen\v{c}enje bi poskupelo ovaj deo. Referentni program za pra\'cenje putanja (Odeljak~\ref{sec:pathtracer}) senči ih potpuno, pa se razlika vidi u merama refleksija.
+
+\begin{table}[!htbp]
+\caption[Šta se računa na površini]{Šta se računa na površini u trenutnoj verziji. Svako direktno svetlo proverava se mapom senki ili zrakom senke (na pogocima i u referenci uvek zrakom).}
+\label{tab:hit-shading}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+\toprule
+ & vidljiva površina & pogodak refleksije & pogodak GI & referenca \\
+\midrule
+difuzni deo & sa $1-F$ & bez $1-F$ & bez $1-F$ & bez $1-F$ \\
+odsjaj & približni $G$ & nema & nema & Smithov $G$ \\
+direktna svetla & sva & samo sunce & sunce i još jedno & sva \\
+ambijentalno svetlo & slika okruženja & slika okruženja & slika okr. $\times\,0{,}5$ & nema (nebo zrakom) \\
+odbijanja posle tačke & -- & 1 & 1 & najviše 8 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Za pore\dj{}enje u Glavi~\ref{ch:analiza} AO, refleksije i GI mogu da se ra\v{c}unaju i bez pra\'cenja zraka, iz onoga \v{s}to je ve\'c na ekranu (eng. screen space): to su SSAO, SSR i SSGI. One čitaju istu dubinu i normale i upisuju u istu teksturu kao varijante sa zracima. SSR i SSGI zatim prolaze istu obradu kao odgovarajuća varijanta sa zracima, a SSAO umesto nje ima samo prostorno zamućenje. To su osnovne verzije ovih postupaka. SSAO uzima 16 uzoraka po pikselu u polovini rezolucije, SSR korača najviše 64 puta po zraku, a SSGI prati dva zraka po pikselu sa najviše 32 koraka, pa se zaključci o prednosti praćenja zraka odnose na njih.
 
@@ -241,7 +260,7 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 \begin{minipage}{0.48\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_cone_glossy.png}\\{\small zrak unutar konusa}
 \end{minipage}
-\caption[Bafer refleksija sa konusom i bez njega]{Ono što vraćaju zraci refleksije, pre spajanja sa slikom: levo ogledalski zrak (\texttt{render.reflections.cone\_scale} 0), desno zrak pomeren unutar konusa (vrednost 3). Levo se na podu vidi odraz zida sa lavljim reljefom, a desno se taj odraz gubi. U snimljenoj verziji zrak prate i hrapavi pikseli (Odeljak~\ref{sec:verzije}); isečak iz sredine donjeg dela slike, posvetljen radi štampe (gama 0{,}6).}
+\caption[Bafer refleksija sa konusom i bez njega]{Ono što vraćaju zraci refleksije, pre spajanja sa slikom: levo ogledalski zrak (\texttt{render.reflections.cone\_scale} 0), desno zrak nasumično pomeren oko ogledalskog pravca, unutar konusa koji je širi što je površina hrapavija (vrednost 3). Levo se na podu vidi odraz zida sa lavljim reljefom, a desno se taj odraz gubi. U snimljenoj verziji zrak prate i hrapavi pikseli (Odeljak~\ref{sec:verzije}); isečak iz sredine donjeg dela slike, posvetljen radi štampe (gama 0{,}6).}
 \label{fig:refl-cone}
 \end{figure}
 

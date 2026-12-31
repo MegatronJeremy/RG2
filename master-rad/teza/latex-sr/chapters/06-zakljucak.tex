@@ -9,7 +9,7 @@ navedena ograničenja rešenja. Na kraju su predloženi pravci daljeg rada.
 Cilj rada je ostvaren. U sopstvenom engine-u napravljene su senke, ambijentalna okluzija,
 refleksije i difuzno globalno osvetljenje, koji se prate upitom zraka i dodaju postojećoj rasterizaciji.
 Razlika od referentne slike, merena merom FLIP (manje je bolje, a 0 znači da razlike nema), pada sa
-\qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta (prosek tri pogleda na RX 9070 XT), najviše zahvaljujući globalnom osvetljenju. Na RX 9070 XT i RTX 5070 grafički procesor
+\qRasterFlip{} za samu rasterizaciju na \qAllRtFlip{} sa sva četiri efekta (prosek tri pogleda na RX 9070 XT), najviše zahvaljujući globalnom osvetljenju; kod refleksija i AO je prednost nad prostorom ekrana mala. Na RX 9070 XT i RTX 5070 grafički procesor
 celu sliku sa sva četiri efekta iscrtava u vremenu potrebnom za 60 slika u sekundi.
 
 Drugi zrak po pikselu za globalno osvetljenje još merljivo popravlja sliku, a preko dva zraka dobitak je jedva
@@ -18,8 +18,7 @@ menja merljivo. Puna umesto polovine rezolucije za globalno osvetljenje i ambije
 slike za \hrDeltaPct\% bez merljive razlike na mirnoj slici (starija verzija engine-a). Pri kretanju kamere (RX
 9060 XT) redosled tri najbolja postupka po meri FLIP isti je kao na mirnoj slici: sva četiri efekta,
 globalno osvetljenje praćenjem
-zraka, pa SSGI. Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
-istraživačka pitanja i preporuke dati su u Odeljku~\ref{sec:odgovori}.
+zraka, pa SSGI. Koji je postupak za senke jeftiniji zavisi od kartice.
 
 \section{Ograničenja}
 \label{sec:ogranicenja}
