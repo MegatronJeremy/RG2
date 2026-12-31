@@ -701,3 +701,10 @@ Obe verzije.
 
 - 1.1: rečenica je tvrdila da i AMD od RDNA2 ima fiksni hardver za obilazak BVH-a, suprotno odeljku 2.2; sada navodi samo testove zraka sa kutijom i trouglom.
 - 4.8: „statična kamera skriva veći deo” → potcenjuje (kako kaže 4.6, bez merenja). 4.9: objašnjeno odakle 33 para.
+
+## Poređenje srpskog i engleskog izdanja posle prerade (samo `latex/`)
+
+- Uvod: među potpitanjima nije bilo pitanja o poboljšanju slike prema rasterizaciji i zamenama u prostoru ekrana, iako ga odgovori navode; broj zraka se odnosi na globalno osvetljenje.
+- 2: preporuka AMD-a važi za DirectX i nijedna preporuka ne navodi merenja; autori objave o posebnoj protočnoj obradi nisu utvrdili uzrok; pretraga literature nije bila iscrpna.
+- Zauzetost: „objašnjava deo razlike u ceni” je ublaženo u „može da objasni”, jer udeli nisu mereni.
+- Ograničenja: uz više svetala, drugi hardver ili posebnu protočnu obradu mogu se promeniti i brojevi i redosled cena.
