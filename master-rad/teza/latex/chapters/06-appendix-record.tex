@@ -23,7 +23,7 @@ still-image scores & \texttt{1fab18e7} & RX 9070 XT & 200th frame after scene lo
 \addlinespace
 scores on two cards & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & both & Section~\ref{sec:cross-vendor-quality} \\
 \addlinespace
-motion measures, reflection-filter pair & \texttt{815d6ea9} & RX 9060 XT & two runs, route started at the same frame; JOD averaged over the four frame pairs (ColorVideoVDP 0.5.8, \texttt{standard\_4k}, 60 frames per second), computed from the saved frames \\
+motion measures, reflection-filter pair, Figure~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & two runs, route started at the same frame; JOD averaged over the four frame pairs (ColorVideoVDP 0.5.8, \texttt{standard\_4k}, 60 frames per second), computed from the saved frames \\
 \addlinespace
 pass reordering & not recorded & RX 9070 XT & paired A/B, with ray-traced GI \\
 async queue & \texttt{44a85e2d} & RX 9060 XT & with reordering, both on against both off; stochastic shadows and every ray-traced effect \\
@@ -44,7 +44,7 @@ Figure~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & one crop of on
 
 Per-effect and per-pass timings and register figures are generated from the baselines stored in revision \texttt{7e63037}. The
 still-image quality scores, the ray-count, half-resolution and GI denoiser sweeps and the rendered figures (all
-but Figures~\ref{fig:shadow-vs-map}, \ref{fig:ssvsrt-refl} and~\ref{fig:motion-shadow}) are those of the defended edition.
+but Figures~\ref{fig:shadow-vs-map}, \ref{fig:motion-shadow} and~\ref{fig:ssvsrt-refl}) are those of the defended edition.
 
 \paragraph{Still-image scores.} The runtime opens a maximised window and the script sets no render
 resolution, so that resolution depends on the machine and was not recorded. Each capture is resampled to
