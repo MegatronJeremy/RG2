@@ -305,7 +305,7 @@ najveći deo kvaliteta \cite{schied2017svgf}. Razliku uz to ublažava i to što 
 \section{Šta donosi uklanjanje šuma}
 \label{sec:denoise-eval}
 
-Filter SVGF \mbox{(eng. denoiser)} \cite{schied2017svgf} ovde čine temporalna akumulacija i tri iteracije prostornog filtra à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga dobro uklanjaju
+Filter SVGF \cite{schied2017svgf} ovde čine temporalna akumulacija i tri iteracije prostornog filtra à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga dobro uklanjaju
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na
 \hfGiDenoised{}, oko 96\%. Ova mera pada i kod običnog zamućenja, a blizina cele rekonstrukcije referenci nije merena. Zato se rezultat proverava i okom, uz referencu (Slika~\ref{fig:denoise-compare}). Koliki je udeo samog prostornog filtra, mera šuma ne pokazuje. SVGF se mora podešavati za
 svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali nisu poređeni
