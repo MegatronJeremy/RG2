@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Legende grafika, kraj glave 4 i jedna rečenica u Ograničenjima (EN)
+
+- `latex/`: legende Slika 4.2 i 4.5 imaju crne uzorke linija (kao i krive) i poravnate su levo; poslednji pasus i preporuke na kraju glave 4 počinju na novoj strani; u 5.2 rečenica o zaklanjanju odsjaja i svetla neba napisana razumljivije, isto značenje.
+
 ## Zaključak, sažetak i kratki odgovori
 
 - Oba izdanja: Zaključak odgovara i na pitanja 3 do 5 i pominje merenje u kretanju; sažeci (sva tri) imaju rečenicu o kretanju. Sažetak u `latex-sr/` je na nekoliko mesta skraćen da ostane na jednoj strani.
