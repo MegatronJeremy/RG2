@@ -241,12 +241,12 @@ three best methods by FLIP is the same under camera motion (RX 9060 XT). On both
 expensive, on the RTX 5070 in a tie with global illumination.
 
 The spatial part of the SVGF filter for global illumination takes \perfDenoiseAMD{} ms on the RX 9070 XT
-and \perfDenoiseNV{} ms on the RTX 5070. It averages neighbouring pixels and so reduces flicker by
-\flickerPct\% (a single measurement), but does not measurably change a still image. For global
+and \perfDenoiseNV{} ms on the RTX 5070. It averages neighbouring pixels and so reduces flicker, but does not
+measurably change a still image. For global
 illumination, two rays per pixel are worthwhile; more than that brings a barely measurable gain at a
 considerably longer time. Tracing global illumination and ambient occlusion at full instead of half
 resolution lengthens the frame time on the RX 9070 XT by \hrDeltaPct\%, with no measurable difference in
-the image (an older version of the engine).
+a still image (an older version of the engine; not measured under motion).
 
 Which of the two shadow methods is cheaper depends on the card. The first traces ten rays per pixel (two
 towards each of five lights) and needs no filtering. The second traces four, each towards a randomly chosen
