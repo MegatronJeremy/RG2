@@ -360,10 +360,9 @@ This describes the current engine (Section~\ref{sec:versions}).
 \includegraphics[width=\linewidth]{figures/shadow_rt.png}\\{\small ray-traced shadows}
 \end{minipage}
 \caption[Shadow map versus ray-traced shadows]{The same pose and the same light,
-\texttt{render.shadows.mode} 1 versus 2. The long shadow edge on the right side of the floor is where to
-look: it is sharp in the raster map and soft in the traced version, whose two rays per light sample the
-disc of the sun. The captures are deterministic (two consecutive captures of one configuration are
-bit-identical), so every difference between the panels is real.}
+\texttt{render.shadows.mode} 1 versus 2. The two far torches are off, because a shadow map holds only two
+point lights. Look at the shadow edge at the lower right of the floor: it is jagged with the raster map and
+smooth in the traced version.}
 \label{fig:shadow-vs-map}
 \end{figure}
 

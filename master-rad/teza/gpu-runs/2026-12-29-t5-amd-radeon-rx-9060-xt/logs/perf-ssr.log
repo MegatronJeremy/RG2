@@ -1,0 +1,13 @@
+Mode: HEADLESS (no window, surface, swapchain or present)
+WARNING: --update-baseline in headless mode; the numbers skip present, so capture committed baselines windowed.
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Build dir : C:\SkyNet\pc-gpu\thesis\src\build  (config: Debug)
+Scene     : Projects/Sandbox/assets/scenes/Sponza.world   Frames: 300   Threshold: 15.0% and >0.1 ms
+Mode      : UPDATE BASELINE
+
+=== ssr ===
+  3 runs, median; total spread 0.6%
+  updated baseline: Scripts\perf-baseline\amd-radeon-rx-9060-xt\ssr.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS

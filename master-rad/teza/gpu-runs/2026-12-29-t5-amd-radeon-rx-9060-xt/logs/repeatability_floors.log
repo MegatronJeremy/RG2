@@ -1,0 +1,66 @@
+=== capture 1 of 2 ===
+  captured at frame 584 (fixed window)
+  atrium/raster: FLIP=0.3674 PSNR=16.47 SSIM=0.4845
+  captured at frame 221 (fixed window)
+  atrium/ssao: FLIP=0.3468 PSNR=17.05 SSIM=0.5094
+  captured at frame 221 (fixed window)
+  atrium/ssr: FLIP=0.3571 PSNR=16.68 SSIM=0.5035
+  captured at frame 221 (fixed window)
+  atrium/rtrefl: FLIP=0.3476 PSNR=16.86 SSIM=0.5183
+  captured at frame 221 (fixed window)
+  atrium/rtshadow: FLIP=0.3389 PSNR=17.50 SSIM=0.5164
+  captured at frame 221 (fixed window)
+  floor/raster: FLIP=0.4067 PSNR=16.35 SSIM=0.4192
+  captured at frame 221 (fixed window)
+  floor/ssao: FLIP=0.3938 PSNR=16.79 SSIM=0.4340
+  captured at frame 221 (fixed window)
+  floor/ssr: FLIP=0.4046 PSNR=16.43 SSIM=0.4214
+  captured at frame 221 (fixed window)
+  floor/rtrefl: FLIP=0.4020 PSNR=16.52 SSIM=0.4232
+  captured at frame 221 (fixed window)
+  floor/rtshadow: FLIP=0.3793 PSNR=17.06 SSIM=0.4448
+  captured at frame 221 (fixed window)
+  gallery/raster: FLIP=0.5486 PSNR=12.10 SSIM=0.2905
+  captured at frame 221 (fixed window)
+  gallery/ssao: FLIP=0.5328 PSNR=12.32 SSIM=0.2975
+  captured at frame 221 (fixed window)
+  gallery/ssr: FLIP=0.5490 PSNR=12.10 SSIM=0.2959
+  captured at frame 221 (fixed window)
+  gallery/rtrefl: FLIP=0.5416 PSNR=12.16 SSIM=0.3039
+  captured at frame 221 (fixed window)
+  gallery/rtshadow: FLIP=0.5101 PSNR=13.04 SSIM=0.3130
+=== capture 2 of 2 ===
+  captured at frame 221 (fixed window)
+  atrium/raster: FLIP=0.3673 PSNR=16.47 SSIM=0.4847
+  captured at frame 221 (fixed window)
+  atrium/ssao: FLIP=0.3468 PSNR=17.05 SSIM=0.5094
+  captured at frame 221 (fixed window)
+  atrium/ssr: FLIP=0.3571 PSNR=16.68 SSIM=0.5035
+  captured at frame 221 (fixed window)
+  atrium/rtrefl: FLIP=0.3476 PSNR=16.86 SSIM=0.5183
+  captured at frame 221 (fixed window)
+  atrium/rtshadow: FLIP=0.3389 PSNR=17.50 SSIM=0.5164
+  captured at frame 221 (fixed window)
+  floor/raster: FLIP=0.4067 PSNR=16.35 SSIM=0.4192
+  captured at frame 221 (fixed window)
+  floor/ssao: FLIP=0.3938 PSNR=16.79 SSIM=0.4340
+  captured at frame 221 (fixed window)
+  floor/ssr: FLIP=0.4046 PSNR=16.43 SSIM=0.4214
+  captured at frame 221 (fixed window)
+  floor/rtrefl: FLIP=0.4020 PSNR=16.52 SSIM=0.4232
+  captured at frame 221 (fixed window)
+  floor/rtshadow: FLIP=0.3793 PSNR=17.06 SSIM=0.4448
+  captured at frame 221 (fixed window)
+  gallery/raster: FLIP=0.5486 PSNR=12.10 SSIM=0.2905
+  captured at frame 221 (fixed window)
+  gallery/ssao: FLIP=0.5328 PSNR=12.32 SSIM=0.2975
+  captured at frame 221 (fixed window)
+  gallery/ssr: FLIP=0.5490 PSNR=12.10 SSIM=0.2959
+  captured at frame 221 (fixed window)
+  gallery/rtrefl: FLIP=0.5416 PSNR=12.16 SSIM=0.3039
+  captured at frame 221 (fixed window)
+  gallery/rtshadow: FLIP=0.5101 PSNR=13.04 SSIM=0.3130
+floor flip: 0.0000 (at atrium/raster)
+floor psnr: 0.0005 (at atrium/raster)
+floor ssim: 0.0002 (at atrium/raster)
+Results JSON: C:\SkyNet\pc-gpu\thesis\work\teza\tools\repeatability_results.json
