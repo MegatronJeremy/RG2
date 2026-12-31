@@ -448,10 +448,10 @@ with the per-effect denoisers is part of the implementation in Chapter~\ref{ch:i
 
 Traversal on RDNA4 has faster intersection tests and eight-wide box nodes, but a shader still drives it
 \cite{clamchowder2025rdna4}. Vendor guidance favours the pipeline where several
-shading models meet, because divergent shading can slow ray query, and favours ray query in compute shaders
-\cite{sjoholm2022bestpractices, amd2023rdnaguide}. One
+shading models meet, because divergent shading can slow ray query, and, for DirectX, favours ray query in compute shaders
+\cite{sjoholm2022bestpractices, amd2023rdnaguide}. Neither of the two guides gives measurements. One
 non-reviewed post by Traverse Research, maker of the Evolve benchmark, reports the pipeline much faster than ray query on the RX 9070 XT
-\cite{oomen2025inline}, so the AMD timings here need not carry over to a pipeline implementation.
+\cite{oomen2025inline}. Its authors did not establish the cause for certain. The AMD timings here need not carry over to a pipeline implementation.
 
 Probe-based global illumination has been extended for production \cite{majercik2021scaling}, and Lumen
 documents its software and hardware tracing costs \cite{wright2022lumen}. Published per-effect timings
@@ -464,3 +464,4 @@ neural denoising and supersampling \cite{thomas2022joint} and an extension of SV
 SSIM on one GPU \cite{granja2021hybrid}, and Souza's abstract describes a comparison of raster, hybrid and
 ray-traced rendering in a custom Vulkan engine \cite{souza2021analysis}. Among the sources reviewed, none
 measures the cost and quality of four ray-query effects with one repeatable method on GPUs of two vendors.
+The search was not exhaustive.
