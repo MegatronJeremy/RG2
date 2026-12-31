@@ -171,7 +171,7 @@ Cena svakog efekta merena je na grafičkom procesoru, a kvalitet slike poređenj
 dobijenom praćenjem putanja (eng. path tracing), sporim postupkom sa mnogo putanja svetlosti po pikselu. Sva merenja su na samo jednoj sceni (model atrijuma Sponza). Glavna merenja su na karticama
 AMD Radeon RX 9070 XT i NVIDIA GeForce RTX 5070, a vremena slike i efekata na obe su merena istim kodom, pri $\perfWidth \times \perfHeight$.
 
-Jedna slika sa sva četiri efekta iscrtava se za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
+Grafički procesor jednu sliku sa sva četiri efekta iscrtava za \perfTotalAMD{} ms na prvoj i \perfTotalNV{} ms na
 drugoj kartici, od čega na same efekte otpada \perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms. Oba
 vremena su ispod 16{,}7 ms, potrebnih za 60 slika u sekundi. Na kartici RX 9070 XT
 razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom

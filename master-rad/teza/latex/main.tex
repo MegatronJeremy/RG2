@@ -160,7 +160,7 @@ stabilized by temporal anti-aliasing, while ray-traced shadows need no denoise p
 resolve their visibility during shading. The per-effect GPU cost is isolated with an A/B configuration matrix, and
 reconstruction quality is measured with FLIP, PSNR, and SSIM against a converged path-traced
 reference across several viewpoints. All measurements are of one scene (Sponza). The main timings are taken on two vendors' hardware (AMD RDNA4 and
-NVIDIA Blackwell) running identical code. All four effects together cost \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms on
+NVIDIA Blackwell) running identical code. All four effects together cost \perfFourEffectsAMD{} ms and \perfFourEffectsNV{} ms of GPU time on
 the two cards, for whole frames of \perfTotalAMD{} ms and \perfTotalNV{} ms inside a 60 Hz budget, and lift reconstruction quality from FLIP
 \qRasterFlip{} to \qAllRtFlip{} and PSNR \qRasterPsnr{} to \qAllRtPsnr{} dB against the reference (RX 9070 XT,
 mean of three viewpoints).
@@ -183,6 +183,9 @@ denoising; hybrid rendering; cross-vendor; AMD RDNA4; NVIDIA Blackwell
 % this repository, so the Serbian abstract stays as well: it is the usual practice for an English
 % thesis here and it costs one page.
 \selectlanguage{serbian}
+% The generated macros use a decimal point; Serbian text takes a comma.
+\def\srdec#1{\expandafter\srdecsplit#1\relax}
+\def\srdecsplit#1.#2\relax{#1{,}#2}
 \begin{abstract}
 Ovaj rad integri\v{s}e \v{c}etiri efekta osvetljenja zasnovana na pra\'cenju zrakova (senke,
 ambijentalnu okluziju, refleksije i difuzno globalno osvetljenje) kao inline ray query
@@ -196,17 +199,17 @@ uklanjanje \v{s}uma nego se vidljivost razre\v{s}ava tokom sen\v{c}enja. Cena sv
 A/B matricom konfiguracija, a kvalitet rekonstrukcije meri se merama FLIP, PSNR i SSIM u odnosu na
 konvergiranu path-traced referencu, preko vi\v{s}e ta\v{c}aka gledi\v{s}ta, na samo jednoj sceni (Sponza), na hardveru dva
 proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell), sa glavnim vremenima merenim uz isti kod. Sva \v{c}etiri efekta zajedno ko\v{s}taju
-\perfFourEffectsAMD{} ms i \perfFourEffectsNV{} ms na dve kartice, pa cela slika traje
-\perfTotalAMD{} ms i \perfTotalNV{} ms, unutar bud\v{z}eta za 60 Hz, i
-podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
-\qAllRtPsnr{} dB u odnosu na referencu (RX 9070 XT, prosek tri pogleda). Prema zamenama u prostoru ekrana, koje koriste samo ono
+\srdec{\perfFourEffectsAMD} ms i \srdec{\perfFourEffectsNV} ms na dve kartice, pa grafi\v{c}ki procesor celu sliku iscrtava za
+\srdec{\perfTotalAMD} ms i \srdec{\perfTotalNV} ms, unutar bud\v{z}eta za 60 Hz, i
+podi\v{z}u kvalitet rekonstrukcije sa FLIP \srdec{\qRasterFlip} na \srdec{\qAllRtFlip} i PSNR \srdec{\qRasterPsnr} na
+\srdec{\qAllRtPsnr} dB u odnosu na referencu (RX 9070 XT, prosek tri pogleda). Prema zamenama u prostoru ekrana, koje koriste samo ono
 \v{s}to je ve\'c na slici, prednost pra\'cenja zraka velika je kod globalnog osvetljenja, a mala kod
 refleksija i ambijentalne okluzije. Pri kretanju kamere, mereno na kartici RX 9060 XT, prva tri mesta po meri FLIP
 ista su kao na mirnoj slici. Na obe kartice najskuplje su senke, na
 RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Dva proizvo\dj a\v{c}a se razilaze u
 in\v{z}enjerskoj odluci: od dve implementirane strategije za senke, stohasti\v{c}ka, koja je eksperimentalna i podrazumevano
 isklju\v{c}ena jer razmazuje senke pri kretanju kamere, jeftinija je na
-AMD-u a \perfShadowRatioNV{} puta skuplja na NVIDIA-i. Merenje na jednom proizvo\dj a\v{c}u to
+AMD-u a \srdec{\perfShadowRatioNV} puta skuplja na NVIDIA-i. Merenje na jednom proizvo\dj a\v{c}u to
 ne bi otkrilo.
 \end{abstract}
 
