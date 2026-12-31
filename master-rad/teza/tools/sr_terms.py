@@ -27,7 +27,7 @@ SR = {
     "Pass": r"Prolaz",
     "includes inline shadows": r"sa inline senkama",
     "Strategy": r"Strategija",
-    "inline, per light (default)": r"inline, po svetlu (podrazumevano)",
+    "inline, per light (default traced variant)": r"inline, po svetlu (podrazumevano)",
     "stochastic, RIS + denoiser": r"stohasti\v{c}ke, RIS + filter",
     # quality and motion
     "Technique": r"Tehnika",
@@ -44,7 +44,7 @@ SR = {
     "RT shadows (stochastic)": r"RT senke (stohasti\v{c}ke)",
     "stochastic shadows": r"stohasti\v{c}ke senke",
     "stochastic shadows (no spec.)": r"stohasti\v{c}ke senke (bez spek.)",
-    "all RT (all-RT)": r"sve RT (all-RT)",
+    "all RT (all-RT)": r"sve RT",
     "metric": r"metrika",
     "lag": r"zaostajanje slike",
     "dolly": r"primicanje",

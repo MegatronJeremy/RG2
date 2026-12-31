@@ -747,7 +747,7 @@ missing samples do exist, just not in this pixel and this frame: neighbouring pi
 nearly the same surface, and the previous frame usually contains the same surface one small camera
 motion away. A denoiser borrows those samples spatially and temporally while refusing to borrow
 across a real edge, where the neighbour is a different surface and averaging would smear the image.
-Deciding what counts as "the same surface" is the entire difficulty, and it is why a denoiser needs
+Deciding what counts as ``the same surface'' is the entire difficulty, and it is why a denoiser needs
 the G-buffer's depth and normals rather than just the colour. Figure~\ref{fig:gi-denoise-ab} in
 Chapter~\ref{ch:analiza} shows what this buys: the raw half-resolution GI buffer against the same
 buffer after temporal accumulation and the \`a-trous filter.
@@ -1025,8 +1025,8 @@ and $F_0$, but with two differences: the diffuse term has no $1-F$ factor, and $
 Smith form instead of the Schlick-GGX approximation. Part of the difference from the reference can therefore
 come from the model rather than from sampling and reconstruction. That part has not been measured.
 
-The sun is sampled as a finite disk through the same \texttt{SampleCone} routine and the same
-\texttt{render.shadow.sun\_angle\_deg} half-angle as the real-time soft-shadow path, so a difference
+The sun is sampled as a finite disk through the same \texttt{SampleCone} routine and with the same
+half-angle as the real-time soft-shadow path, so a difference
 in penumbra width does not come from a different light model. The
 sky on a ray miss is added without the sun disk, to avoid double-counting. Because shadows, ambient
 occlusion, reflections, and indirect light all emerge from the same multi-bounce transport, one

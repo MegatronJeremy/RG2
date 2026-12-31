@@ -69,10 +69,10 @@ Merenja to očekivanje potvrđuju samo delimično. Prolazi koji prate zrake (\te
 \perfLadderRatioBase{} puta i bez ijednog efekta, a sa sva četiri \perfLadderRatioGi{} puta. Zato se ne može
 reći da je praćenje zraka razlog što je ona sporija.
 
-Ni to nije cela slika. Prolaz \texttt{RTShadow}, koji prati zrake stohastičkih senki, traje na obe kartice
-gotovo isto, \perfStochTraceAMD{} i \perfStochTraceNV{}~ms. Razlika cele slike u milisekundama ipak raste, sa
-\perfGapBase{}~ms bez efekata na \perfGapGi{}~ms sa sva četiri. Odnos vremena razlikuje se od prolaza do
-prolaza; vremena najskupljih daje Tabela~\ref{tab:pass-cost}.
+Ne zaostaju ni svi prolazi koji prate zrake. Prolaz \texttt{RTShadow}, koji prati zrake stohastičkih senki,
+traje na obe kartice gotovo isto, \perfStochTraceAMD{} i \perfStochTraceNV{}~ms. Odnos vremena, dakle, zavisi od
+prolaza; vremena najskupljih daje Tabela~\ref{tab:pass-cost}. Razlika cele slike u milisekundama pritom raste, sa
+\perfGapBase{}~ms bez efekata na \perfGapGi{}~ms sa sva četiri.
 
 \section{Dva postupka za senke}
 \label{sec:analiza-shadow-strategy}
@@ -126,11 +126,10 @@ prati zrake, traje na obe kartice praktično jednako. Uklanjanje šuma i uvećan
 postupka, a na RX 9070 XT jeftinije.
 
 Cene na Slici~\ref{fig:cost} su neto: od vremena novih prolaza oduzet je rad koji postupak čini nepotrebnim
-(mape senki i deo prolaza \texttt{Forward}), pa su manje od zbira praćenja i filtriranja. Od
-\perfStochCardGap{}~ms kojima se cene stohastičkog postupka razlikuju po karticama, filtriranje objašnjava
-\perfStochGapFilter{}~ms. Ostatak uglavnom potiče od toga što se na AMD kartici oduzima više nepotrebnog rada,
-za \perfStochGapRemoved{}~ms. Na RX 9070 XT su u merenju \texttt{rt-off} bili sporiji i prolazi koje postupak
-ne menja (\texttt{Velocity}), pa se ta razlika u oduzetom radu ne može pripisati samoj AMD kartici.
+(mape senki i deo prolaza \texttt{Forward}). Cene stohastičkog postupka na dve kartice razlikuju se za
+\perfStochCardGap{}~ms, od čega filtriranje objašnjava \perfStochGapFilter{}~ms, a ostatak uglavnom veći oduzeti
+rad na AMD kartici (\perfStochGapRemoved{}~ms). Taj deo se ne može pripisati samoj kartici, jer su na njoj u
+merenju \texttt{rt-off} bili sporiji i prolazi koje postupak ne menja.
 
 Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, engine koji ima samo jedan od njih na
 jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
@@ -201,7 +200,8 @@ pikselu, na RX 9070 XT.
 
 Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
 ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
-\deSsimOn{} i \deFlipOn{}. Razlika se vidi kroz vreme. Na istom mirnom pogledu
+\deSsimOn{} i \deFlipOn{}. Podešavanje je isto kao u redu sa dva zraka Tabele~\ref{tab:raycount}, ali su to dva
+zasebna snimanja, pa se SSIM razlikuje na četvrtoj decimali. Razlika se vidi kroz vreme. Na istom mirnom pogledu
 200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
 \flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
 \flickerPct\% manje treperenja. Mereno je po jednim parom slika za svako podešavanje, a prag
@@ -288,12 +288,11 @@ ne pojedinačni pikseli, jer se i dva snimka iste konfiguracije primetno razliku
 \begin{minipage}{0.41\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/ssvsrt_rtrefl.png}\\{\small praćenje zraka}
 \end{minipage}
-\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija (\texttt{render.debugview} 3), sa
+\caption[Sam rezultat refleksija u dva postupka]{Sam rezultat refleksija, sa
 istog pogleda, na kartici RX 9060 XT (Odeljak~\ref{sec:zapis}). Kada SSR ne nađe ništa u dubini slike,
 uzima boju iz slike okruženja. Zbog toga je 18{,}7\% piksela levo skoro belo (srednja vrednost RGB iznad 200),
 a desno 0{,}0\%. Crne površine desno, na primer pod, velikim delom su pikseli hrapavosti bar 0{,}8, koji ne
-prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Zato se i
-srednje vrednosti, 182{,}7 levo i 40{,}2 desno, ne porede neposredno. Na krajnjoj slici razlika se gubi pod
+prate zrak (Odeljak~\ref{sec:efekti}); na gotovoj slici tu ostaje odsjaj iz slike okruženja. Na krajnjoj slici razlika se gubi pod
 direktnim osvetljenjem.}
 \label{fig:ssvsrt-refl}
 \end{figure}
@@ -426,7 +425,7 @@ kod SSGI, RT globalnog osvetljenja, svih RT efekata i stohastičkih senki.
 
 \begin{table}[!htbp]
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
-(RX 9060 XT), poređano po FLIP. tFLIP, zaostajanje slike i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT (all-RT)'' je
+(RX 9060 XT), poređano po FLIP. tFLIP, zaostajanje slike i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
 postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
 \label{tab:motion}

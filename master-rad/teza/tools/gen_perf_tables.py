@@ -175,7 +175,7 @@ def build(lang):
     for slug, col in ADAPTERS:
         st[col] = load(slug, "shadows-stoch")["totalGpuMs"] - rtoff[col]
     out["perf-shadow-strategy.tex"] = tabular("lrr", rf"{t('Strategy')} & ms (9070 XT) & ms (5070)", [
-        rf"{t('inline, per light (default)')} & {delta('9070', 'shadows'):.3f} & {delta('5070', 'shadows'):.3f} \\",
+        rf"{t('inline, per light (default traced variant)')} & {delta('9070', 'shadows'):.3f} & {delta('5070', 'shadows'):.3f} \\",
         rf"{t('stochastic, RIS + denoiser')} & {st['9070']:.3f} & {st['5070']:.3f} \\",
     ])
 
