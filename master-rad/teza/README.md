@@ -31,7 +31,7 @@ Revidirano izdanje uzima brojeve iz skupa `m6` (popravljen endzin). Ocene mirne 
 - **Figures and measured numbers are generated, never hand-made.** `tools/` produces every rendered
   figure in `latex/figures/` and the raycount and denoiser tables; see
   [tools/README.md](tools/README.md). `gpu-runs/` holds the numbers (no pictures) of whole GPU runs on other adapters as sets of their own;
-  no generator reads them.
+  the motion tables are generated from the set named in `tools/motion_set.txt`.
 - **Writing rules ([CLAUDE.md](../../CLAUDE.md)):** maximal info / minimal text; no em-dashes anywhere; no
   "not just X but Y"; no rule-of-three padding; keep Vuk's voice. Every measured number must be
   produced, never estimated and stated as fact (mark assumptions).

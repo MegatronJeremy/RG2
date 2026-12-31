@@ -15,7 +15,7 @@ celu sliku sa sva četiri efekta iscrtava u vremenu potrebnom za 60 slika u seku
 Drugi zrak po pikselu za globalno osvetljenje još merljivo popravlja sliku, a preko dva zraka dobitak je jedva
 merljiv. Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum, dok sam prostorni filter mirnu sliku ne
 menja merljivo. Puna umesto polovine rezolucije za globalno osvetljenje i ambijentalnu okluziju produžava vreme
-slike za \hrDeltaPct\% bez merljive razlike u slici (starija verzija engine-a). Pri kretanju kamere (RX
+slike za \hrDeltaPct\% bez merljive razlike na mirnoj slici (starija verzija engine-a). Pri kretanju kamere (RX
 9060 XT) redosled tri najbolja postupka po meri FLIP isti je kao na mirnoj slici: sva četiri efekta,
 globalno osvetljenje praćenjem
 zraka, pa SSGI. Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
@@ -44,7 +44,8 @@ program za praćenje putanja istog engine-a, nije potvrđena nezavisnim programo
 
 Nekoliko veličina nije mereno. Cene po efektima merene su na rezoluciji $\perfWidth \times \perfHeight$, pa
 rast cene sa rezolucijom nije poznat. Merenja broja zraka, polovine rezolucije i filtra na globalnom osvetljenju
-rađena su pri nezabeleženoj rezoluciji (Prilog~\ref{sec:zapis}). Nisu mereni ni potrošnja memorije, ni vreme procesora, ni cena izgradnje
+rađena su pri nezabeleženoj rezoluciji (Prilog~\ref{sec:zapis}), a polovina rezolucije i broj zraka nisu mereni u pokretu.
+Nije zabeleženo ni da li su vremena merena verzijom Debug ili Release. Nisu mereni ni potrošnja memorije, ni vreme procesora, ni cena izgradnje
 strukture ubrzanja u sceni koja se menja. Ocena sa posmatračima nije rađena.
 
 Ostala ograničenja potiču od same implementacije. Globalno osvetljenje računa samo jedno difuzno odbijanje. Mali broj zraka po pikselu jako opterećuje filter za

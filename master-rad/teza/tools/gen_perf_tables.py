@@ -301,6 +301,16 @@ def build(lang):
         if tag == "AMD":
             macros.append(rf"\newcommand{{\perfStochVelocityOff{tag}}}{{{off['Velocity']['avgMs']:.3f}}}")
             macros.append(rf"\newcommand{{\perfStochVelocity{tag}}}{{{sp['Velocity']['avgMs']:.3f}}}")
+    # The same pair as whole-frame totals. rt-off cancels in their difference, so its spread does not
+    # enter, unlike in a comparison of the two net costs.
+    for slug, col in ADAPTERS:
+        tag = "AMD" if col == "9070" else "NV"
+        d = load(slug, "shadows-stoch")
+        own = d.get("totalSpreadPct", 0.0) / 100.0 * d["totalGpuMs"]
+        macros.append(rf"\newcommand{{\perfFrameInline{tag}}}{{{totals[(col, 'shadows')]:.3f}}}")
+        macros.append(rf"\newcommand{{\perfFrameStoch{tag}}}{{{d['totalGpuMs']:.3f}}}")
+        macros.append(rf"\newcommand{{\perfFrameShadowSpread{tag}}}"
+                      rf"{{{(spreads[(col, 'shadows')] ** 2 + own ** 2) ** 0.5:.3f}}}")
     macros.append(rf"\newcommand{{\perfStochCardGap}}{{{st['5070'] - st['9070']:.2f}}}")
     macros.append(rf"\newcommand{{\perfStochGapFilter}}{{{removed['NV'][1] - removed['AMD'][1]:.2f}}}")
     macros.append(rf"\newcommand{{\perfStochGapRemoved}}{{{removed['AMD'][0] - removed['NV'][0]:.2f}}}")

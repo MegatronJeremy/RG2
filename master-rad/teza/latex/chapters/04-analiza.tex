@@ -619,8 +619,8 @@ were not compared here (Section~\ref{sec:pravci}).
 \paragraph{The filter on reflections.} The same à-trous can run on the reflection
 signal, and there it is disabled by default. This pair was measured under camera motion
 (\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes). On an RX 9060 XT, FLIP was 0.1336 with it off and 0.1340 with it on, PSNR 27.74 against 27.68
-and SSIM 0.846 against 0.841, the same to these digits in two runs. So the filter does not improve the image: the
-FLIP difference is below the still-image floor, and SSIM is lower with it.
+and SSIM 0.846 against 0.841, the same to these digits in two runs. So the filter does not improve the image: all
+three measures are slightly worse with it, beyond the motion repeatability (Section~\ref{sec:floors}).
 
 The filter stays off for a structural reason: it is guided by the receiving surface's normal and depth and by
 luminance. Normal and depth are correct for a diffuse gather although wrong for reflections. Reflected radiance is

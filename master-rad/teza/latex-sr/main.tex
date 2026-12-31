@@ -186,11 +186,11 @@ zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne 
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
-Usrednjava susedne piksele i tako smanjuje treperenje za \flickerPct\% (jedno merenje), a mirnu
+Usrednjava susedne piksele i tako smanjuje treperenje, a mirnu
 sliku ne menja merljivo. Za globalno osvetljenje isplativa su dva zraka po pikselu; više od toga donosi jedva
 merljiv dobitak uz znatno duže vreme. Praćenje globalnog osvetljenja i
 ambijentalne okluzije u punoj umesto u polovini rezolucije produžava na RX 9070 XT vreme slike za
-\hrDeltaPct\%, bez merljive razlike u slici (starija verzija engine-a).
+\hrDeltaPct\%, bez merljive razlike na mirnoj slici (starija verzija engine-a; u pokretu nije mereno).
 
 Koji je od dva postupka za senke jeftiniji, zavisi od kartice. Prvi
 prati deset zraka po pikselu (po dva ka svakom od pet svetala) i ne traži filtriranje. Drugi prati četiri,
