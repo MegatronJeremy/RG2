@@ -51,7 +51,7 @@ U Tabeli~\ref{tab:podesavanja} navedena su pode\v{s}avanja (CVar) koja odre\dj{}
 \section{Zapis merenja}
 \label{sec:zapis}
 
-U Tabeli~\ref{tab:zapis} je za svako merenje navedeno iz koje revizije programa potiče, na kojoj je kartici izvedeno i kako. Skripte iz Odeljka~\ref{sec:alati} su \texttt{perf-bench} (vreme po prolazu), \texttt{quality-bench} (ocene mirne slike), \texttt{quality-motion} (mere kretanja), \texttt{rga-occupancy} i \texttt{shader-stats} (broj registara) i \texttt{smoke-test} (test pokretanja).
+U Tabeli~\ref{tab:zapis} je za svako merenje navedeno iz koje revizije programa potiče, na kojoj je kartici izvedeno i kako. Alati iz Odeljka~\ref{sec:alati} su \texttt{perf-bench}, \texttt{quality-bench}, \texttt{quality-motion}, \texttt{rga-occupancy}, \texttt{shader-stats} i \texttt{smoke-test}. Skripte uz tekst rada (\texttt{raycount\_\allowbreak{}denoise\_\allowbreak{}sweep.py}, \texttt{halfres\_\allowbreak{}sweep.py}, \texttt{reflection\_\allowbreak{}denoise\_\allowbreak{}ab.py}, \texttt{motion\_\allowbreak{}run.py}, \texttt{thesis\_\allowbreak{}shots.py}) su u \url{https://github.com/MegatronJeremy/RG2}, folder \texttt{master-rad/teza/tools}.
 
 \begin{table}[!htbp]
 \caption[Zapis merenja]{Poreklo brojeva u radu. Revizija je oznaka stanja koda u repozitorijumu, a RX 9060 XT je kartica koja ne ulazi u poređenje dve kartice.}
@@ -71,7 +71,7 @@ ocene mirne slike & \texttt{1fab18e7} & RX 9070 XT & 200. slika posle učitavanj
 \addlinespace
 ocene dve kartice & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & obe & Prilog~\ref{sec:cross-vendor-quality} \\
 \addlinespace
-mere kretanja, filter na refleksijama, Slika~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & dva pokretanja, ruta počinje od iste slike; JOD kao prosek četiri para slika (ColorVideoVDP 0.5.8, \texttt{standard\_4k}, 60 slika u sekundi), računat iz sačuvanih slika \\
+mere kretanja, filter na refleksijama, Slika~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & dva pokretanja (\texttt{motion\_run.py}), ruta počinje od iste slike; JOD kao prosek četiri para slika (ColorVideoVDP 0.5.8, \texttt{standard\_4k}, 60 slika u sekundi), računat iz sačuvanih slika \\
 \addlinespace
 novi redosled & nije zabele\v{z}ena & RX 9070 XT & upareno A/B, sa GI zracima \\
 asinhroni red & \texttt{44a85e2d} & RX 9060 XT & s novim redosledom, oba uklju\v{c}ena prema oba isklju\v{c}ena; stohasti\v{c}ke senke i svi RT efekti \\
@@ -93,7 +93,7 @@ Slika~\ref{fig:shadow-vs-map} & \texttt{638503a3} & RX 9060 XT & prozor $1280 \t
 \end{tabularx}
 \end{table}
 
-Vremena po efektu i prolazu i podaci o registrima uzeti su iz osnovnih vrednosti sačuvanih u reviziji \texttt{7e63037}. Ocene mirne slike, merenja broja zraka, rezolucije i filtra na globalnom osvetljenju, kao i slike osim Slika~\ref{fig:shadow-vs-map}, \ref{fig:motion-shadow} i~\ref{fig:ssvsrt-refl}, potiču iz odbranjenog izdanja. Merenja broja zraka, rezolucije i filtra na globalnom osvetljenju starija su od revizije \texttt{b253f916}, koja zadaje rezoluciju merenja vremena, pa su merena pri nezabeleženoj veličini prikaza u editoru. Ni za merenja raspoređivanja prolaza i šuma po svetlu, takođe starija, rezolucija nije zabeležena.
+Vremena po efektu i prolazu i podaci o registrima uzeti su iz osnovnih vrednosti sačuvanih u reviziji \texttt{7e63037}. Ocene mirne slike, merenja broja zraka, rezolucije i filtra na globalnom osvetljenju, kao i slike osim Slika~\ref{fig:shadow-vs-map}, \ref{fig:motion-shadow} i~\ref{fig:ssvsrt-refl}, potiču iz odbranjenog izdanja. Merenja broja zraka, rezolucije i filtra starija su od revizije \texttt{b253f916}, koja zadaje rezoluciju merenja vremena, pa su merena pri nezabeleženoj veličini prikaza u editoru. Ni za merenja raspoređivanja prolaza i šuma po svetlu, takođe starija, rezolucija nije zabeležena.
 
 \paragraph{Ocene mirne slike.} Program za samo izvršavanje otvara prozor uvećan preko ekrana, a rezolucija iscrtavanja nije zadata, pa zavisi od računara i nije zabeležena. SSIM skripta računa bibliotekom scikit-image ako je instalirana, a inače sopstvenom varijantom (prozor $11 \times 11$ po osvetljenosti). Na istim parovima slika iz rada te dve varijante razlikuju se za oko 0{,}01 do 0{,}03, što je više od praga. Ocene u radu odgovaraju sopstvenoj varijanti (provereno na tri ocene).
 
