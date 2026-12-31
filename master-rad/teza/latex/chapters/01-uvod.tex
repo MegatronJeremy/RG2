@@ -96,7 +96,8 @@ The contributions are:
 \item an integrated, openly licensed implementation of four hybrid ray-query lighting effects inside
 one custom Vulkan engine;
 \item a per-effect GPU cost breakdown produced by a reproducible A/B benchmark harness rather than
-ad-hoc captures;
+ad-hoc captures. With it, ray tracing is compared with rasterization and with the screen-space
+alternatives, and the gain is largest for global illumination (Section~\ref{sec:poredjenje});
 \item a reusable half-resolution, G-buffer-prepass, denoise-and-upsample pattern;
 \item an evaluation of a self-implemented SVGF denoiser shared by every signal that needs one: the
 quality it recovers, its cost, and its temporal stability;

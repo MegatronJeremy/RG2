@@ -166,7 +166,8 @@ the two cards, for whole frames of \perfTotalAMD{} ms and \perfTotalNV{} ms insi
 mean of three viewpoints).
 Against the screen-space alternatives, which use only what is already in the image, the advantage of ray
 tracing is large for global illumination and small for reflections and ambient occlusion.
-Under camera motion, measured on an RX 9060 XT, the first three places by FLIP are the same as on the still image.
+Under camera motion, measured on an RX 9060 XT, the three best techniques by FLIP (all four effects, ray-traced
+global illumination and SSGI) rank as on the still image.
 On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
 illumination. Where the two vendors disagree is the engineering
 decision: of the two shadow strategies implemented, the stochastic one, which is experimental and off by
