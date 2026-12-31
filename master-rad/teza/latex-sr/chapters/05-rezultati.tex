@@ -110,18 +110,34 @@ svetala bila je razlog za izradu, ali ovde nije izmerena. Izbor svetla kod stoha
 \label{fig:cost}
 \end{figure}
 
-Na RX 9070 XT jeftiniji je stohastički postupak, \perfShadowStochAMD{}~ms prema \perfShadowInlineAMD{}~ms,
-to jest uz uštedu od \perfShadowGapAMD{}~ms. Na RTX 5070 jeftinije su senke inline, \perfShadowInlineNV{}~ms prema
-\perfShadowStochNV{}~ms (Slika~\ref{fig:cost}). Obe razlike su veće od rasipanja. To se vidi na ukupnom vremenu slike, u kome \texttt{rt-off}
-ne učestvuje: inline i stohastički postupak daju \perfFrameInlineAMD{} i \perfFrameStochAMD{}~ms na RX 9070 XT, uz zbirno rasipanje od
-\perfFrameShadowSpreadAMD{}~ms, a \perfFrameInlineNV{} i \perfFrameStochNV{}~ms na RTX 5070, uz \perfFrameShadowSpreadNV{}~ms.
+Na RX 9070 XT jeftiniji je stohastički postupak, a na RTX 5070 senke inline (Slika~\ref{fig:cost}, Tabela~\ref{tab:senke-kartice}).
+Obe razlike su veće od rasipanja. To se vidi i na ukupnom vremenu slike, u kome \texttt{rt-off} ne učestvuje.
 Na mirnoj slici kvalitet im je gotovo isti na RX 9070 XT
 (Tabela~\ref{tab:quality}). Najveća mana stohastičkog postupka je to što se senke razmazuju pri pokretu
 (Odeljak~\ref{sec:senke}).
 
-Stohastički postupak prati manje zraka, ali dodaje filtriranje. Prolaz \texttt{RTShadow}, koji bira svetla i
-prati zrake, traje na obe kartice praktično jednako. Uklanjanje šuma i uvećanje traju
-\perfStochFilterAMD{}~ms i \perfStochFilterNV{}~ms, pa je na RTX 5070 samo filtriranje skuplje od celih senki inline, a na RX 9070 XT jeftinije.
+\begin{table}[!htbp]
+\caption[Dva postupka za senke na dve kartice]{Dva postupka za senke (ms). Prolaz \texttt{RTShadow} bira svetla i prati zrake. Rasipanje je zbirno, za ukupno vreme slike.}
+\label{tab:senke-kartice}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{RX 9070 XT} & \multicolumn{2}{c}{RTX 5070} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & inline & stoh. & inline & stoh. \\
+\midrule
+neto cena & \perfShadowInlineAMD & \perfShadowStochAMD & \perfShadowInlineNV & \perfShadowStochNV \\
+ukupno vreme slike & \perfFrameInlineAMD & \perfFrameStochAMD & \perfFrameInlineNV & \perfFrameStochNV \\
+rasipanje & \multicolumn{2}{c}{\perfFrameShadowSpreadAMD} & \multicolumn{2}{c}{\perfFrameShadowSpreadNV} \\
+prolaz \texttt{RTShadow} & -- & \perfStochTraceAMD & -- & \perfStochTraceNV \\
+uklanjanje šuma i uvećanje & -- & \perfStochFilterAMD & -- & \perfStochFilterNV \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Stohastički postupak prati manje zraka, ali dodaje filtriranje. Prolaz \texttt{RTShadow} traje na obe kartice praktično jednako, a
+na RTX 5070 je samo filtriranje skuplje od celih senki inline, dok je na RX 9070 XT jeftinije.
 
 Cene na Slici~\ref{fig:cost} su neto: od vremena novih prolaza oduzet je rad koji postupak čini nepotrebnim
 (mape senki i deo prolaza \texttt{Forward}). Cene stohastičkog postupka na dve kartice razlikuju se za
@@ -257,7 +273,7 @@ RTX 5070 (Tabela~\ref{tab:cena}). Dobitak ne potiče samo od tačnijeg oblika se
 \begin{table}[!htbp]
 \caption[Cena i dobitak po efektu]{Cena i dobitak po efektu. Kolone ,,zraci'' i ,,ekran'' daju vreme (ms)
 efekta sa praćenjem zraka i njegove zamene u prostoru ekrana, oba nad istom osnovom, kao u
-Tabeli~\ref{tab:cena}. Dobitak FLIP je koliko je ocena sa praćenjem zraka niža od ocene zamene. Izračunat je iz ocena
+Tabeli~\ref{tab:cena}. Dobitak FLIP je koliko je ocena sa praćenjem zraka niža od ocene zamene. Izračunat je iz nezaokruženih ocena
 za RX 9070 XT (Tabela~\ref{tab:quality}), a prag merenja je 0{,}0024.}
 \label{tab:dobitak}
 \centering
@@ -339,15 +355,13 @@ sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
 
 \paragraph{Prostorni filter.} U ovom poređenju temporalna akumulacija je uvek uključena, a menja se samo da li radi prostorni filter. Na globalnom
 osvetljenju mereno je sa dva zraka po pikselu, na RX 9070 XT. Na mirnoj slici prostorni filter menja PSNR, SSIM i
-FLIP manje nego što iznosi ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i
-\deFlipOff{}, a sa filtrom \dePsnrOn{}~dB, \deSsimOn{} i \deFlipOn{}. Podešavanje je isto kao u redu sa dva zraka
+FLIP manje nego što iznosi ponovljivost merenja (Tabela~\ref{tab:filter}). Podešavanje je isto kao u redu sa dva zraka
 Tabele~\ref{tab:raycount}, ali su to dva zasebna snimanja, pa se SSIM razlikuje na četvrtoj decimali. Na krajnjoj
 slici se doprinos filtra ne vidi, verovatno zato što temporalna akumulacija smanjuje šum i bez njega, a signal se
 zatim množi bojom površine i dodaje direktnom osvetljenju.
 
 Filter ipak menja sliku kroz vreme. Na istom mirnom pogledu
-200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
-\flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
+200. i 201. slika, snimljene u dva odvojena pokretanja, sa filtrom se razlikuju manje nego bez njega (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
 \flickerPct\% manje treperenja. Za svako podešavanje mereno je sa po jednim parom slika, a prag
 ponovljivosti za ovu meru nije određen. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
 Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
@@ -360,10 +374,28 @@ Cela rekonstrukcija u slici sa sva četiri efekta traje \perfReconAllAMD{}~ms na
 RTX 5070. U nju ulaze temporalna akumulacija, prostorni filter i uvećanje za globalno osvetljenje i AO, i temporalna
 akumulacija refleksija. TAA u ovaj zbir ne ulazi.
 
+\begin{table}[!htbp]
+\caption[Prostorni filter isključen i uključen]{Prostorni filter isključen i uključen. ,,Razlika slika'' je razlika 200. i 201. slike, u nivoima od 255.}
+\label{tab:filter}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{GI, mirna slika} & \multicolumn{2}{c}{refleksije, kretanje} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+mera & bez & sa & bez & sa \\
+\midrule
+PSNR (dB) & \dePsnrOff & \dePsnrOn & 27{,}74 & 27{,}68 \\
+SSIM & \deSsimOff & \deSsimOn & 0{,}846 & 0{,}841 \\
+FLIP & \deFlipOff & \deFlipOn & 0{,}1336 & 0{,}1340 \\
+razlika slika & \flickerOff & \flickerOn & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Prostorni filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
 \texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
-kartici RX 9060 XT. Bez filtra je FLIP 0{,}1336, a sa njim 0{,}1340, PSNR 27{,}74 prema 27{,}68 i SSIM 0{,}846
-prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Prostorni filter, dakle, ne popravlja sliku: sa
+kartici RX 9060 XT (Tabela~\ref{tab:filter}). Dva pokretanja daju iste vrednosti na ovoliko decimala. Prostorni filter, dakle, ne popravlja sliku: sa
 njim su sve tri mere malo lošije, i to više od ponovljivosti merenja u kretanju (Odeljak~\ref{sec:pragovi}), mada je razlika u FLIP mala. Filter susedne piksele bira po normali, dubini i
 svetlini. Na ravnoj sjajnoj površini normala i dubina su iste i tamo gde odraz ima detalje, pa ih filter može
 razmazati. Zato je za refleksije isključen prostorni filter.

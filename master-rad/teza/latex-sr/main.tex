@@ -182,7 +182,7 @@ vremena su ispod 16{,}7 ms, potrebnih za 60 slika u sekundi. Na kartici RX 9070 
 razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom
 rasterizacijom i \qAllRtFlip{} sa sva četiri efekta. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
 \qAllRtPsnr{} dB. U odnosu na zamene u prostoru ekrana, koje vide samo ono što je na slici, prednost praćenja
-zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne okluzije. Redosled tri najbolja postupka po meri FLIP isti je i pri kretanju kamere (RX 9060 XT). Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne okluzije. Pri kretanju kamere tri najbolja postupka po meri FLIP (sva četiri efekta, globalno osvetljenje praćenjem zraka i SSGI) ređaju se isto kao na mirnoj slici (RX 9060 XT). Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
