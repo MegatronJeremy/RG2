@@ -250,7 +250,7 @@ table since they no longer run: \texttt{render.reflections.denoise.iterations} i
 each next configuration enables one more effect. A segment's slope is that effect's cost. Both cards
 rise monotonically, although AMD starts higher and rises faster, so the gap widens from
 \perfGapBase{} ms at \texttt{rt-off} to \perfGapGi{} ms at \texttt{+gi}. The ratio of the two totals
-still falls, from \perfLadderRatioBase{} to \perfLadderRatioGi{}, because there is more work in all.}
+still falls, from \perfLadderRatioBase{} to \perfLadderRatioGi{}, because each added effect has a lower ratio than the frame without them.}
 \label{fig:ladder}
 \end{figure}
 
