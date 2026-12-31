@@ -247,7 +247,7 @@ Temporalni korak spaja novi rezultat sa rezultatom iz pro\v{s}lih slika. Pomo\'c
 
 \subsection{Prostorni \`a-trous filter}
 
-Prostorni korak je \`a-trous filter iz SVGF. Svaka iteracija uzima 25 uzoraka u mre\v{z}i $5\times5$, a razmak me\dj{}u njima se udvostru\v{c}uje. Sa tri iteracije filter pokriva prozor $29\times29$ sa 75 uzoraka umesto 841. Svaki uzorak ima tri te\v{z}ine za ivice: po normali, po dubini i po svetlini. Te\v{z}ina po svetlini zavisi od varijanse, \v{s}to je glavna ideja SVGF filtra. Gde je signal \v{s}umovit, filter ja\v{c}e zamu\'cuje, a gde se smirio, \v{c}uva detalje. Bez te te\v{z}ine dobija se obi\v{c}an bilateralni filter, koji u Glavi~\ref{ch:analiza} slu\v{z}i za pore\dj{}enje.
+Prostorni korak je \`a-trous filter iz SVGF. Svaka iteracija uzima 25 uzoraka u mre\v{z}i $5\times5$, a razmak me\dj{}u njima se udvostru\v{c}uje. Sa tri iteracije filter pokriva prozor $29\times29$ sa 75 uzoraka umesto 841. Svaki uzorak ima tri te\v{z}ine za ivice: po normali, po dubini i po svetlini. Te\v{z}ina po svetlini zavisi od varijanse, \v{s}to je glavna ideja SVGF filtra. Gde je signal \v{s}umovit, filter ja\v{c}e zamu\'cuje, a gde se smirio, \v{c}uva detalje. Bez te te\v{z}ine dobija se obi\v{c}an bilateralni filter.
 Sa drugim filtrima, na primer NVIDIA NRD, ova implementacija nije poređena.
 
 \subsection{Odstupanja od SVGF}

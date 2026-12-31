@@ -690,6 +690,10 @@ Obe verzije.
 - Alfa test mapa senki u merenoj verziji više se ne odnosi na ovu sliku.
 - Engleski potpis više ne tvrdi da su snimci bit za bit ponovljivi, niti da je duga ivica oštra kod mape, a meka kod zraka.
 
+## Poređenje sa bilateralnim filtrom (oba izdanja)
+
+- 4.5.2: tekst je najavljivao da bilateralni filter u glavi o rezultatima služi za poređenje, a takvog merenja nema; najava je izbačena.
+
 ## Provera brojeva i tvrdnji posle novih mera kretanja (oba izdanja)
 
 - `latex/` 4, zauzetost: tekst je upućivao na rast prolaza `Forward` u Odeljku o ceni, kog tamo nema; rast (prema `rt-off`) je sada naveden na mestu.
