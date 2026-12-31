@@ -468,7 +468,11 @@ Na pitanja iz uvoda odgovori su sledeći.
 \setlength{\itemsep}{0pt}
 \setlength{\parsep}{0pt}
 \item \textbf{Vreme po efektu.} Cela slika sa sva četiri efekta iscrtava se dovoljno brzo za 60 slika u
-sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070. Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna okluzija.
+sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070.
+Cene senki, refleksija, globalnog osvetljenja i ambijentalne okluzije su redom
+\perfEffShadowsAMD{}, \perfEffReflAMD{}, \perfEffGiAMD{} i \perfEffAoAMD{}~ms na RX 9070 XT, a
+\perfEffShadowsNV{}, \perfEffReflNV{}, \perfEffGiNV{} i \perfEffAoNV{}~ms na RTX 5070.
+Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna okluzija.
 \item \textbf{Poboljšanje slike.} Ovo je glavni rezultat rada: sva četiri efekta zajedno smanjuju FLIP prema
 referenci sa \qRasterFlip{} na \qAllRtFlip{}. Prednost praćenja zraka nad zamenama u prostoru ekrana velika je
 kod globalnog osvetljenja, a mala kod refleksija i okluzije (Odeljak~\ref{sec:poredjenje}).

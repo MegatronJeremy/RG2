@@ -1147,7 +1147,10 @@ The sub-questions of the research question (Chapter~\ref{ch:uvod}) are answered 
 \setlength{\itemsep}{0pt}
 \setlength{\parsep}{0pt}
 \item \textbf{Cost per effect.} The frame with all four effects is rendered fast enough for 60 frames per
-second: \perfTotalAMD{} ms on the RX 9070 XT and \perfTotalNV{} ms on the RTX 5070. Shadows cost most, on the
+second: \perfTotalAMD{} ms on the RX 9070 XT and \perfTotalNV{} ms on the RTX 5070. The costs of shadows, reflections, global
+illumination and ambient occlusion are, in that order, \perfEffShadowsAMD{}, \perfEffReflAMD{},
+\perfEffGiAMD{} and \perfEffAoAMD{} ms on the RX 9070 XT, and \perfEffShadowsNV{}, \perfEffReflNV{},
+\perfEffGiNV{} and \perfEffAoNV{} ms on the RTX 5070. Shadows cost most, on the
 RTX 5070 in a tie with global illumination, and ambient occlusion is cheapest.
 \item \textbf{Image quality.} This is the main result: all four effects together cut FLIP against the reference
 from \qRasterFlip{} to \qAllRtFlip{}. The advantage of ray tracing over the screen-space methods is large for
