@@ -30,9 +30,14 @@ def fake_pb(ignores_switch=False):
     return pb
 
 
-def fake_qb(ignores_switch=False):
+def fake_qb(ignores_switch=False, noise=0.0):
+    """noise: how much each capture differs from the one before it, as on a GPU."""
+    taken = []
+
     def run_capture(env, *a, **k):
-        return (2 if env.get("SS_RENDER_DDGI") == "1" and not ignores_switch else 4), "card"
+        taken.append(env)
+        image = 2 if env.get("SS_RENDER_DDGI") == "1" and not ignores_switch else 4
+        return image + noise * len(taken), "card"
 
     return types.SimpleNamespace(
         TECHNIQUES={"rtgi": {"A": "1"}, "all-rt": {"B": "1"}}, VIEWPOINTS={"atrium": 0, "floor": 1},
@@ -73,6 +78,25 @@ class DdgiRun(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 self.run_units(pb, qb, unit)
             self.assertFalse((self.out / f"{unit}.json").exists())
+
+    def test_noisy_captures(self):
+        # 1e-5: a bit above the floor, below MIN_EFFECT. 0.01: a large spread, the factor decides.
+        for noise in (1e-5, 0.01):
+            with self.assertRaisesRegex(RuntimeError, "no effect seen"):
+                self.run_units(fake_pb(), fake_qb(True, noise), "quality")
+            self.assertFalse((self.out / "quality.json").exists())
+        self.run_units(fake_pb(), fake_qb(noise=0.01), "quality")
+        views = dr.read_json(self.out / "quality.json")["viewpoints"]
+        self.assertGreater(views["atrium"]["rtgi-repeat"]["flipAgainstFirst"], 0)
+
+    def test_another_adapter_stops_the_unit_at_its_first_run(self):
+        self.run_units(fake_pb(), fake_qb(), "quality")
+        data = dr.read_json(self.out / "quality.json")
+        dr.write_json(self.out / "quality.json", {**data, "device": "other card"})
+        pb = fake_pb()
+        with self.assertRaises(RuntimeError):
+            self.run_units(pb, fake_qb(), "cost")
+        self.assertEqual(len(pb.calls), 1)
 
     def test_done_unit_is_kept_and_another_engine_refused(self):
         self.run_units(fake_pb(), fake_qb(), "cost")

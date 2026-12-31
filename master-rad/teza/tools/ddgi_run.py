@@ -8,9 +8,12 @@ so these numbers are quoted with their own card and engine commit and never set 
            against 1, in interleaved pairs after one discarded warm-up run of each arm.
   quality  FLIP, PSNR and SSIM against a fresh path-traced reference at quality-bench's three viewpoints,
            for rtgi and all-rt, each without and with the volume. rtgi is captured a second time: the
-           difference between its two captures is the run-to-run spread.
+           FLIP between its two captures is the run-to-run spread (flipAgainstFirst).
 
-Each unit fails if the switch did not take effect (no DDGI pass, or the same picture).
+Each unit fails if the switch did not take effect. cost: DDGI passes exactly in the "on" arm. quality: at
+every viewpoint the FLIP between rtgi and rtgi+ddgi must exceed both 3x the spread and 1e-4 (two captures of
+one configuration are not bit-equal, or by chance are). all-rt has no repeat of its own, so its difference is
+recorded and not judged; it uses the same executable and variable as rtgi.
 
     python ddgi_run.py                 every unit not done yet
     python ddgi_run.py --units         list the units and which are done (no GPU)
@@ -24,6 +27,7 @@ not written.
 Exit: 0 done, 1 failed or refused.
 """
 import argparse
+import shutil
 import sys
 from pathlib import Path
 
@@ -42,13 +46,20 @@ PAIRS = 5
 FRAMES = 300                    # perf-bench's default
 CAPTURE_FRAMES = 200            # quality-bench's --tech-maxframes default
 TECHNIQUES = ("rtgi", "all-rt")
+EFFECT_OVER_SPREAD = 3          # rtgi+ddgi must differ from rtgi by more than this many spreads
+MIN_EFFECT = 1e-4               # FLIP; for a pair of repeats that happens to be (almost) bit-equal
 
 
 def ddgi_passes(run: dict) -> list:
     return sorted(p for p in run["passes"] if p.startswith("DDGI"))
 
 
-def cost(pb, exe: Path, repo: Path, layer: Path) -> dict:
+def same_adapter(device: str, expected: str) -> None:
+    if expected is not None and device != expected:
+        raise RuntimeError(f"this unit runs on '{device}', the other one ran on '{expected}'")
+
+
+def cost(pb, exe: Path, repo: Path, layer: Path, expected: str = None) -> dict:
     base = dict(pb.CONFIGS)[COST_CONFIG]
     arms = {"off": base, "on": {**base, **DDGI}}
 
@@ -58,6 +69,7 @@ def cost(pb, exe: Path, repo: Path, layer: Path) -> dict:
             raise RuntimeError(f"perf run failed (arm {arm}): {pb.LAST_FAILURE or 'no GPU timestamps'}")
         if bool(ddgi_passes(run)) != (arm == "on"):
             raise RuntimeError(f"arm {arm} has DDGI passes {ddgi_passes(run)}: render.ddgi did not take effect")
+        same_adapter(run["device"], expected)
         return run
 
     for arm in arms:
@@ -76,7 +88,7 @@ def cost(pb, exe: Path, repo: Path, layer: Path) -> dict:
             "runs": runs}
 
 
-def quality(qb, exe: Path, repo: Path, layer: Path, tmp: Path) -> dict:
+def quality(qb, exe: Path, repo: Path, layer: Path, tmp: Path, expected: str = None) -> dict:
     arms = []
     for t in TECHNIQUES:
         arms += [(t, qb.TECHNIQUES[t]), (f"{t}+ddgi", {**qb.TECHNIQUES[t], **DDGI})]
@@ -88,6 +100,7 @@ def quality(qb, exe: Path, repo: Path, layer: Path, tmp: Path) -> dict:
                                               qb.DEFAULT_SCENE, tmp, fresh=True)
         if ref is None:
             raise RuntimeError(f"reference capture failed at viewpoint {vp}")
+        same_adapter(device, expected)
         devices.add(device)
         images, views[vp] = {}, {}
         for name, env in arms:
@@ -103,11 +116,18 @@ def quality(qb, exe: Path, repo: Path, layer: Path, tmp: Path) -> dict:
                 raise RuntimeError("FLIP unavailable")
             views[vp][name] = score
             print("  " + " ".join(f"{k}={v:.4f}" for k, v in score.items()))
+        first = TECHNIQUES[0]
+        spread = qb.flip(images[first], images[f"{first}-repeat"])
+        direct = {t: qb.flip(images[t], images[f"{t}+ddgi"]) for t in TECHNIQUES}
+        if spread is None or None in direct.values():
+            raise RuntimeError("FLIP unavailable")
+        views[vp][f"{first}-repeat"]["flipAgainstFirst"] = spread
         for t in TECHNIQUES:
-            direct = qb.flip(images[t], images[f"{t}+ddgi"])
-            if not direct:
-                raise RuntimeError(f"{t} at {vp}: the same picture with and without render.ddgi")
-            views[vp][f"{t}+ddgi"]["flipAgainstOff"] = direct
+            views[vp][f"{t}+ddgi"]["flipAgainstOff"] = direct[t]
+        need = max(EFFECT_OVER_SPREAD * spread, MIN_EFFECT)
+        if direct[first] <= need:
+            raise RuntimeError(f"{first} at {vp}: FLIP {direct[first]:.2g} with against without render.ddgi, "
+                               f"needs more than {need:.2g} (spread {spread:.2g}): no effect seen")
     if len(devices) != 1:
         raise RuntimeError(f"the captures ran on different adapters: {sorted(devices)}")
     mean = {name: {m: sum(v[name][m] for v in views.values()) / len(views) for m in ("flip", "psnr", "ssim")}
@@ -134,14 +154,14 @@ def measure(pb, qb, repo: Path, out: Path, engine: str, tmp: Path, only: str = N
     tmp.mkdir(parents=True, exist_ok=True)
     for unit in todo:
         print(f"\n######## {unit} ########")
-        if unit == "cost":
-            result = cost(pb, exes[unit], repo, layer)
-        else:
-            result = quality(qb, exes[unit], repo, layer, tmp)
         other = [out / f"{u}.json" for u in UNITS if u != unit and (out / f"{u}.json").exists()]
-        if any(read_json(f)["device"] != result["device"] for f in other):
-            raise RuntimeError(f"{unit} ran on '{result['device']}', the other unit on another adapter")
+        expected = read_json(other[0])["device"] if other else None
+        if unit == "cost":
+            result = cost(pb, exes[unit], repo, layer, expected)
+        else:
+            result = quality(qb, exes[unit], repo, layer, tmp, expected)
         write_json(out / f"{unit}.json", result)
+    shutil.rmtree(tmp, ignore_errors=True)      # the captures; kept when a unit fails
     left = [u for u in UNITS if not (out / f"{u}.json").exists()]
     print(f"{len(left)} units left" if left else f"DONE: {out}")
     return 0
