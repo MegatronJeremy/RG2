@@ -738,3 +738,8 @@ Obe verzije.
 
 - Oba izdanja: odgovor na prvo potpitanje (SR 5.8, EN 4.11) navodi i vreme svakog od četiri efekta na obe kartice (isti makroi kao tabela cena).
 - Samo `latex-sr/` (6.2): prvi pasus ograničenja podeljen na tri (gde zaključci ne moraju da važe / koliko se brojevima može verovati / šta nije mereno), bez novih tvrdnji i brojeva. EN nije deljen, jer bi porastao za stranu.
+
+## Mere kretanja: skup `m6` (isti endzin `815d6ea9`, RX 9060 XT, 2026-12-31)
+
+- Tabele i makroi kretanja u oba izdanja uzeti su iz `m6`, novog pokretanja celog merenja posle izmene alata; JOD je izračunat iz sačuvanih slika (ColorVideoVDP 0.5.8).
+- `m4 → m6`: tFLIP se kod pet postupaka i u dve ćelije po tačkama rute menja za jedan na četvrtoj decimali; prag tFLIP 0,0001 → 0,0002 (po tački rute 0,0004 → 0,0008). FLIP, zaostajanje slike i JOD ispisuju se isto. Nijedan zaključak se ne menja.

@@ -1,0 +1,44 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== all-rt ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 1081 (fixed window)
+  captured at frame 1321 (fixed window)
+  captured at frame 1521 (fixed window)
+  captured at frame 1921 (fixed window)
+    dolly     f60    FLIP 0.1296  PSNR 28.2905  SSIM 0.8354  HDR-FLIP 0.4289 (not gated)
+    dolly     f61    FLIP 0.1308  PSNR 28.2001  SSIM 0.8339  HDR-FLIP 0.4289 (not gated)
+    strafe    f300   FLIP 0.1306  PSNR 27.8578  SSIM 0.8533  HDR-FLIP 0.4101 (not gated)
+    strafe    f301   FLIP 0.1305  PSNR 27.8371  SSIM 0.8511  HDR-FLIP 0.4141 (not gated)
+    reversal  f500   FLIP 0.1460  PSNR 27.2923  SSIM 0.8583  HDR-FLIP 0.3901 (not gated)
+    reversal  f501   FLIP 0.1472  PSNR 27.1325  SSIM 0.8556  HDR-FLIP 0.3885 (not gated)
+    static    f900   FLIP 0.1271  PSNR 27.6822  SSIM 0.8418  HDR-FLIP 0.4139 (not gated)
+    static    f901   FLIP 0.1269  PSNR 27.6441  SSIM 0.8419  HDR-FLIP 0.4138 (not gated)
+    dolly     pair  tFLIP 0.0151  motionPen 0.0370
+    strafe    pair  tFLIP 0.0125  motionPen 0.0432
+    reversal  pair  tFLIP 0.0006  motionPen 0.0487
+    static    pair  tFLIP 0.0004  motionPen 0.0280
+  MEAN  FLIP 0.1336  PSNR 27.7421  SSIM 0.8464  tFLIP 0.0071  motionPen 0.0392
+  updated baseline: Scripts\.quality-motion-tmp\results-run1\amd-radeon-rx-9060-xt\all-rt.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS

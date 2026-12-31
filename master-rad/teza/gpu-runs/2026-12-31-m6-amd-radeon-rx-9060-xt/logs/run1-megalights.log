@@ -1,0 +1,44 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Route     : Projects/Sandbox/assets/camera-paths/sponza-bench.json
+Scene     : Projects/Sandbox/assets/scenes/Sponza-Motion.world
+Probes    : dolly, strafe, reversal, static  -> route frames [60, 61, 300, 301, 500, 501, 900, 901]
+Mode      : UPDATE BASELINE
+
+=== megalights ===
+  reference for route frame 60 ...
+    cached
+  reference for route frame 61 ...
+    cached
+  reference for route frame 300 ...
+    cached
+  reference for route frame 301 ...
+    cached
+  reference for route frame 500 ...
+    cached
+  reference for route frame 501 ...
+    cached
+  reference for route frame 900 ...
+    cached
+  reference for route frame 901 ...
+    cached
+  captured at frame 1081 (fixed window)
+  captured at frame 1321 (fixed window)
+  captured at frame 1521 (fixed window)
+  captured at frame 1921 (fixed window)
+    dolly     f60    FLIP 0.3212  PSNR 18.0451  SSIM 0.5911  HDR-FLIP 0.6696 (not gated)
+    dolly     f61    FLIP 0.3191  PSNR 18.1005  SSIM 0.5951  HDR-FLIP 0.6679 (not gated)
+    strafe    f300   FLIP 0.3264  PSNR 19.0446  SSIM 0.6559  HDR-FLIP 0.6623 (not gated)
+    strafe    f301   FLIP 0.3266  PSNR 19.0371  SSIM 0.6508  HDR-FLIP 0.6652 (not gated)
+    reversal  f500   FLIP 0.2360  PSNR 22.4817  SSIM 0.7796  HDR-FLIP 0.5591 (not gated)
+    reversal  f501   FLIP 0.2347  PSNR 22.6406  SSIM 0.7815  HDR-FLIP 0.5504 (not gated)
+    static    f900   FLIP 0.3110  PSNR 18.7057  SSIM 0.6304  HDR-FLIP 0.6284 (not gated)
+    static    f901   FLIP 0.3108  PSNR 18.7077  SSIM 0.6308  HDR-FLIP 0.6284 (not gated)
+    dolly     pair  tFLIP 0.0079  motionPen 0.0474
+    strafe    pair  tFLIP 0.0223  motionPen 0.0403
+    reversal  pair  tFLIP 0.0026  motionPen 0.0366
+    static    pair  tFLIP 0.0006  motionPen 0.0319
+  MEAN  FLIP 0.2982  PSNR 19.5954  SSIM 0.6644  tFLIP 0.0084  motionPen 0.0390
+  updated baseline: Scripts\.quality-motion-tmp\results-run1\amd-radeon-rx-9060-xt\megalights.json  (device: AMD Radeon RX 9060 XT)
+
+=== Summary ===
+PASS

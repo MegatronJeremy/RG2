@@ -1,0 +1,6 @@
+=== all-rt, reflection a-trous iterations 0 ===
+  FLIP=0.1336 PSNR=27.74 SSIM=0.8464
+=== all-rt, reflection a-trous iterations 3 ===
+  FLIP=0.1340 PSNR=27.68 SSIM=0.8411
+=== all-rt, reflection a-trous iterations 0 (repeat) ===
+  FLIP=0.1336 PSNR=27.74 SSIM=0.8464
