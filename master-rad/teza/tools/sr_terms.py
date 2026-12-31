@@ -11,7 +11,7 @@ SR = {
     "spread": "rasip.",
     "Configuration": r"Konfiguracija",
     "Effect": r"Efekat",
-    "baseline (total)": r"bazna linija (ukupno)",
+    "baseline (total)": r"osnova (ukupno)",
     "shadows": r"senke",
     "ambient occlusion": r"ambijentalna okluzija",
     "reflections": r"refleksije",
