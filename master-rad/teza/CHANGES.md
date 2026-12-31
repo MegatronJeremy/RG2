@@ -801,3 +801,7 @@ Obe verzije.
 ## Čitanje SR izdanja (krug 19, prvo čitanje)
 
 - Samo `latex-sr/`: izbačena rečenica u 5.7 o razlikama među tačkama rute (SR ne prikazuje brojeve po tačkama). Glava 6 staje na dve strane bez `\enlargethispage`, a red u C.2 više ne prelazi desnu marginu. Bez novih tvrdnji i brojeva.
+
+## Engleski apstrakt u SR izdanju (R20-1)
+
+- Samo `latex-sr/`: posle sažetka ista sadržina na engleskom, sa ključnim rečima, na svojoj strani. Brojevi su makroi iz `latex/data/`; bez novih tvrdnji. Uvodni deo dobija jednu stranu, glave ostaju na istim stranama.
