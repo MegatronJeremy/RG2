@@ -63,7 +63,8 @@ second cost is small.
 The goal is to implement four ray-traced lighting effects: shadows, ambient occlusion, reflections,
 and diffuse global illumination, through inline ray queries in a custom Vulkan engine, and to
 characterize each one. The research question breaks into measurable sub-questions: the per-effect
-GPU cost in milliseconds; the effect of samples per pixel on quality (PSNR/SSIM) and on time; the
+GPU cost in milliseconds; how much the effects improve the image over rasterization and over the
+screen-space alternatives; the effect of global-illumination samples per pixel on quality (PSNR/SSIM) and on time; the
 quality and cost of the denoiser with it enabled versus disabled; the impact of tracing at half
 versus full resolution; and how the identical Vulkan implementation performs across GPU vendors
 (AMD RDNA4 versus NVIDIA Blackwell). The scope is deliberately bounded: a single scene

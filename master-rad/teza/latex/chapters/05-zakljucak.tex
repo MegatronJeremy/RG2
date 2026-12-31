@@ -17,7 +17,10 @@ answers to the research question and the recommendations are in Section~\ref{sec
 \section{Limitations}
 
 The measurements are taken on two GPUs of comparable market tier and a single scene class, so the
-absolute numbers do not generalize across hardware or content. Content coverage is the weakest part
+absolute numbers do not generalize across hardware or content. In a scene with many lights, on other
+hardware or with a ray-tracing pipeline, both the numbers and the order of the costs may differ. On the
+RX 9070 XT such a pipeline may be considerably faster than the measured ray query
+(Section~\ref{sec:related-studies}), so the AMD timings should not be assumed to hold for it. Content coverage is the weakest part
 of the evaluation: one scene and one camera route are used, so an artifact specific to other content would
 not be found by this protocol. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
 least four different types of scene should be chosen. The scene has few lights, timings come from one

@@ -696,3 +696,10 @@ Obe verzije.
 - `latex/` 4, slika raspona FLIP: „razlike među zbijenim tačkama su stvarne” nije važilo za parove ispod praga 0,0024 (senke inline i stohastičke: 0,002).
 - 4 (EN) i 5 (SR), cena: uz refleksije i AO i cena senki važi za merenu verziju, jer mape senki tada nisu radile alfa test (vreme `rt-off`).
 - `latex-sr/` 3: uputnica na Tabelu mera stajala je uz „pet konfiguracija”, koje ta tabela ne navodi.
+
+## Poređenje srpskog i engleskog izdanja posle prerade (samo `latex/`)
+
+- Uvod: među potpitanjima nije bilo pitanja o poboljšanju slike prema rasterizaciji i zamenama u prostoru ekrana, iako ga odgovori navode; broj zraka se odnosi na globalno osvetljenje.
+- 2: preporuka AMD-a važi za DirectX i nijedna preporuka ne navodi merenja; autori objave o posebnoj protočnoj obradi nisu utvrdili uzrok; pretraga literature nije bila iscrpna.
+- Zauzetost: „objašnjava deo razlike u ceni” je ublaženo u „može da objasni”, jer udeli nisu mereni.
+- Ograničenja: uz više svetala, drugi hardver ili posebnu protočnu obradu mogu se promeniti i brojevi i redosled cena.
