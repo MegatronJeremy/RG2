@@ -125,11 +125,11 @@ GI           & 2           & najbli\v{z}i     & osen\v{c}ena radijansa   & 0{,}5
 Vidljive povr\v{s}ine sen\v{c}i prolaz unapred modelom materijala iz Odeljka~\ref{sec:rastervsrt} (Jednačina~\eqref{eq:brdf}), a ambijentalni deo uzima iz unapred filtrirane slike okru\v{z}enja (eng. environment cube map). Povr\v{s}ine koje pogodi zrak sen\v{c}e se namerno jeftinije, bez odsjaja (eng. specular) (Tabela~\ref{tab:hit-shading}). Zato se metal vi\dj{}en u refleksiji ili posle odskoka prikazuje crn i ne odra\v{z}ava drugi metal. Puno sen\v{c}enje bi poskupelo ovaj deo. Referentni program za pra\'cenje putanja (Odeljak~\ref{sec:pathtracer}) senči ih potpuno, pa se razlika vidi u merama refleksija.
 
 \begin{table}[!htbp]
-\caption[Šta se računa na površini]{Šta se računa na površini u trenutnoj verziji. Svako direktno svetlo proverava se mapom senki ili zrakom senke (na pogocima i u referenci uvek zrakom).}
+\caption[Šta se računa na površini]{Šta se računa na površini u trenutnoj verziji. Na pogocima i u referenci svako uračunato svetlo proverava se zrakom senke. Na vidljivoj površini proverava se zrakom ili mapom senki, a svetla bez mape tada svetle bez senke (Odeljak~\ref{sec:senke}).}
 \label{tab:hit-shading}
 \centering
 \footnotesize
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{lllll}
 \toprule
  & vidljiva površina & pogodak refleksije & pogodak GI & referenca \\
@@ -138,7 +138,8 @@ difuzni deo & sa $1-F$ & bez $1-F$ & bez $1-F$ & bez $1-F$ \\
 odsjaj & približni $G$ & nema & nema & Smithov $G$ \\
 direktna svetla & sva & samo sunce & sunce i još jedno & sva \\
 ambijentalno svetlo & slika okruženja & slika okruženja & slika okr. $\times\,0{,}5$ & nema (nebo zrakom) \\
-odbijanja posle tačke & -- & 1 & 1 & najviše 8 \\
+sopstveno zračenje & da & da & da & da \\
+odbijanja posle vidljive površine & -- & 1 & 1 & najviše 7 \\
 \bottomrule
 \end{tabular}
 \end{table}
