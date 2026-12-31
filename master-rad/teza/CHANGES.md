@@ -4,6 +4,12 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Vreme grafičkog procesora, redosled Glave 5, sitnice
+
+- Oba izdanja: rečenice o 60 slika u sekundi (sažetak, 5.1, odgovor 1, zaključak) kažu da je to vreme grafičkog procesora; vreme centralnog procesora nije mereno.
+- `latex-sr/`, Glava 5: redosled prati istraživačka pitanja (cena, dva postupka za senke, poređenje sa zamenama u prostoru ekrana, broj zraka, uklanjanje šuma, polovina rezolucije, kretanje, odgovori). 5.5 prvo daje celu rekonstrukciju, pa sam prostorni filter, pa refleksije.
+- Sitnice: filter na refleksijama bira susede i po svetlini; dva izvora zauzetosti na AMD imenovana; „Po svemu sudeći“ izbačeno uz izmeren dobitak; u EN spisku skraćenica DXR, RTAO i SDF; srpski sažetak u EN izdanju ima decimalni zarez.
+
 ## Jasniji odlomci u glavama 2 i 4 i prilozima
 
 - `latex-sr/`: uvod tabele u 2.5 više ne tvrdi da su svi postupci samo približni; stohastičke senke (4.4) u tri pasusa; redosled prolaza (4.2) kraće; Control i mape neprozirnosti jasnije; imena iz koda izbačena iz 4.3; „glavni prolaz“ je svuda „prolaz unapred“; Prilog B bez opisa alata.
