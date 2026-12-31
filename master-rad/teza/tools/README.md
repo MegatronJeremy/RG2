@@ -57,6 +57,7 @@ committovane baseline-e, pa se izvrsavaju svuda.
 | `gen_perf_tables.py` | ne | `data/perf-{effects,passes,shadow-strategy,macros}.tex` iz `Scripts/perf-baseline/` |
 | `gen_perf_plots.py` | ne | `data/{ladder,passcost-vendor,quality-spread,shadow-strategy,shadow-cards,flip-rank,tradeoff,tradeoff-seg}.dat` za pgfplots, `data/perf-tradeoff.tex` |
 | `gen_quality_tables.py` | ne | `data/{quality,raycount,denoise-eval,motion,motion-probes}.tex` i `quality-macros.tex`; tabele kretanja iz osnovnih vrednosti endzina ili iz skupa `motion_run.py` (vidi "Tabele kretanja iz skupa") |
+| `gen_ddgi_tables.py [--run DIR] [--check]` | ne | `data/ddgi-{macros,cost,quality}.tex` oba izdanja iz `gpu-runs/ddgi-<commit>/` (izlaz `ddgi_run.py`): razlika u ms sa rasponom po parovima, FLIP/PSNR/SSIM bez i sa probama, rasipanje ponovljenog snimanja, kartica i commit; fajl ili polje koje fali je greska. `check_thesis.py` ga ne pokrece |
 | `gen_shader_tables.py` | ne | `data/shader-occupancy.tex`, `data/rga-macros.tex` i `data/occupancy-{curve,marks}.dat` iz RGA baseline-a |
 
 Generatori tabela i `gen_perf_plots.py` uz `latex/data/` pisu i `latex-sr/data/`: iste brojeve sa
@@ -109,6 +110,7 @@ Ne proizvode nista u tezi; sluze za odrzavanje. Gde nema `--sr`, alat radi samo 
 | `test_check_refs.py` | ne | nista: proverava `check_refs.py` nad malim privremenim izdanjima (referenca na labelu koja postoji samo u drugom izdanju mora da padne) |
 | `test_check_thesis.py` | ne | nista: proverava da kapija `check_thesis.py` za ostatke merge konflikta imenuje fajl i red svakog markera u oba izdanja, i da prolazi na `.tex` fajlovima iz repozitorijuma |
 | `test_motion_run.py` | ne | nista: proverava `motion_run.py` i `motion_jod.py` nad skriptama endzina sa laznim Runtime procesom |
+| `test_gen_ddgi_tables.py` | ne | nista: proverava `gen_ddgi_tables.py` nad rezultatima koje `ddgi_run.py` upise sa zamenama za skripte endzina |
 | `test_ddgi_run.py` | ne | nista: proverava `ddgi_run.py` sa zamenama za `perf-bench.py` i `quality-bench.py` |
 
 ## Tabele kretanja iz skupa
