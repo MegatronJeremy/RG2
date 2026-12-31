@@ -207,9 +207,13 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/print_cone_sharp.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/print_cone_glossy.png}
-\caption[Bafer refleksija sa konusom i bez njega]{Ono što vraćaju zraci refleksije, pre spajanja sa slikom: levo ogledalski zrak (\texttt{render.reflections.cone\_scale} 0), desno zrak pomeren unutar konusa (vrednost 3). Levo se na podu vidi odraz zida sa lavljim reljefom, a desno se taj odraz gubi. Snimljeno sa \texttt{max\_roughness} 1{,}0, pa zrak prate i hrapavi pikseli; isečak iz sredine donjeg dela slike, posvetljen radi štampe (gama 0{,}6).}
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_cone_sharp.png}\\{\small ogledalski zrak}
+\end{minipage}\hfill%
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_cone_glossy.png}\\{\small zrak unutar konusa}
+\end{minipage}
+\caption[Bafer refleksija sa konusom i bez njega]{Ono što vraćaju zraci refleksije, pre spajanja sa slikom: levo ogledalski zrak (\texttt{render.reflections.cone\_scale} 0), desno zrak pomeren unutar konusa (vrednost 3). Levo se na podu vidi odraz zida sa lavljim reljefom, a desno se taj odraz gubi. U snimljenoj verziji zrak prate i hrapavi pikseli (Odeljak~\ref{sec:verzije}); isečak iz sredine donjeg dela slike, posvetljen radi štampe (gama 0{,}6).}
 \label{fig:refl-cone}
 \end{figure}
 
@@ -267,13 +271,14 @@ Sa drugim filtrima, na primer NVIDIA NRD, ova implementacija nije poređena.
 
 \subsection{Odstupanja od SVGF}
 
-Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje, izme\dj{}u ostalog, na slede\'cim mestima:
+Od izvornog postupka SVGF \cite{schied2017svgf} implementacija se, između ostalog, razlikuje ovako:
 \begin{itemize}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \item istorija se odseca prema susedima (osim kod stohasti\v{c}kih senki), \v{c}ega u SVGF nema,
 \item GI i AO filtriraju se u polovini rezolucije, a SVGF u punoj,
 \item prostorni filter podrazumevano ima tri iteracije (kod refleksija nijednu), a SVGF pet,
-\item kao istorija se \v{c}uva rezultat temporalnog koraka, a SVGF \v{c}uva rezultat prve iteracije prostornog filtra,
-\item nova povr\v{s}ina se prepoznaje samo po dubini, a SVGF proverava i normale i oznaku mre\v{z}e (eng. mesh ID).
+\item kao istorija se čuva rezultat temporalnog koraka, a u SVGF-u prve iteracije filtra,
+\item nova površina se prepoznaje samo po dubini, a u SVGF-u i po normali i mreži (eng. mesh ID).
 \end{itemize}
 
 \section{Vremensko ujedna\v{c}avanje ivica (TAA)}
@@ -281,7 +286,7 @@ Ova implementacija se od izvornog postupka SVGF \cite{schied2017svgf} razlikuje,
 
 Poslednji korak posle sen\v{c}enja je TAA \cite{karis2014taa}. On sabira uzastopne slike, \v{c}ime uklanja nazubljene ivice i \v{s}um koji je ostao posle filtra. Kamera se u svakoj slici pomera za deo piksela, po nizu od 16 polo\v{z}aja (Haltonov niz sa osnovama 2 i 3). Kao i kod efekata, prethodna slika se pomera prema vektorima kretanja i odseca prema susedima trenutne (u prostoru boja YCoCg), a \v{c}ita se Catmull-Rom filtrom, koji manje zamu\'cuje od linearnog. Tako dobijena vrednost me\v{s}a se sa trenutnom, a rezultat slu\v{z}i kao prethodna slika u slede\'cem koraku (Slika~\ref{fig:taa}). Izo\v{s}travanje je zaseban, isklju\v{c}en prolaz.
 
-Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upravo iza\v{s}ao iza nekog predmeta nema svoju staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih re\v{s}ava odsecanjem prema susedima. TAA ima i proveru dubine, ali je ona podrazumevano isklju\v{c}ena.
+Teško mesto su novootkriveni delovi (eng. disocclusion), gde piksel nema staru vrednost. Temporalni korak filtra ih prepoznaje po dubini, a TAA ih rešava odsecanjem prema susedima (njegova provera dubine je podrazumevano isključena).
 
 \begin{figure}[!htbp]
 \centering
@@ -290,7 +295,7 @@ Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upra
     execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
   res/.style={box, fill=black!10}]
   % Sample positions inside one pixel: Halton(2,3), indices 1..16, as HaltonJitterPixels in the engine.
-  \begin{scope}[shift={(0,-1.2)}]
+  \begin{scope}[shift={(0,-0.6)}, scale=0.75]
     \draw[thick] (0,0) rectangle (2.4,2.4);
     \foreach \x/\y in {1.200/0.800,0.600/1.600,1.800/0.267,0.300/1.067,1.500/1.867,0.900/0.533,2.100/1.333,0.150/2.133,1.350/0.089,0.750/0.889,1.950/1.689,0.450/0.356,1.650/1.156,1.050/1.956,2.250/0.622,0.075/1.422} \fill (\x,\y) circle (1.6pt);
     \node[align=center] at (1.2,-0.55) {pomeraj kamere\\unutar piksela};
@@ -298,19 +303,19 @@ Te\v{s}ko mesto su novootkriveni delovi (eng. disocclusion): piksel koji je upra
   \node[box] (cur) at (5.0,0) {osenčena slika sa pomerenom kamerom};
   \node[box] (mix) at (10.0,0) {mešanje sa trenutnom slikom};
   \node[res] (out) at (14.2,0) [text width=2.7cm] {rezultat,\\zatim mapiranje tonova};
-  \node[box] (his) at (0.9,-3.3) [text width=2.6cm] {prethodni rezultat};
-  \node[box] (rep) at (5.0,-3.3) {pomeranje po vektorima kretanja (Catmull-Rom)};
-  \node[box] (clp) at (10.0,-3.3) {odsecanje na raspon $3 \times 3$ suseda (YCoCg)};
-  \draw[->] (2.4,0) -- (cur);
+  \node[box] (his) at (0.9,-2.3) [text width=2.6cm] {prethodni rezultat};
+  \node[box] (rep) at (5.0,-2.3) {pomeranje po vektorima kretanja (Catmull-Rom)};
+  \node[box] (clp) at (10.0,-2.3) {odsecanje na raspon $3 \times 3$ suseda (YCoCg)};
+  \draw[->] (1.8,0) -- (cur);
   \draw[->] (cur) -- (mix);
   \draw[->] (cur.south east) -- node[above right=-2pt, pos=0.35] {susedi} (clp.north west);
   \draw[->] (his) -- (rep);
   \draw[->] (rep) -- (clp);
   \draw[->] (clp) -- (mix);
   \draw[->] (mix) -- (out);
-  \draw[->, dashed] (out.south) -- (14.2,-4.9) -- node[above] {rezultat se čuva za sledeću sliku} (0.9,-4.9) -- (his.south);
+  \draw[->, dashed] (out.south) -- (14.2,-3.55) -- node[above] {rezultat se čuva za sledeću sliku} (0.9,-3.55) -- (his.south);
 \end{tikzpicture}
-\caption[Vremensko ujednačavanje ivica (TAA)]{Jedan korak TAA. Kamera se u svakoj slici pomera na jedan od 16 položaja unutar piksela (tačke levo). Prethodni rezultat se pomera prema vektorima kretanja, odseca na raspon vrednosti suseda u trenutnoj slici i meša sa njom.}
+\caption[Vremensko ujednačavanje ivica (TAA)]{Jedan korak TAA. Tačke levo su 16 položaja kamere unutar piksela.}
 \label{fig:taa}
 \end{figure}
 
