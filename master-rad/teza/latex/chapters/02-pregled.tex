@@ -123,7 +123,7 @@ a pixel into the scene to the nearest intersection).}
     \scene
     \draw[ray] (2.6,0) -- (5.2,0.9);
     \fill (5.2,0.9) circle (2pt) node[right] {Q};
-    \draw[ray, densely dotted] (5.2,0.9) -- (3.7,2.57);
+    \draw[ray, dash pattern=on 1.6pt off 2pt] (5.2,0.9) -- (3.7,2.57);
   \end{scope}
 \end{tikzpicture}
 \caption[Rays for the four effects]{Rays for the four effects, shown in cross-section. The eye sees point P on the floor, and the extra rays start there (thick lines). (a) The ray towards the light meets an occluder, so P is in shadow. (b) Short rays over the hemisphere (dashed arc) test what blocks P nearby. (c) The ray in the mirror direction finds point Q, which is seen in the reflection. (d) A ray in a random direction finds point Q, and a ray from Q to the light (dotted) tests whether Q is lit.}

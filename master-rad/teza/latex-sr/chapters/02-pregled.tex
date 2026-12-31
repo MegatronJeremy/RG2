@@ -140,7 +140,7 @@ piksel u scenu do najbli\v{z}eg preseka).}
     \scene
     \draw[ray] (2.6,0) -- (5.2,0.9);
     \fill (5.2,0.9) circle (2pt) node[right] {Q};
-    \draw[ray, densely dotted] (5.2,0.9) -- (3.7,2.57);
+    \draw[ray, dash pattern=on 1.6pt off 2pt] (5.2,0.9) -- (3.7,2.57);
   \end{scope}
 \end{tikzpicture}
 \caption[Zraci za četiri efekta]{Zraci za četiri efekta, prikazani u preseku. Oko vidi tačku P na podu, a od nje polaze dodatni zraci (debele linije). (a) Zrak ka svetlu nailazi na zaklon, pa je P u senci. (b) Kratki zraci po polulopti (isprekidani luk) proveravaju šta zaklanja P iz blizine. (c) Zrak u pravcu ogledalskog odraza nalazi tačku Q, koja se vidi u odrazu. (d) Zrak u nasumičnom pravcu nalazi tačku Q, a zrak od Q ka svetlu (tačkasto) proverava da li je Q osvetljena.}
@@ -364,7 +364,7 @@ uklanja, jer ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng
 \toprule
 Pristup & Kako radi & Šta propušta \\
 \midrule
-Mapa senki \cite{williams1978shadows, reeves1987shadows}
+Mapa senki \cite{williams1978shadows, reeves1987shadows, sjoholm2021control}
   & dubina scene gledana iz svetla, poredi se pri senčenju
   & sitne kontaktne senke; ivice zavise od rezolucije mape \\
 \addlinespace[2pt]
@@ -429,8 +429,8 @@ rasterizaciju sa praćenjem senki, refleksija, ambijentalne okluzije i globalnog
 $1920 \times 1080$, senke sa jednim uzorkom po pikselu traju 1{,}48~ms, a refleksije 2{,}97~ms.
 
 Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
-rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms u jednoj slici iz igre (ukupno 19~ms) i 7{,}1~ms u drugoj (ukupno 16~ms), bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
-doprinos kvalitetu. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede. Skroman, ali merljiv dobitak od drugog zraka pokazuju i merenja iz Odeljka~\ref{sec:raycount}.
+rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms u jednoj slici iz igre (ukupno 19~ms) i 7{,}1~ms u drugoj (ukupno 16~ms), bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, a slici verovatno donosi
+malo. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede. Skroman, ali merljiv dobitak od drugog zraka pokazuju i merenja iz Odeljka~\ref{sec:raycount}.
 
 \section{Uklanjanje šuma}
 \label{sec:denoise-pregled}
