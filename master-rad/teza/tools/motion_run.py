@@ -281,7 +281,7 @@ def open_set(out: Path, engine: str, rg2: str, start: int, now: datetime.datetim
     path = out / "manifest.json"
     if not path.exists():
         write_json(path, {"engine": engine, "rg2": rg2, "startFrame": start, "build": "Debug",
-                          "resolution": "1920x1080", "tag": f"{now:%Y%m%dT%H%M%S}", "complete": False})
+                          "tag": f"{now:%Y%m%dT%H%M%S}", "complete": False})
     manifest = read_json(path)
     if manifest["engine"] != engine:
         raise RuntimeError(f"{out} was measured on engine {manifest['engine']}, this one is {engine}")
