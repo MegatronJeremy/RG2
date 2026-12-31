@@ -22,7 +22,7 @@ import json
 import sys
 from pathlib import Path
 
-from gen_perf_tables import vendor_passes
+from gen_perf_tables import tabular, vendor_passes
 from sr_terms import tr, with_serbian
 
 HERE = Path(__file__).resolve().parent
@@ -157,6 +157,18 @@ def build(lang):
         seg += [f"{label}\t{a}\t{gain:.4f}", f"{label}\t{n}\t{gain:.4f}", ""]
     out["tradeoff.dat"] = "\n".join(lines) + "\n"
     out["tradeoff-seg.dat"] = "\n".join(seg[:-1]) + "\n"
+
+    # Price against gain per effect, in milliseconds. Both members of a pair are costed over the same
+    # baseline, as in gen_perf_tables' per-effect table.
+    rows = []
+    for label, ss, base, rt, ssq, rtq in TRADEOFF:
+        ms = " & ".join(f"{total(d, c) - total(d, base):.3f}" for d in (AMD, NV) for c in (rt, ss))
+        rows.append(rf"{tr(lang, label)} & {ms} & {flip_mean(ssq) - flip_mean(rtq):.4f} \\")
+    rt, ss = tr(lang, "RT"), tr(lang, "screen")
+    out["perf-tradeoff.tex"] = tabular("lrrrrr", "\n".join([
+        r" & \multicolumn{2}{c}{RX 9070 XT (ms)} & \multicolumn{2}{c}{RTX 5070 (ms)} & \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+        rf"{tr(lang, 'Effect')} & {rt} & {ss} & {rt} & {ss} & {tr(lang, 'FLIP gain')}"]), rows)
 
     return out
 
