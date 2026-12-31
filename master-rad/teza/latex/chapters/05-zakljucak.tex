@@ -27,7 +27,9 @@ hardware or with a ray-tracing pipeline, both the numbers and the order of the c
 RX 9070 XT such a pipeline may be considerably faster than the measured ray query
 (Section~\ref{sec:related-studies}), so the AMD timings should not be assumed to hold for it. Content coverage is the weakest part:
 with one scene and one camera route, artifacts specific to other content go unnoticed. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
-least four different types of scene should be chosen. The scene has few lights, timings come from one
+least four different types of scene should be chosen. The scripts that check the
+tuning (Section~\ref{sec:podesavanje}) default to the scenes used for evaluation, Sponza and its version with
+moving objects, so the settings may fit these better than others. The scene has few lights, timings come from one
 camera pose and still-image scores from three viewpoints at one position. The reported effect of ray count, the
 GI filter and half resolution on quality comes from one viewpoint and one card, the RX 9070 XT. The
 reference uses the same kind of surface model and the same light model as the scored techniques, so it
