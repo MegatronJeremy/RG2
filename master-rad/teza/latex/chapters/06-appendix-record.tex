@@ -53,3 +53,45 @@ recorded at capture time but established by recomputing three of the scores from
 \paragraph{Sweeps.} The ray-count, half-resolution and GI denoiser sweeps predate \texttt{b253f916}, which pins
 the timing resolution, so their times were taken at the size of the editor viewport, which was not recorded. The two scheduling measurements (pass reordering and the async
 queue) also predate that revision, and their resolution was not recorded.
+
+\section{Measured and current versions}
+\label{sec:versions}
+
+The thesis distinguishes the \emph{measured} versions of the engine, which produced the per-effect timings, the
+still-image scores and the figures (all but Figure~\ref{fig:ssvsrt-refl}, which is from revision
+\texttt{638503a3}), from the \emph{current} one (revision \texttt{df4dc095}):
+
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+\item The measured versions traced a reflection ray at every pixel with geometry, while the current one skips
+rough surfaces. The final image is the same there, since the forward pass weighted the result by zero.
+Reflections are expected to cost less now, which was not measured on the RX 9070 XT and RTX 5070.
+\item Their shadow maps lacked the alpha test, so cutout materials such as foliage cast the shadow of the whole
+triangle. That affects Figure~\ref{fig:shadow-vs-map}, every still-image score with a shadow map and the timing
+of \texttt{rt-off}.
+\item Of the directional lights, only the first had a shadow, which changes nothing on a scene with one such
+light.
+\item Their AO rays stopped at the first hit, while the current ones find the closest, which may change both the
+AO image and its cost; neither was measured.
+\item They waited for the GPU before rebuilding the TLAS, which the current one no longer does. The timings are
+on a static scene, where the TLAS is not rebuilt.
+\item With global illumination, the current engine also occludes the environment specular
+(Chapter~\ref{ch:zakljucak}), which changes the image.
+\end{itemize}
+
+\section{Quality floors per technique}
+\label{sec:floors}
+
+The floors of Table~\ref{tab:metrics} come from two captures of the whole matrix, before and after a fix to the
+variance estimate in the spatial filter. The five configurations that do not use that filter (\texttt{raster},
+\texttt{ssao}, \texttt{ssr}, \texttt{rtrefl}, \texttt{rtshadow}) give 15 captures. Where the filter is used, the
+changes include the fix itself and do not enter the floor: stochastic shadows moved by up to 0.0010 FLIP and
+0.0057 SSIM, SSGI and RT GI by up to 0.0096 and 0.0039 FLIP, all-RT by up to 0.0007 FLIP, and RT AO stayed below
+the floors.
+
+A control on the RX 9060 XT (revision \texttt{638503a3}), with the same 15 images each captured three times from
+one build, gave differences of at most 0.00006 FLIP, 0.0011~dB PSNR and 0.0002 SSIM.
+
+The motion measurement was repeated on that card at revision \texttt{\mEngine}, with the start of the route
+pinned. Two runs of the whole measurement differ, over eleven configurations, by at most \mFloorTflip{} tFLIP and
+\mFloorLag{} lag, and by less than 0.0001 FLIP, 0.01~dB PSNR, 0.0001 SSIM and 0.01 JOD.
