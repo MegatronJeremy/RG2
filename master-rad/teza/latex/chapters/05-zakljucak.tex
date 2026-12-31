@@ -43,8 +43,8 @@ effect, two per light for inline shadows and four per pixel for stochastic ones)
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
 under fast motion, particularly for reflections, which reuse the diffuse-tuned temporal reprojection.
 
-In the measured version, only ambient occlusion, that is, only nearby geometry, occluded the specular term from the
-environment map behind other geometry, and nothing occluded the sky light at a point hit by a GI ray. Enclosed areas
+In the measured version, the specular term from the environment map was occluded only by ambient occlusion, that is,
+only by nearby geometry, and the sky light at a point hit by a GI ray was not occluded at all. Enclosed areas
 can therefore come out too bright. The current engine version also scales that specular term by how much light
 reaches the point, so the scores with global illumination would have to be measured again for it.
 
