@@ -144,7 +144,7 @@ odbijanja posle vidljive površine & -- & 1 & 1 & najviše 7 \\
 \end{tabular}
 \end{table}
 
-Za pore\dj{}enje u Glavi~\ref{ch:analiza} AO, refleksije i GI mogu da se ra\v{c}unaju i bez pra\'cenja zraka, iz onoga \v{s}to je ve\'c na ekranu (eng. screen space): to su SSAO, SSR i SSGI. One čitaju istu dubinu i normale i upisuju u istu teksturu kao varijante sa zracima. SSR i SSGI zatim prolaze istu obradu kao odgovarajuća varijanta sa zracima, a SSAO umesto nje ima samo prostorno zamućenje. To su osnovne verzije ovih postupaka. SSAO uzima 16 uzoraka po pikselu u polovini rezolucije, SSR korača najviše 64 puta po zraku, a SSGI prati dva zraka po pikselu sa najviše 32 koraka, pa se zaključci o prednosti praćenja zraka odnose na njih.
+Za pore\dj{}enje u Glavi~\ref{ch:analiza} AO, refleksije i GI mogu da se ra\v{c}unaju i bez pra\'cenja zraka, iz onoga \v{s}to je ve\'c na ekranu (eng. screen space): to su SSAO, SSR i SSGI. One čitaju istu dubinu i normale i upisuju u istu teksturu kao varijante sa zracima. SSR i SSGI zatim prolaze istu obradu kao odgovarajuća varijanta sa zracima, a SSAO umesto nje ima samo prostorno zamućenje, pa isto uve\'canje kao AO sa zracima. To su osnovne verzije ovih postupaka. SSAO uzima 16 uzoraka po pikselu u polovini rezolucije, SSR korača najviše 64 puta po zraku, a SSGI prati dva zraka po pikselu sa najviše 32 koraka, pa se zaključci o prednosti praćenja zraka odnose na njih.
 
 \subsection{Senke}
 \label{sec:senke}
@@ -234,7 +234,7 @@ Ambijentalna okluzija procenjuje koliko je ta\v{c}ka zaklonjena okolnom geometri
 
 \subsection{Refleksije}
 
-Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Pravac zraka je ogledalski odraz oko normale uzete iz mape normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. To va\v{z}i za trenutnu verziju; merena verzija pratila je zrak i u tim pikselima (Odeljak~\ref{sec:verzije}). Zrak koji proma\v{s}i scenu uzima boju neba.
+Refleksije se ra\v{c}unaju u punoj rezoluciji, jer odraz zavisi od ugla gledanja i ima o\v{s}tre detalje. Pravac zraka je ogledalski odraz oko normale uzete iz mape normala. Na hrapavoj povr\v{s}ini se nasumi\v{c}no pomera unutar konusa \v{c}iji ugao raste sa hrapavo\v{s}\'cu, a pikseli \v{c}ija je hrapavost bar \texttt{render.reflections.max\_roughness} (podrazumevano 0{,}8) ne prate zrak, nego zadr\v{z}avaju odsjaj iz slike okru\v{z}enja. To va\v{z}i za trenutnu verziju; merena verzija pratila je zrak i u tim pikselima (Odeljak~\ref{sec:verzije}). Ispod te hrapavosti pra\'ceni odraz se me\v{s}a sa odsjajem iz slike okru\v{z}enja, i njegov udeo linearno opada od 1 na glatkoj povr\v{s}ini do 0 na toj vrednosti. Zrak koji proma\v{s}i scenu uzima boju neba.
 
 U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kasta i reflektorska svetla. Uzorkovanje tih svetala, kao u GI, isprobano je tokom razvoja, ali je ko\v{s}talo oko dvostruko vi\v{s}e nego u GI, a sliku nije merljivo popravilo. Ta proba nije deo merenja ovog rada. Fresnelov \v{c}lan, koji poja\v{c}ava odraz pod kosim uglom, dodaje kasnije prolaz unapred. Slika~\ref{fig:refl-onoff} pokazuje doprinos refleksija, a Slika~\ref{fig:refl-cone} šta vraća sam zrak i kako ga menja konus.
 
