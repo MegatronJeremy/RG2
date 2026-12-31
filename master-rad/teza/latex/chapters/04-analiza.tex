@@ -286,7 +286,7 @@ Each cost is a difference of two configurations, so it carries both
 configurations' run-to-run spread. On the 9070 XT shadows clear that spread, while
 \perfUnresolvedAMD{} are only \perfUnresolvedGapAMD{} ms apart, inside it. On the 5070 shadows and global
 illumination are \perfUnresolvedGapNV{} ms apart, so the top of that card's ranking is a tie between the two,
-with reflections below both. Reflection and AO costs hold for the measured version (Section~\ref{sec:versions}).
+with reflections below both. Shadow, reflection and AO costs hold for the measured version (Section~\ref{sec:versions}).
 
 All four together cost \perfFourEffectsAMD{} and \perfFourEffectsNV{} ms, and the whole frame stays inside the
 16.7 ms of a 60 Hz frame on both cards, which is what makes the real-time claim a measurement rather than a
@@ -709,8 +709,9 @@ atrium, floor, gallery; RX 9070 XT). Lower FLIP and higher PSNR/SSIM are better.
 Table~\ref{tab:quality}, showing the range across the three viewpoints instead of the average alone.
 The bars are content variation, not measurement error: they say the framing moves the score more than
 most of these techniques do, and two overlapping bars are therefore not two indistinguishable
-techniques. Repeatability is roughly 0.0024 FLIP, far narrower than any bar drawn here, so the
-differences between the clustered points are real even where their ranges overlap almost entirely.
+techniques. Repeatability is roughly 0.0024 FLIP, far narrower than any bar drawn here, so a
+difference of averages larger than that is real even where the ranges overlap almost entirely. Some clustered
+points differ by less, such as the two shadow techniques.
 The spread is itself part of the result: raster runs from \qRasterFlipLo{} to \qRasterFlipHi{}
 depending on the framing, while RT GI stays within \qRtGiFlipLo{}--\qRtGiFlipHi{}. RT GI and all-RT are more
 accurate on average and also more uniform across the views, while SSGI is more accurate than raster
@@ -1049,8 +1050,9 @@ better than a third of the pool of work available to cover memory latency.
 Compiled without the
 inline shadow query it drops to 87 VGPRs and full occupancy.
 Tracing shadow rays inside the forward shader is therefore what pushes it over a wave boundary.
-Section~\ref{sec:cena} sees the Forward pass grow by \perfFwdGrowAMD{} ms, a figure that includes both
-the tracing and any effect of the lower occupancy, whose shares were not measured.
+With inline shadows the \texttt{Forward} pass takes \perfFwdGrowAMD{} ms more on the RX 9070 XT than in
+\texttt{rt-off}, a figure that includes both the tracing and any effect of the lower occupancy, whose shares
+were not measured.
 On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
 Nothing in the table spills registers on the RX 9070 XT, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.

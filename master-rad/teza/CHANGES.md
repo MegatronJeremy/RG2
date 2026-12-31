@@ -681,3 +681,10 @@ Samo englesko izdanje; srpsko to već ima. Brojevi i zaključci nisu menjani.
 ## Provera dubine u TAA (`latex-sr/` 4, `latex/` 3)
 
 - Uklonjeno obrazloženje da je provera isključena jer nijedan prag nije dao bolju ocenu ColorVideoVDP od slike bez provere. Proba iz razvoja (engine `2dbca76c`) snimljena je sa pomerajem od jedne slike (Snowstorm-Engine #642): `QualityCaptureEffect` čita `GetFrameViewInfo()` pre nego što ga `RenderSystem` postavi. Ostaje da je provera podrazumevano isključena (`render.taa.depth_reject` 0).
+
+## Provera brojeva i tvrdnji posle novih mera kretanja (oba izdanja)
+
+- `latex/` 4, zauzetost: tekst je upućivao na rast prolaza `Forward` u Odeljku o ceni, kog tamo nema; rast (prema `rt-off`) je sada naveden na mestu.
+- `latex/` 4, slika raspona FLIP: „razlike među zbijenim tačkama su stvarne” nije važilo za parove ispod praga 0,0024 (senke inline i stohastičke: 0,002).
+- 4 (EN) i 5 (SR), cena: uz refleksije i AO i cena senki važi za merenu verziju, jer mape senki tada nisu radile alfa test (vreme `rt-off`).
+- `latex-sr/` 3: uputnica na Tabelu mera stajala je uz „pet konfiguracija”, koje ta tabela ne navodi.
