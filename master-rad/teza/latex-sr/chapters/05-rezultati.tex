@@ -385,8 +385,20 @@ postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
 
 Mere stabilnosti, međutim, nagrađuju zamućenje. Ono je najjeftiniji način da uzastopne slike liče,
 pa mera koja nagrađuje malu promenu nagrađuje i njega. Stohastičke senke razmazuju sliku pri kretanju kamere
-(Odeljak~\ref{sec:senke}), a ipak imaju niži tFLIP od RT senki (inline). Zaostajanje slike im je, naprotiv, veće. Zato se
+(Odeljak~\ref{sec:senke} i Slika~\ref{fig:motion-shadow}), a ipak imaju niži tFLIP od RT senki (inline). Zaostajanje slike im je, naprotiv, veće. Zato se
 vremenska mera navodi uz prostornu i nijedna nije cilj optimizacije.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_reference.png}\\{\small referenca}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_inline.png}\\{\small RT senke (inline)}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_stochastic.png}\\{\small RT senke (stohastičke)}\end{minipage}
+\caption[Senka kocke po postupku za senke]{Senka jedne kocke na podu: isti isečak iste slike iz merenja u kretanju na kartici RX 9060 XT, dok kamera ide napred. U referenci i sa senkama inline senka je četvorougao, a sa stohastičkim senkama zamućena mrlja. Mrlja ostaje i na kraju rute, kada kamera stane a kocke se i dalje okreću, pa ne nastaje samo zbog kretanja kamere. Referenca ima drugačije indirektno svetlo, pa treba porediti oblik senke, a ne osvetljenost.}
+\label{fig:motion-shadow}
+\end{figure}
 
 Tačke rute gledaju različit sadržaj, pa razlika među njima delom potiče od onoga što je na
 ekranu, a ne samo od vrste kretanja.
