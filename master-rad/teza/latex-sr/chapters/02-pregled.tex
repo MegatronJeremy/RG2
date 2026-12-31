@@ -284,7 +284,7 @@ upita zraka program odmah senči pogođenu tačku. Grafički procesor izvršava 
 wave), pa cela grupa čeka na zrak čije praćenje traje najduže.
 
 Uputstva proizvođača govore kada koji način odgovara. NVIDIA upozorava da upit zraka
-može da uspori senčenje koje se razlikuje od pogotka do pogotka, pa kada scena ima više modela senčenja, preporučuje posebnu
+može da uspori senčenje koje se razlikuje od pogotka do pogotka, pa, kada scena ima više modela senčenja, preporučuje posebnu
 protočnu obradu \cite{sjoholm2022bestpractices}. AMD
 za interfejs DirectX navodi da upit zraka najbolje radi u programima za računanje (eng. compute shader)
 \cite{amd2023rdnaguide}, to jest u programima koji ne crtaju geometriju, već samo računaju. Nijedno od ova
@@ -353,7 +353,7 @@ samu sebe, ali može da odvoji senku od podnožja objekta. Zrak senke proverava 
 U tabeli su SSAO i HBAO postupci za ambijentalnu okluziju u prostoru ekrana, SSR za refleksije, a SSGI za globalno osvetljenje
 (GI). Postupci u prostoru ekrana (eng. screen space) koriste samo ono što je već na slici, pa greše kada je
 potreban objekat koji je van ekrana ili zaklonjen (Slika~\ref{fig:ssvsrt-refl}). Upit zraka tu grešku
-uklanja, jer ispituje stvarnu scenu. Voksel metode dele scenu na male kocke (eng. voxels), a probe metode
+uklanja, jer ispituje stvarnu scenu. Metode sa vokselima dele scenu na male kocke (eng. voxels), a metode sa probama
 čuvaju svetlost u mreži tačaka (eng. probes). Obe vide celu scenu, ali je opisuju grublje nego
 što efekat traži. Takva greška se ne popravlja sa više uzoraka, već samo finijom i skupljom mrežom.
 
@@ -375,7 +375,7 @@ SSAO / HBAO \cite{mittring2007cryengine, bavoil2008hbao}
   & sve van ekrana i tanke objekte \\
 \addlinespace[2pt]
 SSR
-  & vodi reflektovani zrak kroz bafer dubine
+  & vodi reflektovani zrak kroz bafer dubine (eng. depth buffer)
   & isto, uz greške na delovima koji se tek otkriju pri kretanju kamere \\
 \addlinespace[2pt]
 SSGI
@@ -401,8 +401,8 @@ ReSTIR \cite{bitterli2020restir, ouyang2021restirgi}
 \end{tabularx}
 \end{table}
 
-U ovom radu mapa senki, SSAO, SSR i SSGI su implementirani i mereni uporedo sa praćenjem zraka. Voksel i
-probe metode navode se samo radi pregleda, mada je trenutna verzija engine-a dobila probe, podrazumevano isključene
+U ovom radu mapa senki, SSAO, SSR i SSGI su implementirani i mereni uporedo sa praćenjem zraka. Metode sa vokselima i
+probama navode se samo radi pregleda, mada je trenutna verzija engine-a dobila probe, podrazumevano isključene
 (Glava~\ref{ch:zakljucak}). Metoda ReSTIR (eng. reservoir spatiotemporal importance resampling) postoji u engine-u samo kao
 eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van merenja.
 
@@ -411,7 +411,7 @@ eksperimentalna opcija za globalno osvetljenje, podrazumevano isključena i van 
 Kod metode DDGI (eng. dynamic diffuse global illumination) zraci iz mreže proba osvežavaju podatke o
 svetlosti, a pikseli ih samo čitaju \cite{majercik2019ddgi}. Autori navode 6~ms po slici na kartici RTX 2080
 Ti u rezoluciji $1920 \times 1080$. Kasnija proširenja uključuju isključivanje nepotrebnih proba i više
-mreža različite gustine za velike svetove, i ušla su u NVIDIA biblioteku za globalno osvetljenje RTXGI i u Unity i Unreal Engine 4
+mreža različite gustine za velike svetove, i ušla su u biblioteku za globalno osvetljenje RTXGI kompanije NVIDIA i u Unity i Unreal Engine 4
 \cite{majercik2021scaling}.
 
 Sistem Lumen u Unreal Engine-u 5 prati zrake softverski ili hardverski i kešira osvetljenje površina
@@ -476,7 +476,7 @@ slike, čime ublažava i preostali šum (Odeljak~\ref{sec:taa}).
 
 Pored radova o pojedinačnim postupcima, postoje i studije koje mere ceo hibridni sistem. Granja je u master
 radu napravio hibridni prikaz na interfejsu Vulkan sa praćenim senkama i refleksijama, posebnom protočnom
-obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio na kartici RTX 2080 metrikom SSIM, koja ocenjuje koliko se struktura slike
+obradom i filtrom SVGF \cite{granja2021hybrid}. Kvalitet je merio na kartici RTX 2080 merom SSIM, koja ocenjuje koliko se struktura slike
 slaže sa referentnom slikom, a indirektno difuzno osvetljenje ostavio je za dalji rad.
 Souza je u master radu napravio sopstveni engine na interfejsu Vulkan i uporedio rasterizaciju, hibridni
 pristup i potpuno praćenje zraka po brzini i kvalitetu \cite{souza2021analysis}, pri čemu poslednja dva
