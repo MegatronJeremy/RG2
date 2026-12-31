@@ -1,0 +1,31 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Build dir : C:\SkyNet\pc-gpu\thesis\src\build  (config: Debug)
+Scene     : Projects/Sandbox/assets/scenes/Sponza.world   Ref frames: 400   Threshold: 10.0%
+Mode      : compare vs baseline
+
+  captured at frame 669 (converged)
+=== viewpoint 'atrium': captured path-traced reference (400 frames) ===
+--- atrium / raster ---
+  captured at frame 221 (fixed window)
+  note: LPIPS unavailable (pip install torch lpips to enable); reporting without it.
+  FLIP=0.3673  PSNR=16.47dB  SSIM=0.4847  HDR-FLIP=0.7397 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\atrium__raster.json -- run with --update-baseline first.
+  captured at frame 667 (converged)
+=== viewpoint 'floor': captured path-traced reference (400 frames) ===
+--- floor / raster ---
+  captured at frame 221 (fixed window)
+  FLIP=0.4067  PSNR=16.35dB  SSIM=0.4192  HDR-FLIP=0.7692 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\floor__raster.json -- run with --update-baseline first.
+  captured at frame 451 (converged)
+=== viewpoint 'gallery': captured path-traced reference (400 frames) ===
+--- gallery / raster ---
+  captured at frame 221 (fixed window)
+  FLIP=0.5486  PSNR=12.10dB  SSIM=0.2905  HDR-FLIP=0.8276 (not gated)
+  NOT GATED: no baseline at Scripts\quality-baseline\amd-radeon-rx-9060-xt\gallery__raster.json -- run with --update-baseline first.
+
+=== Summary ===
+SKIP: 3 comparison(s) were never made:
+  atrium/raster: no baseline
+  floor/raster: no baseline
+  gallery/raster: no baseline
+      nothing was compared for those, so this run is not a pass.

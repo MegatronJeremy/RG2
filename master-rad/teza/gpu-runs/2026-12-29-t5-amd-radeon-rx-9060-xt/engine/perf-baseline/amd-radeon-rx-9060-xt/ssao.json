@@ -1,0 +1,143 @@
+{
+  "device": "AMD Radeon RX 9060 XT",
+  "config": "ssao",
+  "frames": 300,
+  "timestampsSupported": true,
+  "width": 1920,
+  "height": 1080,
+  "camera": [
+    8.5191,
+    1.4949,
+    -0.4308,
+    0.0272,
+    1.4958,
+    0.0
+  ],
+  "totalGpuMs": 9.539,
+  "passes": {
+    "AOUpsample": {
+      "avgMs": 0.0785,
+      "minMs": 0.0765,
+      "maxMs": 0.0857,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.3821656050955523,
+      "q1Ms": 0.0784,
+      "q3Ms": 0.0787,
+      "runs": 3
+    },
+    "CameraDepthPrepass": {
+      "avgMs": 0.101,
+      "minMs": 0.0984,
+      "maxMs": 0.1057,
+      "fragInvocations": 6461383,
+      "depth": 0,
+      "spreadPct": 0.8910891089108891,
+      "q1Ms": 0.1002,
+      "q3Ms": 0.1011,
+      "runs": 3
+    },
+    "Editor": {
+      "avgMs": 0.0418,
+      "minMs": 0.0401,
+      "maxMs": 0.0498,
+      "fragInvocations": 3418968,
+      "depth": 0,
+      "spreadPct": 0.4784688995215282,
+      "q1Ms": 0.0417,
+      "q3Ms": 0.0419,
+      "runs": 3
+    },
+    "SSAOBlur": {
+      "avgMs": 0.2212,
+      "minMs": 0.2154,
+      "maxMs": 0.2299,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.13562386980109514,
+      "q1Ms": 0.2211,
+      "q3Ms": 0.2214,
+      "runs": 3
+    },
+    "TemporalResolve": {
+      "avgMs": 0.1602,
+      "minMs": 0.1481,
+      "maxMs": 0.1743,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.5617977528089961,
+      "q1Ms": 0.1599,
+      "q3Ms": 0.1608,
+      "runs": 3
+    },
+    "Sky": {
+      "avgMs": 0.0,
+      "minMs": 0.0,
+      "maxMs": 0.0,
+      "fragInvocations": 0,
+      "depth": 1,
+      "spreadPct": 0.0,
+      "q1Ms": 0.0,
+      "q3Ms": 0.0,
+      "runs": 3
+    },
+    "PostProcess": {
+      "avgMs": 0.0435,
+      "minMs": 0.0412,
+      "maxMs": 0.0514,
+      "fragInvocations": 2073600,
+      "depth": 0,
+      "spreadPct": 0.45977011494252595,
+      "q1Ms": 0.0434,
+      "q3Ms": 0.0436,
+      "runs": 3
+    },
+    "SSAO": {
+      "avgMs": 0.1627,
+      "minMs": 0.1584,
+      "maxMs": 0.1693,
+      "fragInvocations": 0,
+      "depth": 0,
+      "spreadPct": 0.30731407498463453,
+      "q1Ms": 0.1624,
+      "q3Ms": 0.1629,
+      "runs": 3
+    },
+    "DepthNormal": {
+      "avgMs": 0.325,
+      "minMs": 0.3207,
+      "maxMs": 0.3298,
+      "fragInvocations": 6771774,
+      "depth": 0,
+      "spreadPct": 0.21538461538460874,
+      "q1Ms": 0.3245,
+      "q3Ms": 0.3252,
+      "runs": 3
+    },
+    "Forward": {
+      "avgMs": 8.1771,
+      "minMs": 7.9738,
+      "maxMs": 8.5217,
+      "fragInvocations": 3122548,
+      "depth": 0,
+      "spreadPct": 0.15164300302062497,
+      "q1Ms": 8.1734,
+      "q3Ms": 8.1858,
+      "runs": 3
+    },
+    "Velocity": {
+      "avgMs": 0.2174,
+      "minMs": 0.2123,
+      "maxMs": 0.2247,
+      "fragInvocations": 4860404,
+      "depth": 0,
+      "spreadPct": 0.32198712051518225,
+      "q1Ms": 0.2168,
+      "q3Ms": 0.2175,
+      "runs": 3
+    }
+  },
+  "totalSpreadPct": 0.15515253171191173,
+  "runs": 3,
+  "clocksPinned": false
+}
