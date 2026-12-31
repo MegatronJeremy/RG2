@@ -1,0 +1,24 @@
+Repo root : C:\SkyNet\pc-gpu\thesis\src
+Build dir : C:\SkyNet\pc-gpu\thesis\src\build  (config: Debug)
+Scene     : Projects/Sandbox/assets/scenes/Sponza.world   Ref frames: 400   Threshold: 10.0%
+Mode      : UPDATE BASELINE
+
+=== viewpoint 'atrium': cached reference ===
+--- atrium / rtshadow ---
+  captured at frame 318 (fixed window)
+  note: LPIPS unavailable (pip install torch lpips to enable); reporting without it.
+  FLIP=0.3389  PSNR=17.50dB  SSIM=0.5162  HDR-FLIP=0.7351 (not gated)
+  updated baseline: Scripts\quality-baseline\amd-radeon-rx-9060-xt\atrium__rtshadow.json
+=== viewpoint 'floor': cached reference ===
+--- floor / rtshadow ---
+  captured at frame 426 (fixed window)
+  FLIP=0.3793  PSNR=17.06dB  SSIM=0.4449  HDR-FLIP=0.7639 (not gated)
+  updated baseline: Scripts\quality-baseline\amd-radeon-rx-9060-xt\floor__rtshadow.json
+=== viewpoint 'gallery': cached reference ===
+--- gallery / rtshadow ---
+  captured at frame 387 (fixed window)
+  FLIP=0.5101  PSNR=13.04dB  SSIM=0.3129  HDR-FLIP=0.8248 (not gated)
+  updated baseline: Scripts\quality-baseline\amd-radeon-rx-9060-xt\gallery__rtshadow.json
+
+=== Summary ===
+PASS

@@ -681,3 +681,11 @@ Samo englesko izdanje; srpsko to već ima. Brojevi i zaključci nisu menjani.
 ## Provera dubine u TAA (`latex-sr/` 4, `latex/` 3)
 
 - Uklonjeno obrazloženje da je provera isključena jer nijedan prag nije dao bolju ocenu ColorVideoVDP od slike bez provere. Proba iz razvoja (engine `2dbca76c`) snimljena je sa pomerajem od jedne slike (Snowstorm-Engine #642): `QualityCaptureEffect` čita `GetFrameViewInfo()` pre nego što ga `RenderSystem` postavi. Ostaje da je provera podrazumevano isključena (`render.taa.depth_reject` 0).
+
+## Slika mape senki i zraka senki iz GPU run-a t5 (RX 9060 XT, 2026-12-29)
+
+Obe verzije.
+
+- Par `shadow_map`/`shadow_rt` zamenjen snimcima sa dve uključene baklje (engine `638503a3`, prozor 1280x720): mapa senki prima najviše dve tačkaste svetlosti, pa sada obe slike osvetljavaju isti izvori. Potpisi to kažu; zapis merenja navodi reviziju i karticu.
+- Alfa test mapa senki u merenoj verziji više se ne odnosi na ovu sliku.
+- Engleski potpis više ne tvrdi da su snimci bit za bit ponovljivi, niti da je duga ivica oštra kod mape, a meka kod zraka.
