@@ -178,7 +178,7 @@ transforms of one mesh, so its 29 instances share 26 BLAS.
 The TLAS is rebuilt in full on every frame the scene is marked dirty (\texttt{TlasBuildSystem}, in
 the \texttt{PreRender} phase). There is no refit path: a dirty frame rebuilds the whole
 structure (\texttt{MODE_BUILD_KHR}). The measured version waited for the GPU before doing so, while the current
-one records the build into the frame's commands without waiting (Section~\ref{sec:metodologija}). The dirty check excludes the camera, so a
+one records the build into the frame's commands without waiting (Section~\ref{sec:versions}). The dirty check excludes the camera, so a
 scene whose geometry and transforms are static does not rebuild the TLAS even as the camera moves,
 which is the common case for the benchmark scene. The cost of a rebuild was not measured, since timings
 are taken on a static scene. A full rebuild on every dynamic frame is heavier
@@ -278,7 +278,7 @@ can stop at the first hit. That is the cheaper traversal.
 operation. Ray count and scale are the defaults of the corresponding CVars. ``First hit'' is
 \texttt{RAY\_FLAG\_ACCEPT\_FIRST\_HIT\_AND\_END\_SEARCH}, which stops traversal as soon as it finds
 any intersection. AO is shown as in the current engine; the measured version used first hit for it
-(Section~\ref{sec:metodologija}).}
+(Section~\ref{sec:versions}).}
 \label{tab:effect-params}
 \centering
 \begin{tabular}{lllll}
@@ -349,7 +349,7 @@ whole frame. Section~\ref{sec:cena} measures what the ray-traced path costs over
 and shadow the scene: GI, reflections, the path tracer, the sky disc and image-based ambient read the
 first light alone.
 
-This describes the current engine (Section~\ref{sec:metodologija}).
+This describes the current engine (Section~\ref{sec:versions}).
 
 \begin{figure}[tbp]
 \centering
@@ -607,7 +607,7 @@ Reflections are a compute pass (\texttt{Reflection.comp.hlsl}) run at full resol
 half-resolution GI and AO gathers, since reflection detail is view-dependent and does not
 tolerate the blur that half-res tracing plus upsampling introduces. Pixels whose roughness is at or above \texttt{render.reflections.max\_roughness} (default 0.8) are
 skipped and keep the prefiltered-cube specular, so the traced share of the frame depends on the
-scene's material mix. That is the current engine; the measured version traced those pixels too (Section~\ref{sec:metodologija}). Each remaining pixel reconstructs world
+scene's material mix. That is the current engine; the measured version traced those pixels too (Section~\ref{sec:versions}). Each remaining pixel reconstructs world
 position and reflects the view vector about the normal-mapped shading normal (read from a separate
 shading-normal G-buffer, not the geometric normal, so normal maps are mirrored correctly). Cooked
 normal maps are BC5, which stores only X and Y, so \texttt{NormalEncode.hlsli} reconstructs Z, and
