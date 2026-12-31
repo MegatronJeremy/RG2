@@ -812,3 +812,9 @@ Obe verzije.
 - SR i EN 5.5/4.x: filter na refleksijama u kretanju je po sve tri mere malo lošiji, više od ponovljivosti kretanja (ranije „ispod praga za mirnu sliku“, pogrešno merilo). SR: merene mape senki bez alfa testa navedene i uz dobitak senki.
 - SR: polovina rezolucije i dva zraka izričito „na mirnoj slici“ (sažetak, 5.4, 5.6, 5.8, 6); mera šuma ne govori o blizini referenci; jedan redosled dodavanja efekata; Debug/Release u ograničenjima; „jedno merenje“ 6,7% izbačeno iz sažetka (ostaje u 5.5); uz AO preporuku geometrija izvan slike.
 - README-ovi: putanja podmodula i opis alata.
+
+## Krug 22 (čitalac van oblasti, slike i tekst, unutrašnje upute)
+
+- SR: objašnjeno „senčenje“; kraće i jasnije rečenice (doprinos o senkama, 2.3, 3.7, 5.1, 5.2, 5.7); jedan naziv za TAA.
+- SR 2.2: vreme po prolazima upućuje na tabelu u Prilogu B, ne na odeljak o ceni koji ga nema.
+- SR i EN: iz opisa slike sirovih refleksija izbačen „pod“ (nije u isečku); tačniji uputi na pragove kretanja i poređenje kartica; pojačanje razlike kod slike refleksija (tri puta); odnos vremena AMD / NVIDIA opada iako razlika raste; cena senki u tabeli je neto. Bez novih merenja.

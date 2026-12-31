@@ -170,7 +170,7 @@ reconstruct it from the text that introduced it. One of them, lag, is not the fr
 \caption[The measures used in this chapter]{The measures used in this chapter, and the smallest
 difference each can resolve. The FLIP, PSNR and SSIM floors are for still frames. The tFLIP, lag and JOD
 floors are the largest difference between two runs of the motion measurement on an RX 9060 XT
-(Section~\ref{sec:motion}).}
+(Section~\ref{sec:floors}).}
 \label{tab:metrics}
 \centering
 \small
@@ -249,7 +249,8 @@ table since they no longer run: \texttt{render.reflections.denoise.iterations} i
 \caption[Cumulative GPU time across the configuration ladder]{Total GPU time across the ladder, where
 each next configuration enables one more effect. A segment's slope is that effect's cost. Both cards
 rise monotonically, although AMD starts higher and rises faster, so the gap widens from
-\perfGapBase{} ms at \texttt{rt-off} to \perfGapGi{} ms at \texttt{+gi}.}
+\perfGapBase{} ms at \texttt{rt-off} to \perfGapGi{} ms at \texttt{+gi}. The ratio of the two totals
+still falls, from \perfLadderRatioBase{} to \perfLadderRatioGi{}, because each added effect has a lower ratio than the frame without them.}
 \label{fig:ladder}
 \end{figure}
 
@@ -863,7 +864,7 @@ implementation, not a system that beats a production global-illumination solutio
 (Table~\ref{tab:record}), cropped to the middle of the view. For print, SSR is darkened (gamma 2.5) and the ray
 traced buffer brightened (gamma 0.5). When the depth-buffer march finds nothing, SSR falls back to the
 prefiltered environment map, so 18.7\% of the pixels of the whole original frame on the left are near white (RGB
-mean above 200), against 0.0\% on the right. The black areas on the right, such as the floor, are largely pixels
+mean above 200), against 0.0\% on the right. The black areas on the right are largely pixels
 of roughness 0.8 or more, which trace no ray.}
 \label{fig:ssvsrt-refl}
 \end{figure}
@@ -937,7 +938,7 @@ measures across the route for two techniques.
 
 The measurement was taken on an RX 9060 XT with a version of the engine newer than the one behind the
 still-image scores (Table~\ref{tab:record}), so the two sets of numbers are not compared. The start of the route is pinned, and two runs give
-almost the same values (Section~\ref{sec:metodologija}); Table~\ref{tab:motion} and Table~\ref{tab:motion-probes} show the first.
+almost the same values (Section~\ref{sec:floors}); Table~\ref{tab:motion} and Table~\ref{tab:motion-probes} show the first.
 
 In FLIP and JOD all effects together come first, then RT global illumination, then SSGI, as on the still frame:
 global illumination changes the largest part of the image. The other techniques stay close to rasterization. Lag
@@ -1094,7 +1095,8 @@ inline shadow query it drops to 87 VGPRs and full occupancy.
 Tracing shadow rays inside the forward shader is therefore what pushes it over a wave boundary.
 With inline shadows the \texttt{Forward} pass takes \perfFwdGrowAMD{} ms more on the RX 9070 XT than in
 \texttt{rt-off}, a figure that includes both the tracing and any effect of the lower occupancy, whose shares
-were not measured.
+were not measured (the shadow cost in Table~\ref{tab:cena} is smaller because it is net,
+Section~\ref{sec:cena}).
 On the RTX 5070, by contrast, no shader in the table reaches the 48-warp maximum.
 Nothing in the table spills registers on the RX 9070 XT, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.
@@ -1188,7 +1190,7 @@ disabled there (Section~\ref{sec:denoise-eval}).
 \item \textbf{Half resolution.} Full resolution for global illumination and AO lengthens the frame on the
 RX 9070 XT by \hrDeltaPct\% with no measurable difference in the final image of a still camera; it was not measured under motion
 (Section~\ref{sec:halfres}).
-\item \textbf{Two vendors.} Image quality is practically the same (compared on an older version of the engine),
+\item \textbf{Two vendors.} Image quality is practically the same (compared on an older version of the engine, Section~\ref{sec:cross-vendor-quality}),
 and time is not. Even the choice of shadow strategy differs: stochastic shadows are cheaper than inline ones on
 the RX 9070 XT and dearer on the RTX 5070 (Section~\ref{sec:analiza-shadow-strategy}).
 \end{enumerate}
