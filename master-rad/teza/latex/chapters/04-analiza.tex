@@ -953,9 +953,25 @@ score, not the technique's blur, so a result that is stable and one that is smea
 well.
 
 The stochastic shadow path smears under camera motion, which is part of why it is not the default
-(Section~\ref{sec:senke}), yet its tFLIP is lower than that of inline RT shadows. Its lag, in contrast, is higher.
+(Section~\ref{sec:senke} and Figure~\ref{fig:motion-shadow}), yet its tFLIP is lower than that of inline RT shadows. Its lag, in contrast, is higher.
 Every temporal number is therefore reported beside a spatial one, and none of them
 is an optimisation target.
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_reference.png}\\{\small reference}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_inline.png}\\{\small inline RT shadows}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/motion_shadow_stochastic.png}\\{\small stochastic RT shadows}\end{minipage}
+\caption[A cube's shadow under the two shadow strategies]{The floor shadow of one cube: the same crop of the
+same frame of the motion run on the RX 9060 XT, while the camera moves forward. The reference and the inline
+variant give a quadrilateral, the stochastic variant a blurred blob. The blob is still there at the end of the
+route, where the camera stops and the cubes keep turning, so camera motion is not its only cause. The
+reference's indirect light differs, so compare the shape of the shadow, not its brightness.}
+\label{fig:motion-shadow}
+\end{figure}
 
 When the camera moves, the author first notices trails behind the motion (ghosting). Noise is visible at once if
 the filter does not work. Smeared shadows are not always obvious and have to be looked at closely. While the
