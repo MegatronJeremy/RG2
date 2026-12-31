@@ -170,8 +170,8 @@ Under camera motion, measured on an RX 9060 XT, the first three places by FLIP a
 On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
 illumination. Where the two vendors disagree is the engineering
 decision: of the two shadow strategies implemented, the stochastic one, which is experimental and off by
-default because it smears shadows under camera motion, is the cheaper on AMD and
-\perfShadowRatioNV{} times the more expensive on NVIDIA. Measuring one vendor would not have found that.
+default because it smears shadows under camera motion, is cheaper than the inline one on AMD and
+\perfShadowRatioNV{} times as expensive on NVIDIA. Measuring one vendor would not have found that.
 \end{abstract}
 
 \begin{keywordsen}
@@ -190,7 +190,7 @@ denoising; hybrid rendering; cross-vendor; AMD RDNA4; NVIDIA Blackwell
 Ovaj rad integri\v{s}e \v{c}etiri efekta osvetljenja zasnovana na pra\'cenju zrakova (senke,
 ambijentalnu okluziju, refleksije i difuzno globalno osvetljenje) kao inline ray query
 (\texttt{VK_KHR_ray_query}) prolaze preko rasterizacionog forward prolaza, u engine-u koji je autor
-sam napisao kori\v{s}\'cenjem Vulkan API-ja. Rasterizacija te globalne efekte ina\v{c}e pribli\v{z}no
+sam napisao kori\v{s}\'cenjem Vulkan API-ja. Rasterizacija te globalne efekte ina\v{c}e samo
 aproksimira postupcima u
 prostoru ekrana i unapred izra\v{c}unatim postupcima, koji otkazuju na geometriji van ekrana i na
 dinami\v{c}koj sceni. \v{S}umoviti signali se rekonstrui\v{s}u jednim zajedni\v{c}kim SVGF filtrom (kod refleksija samo njegovim temporalnim delom) i

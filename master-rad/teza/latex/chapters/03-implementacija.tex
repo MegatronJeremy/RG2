@@ -521,7 +521,7 @@ black receives no light. The left panel shows how noisy the raw estimate is at t
 
 Ambient occlusion is a compute pass (\texttt{AO.comp.hlsl}) run at half resolution. Each pixel
 reconstructs world position from the depth G-buffer and casts \texttt{render.ao.rays} short rays
-(default 2, clamped to $[1,16]$) over the cosine-weighted hemisphere around the geometric normal,
+(default 2, clamped to $[1,16]$) over the cosine-weighted hemisphere around the geometric normal (Figure~\ref{fig:ao}),
 rotated per pixel by interleaved gradient noise, and traces each to the closest hit. Rays are limited to
 \texttt{render.ao.radius}, and a hit contributes \texttt{1 - saturate(t / AORadius)}, so nearer occluders
 darken more. The measured version stopped at the first hit found, which need not be the nearest
@@ -575,8 +575,7 @@ denoiser (Section~\ref{sec:denoising}), the same idea NVIDIA's ReBLUR denoiser \
 to scale the spatial filter by how far the occluder was. The term is implemented but disabled by
 default on every signal, AO included: at two rays per pixel the hit distance is itself too noisy to
 steer the filter, and a wrong steer is worse than none. The half-resolution result is denoised and
-bilaterally upsampled before the forward pass multiplies it into the ambient term
-(Figure~\ref{fig:ao}).
+bilaterally upsampled before the forward pass multiplies it into the ambient term.
 
 \begin{figure}[tbp]
 \centering
@@ -611,7 +610,7 @@ and runs traversal to completion.
 
 Glossy reflections are approximated by jittering each ray inside a cone whose half-angle scales with
 surface roughness (\texttt{roughness * ReflConeScale}), averaged over \texttt{render.reflections.rays}
-(default 1), while a mirror surface (\texttt{roughness == 0}) collapses to one sharp ray. Hits are
+(default 1), while a mirror surface (\texttt{roughness == 0}) collapses to one sharp ray (Figure~\ref{fig:refl}). Hits are
 shaded by \texttt{ShadeSurfaceHit} (sun lighting with its own shadow ray, the hit surface's emissive
 term, image-based ambient), and a miss samples the prefiltered sky cube.
 
@@ -622,7 +621,7 @@ as on the GI side and did not improve the image measurably. That trial is not am
 measurements. The estimator is compiled out of this pass entirely rather than left behind a disabled
 flag. The pass writes raw reflected radiance plus hit distance,
 while the Fresnel term, the BRDF weighting, and \texttt{render.reflections.intensity} are applied
-afterward in the forward pass (Figure~\ref{fig:refl}).
+afterward in the forward pass.
 
 \begin{figure}[tbp]
 \centering
@@ -688,7 +687,7 @@ brightened for print (gamma 0.6).}
 
 Global illumination is a compute pass (\texttt{GI.comp.hlsl}) run at half
 resolution that computes one bounce of diffuse indirect light. It samples the hemisphere exactly as
-AO does, \texttt{render.gi.rays} rays (default 2) out to \texttt{render.gi.range}. The difference is
+AO does (Figure~\ref{fig:gi}), \texttt{render.gi.rays} rays (default 2) out to \texttt{render.gi.range}. The difference is
 what a ray returns. A miss samples the sky cube, and each hit is shaded by
 \texttt{ShadeSurfaceHit}: the sun with its own shadow ray,
 the hit surface's emissive term, an image-based ambient fill, and, when \texttt{render.rt.hit_lights}
@@ -707,7 +706,7 @@ denoiser and probe systems such as DDGI/RTXGI \cite{majercik2019ddgi, nvidia_rtx
 irradiance rather than final color keeps the denoiser's edge-stopping from being misled by albedo
 texture detail. The forward pass then replaces the diffuse part of its sky ambient term with this ray-traced indirect,
 the same substitution Lumen and RTXGI make \cite{epic_lumen}. At two rays per pixel and half
-resolution (Figure~\ref{fig:gi}) the raw output is usable only after the temporal-plus-spatial denoise
+resolution the raw output is usable only after the temporal-plus-spatial denoise
 of Section~\ref{sec:denoising}.
 
 \begin{figure}[tbp]
