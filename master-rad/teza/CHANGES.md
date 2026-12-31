@@ -712,3 +712,7 @@ Obe verzije.
 - 2: preporuka AMD-a važi za DirectX i nijedna preporuka ne navodi merenja; autori objave o posebnoj protočnoj obradi nisu utvrdili uzrok; pretraga literature nije bila iscrpna.
 - Zauzetost: „objašnjava deo razlike u ceni” je ublaženo u „može da objasni”, jer udeli nisu mereni.
 - Ograničenja: uz više svetala, drugi hardver ili posebnu protočnu obradu mogu se promeniti i brojevi i redosled cena.
+
+## Poreklo broja parova u Prilogu A (samo `latex-sr/`)
+
+- Objašnjeno odakle 33 para pogleda i postupka (tabela ocena ima 10 postupaka, jedanaesti su stohastičke senke bez spekularnog lanca), kao u engleskom izdanju.
