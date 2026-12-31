@@ -32,7 +32,7 @@ camera pose and still-image scores from three viewpoints at one position. The re
 GI filter and half resolution on quality comes from one viewpoint and one card, the RX 9070 XT. The
 reference uses the same kind of surface model and the same light model as the scored techniques, so it
 does not check the model itself. Memory use, CPU time and the cost of rebuilding the acceleration
-structure in a changing scene were not measured, per-effect costs were taken at one resolution
+structure in a changing scene were not measured, and per-effect costs were taken at one resolution
 ($\perfWidth \times \perfHeight$). The ray-count, half-resolution and global-illumination filter measurements
 were run at a resolution that was not recorded (Appendix~\ref{sec:record}). There was no study with observers. The reference path tracer has also not been confirmed against an
 independent program (Section~\ref{sec:pathtracer}).
@@ -77,6 +77,8 @@ dedicated shadow denoiser in its place is a related refinement.
 
 More cards and a second rendering backend (DirectX 12) would broaden the comparison.
 
+% Keeps the last lines of the chapter off an otherwise empty page.
+\enlargethispage{2\baselineskip}
 On AMD cards, traversal might be sped up with compiler optimisations and
 a dedicated ray-tracing library, used instead of the traversal that the driver provides through Vulkan. One
 such library is AMD's open-source HIPRT framework, written in HIP \cite{meister2024hiprt}. Its authors report
