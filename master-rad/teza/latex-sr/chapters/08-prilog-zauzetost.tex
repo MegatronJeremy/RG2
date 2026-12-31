@@ -50,7 +50,7 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
 \centering
 \begin{tikzpicture}
 \begin{axis}[width=0.86\textwidth, height=6.2cm,
-  xlabel={VGPR-ova po niti}, ylabel={talasa po SIMD-u (wave32)},
+  xlabel={VGPR po niti}, ylabel={talasa (32 niti) po SIMD jedinici},
   xmin=24, xmax=192, ymin=0, ymax=17.5,
   ytick={0,4,8,12,16}, xtick={24,48,72,96,120,144,168,192},
   grid=major, grid style={black!12}, tick label style={font=\small},
@@ -58,7 +58,7 @@ pravi \texttt{tools/gen\_shader\_tables.py} iz sačuvanih merenja.}
   \addplot[const plot, thick, black] table[col sep=tab, x=vgpr, y=waves] {data/occupancy-curve.dat};
   \addplot[only marks, mark=*, mark size=1.9pt, black]
     table[col sep=tab, x=vgpr, y=waves] {data/occupancy-marks.dat};
-  \node[font=\footnotesize, anchor=west] at (axis cs:130,10.9) {\texttt{DefaultLit} (senke inline)};
+  \node[font=\footnotesize, anchor=west] at (axis cs:130,11.4) {\texttt{DefaultLit} (senke inline)};
   \node[font=\footnotesize, anchor=east] (nobez) at (axis cs:92,13.4) {\texttt{DefaultLit} (bez senki inline)};
   \draw[black!55, thin] (nobez.north -| {axis cs:87,0}) -- (axis cs:87,15.6);
 \end{axis}
@@ -70,7 +70,7 @@ RDNA4. Tačke su programi iz Tabele~\ref{tab:occupancy}.}
 
 Poređenje dva proizvođača obrće očekivanje. NVIDIA za isti program koristi znatno manje registara (80
 prema 130), a ipak je njena relativna zauzetost \emph{niža}: 25 od 48 grupa niti (52\%) prema 10 od 16
-talasa (62\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
+talasa (62{,}5\%). Razlog je odnos registara i grupa koji svaka arhitektura nudi. Jedinica SM arhitekture
 Blackwell ima 65536 registara za 48 grupa od 32 niti, to jest oko 43 registra po niti pri punoj zauzetosti,
 pa zauzetost počinje da opada ranije nego što bi se reklo po samom broju registara.
 

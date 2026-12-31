@@ -323,7 +323,7 @@ najveći deo kvaliteta \cite{schied2017svgf}. Razliku uz to ublažava i to što 
 
 Filter SVGF \cite{schied2017svgf} ovde čine temporalna akumulacija i tri iteracije prostornog filtra à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga dobro uklanjaju
 (Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na
-\hfGiDenoised{}, oko 96\%. Ova mera pada i kod običnog zamućenja, a blizina cele rekonstrukcije referenci nije merena. Zato se rezultat proverava i okom, uz referencu (Slika~\ref{fig:denoise-compare}). Koliki je udeo samog prostornog filtra, mera šuma ne pokazuje. SVGF se mora podešavati za
+\hfGiDenoised{} nivoa od 255, oko 96\%. Ova mera pada i kod običnog zamućenja, a blizina cele rekonstrukcije referenci nije merena. Zato se rezultat proverava i okom, uz referencu (Slika~\ref{fig:denoise-compare}). Koliki je udeo samog prostornog filtra, mera šuma ne pokazuje. SVGF se mora podešavati za
 svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali nisu poređeni
 (Odeljak~\ref{sec:pravci}).
 
@@ -423,7 +423,7 @@ filter za uklanjanje šuma, ali njihov udeo nije posebno meren.
 
 Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
 šuma uz to usrednjava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
-razlika postoji: šum u polovini rezolucije, meren kao srednja razlika sivih vrednosti vertikalno susednih piksela, veći je za 44\% (41{,}68 prema 28{,}91). Zaključak važi za mirnu sliku (u pokretu nije mereno) i za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
+razlika postoji: šum u polovini rezolucije, meren kao srednja razlika sivih vrednosti vertikalno susednih piksela, veći je za 44\% (41{,}68 prema 28{,}91 nivoa od 255). Zaključak važi za mirnu sliku (u pokretu nije mereno) i za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
 uvećavanjem verovatno izgubile oštre detalje.
 
 \section{Stabilnost pod kretanjem}
@@ -510,7 +510,7 @@ Senke praćene zrakom smanjuju FLIP u odnosu na mape senki sa \qRasterFlip{} na 
 uz znatno duže vreme. Kada je uključeno samo globalno osvetljenje, drugi zrak produžava vreme slike sa \rcGpuLow{} na 3{,}85~ms. Isplativa su dva, što je i podrazumevano
 (Odeljak~\ref{sec:raycount}).
 \item \textbf{Uklanjanje šuma.} Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum: na signalu
-globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} (Slike~\ref{fig:gi-denoise-ab}
+globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} nivoa od 255 (Slike~\ref{fig:gi-denoise-ab}
 i~\ref{fig:denoise-compare}), ali ta mera ne govori koliko je slika blizu referenci. Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
 menja merljivo. Prostorni filter globalnog
 osvetljenja traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070. Cela rekonstrukcija svih
