@@ -10,15 +10,20 @@ here, since those cannot be automated and re-litigating them is what makes a rev
     py check_thesis.py            # everything
     py check_thesis.py --fast     # skip the pdflatex passes
 
+Both run the tools' own tests (test_*.py). A test file that needs a Python package from
+TEST_PACKAGES which is not installed is listed as SKIP; any other failure fails the run.
+
 Exit 0 = all gates pass. Exit 1 = at least one failed.
 
 Four of the generator gates read the engine's baselines, so they need the submodule:
 git submodule update --init master-rad/Snowstorm-Engine
-CI (thesis-pdf) runs --fast; its Python needs Pillow, numpy and flip_evaluator for gen_flip_compare.
+CI (thesis-pdf) runs --fast; its Python needs Pillow, numpy and flip_evaluator for gen_flip_compare
+and the tests.
 """
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import io
 import os
 import re
@@ -39,10 +44,14 @@ GENERATORS = ["gen_perf_tables", "gen_quality_tables", "gen_shader_tables", "gen
 ENGINE_SCRIPTS = TOOLS.parents[1] / "Snowstorm-Engine" / "Scripts"
 NEEDS_ENGINE = set(GENERATORS) - {"gen_flip_compare"}
 
-results: list[tuple[str, bool, str]] = []
+# Third-party packages whose absence skips a test file instead of failing it.
+TEST_PACKAGES = {"PIL", "flip_evaluator", "matplotlib", "numpy"}
+
+# ok is None for a skipped check.
+results: list[tuple[str, bool | None, str]] = []
 
 
-def record(name: str, ok: bool, detail: str = "") -> None:
+def record(name: str, ok: bool | None, detail: str = "") -> None:
     results.append((name, ok, detail))
 
 
@@ -209,6 +218,28 @@ def check_generators() -> None:
         record(f"{g} in sync", code == 0, "" if code == 0 else last)
 
 
+def check_tool_tests() -> None:
+    """A test of its own per file, so that one broken import cannot hide the others."""
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    for f in sorted(TOOLS.glob("test_*.py")):
+        name = f"tool test {f.name}"
+        code, out = run([sys.executable, f.name], TOOLS, env)
+        ran = re.search(r"(?m)^Ran (\d+) tests?", out)
+        if code == 0:
+            skipped = re.search(r"(?m)^OK \(.*skipped=(\d+)", out)
+            detail = f"{ran[1]} tests" if ran else "OK"
+            record(name, True, detail + (f", {skipped[1]} skipped" if skipped else ""))
+            continue
+        missing = re.search(r"ModuleNotFoundError: No module named '(\w+)", out)
+        # Only an import that stops the whole file: after "Ran N tests" some test has really failed.
+        if (not ran and missing and missing[1] in TEST_PACKAGES
+                and importlib.util.find_spec(missing[1]) is None):
+            record(name, None, f"NOT RUN: {missing[1]} is not installed")
+            continue
+        print(f"--- {f.name} failed (exit {code}) ---\n{out.rstrip()}")
+        record(name, False, f"exit {code}, output above")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true", help="skip the pdflatex passes")
@@ -229,12 +260,17 @@ def main() -> int:
         check_subscript(f"no stray control chars ({edition})", "scan_control_chars.py", flag)
         check_subscript(f"abbreviations sorted ({edition})", "check_abbrev_order.py", flag)
     check_generators()
+    check_tool_tests()
 
     width = max(len(n) for n, _, _ in results)
     for name, ok, detail in results:
-        print(f"  {'PASS' if ok else 'FAIL'}  {name:<{width}}  {detail}")
-    failed = [n for n, ok, _ in results if not ok]
-    print(f"\n{len(results) - len(failed)}/{len(results)} gates pass")
+        state = "SKIP" if ok is None else "PASS" if ok else "FAIL"
+        print(f"  {state}  {name:<{width}}  {detail}")
+    failed = [n for n, ok, _ in results if ok is False]
+    skipped = [n for n, ok, _ in results if ok is None]
+    print(f"\n{len(results) - len(failed) - len(skipped)}/{len(results)} gates pass")
+    if skipped:
+        print("SKIPPED: " + ", ".join(skipped))
     if failed:
         print("FAILED: " + ", ".join(failed))
         return 1

@@ -1175,8 +1175,8 @@ occlusion (0.415 against 0.417) (Table~\ref{tab:quality}).
 Ray-traced shadows lower FLIP against shadow maps from \qRasterFlip{} to \qRtShadowFlip{}, at a net cost of
 \perfEffShadowsAMD{} ms on the RX 9070 XT and \perfEffShadowsNV{} ms on the RTX 5070.
 \item \textbf{Ray count.} A second global-illumination ray still improves the image measurably, and beyond two
-the gain is barely measurable while the time grows. The second ray lengthens the frame with global illumination
-only from \rcGpuLow{} to 3.85 ms. Two are worth paying for on a still image, which is what Snowstorm traces
+the gain is barely measurable while the time grows. The second ray lengthens the GI-only frame
+from \rcGpuLow{} to 3.85 ms. Two are worth paying for on a still image, which is what Snowstorm traces
 (Section~\ref{sec:raycount}).
 \item \textbf{Denoising.} Temporal accumulation and the spatial filter together remove the noise well: on the
 global-illumination signal the noise measure falls from \hfGiRaw{} to \hfGiDenoised{}
