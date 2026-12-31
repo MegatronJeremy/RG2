@@ -1154,11 +1154,15 @@ illumination and ambient occlusion are, in that order, \perfEffShadowsAMD{}, \pe
 RTX 5070 in a tie with global illumination, and ambient occlusion is cheapest.
 \item \textbf{Image quality.} This is the main result: all four effects together cut FLIP against the reference
 from \qRasterFlip{} to \qAllRtFlip{}. The advantage of ray tracing over the screen-space methods is large for
-global illumination and small for reflections and occlusion (Section~\ref{sec:poredjenje}).
+global illumination (FLIP \qRtGiFlip{} against \qSsgiFlip{}) and small for reflections (0.423 against 0.430) and
+occlusion (0.415 against 0.417) (Table~\ref{tab:quality}).
 \item \textbf{Ray count.} A second global-illumination ray still improves the image measurably, and beyond two
-the gain is barely measurable while the time grows. Two are worth paying for, which is what Snowstorm traces
+the gain is barely measurable while the time grows. The second ray lengthens the frame with global illumination
+only from \rcGpuLow{} to 3.85 ms. Two are worth paying for, which is what Snowstorm traces
 (Section~\ref{sec:raycount}).
-\item \textbf{Denoising.} In a single measurement the spatial filter reduced flicker, and it does not change the
+\item \textbf{Denoising.} Temporal accumulation and the SVGF filter together remove the noise well: on the
+global-illumination signal the noise measure falls from \hfGiRaw{} to \hfGiDenoised{}
+(Figures~\ref{fig:gi-denoise-ab} and~\ref{fig:denoise-compare}). In a single measurement the spatial filter alone reduced flicker, and it does not change the
 still image measurably. For global illumination it takes \perfDenoiseAMD{} ms on the RX 9070 XT and
 \perfDenoiseNV{} ms on the RTX 5070. On reflections, under camera motion, it does not improve the image and is
 disabled there (Section~\ref{sec:denoise-eval}).

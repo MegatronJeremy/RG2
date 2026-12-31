@@ -11,7 +11,12 @@ from the reference image, measured by FLIP (lower is better), falls from \qRaste
 illumination. On both the RX 9070 XT and the RTX 5070 the frame with all four effects fits the time available at
 60 frames per second.
 
-Which shadow strategy is cheaper depends on the card, so it has to be measured on the target one. The full
+A second global-illumination ray per pixel still improves the image measurably, and beyond two the gain is barely
+measurable. Temporal accumulation and the SVGF filter together remove the noise well, while the spatial filter alone
+does not change the still image measurably. Full instead of half resolution for global illumination and ambient
+occlusion lengthens the frame by \hrDeltaPct\% with no measurable difference in the image (older engine version).
+Under camera motion, measured on the RX 9060 XT, the first three places by FLIP are the same as on the still image:
+all four effects, ray-traced global illumination, then SSGI. Which shadow strategy is cheaper depends on the card, so it has to be measured on the target one. The full
 answers to the research question and the recommendations are in Section~\ref{sec:answers}.
 
 \section{Limitations}
@@ -32,18 +37,16 @@ structure in a changing scene were not measured, per-effect costs were taken at 
 ($\perfWidth \times \perfHeight$), and there was no study with observers. The reference path tracer has also not been confirmed against an
 independent program (Section~\ref{sec:pathtracer}).
 
-Global illumination is limited to a
+Other limitations come from the implementation itself. Global illumination is limited to a
 single diffuse bounce. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per
 effect, two per light for inline shadows and four per pixel for stochastic ones).
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
 under fast motion, particularly for reflections, which reuse the diffuse-tuned temporal reprojection.
 
-In the measured version, the specular term from the environment map was occluded only by ambient occlusion,
-that is, only by nearby geometry. With global illumination on it was also faded with roughness, and with traced reflections on they replaced
-more of it the smoother the surface was. A point hit by a GI ray also receives unoccluded sky light, so enclosed
-areas can come out too bright. The current engine version also scales that specular term by how much light actually
-reaches the point. This changes the image, so the scores with global illumination would have to be measured again
-for that version.
+In the measured version, only ambient occlusion, that is, only nearby geometry, occluded the specular term from the
+environment map behind other geometry, and nothing occluded the sky light at a point hit by a GI ray. Enclosed areas
+can therefore come out too bright. The current engine version also scales that specular term by how much light
+reaches the point, so the scores with global illumination would have to be measured again for it.
 
 The top-level acceleration structure is fully rebuilt on every dynamic frame rather than refit, which
 is heavier than necessary for small transform changes. Inline ray queries give up the hardware ray
