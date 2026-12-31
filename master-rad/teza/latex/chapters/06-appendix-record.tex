@@ -25,7 +25,7 @@ scores on two cards & \texttt{f92e4e56} (AMD), \texttt{188818ee} (NVIDIA) & both
 \addlinespace
 motion measures, reflection-filter pair, Figure~\ref{fig:motion-shadow} & \texttt{815d6ea9} & RX 9060 XT & two runs (\texttt{motion\_run.py}), route started at the same frame; JOD averaged over the four frame pairs (ColorVideoVDP 0.5.8, \texttt{standard\_4k}, 60 frames per second), computed from the saved frames \\
 \addlinespace
-pass reordering & not recorded & RX 9070 XT & paired A/B, with ray-traced GI \\
+pass reordering (Section~\ref{sec:rendergraph}) & not recorded & RX 9070 XT & paired A/B, with ray-traced GI \\
 async queue & \texttt{44a85e2d} & RX 9060 XT & with reordering, both on against both off; stochastic shadows and every ray-traced effect \\
 \addlinespace
 ray count, denoiser & \texttt{650cc54} & RX 9070 XT & one run per setting \\

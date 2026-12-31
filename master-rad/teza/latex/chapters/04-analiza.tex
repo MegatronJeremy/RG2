@@ -421,20 +421,36 @@ stochastic path is cheaper, while on the 5070 the inline path is cheaper by a fa
 \end{figure}
 
 The two cards disagree about which strategy is cheaper (Figure~\ref{fig:shadow-strategy}). On the RX 9070 XT
-the stochastic path wins, \perfShadowStochAMD{} ms against \perfShadowInlineAMD{} ms, a saving of
-\perfShadowGapAMD{} ms. On the RTX 5070 it loses,
-\perfShadowStochNV{} ms against \perfShadowInlineNV{} ms. Both differences are larger than the run-to-run spread.
-This shows on the whole-frame times, which do not involve \texttt{rt-off}: inline and stochastic give
-\perfFrameInlineAMD{} and \perfFrameStochAMD{} ms on the RX 9070 XT, with a combined spread of
-\perfFrameShadowSpreadAMD{} ms, and \perfFrameInlineNV{} and \perfFrameStochNV{} ms on the RTX 5070, with
-\perfFrameShadowSpreadNV{} ms. On a still frame the two have almost the same quality
+the stochastic path wins, while on the RTX 5070 the inline path does (Table~\ref{tab:shadow-cards}). Both
+differences are larger than the run-to-run spread. This shows on the whole-frame times as well, which do not
+involve \texttt{rt-off}. On a still frame the two have almost the same quality
 on the RX 9070 XT (Table~\ref{tab:quality}); the main drawback of the stochastic path is that its shadows smear
 in motion (Section~\ref{sec:senke}).
 
-The stochastic path traces fewer rays but adds filtering. The \texttt{RTShadow} pass, which picks lights and
-traces the rays, takes almost the same time on both cards. Denoising and upsampling take
-\perfStochFilterAMD{} ms and \perfStochFilterNV{} ms, so on the RTX 5070 the filtering alone costs more than
-the whole inline path.
+\begin{table}[!htbp]
+\caption[Two shadow strategies on two cards]{Two shadow strategies (ms). The \texttt{RTShadow} pass picks lights and traces
+the rays. The spread is the combined one, for the whole-frame time.}
+\label{tab:shadow-cards}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{RX 9070 XT} & \multicolumn{2}{c}{RTX 5070} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & inline & stoch. & inline & stoch. \\
+\midrule
+net cost & \perfShadowInlineAMD & \perfShadowStochAMD & \perfShadowInlineNV & \perfShadowStochNV \\
+whole frame & \perfFrameInlineAMD & \perfFrameStochAMD & \perfFrameInlineNV & \perfFrameStochNV \\
+spread & \multicolumn{2}{c}{\perfFrameShadowSpreadAMD} & \multicolumn{2}{c}{\perfFrameShadowSpreadNV} \\
+\texttt{RTShadow} pass & -- & \perfStochTraceAMD & -- & \perfStochTraceNV \\
+denoise and upsample & -- & \perfStochFilterAMD & -- & \perfStochFilterNV \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The stochastic path traces fewer rays but adds filtering. The \texttt{RTShadow} pass takes almost the same time
+on both cards, while on the RTX 5070 the filtering alone costs more than the whole inline path, and on the
+RX 9070 XT less.
 
 The costs in Table~\ref{tab:shadow-strategy} are net: the work the strategy makes unnecessary (the shadow maps
 and part of the \texttt{Forward} pass) is subtracted. The stochastic path's cost differs between the cards by
@@ -625,10 +641,25 @@ The raw ray-traced signal is very noisy. Temporal accumulation and the spatial f
 to be tuned for each effect. Filters based on neural networks would probably give a better image, but they
 were not compared here (Section~\ref{sec:pravci}).
 
+\begin{table}[!htbp]
+\caption[The spatial filter on reflections]{The spatial filter on reflections, off and on, under camera motion.}
+\label{tab:refl-filter}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Filter & PSNR (dB) & SSIM & FLIP \\
+\midrule
+off & 27.74 & 0.846 & 0.1336 \\
+on & 27.68 & 0.841 & 0.1340 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{The filter on reflections.} The same à-trous can run on the reflection
 signal, and there it is disabled by default. This pair was measured under camera motion
-(\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes). On an RX 9060 XT, FLIP was 0.1336 with it off and 0.1340 with it on, PSNR 27.74 against 27.68
-and SSIM 0.846 against 0.841, the same to these digits in two runs. So the filter does not improve the image: all
+(\texttt{Sponza-Motion.world}, all four effects, averaged over the route probes), on an RX 9060 XT
+(Table~\ref{tab:refl-filter}). Two runs give the same values to these digits. So the filter does not improve the image: all
 three measures are slightly worse with it, beyond the motion repeatability (Section~\ref{sec:floors}).
 
 The filter stays off for a structural reason: it is guided by the receiving surface's normal and depth and by
@@ -790,7 +821,7 @@ shadow maps had no alpha test either (Section~\ref{sec:versions}).
 \caption[Price and gain per effect]{Price and gain per effect. ``RT'' and ``screen'' are the time (ms) of the
 ray-traced effect and of its screen-space counterpart, both over the same baseline, as in
 Table~\ref{tab:cena}. FLIP gain is how much lower the ray-traced score is than the screen-space one. It is computed
-from the RX 9070 XT scores in Table~\ref{tab:quality}, and the measurement floor is 0.0024.}
+from the unrounded RX 9070 XT scores in Table~\ref{tab:quality}, and the measurement floor is 0.0024.}
 \label{tab:tradeoff}
 \centering
 \input{data/perf-tradeoff.tex}

@@ -8,7 +8,8 @@ The assignment's goal is met. Shadows, ambient occlusion, reflections and diffus
 traced with inline ray queries in a custom Vulkan engine and added to its existing rasterization. The FLIP difference
 from the reference (lower is better) falls from \qRasterFlip{} for raster only to
 \qAllRtFlip{} with all four effects (mean of three viewpoints on the RX 9070 XT), mostly thanks to global
-illumination. On both the RX 9070 XT and the RTX 5070 the GPU renders the four-effect
+illumination, while for reflections and ambient occlusion the advantage over the screen-space versions is
+small. On both the RX 9070 XT and the RTX 5070 the GPU renders the four-effect
 frame in time for 60 frames per second.
 
 A second global-illumination ray per pixel still improves the image measurably, and beyond two the gain is barely
