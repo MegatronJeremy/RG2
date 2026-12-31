@@ -4,6 +4,19 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Senke, cela rekonstrukcija, rezolucija merenja
+
+- `latex-sr/` (5.1, 5.8): prosek odnosa AMD / NVIDIA računat je po prolazima od bar 0,05 ms.
+- `latex-sr/` (5.3, 5.8): šta praćene senke donose prema mapama senki (FLIP i neto cena).
+- `latex-sr/` (5.5, 5.8): cela rekonstrukcija bez TAA 1,02 / 1,00 ms (novi makroi `\perfReconAll*`, `tools/gen_perf_tables.py`).
+- `latex-sr/` (tabele 5.4 i 5.5, zaključak): rezolucija merenja broja zraka i polovine rezolucije nije zabeležena.
+- `latex-sr/`, Prilog C: revizija `815d6ea9` je na grani `skynet/frost-thesis-motion`, ne na glavnoj.
+- `latex-sr/`, Glava 5: nešto manje slike cene, SSAO/RTAO, FLIP grafik i scena kretanja, da kraj glave ne prelazi na novu stranu.
+
+## EN 4.11 i 5.1: vreme grafičkog procesora
+
+- EN 4.11 (odgovor 1) i 5.1: kao u SR, rečeno da je to vreme grafičkog procesora, a ne broj slika u sekundi; nema novih brojeva.
+
 ## Filter na refleksijama, legenda slika konusa, prelom
 
 - Oba izdanja: odgovor 4, zaključak i EN 4. poglavlje pišu „prostorni filter“ uz temporalnu akumulaciju (SVGF je oboje); legenda slika konusa kaže da je snimljena verzija pratila i hrapave piksele (ne zbog `max_roughness`); u EN 4. poglavlju filter na refleksijama bira susede i po svetlini.
@@ -768,4 +781,3 @@ Obe verzije.
 
 - Tabele i makroi kretanja u oba izdanja uzeti su iz `m6`, novog pokretanja celog merenja posle izmene alata; JOD je izračunat iz sačuvanih slika (ColorVideoVDP 0.5.8).
 - `m4 → m6`: tFLIP se kod šest postupaka i u dve ćelije po tačkama rute menja za jedan na četvrtoj decimali; prag tFLIP 0,0001 → 0,0002 (po tački rute 0,0004 → 0,0008). FLIP, zaostajanje slike i JOD ispisuju se isto. Nijedan zaključak se ne menja.
-- EN 4.11 (odgovor 1) i 5.1: kao u SR, rečeno da je to vreme grafičkog procesora, a ne broj slika u sekundi; nema novih brojeva.

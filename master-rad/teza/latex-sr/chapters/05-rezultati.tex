@@ -63,9 +63,10 @@ preseka zraka sa kutijom i sa trouglom obe kartice izvode u hardveru. Na NVIDIA 
 posebna jedinica, dok na AMD kartici petlju obilaska izvršava program za senčenje
 (Odeljak~\ref{sec:accel-pregled}).
 
-Merenja to očekivanje potvrđuju samo delimično. Prolazi koji prate zrake (\texttt{Forward},
-\texttt{Reflection}, \texttt{GI} i \texttt{AO}) imaju veći prosečan odnos vremena AMD / NVIDIA
-(\perfVendorTracingMean{}) nego ostali (\perfVendorOtherMean{}). Ipak, AMD kartica je sporija
+Merenja to očekivanje potvrđuju samo delimično. Za svaki prolaz od bar \perfRatioFloor{}~ms na obe
+kartice izračunat je odnos vremena AMD / NVIDIA. Prosek tih odnosa veći je za prolaze koji prate zrake
+(\texttt{Forward}, \texttt{Reflection}, \texttt{GI} i \texttt{AO}), \perfVendorTracingMean{}, nego za ostale,
+\perfVendorOtherMean{}. Ipak, AMD kartica je sporija
 \perfLadderRatioBase{} puta i bez ijednog efekta, a sa sva četiri \perfLadderRatioGi{} puta. Zato se ne može
 reći da je praćenje zraka razlog što je ona sporija.
 
@@ -96,7 +97,7 @@ inline postupka. Mereno je samo sa pet svetala, pa se ne vidi gde se te dve cene
   xmajorgrids, grid style={black!15}, enlarge y limits={abs=0.55},
   nodes near coords, nodes near coords style={font=\scriptsize, /pgf/number format/.cd, fixed, fixed zerofill, precision=3, use comma},
   table/col sep=tab}}
-\begin{axis}[costbar, name=effects, height=4.6cm, ytick={0,...,3}, xticklabels={},
+\begin{axis}[costbar, name=effects, height=4.2cm, ytick={0,...,3}, xticklabels={},
   yticklabels={senke, ambijentalna okluzija, refleksije, globalno osvetljenje},
   legend style={at={(0.5,1.02)}, anchor=south, legend columns=2, reverse legend, font=\small, draw=none, /tikz/every even column/.append style={column sep=6pt}},
   legend image code/.code={\draw[#1] (0cm,-0.08cm) rectangle (0.35cm,0.12cm);}]
@@ -147,8 +148,8 @@ ambijentalnu okluziju i refleksije pre spajanja sa slikom, u prostoru ekrana i p
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.41\textwidth]{figures/ssvsrt_ssao.png}\hspace{0.02\textwidth}
-\includegraphics[width=0.41\textwidth]{figures/ssvsrt_rtao.png}
+\includegraphics[width=0.37\textwidth]{figures/ssvsrt_ssao.png}\hspace{0.02\textwidth}
+\includegraphics[width=0.37\textwidth]{figures/ssvsrt_rtao.png}
 \caption[Ambijentalna okluzija u prostoru ekrana i praćenjem zraka]{Sam doprinos ambijentalne okluzije sa
 pogleda niz atrijum, SSAO (levo) i praćenje zraka (desno). Oba prikazuju zaklonjenost pojačanu četiri puta.
 Tamno je ono što je zaklonjeno. Oba postupka nalaze zaklonjenost na
@@ -215,7 +216,7 @@ su bolji.}
 \begin{figure}[!htbp]
 \centering
 \begin{tikzpicture}
-\begin{axis}[xbar, width=0.66\textwidth, height=6.2cm, scale only axis, xmin=0, xmax=0.5,
+\begin{axis}[xbar, width=0.66\textwidth, height=5.4cm, scale only axis, xmin=0, xmax=0.5,
   bar width=9pt, bar shift=0pt, y dir=reverse, ytick pos=left, xtick pos=bottom, enlarge y limits={abs=0.6},
   ytick={0,...,9}, yticklabels from table={data/flip-rank.dat}{label}, table/col sep=tab,
   xtick={0,0.1,0.2,0.3,0.4,0.5}, x tick label style={/pgf/number format/.cd, fixed, use comma},
@@ -252,6 +253,11 @@ izvođenja i dobitak u oceni FLIP koji praćenje zraka donosi. Za globalno osvet
 refleksije mali, a za okluziju na nivou praga. Okluzija i refleksije menjaju mali deo slike, pa ne mogu mnogo
 da pomere prosek. Njihova prednost je tačnost za geometriju izvan slike.
 
+Senke nemaju zamenu u prostoru ekrana, pa se porede sa mapama senki. Sa praćenim senkama (inline) FLIP pada sa
+\qRasterFlip{} na \qRtShadowFlip{}. Neto cena je \perfEffShadowsAMD{}~ms na RX 9070 XT i \perfEffShadowsNV{}~ms na
+RTX 5070 (Tabela~\ref{tab:cena}). Dobitak nije samo u obliku senki, jer dva tačkasta svetla nemaju mapu senki
+(Odeljak~\ref{sec:metodologija}).
+
 \begin{table}[!htbp]
 \caption[Cena i dobitak po efektu]{Cena i dobitak po efektu. Kolone ,,zraci'' i ,,ekran'' daju vreme (ms)
 efekta sa praćenjem zraka i njegove zamene u prostoru ekrana, oba nad istom osnovom, kao u
@@ -285,7 +291,7 @@ njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i t
 po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
 isključena, pa je vreme slike manje nego za \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri iz pogleda
 atrijuma prema slici dobijenoj praćenjem putanja, pa se FLIP razlikuje od onog za RT GI u
-Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
+Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda. Rezolucija ovog merenja nije zabeležena (Prilog~\ref{sec:zapis}).}
 \label{tab:raycount}
 \input{data/raycount.tex}
 \end{table}
@@ -357,6 +363,9 @@ blizu 40\%.
 Filter se zadržava zbog manjeg treperenja; šta doprinosi globalnom osvetljenju pri kretanju nije mereno. Njegove
 tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
 \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
+Cela rekonstrukcija u slici sa sva četiri efekta traje \perfReconAllAMD{}~ms na RX 9070 XT i \perfReconAllNV{}~ms na
+RTX 5070. U nju ulaze temporalna akumulacija, prostorni filter i uvećanje za globalno osvetljenje i AO, i temporalna
+akumulacija refleksija. TAA u ovaj zbir ne ulazi.
 
 \paragraph{Filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
 \texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
@@ -377,7 +386,7 @@ piksela, a rezultat se zatim uvećava. Ovde se ispituje šta se time gubi.
 \caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
 (RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri iz pogleda niz atrijum prema slici
 dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji engine-a, pa se
-vreme i ocene razlikuju od ostalih tabela.}
+vreme i ocene razlikuju od ostalih tabela. Rezolucija ovog merenja nije zabeležena (Prilog~\ref{sec:zapis}).}
 \label{tab:halfres}
 \centering
 \input{data/halfres.tex}
@@ -414,7 +423,7 @@ pa se ta dva skupa brojeva ne porede. Početak rute je zaključan, i dva pokreta
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.8\textwidth]{figures/print_sponza_motion.png}
+\includegraphics[width=0.66\textwidth]{figures/print_sponza_motion.png}
 \caption[Scena za merenje u kretanju]{Scena \texttt{Sponza-Motion.world}: u Sponzu su dodate četiri kocke koje se okreću u visini očiju. Na slici se vide tri, kao svetle kocke sa senkama na podu. Slika je posvetljena za štampu.}
 \label{fig:sponza-motion}
 \end{figure}
@@ -476,6 +485,8 @@ Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najje
 referenci sa \qRasterFlip{} na \qAllRtFlip{}. Prednost praćenja zraka nad zamenama u prostoru ekrana velika je
 kod globalnog osvetljenja (FLIP \qRtGiFlip{} prema \qSsgiFlip{}), a mala kod refleksija (0{,}423 prema
 0{,}430) i okluzije (0{,}415 prema 0{,}417) (Tabela~\ref{tab:quality}).
+Senke praćene zrakom smanjuju FLIP u odnosu na mape senki sa \qRasterFlip{} na \qRtShadowFlip{}, uz neto cenu od
+\perfEffShadowsAMD{}~ms na RX 9070 XT i \perfEffShadowsNV{}~ms na RTX 5070.
 \item \textbf{Broj zraka.} Drugi zrak globalnog osvetljenja još merljivo popravlja sliku, a preko dva zraka dobitak je jedva merljiv,
 uz znatno duže vreme. Drugi zrak vreme slike sa samo globalnim
 osvetljenjem produžava sa \rcGpuLow{} na 3{,}85~ms. Isplativa su dva, koliko Snowstorm i prati
@@ -483,8 +494,9 @@ osvetljenjem produžava sa \rcGpuLow{} na 3{,}85~ms. Isplativa su dva, koliko Sn
 \item \textbf{Uklanjanje šuma.} Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum: na signalu
 globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} (Slike~\ref{fig:gi-denoise-ab}
 i~\ref{fig:denoise-compare}). Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
-menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
-RTX 5070. Na
+menja merljivo. Prostorni filter globalnog
+osvetljenja traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070. Cela rekonstrukcija svih
+efekata, bez TAA, traje \perfReconAllAMD{}~ms i \perfReconAllNV{}~ms. Na
 refleksijama, pri kretanju kamere, ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).
 \item \textbf{Polovina rezolucije.} Puna rezolucija za globalno osvetljenje i AO na RX 9070 XT produžava vreme slike
 za \hrDeltaPct\% bez merljive razlike u krajnjoj slici (Odeljak~\ref{sec:halfres}).
