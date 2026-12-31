@@ -339,7 +339,7 @@ sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta
 \label{sec:motion}
 
 Dosadašnje ocene, osim uticaja filtra na refleksije (Odeljak~\ref{sec:denoise-eval}), dobijene su sa nepomičnom kamerom. Ovde kamera prelazi stalnu rutu kroz scenu
-\texttt{Sponza-Motion.world}, isti prostor sa četiri objekta koji se okreću. Ocenjuju se četiri tačke rute
+\texttt{Sponza-Motion.world} (Slika~\ref{fig:sponza-motion}), isti prostor sa četiri objekta koji se okreću. Ocenjuju se četiri tačke rute
 (primicanje, bočno kretanje, obrtanje smera i mirovanje), u svakoj dve uzastopne slike. Svaka se poredi sa
 praćenjem putanja za isti trenutak, kao u radu o filtru BMFR \cite{koskela2019bmfr}.
 
@@ -352,6 +352,13 @@ znači da se slika ne razlikuje od reference. Sve tri opisuje Tabela~\ref{tab:me
 Merenje je snimljeno na kartici RX 9060 XT, u verziji programa novijoj od one za ocene mirne slike (Odeljak~\ref{sec:zapis}),
 pa se ta dva skupa brojeva ne porede. Početak rute je zaključan, i dva pokretanja daju gotovo iste vrednosti
 (Odeljak~\ref{sec:ponovljivost}). Tabela~\ref{tab:motion} prikazuje prvo pokretanje.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/print_sponza_motion.png}
+\caption[Scena za merenje u kretanju]{Scena \texttt{Sponza-Motion.world}: u Sponzu su dodate četiri kocke koje se okreću u visini očiju. Na slici se vide tri, kao svetle kocke sa senkama na podu. Slika je posvetljena za štampu.}
+\label{fig:sponza-motion}
+\end{figure}
 
 Po FLIP i JOD najbolje su sve četiri tehnike zajedno, zatim RT globalno osvetljenje, pa SSGI, kao i na mirnoj
 slici: globalno osvetljenje menja najveći deo slike. Ostali postupci su blizu rasterizacije. Zaostajanje slike je najveće

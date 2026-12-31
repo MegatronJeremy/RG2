@@ -152,12 +152,12 @@ Stohasti\v{c}ka varijanta je podrazumevano isklju\v{c}ena jer jo\v{s} ima vidlji
 \begin{figure}[!htbp]
 \centering
 \begin{minipage}{0.49\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_hard.png}\\{\small tvrde senke}
+\includegraphics[width=\linewidth]{figures/print_shadow_hard.png}\\{\small tvrde senke}
 \end{minipage}\hfill
 \begin{minipage}{0.49\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/shadow_soft.png}\\{\small meke senke}
+\includegraphics[width=\linewidth]{figures/print_shadow_soft.png}\\{\small meke senke}
 \end{minipage}
-\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke na osun\v{c}anoj traci poda, gde senku baca ivica otvora na krovu, oko 10{,}4 jedinice iznad poda. Jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je sa $0{,}53^\circ$ na $3^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza.}
+\caption[Tvrde i meke senke pra\'cenjem zraka]{Tvrde (levo) i meke (desno) senke: uve\'can ise\v{c}ak desne ivice osun\v{c}ane trake poda, gde senku baca ivica otvora na krovu, oko 10{,}4 jedinice iznad poda. Jedina razlika je \texttt{render.shadow.soft}. Ugaoni pre\v{c}nik sunca pove\'can je sa $0{,}53^\circ$ na $3^\circ$, da bi se prelaz video u \v{s}tampi. Treba gledati \v{s}irinu prelaza.}
 \label{fig:shadow-hs}
 \end{figure}
 
@@ -188,13 +188,16 @@ U pogo\dj{}enoj ta\v{c}ki refleksije ra\v{c}unaju samo sunce, a ne i ta\v{c}kast
 
 \begin{figure}[!htbp]
 \centering
-\begin{minipage}{0.49\textwidth}\centering
+\begin{minipage}{0.32\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_refl_off.png}\\{\small bez refleksija}
 \end{minipage}\hfill
-\begin{minipage}{0.49\textwidth}\centering
+\begin{minipage}{0.32\textwidth}\centering
 \includegraphics[width=\linewidth]{figures/print_refl_rt.png}\\{\small sa refleksijama}
+\end{minipage}\hfill
+\begin{minipage}{0.32\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_refl_diff.png}\\{\small razlika, poja\v{c}ana}
 \end{minipage}
-\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo) i sa njima (desno), uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa \v{s}ara gubi kontrast: svetli delovi zlatnog konca desno su vidno tamniji. Na celoj slici prose\v{c}na razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8.}
+\caption[Slika bez refleksija i sa njima]{Bez refleksija (levo), sa njima (u sredini) i poja\v{c}ana razlika (desno, tamnije zna\v{c}i ve\'ca promena); uve\'can i posvetljen ise\v{c}ak sa zlatnim koncem na tkanini. Umesto svetlijeg neba iz slike okru\v{z}enja odra\v{z}ava se okolna geometrija, pa \v{s}ara gubi kontrast: svetli delovi zlatnog konca sa refleksijama su vidno tamniji. Na celoj slici prose\v{c}na razlika je 3{,}3 od 255 nivoa, a na ve\'cem ise\v{c}ku oko konca 11{,}8.}
 \label{fig:refl-onoff}
 \end{figure}
 
