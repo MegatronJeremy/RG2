@@ -5,19 +5,19 @@
 \section{Summary against the assignment's goals}
 
 The assignment's goal is met. Shadows, ambient occlusion, reflections and diffuse global illumination are
-traced with inline ray queries in a custom Vulkan engine and added to its existing rasterization. The difference
-from the reference image, measured by FLIP (lower is better), falls from \qRasterFlip{} for raster only to
+traced with inline ray queries in a custom Vulkan engine and added to its existing rasterization. The FLIP difference
+from the reference (lower is better) falls from \qRasterFlip{} for raster only to
 \qAllRtFlip{} with all four effects (mean of three viewpoints on the RX 9070 XT), mostly thanks to global
 illumination. On both the RX 9070 XT and the RTX 5070 the frame with all four effects fits the time available at
 60 frames per second.
 
 A second global-illumination ray per pixel still improves the image measurably, and beyond two the gain is barely
-measurable. Temporal accumulation and the SVGF filter together remove the noise well, while the spatial filter alone
+measurable. Temporal accumulation and the spatial filter together remove the noise well, while the spatial filter alone
 does not change the still image measurably. Full instead of half resolution for global illumination and ambient
 occlusion lengthens the frame by \hrDeltaPct\% with no measurable difference in the image (older engine version).
 Under camera motion, measured on the RX 9060 XT, the first three places by FLIP are the same as on the still image:
-all four effects, ray-traced global illumination, then SSGI. Which shadow strategy is cheaper depends on the card, so it has to be measured on the target one. The full
-answers to the research question and the recommendations are in Section~\ref{sec:answers}.
+all four effects, ray-traced global illumination, then SSGI. Which shadow strategy is cheaper depends on the card. The full
+answers and recommendations are in Section~\ref{sec:answers}.
 
 \section{Limitations}
 
@@ -25,9 +25,8 @@ The measurements are taken on two GPUs of comparable market tier and a single sc
 absolute numbers do not generalize across hardware or content. In a scene with many lights, on other
 hardware or with a ray-tracing pipeline, both the numbers and the order of the costs may differ. On the
 RX 9070 XT such a pipeline may be considerably faster than the measured ray query
-(Section~\ref{sec:related-studies}), so the AMD timings should not be assumed to hold for it. Content coverage is the weakest part
-of the evaluation: one scene and one camera route are used, so an artifact specific to other content would
-not be found by this protocol. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
+(Section~\ref{sec:related-studies}), so the AMD timings should not be assumed to hold for it. Content coverage is the weakest part:
+with one scene and one camera route, artifacts specific to other content go unnoticed. Even for tests with human viewers, ITU-T P.910 \cite{itu_p910} says that at
 least four different types of scene should be chosen. The scene has few lights, timings come from one
 camera pose and still-image scores from three viewpoints at one position. The reported effect of ray count, the
 GI filter and half resolution on quality comes from one viewpoint and one card, the RX 9070 XT. The
@@ -37,7 +36,7 @@ structure in a changing scene were not measured, per-effect costs were taken at 
 ($\perfWidth \times \perfHeight$), and there was no study with observers. The reference path tracer has also not been confirmed against an
 independent program (Section~\ref{sec:pathtracer}).
 
-Other limitations come from the implementation itself. Global illumination is limited to a
+Global illumination is limited to a
 single diffuse bounce. To stay within a real-time budget the ray counts are kept very low (one or two per pixel per
 effect, two per light for inline shadows and four per pixel for stochastic ones).
 That places heavy demand on the denoiser and exposes its failure modes: temporal ghosting and lag
@@ -50,44 +49,42 @@ reaches the point, so the scores with global illumination would have to be measu
 
 The top-level acceleration structure is fully rebuilt on every dynamic frame rather than refit, which
 is heavier than necessary for small transform changes. Inline ray queries give up the hardware ray
-scheduling and recursion a ray-tracing pipeline would provide, a deliberate tradeoff for integration
-simplicity that would matter for deeper or more numerous bounces.
+scheduling and recursion a ray-tracing pipeline would provide, traded for simpler
+integration; this would matter for deeper or more numerous bounces.
 
 \section{Future work}
 \label{sec:pravci}
 
 Sampling is the most immediate direction. The stochastic shadow path already resamples within a
-frame but carries no reservoir over to neighbouring pixels or later frames, so what direct lighting
-still lacks is that reuse (ReSTIR \cite{bitterli2020restir}). The published results for ReSTIR, in
+frame but does not reuse reservoirs across
+pixels or frames; direct lighting still lacks that reuse (ReSTIR \cite{bitterli2020restir}). The published results for ReSTIR, in
 scenes with very many lights, show better quality at equal cost. For global illumination the engine
 already has such a path (ReSTIR GI \cite{ouyang2021restirgi}, with temporal and spatial reuse), but
-it is experimental and off by default. This thesis has not measured it, and making it pay off remains
-open. The current engine version also has a probe volume (DDGI) from which GI hit points take their indirect
-light; it is off by default and not measured here. The
+it is experimental, off by default and not measured here; making it pay off remains open. The current
+engine also has a probe volume (DDGI) for the indirect light at GI hit points, likewise off and not measured. The
 hemisphere rays behind GI and AO are still drawn with plain cosine weighting. On reconstruction, the engine has no
-learned denoiser, so one replacing or augmenting SVGF is a natural next step. It does have a learned
-upscaler (\texttt{render.upscaler}), but that one is experimental, off by default, ships without a
-trained model, and is not measured in this thesis.
+learned denoiser, so one replacing or augmenting SVGF is a natural next step. Its learned
+upscaler (\texttt{render.upscaler}) is experimental, off by default, has no trained model and is not
+measured.
 
 The stochastic shadow strategy
-itself is a prototype rather than a finished technique: making it the default would first require
-removing the smearing it shows under camera motion without bringing back the black seam where two point
+is still a prototype: before it can be the default, its smearing under camera
+motion must go without bringing back the black seam where two point
 lights overlap. The shared denoiser already
 scales its kernel by occluder distance on this path (\texttt{render.shadows.denoise.penumbra}); a
 dedicated shadow denoiser in its place is a related refinement.
 
-Broadening the cross-vendor comparison beyond two current-generation cards, plus a second
-rendering backend (DirectX 12), would extend the performance story further.
+More cards and a second rendering backend (DirectX 12) would broaden the comparison.
 
-Speed on AMD cards is a further direction. Traversal on them might be sped up with compiler optimisations and
+On AMD cards, traversal might be sped up with compiler optimisations and
 a dedicated ray-tracing library, used instead of the traversal that the driver provides through Vulkan. One
 such library is AMD's open-source HIPRT framework, written in HIP \cite{meister2024hiprt}. Its authors report
 performance comparable with Vulkan in a path tracer on a Radeon PRO W7900. The figure of up to 1.8 times
 faster is for shadow rays in one scene partitioned into two levels; with the scene merged into one geometry
-the two are on par. That work makes no comparison with NVIDIA cards. How close this approach would bring the
-AMD card to the NVIDIA card was not measured.
+the two are on par. That work makes no comparison with NVIDIA cards. How much of the gap to the NVIDIA card
+this would close was not measured.
 
-The next step would be to automate the optimisation completely: agents based on large language models would
-propose changes, and each would be kept only if it improves performance or image quality, still and in
-motion, without making the rest worse. The goal would be to reduce the gap of the AMD card as much as
-possible, without neural networks in the rendering itself. How far this is possible was not examined here.
+The next step would be to automate the optimisation completely: agents based on large language models
+would propose changes, each kept only if it improves performance or image quality, still and in motion, without
+worsening the rest. The goal would be to narrow the AMD card's gap without neural networks in the rendering;
+how far that is possible was not examined.

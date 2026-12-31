@@ -669,13 +669,17 @@ finished frame only as a weak specular term.}
 
 \begin{figure}[tbp]
 \centering
-\includegraphics[width=0.48\textwidth]{figures/print_cone_sharp.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/print_cone_glossy.png}
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_cone_sharp.png}\\{\small mirror ray}
+\end{minipage}\hfill%
+\begin{minipage}{0.48\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_cone_glossy.png}\\{\small widened cone}
+\end{minipage}
 \caption[Sharp versus glossy reflection buffer]{Reflected radiance before compositing (\texttt{render.debugview} 3): a sharp mirror ray,
 \texttt{cone\_scale} 0 (left), versus a roughness-widened cone, \texttt{cone\_scale} 3 (right). The
 difference is invisible in the finished image since the reflection is a small additive term next to
-direct lighting, although in its own buffer it is the whole content. Captured with \texttt{max\_roughness} 1.0,
-so rough pixels trace too (revision in Table~\ref{tab:record}). Cropped to the middle of the lower half and
+direct lighting, although in its own buffer it is the whole content. The captured version traced rough pixels too
+(revision in Table~\ref{tab:record}). Cropped to the middle of the lower half and
 brightened for print (gamma 0.6).}
 \label{fig:refl-cone}
 \end{figure}

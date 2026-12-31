@@ -480,7 +480,7 @@ kod globalnog osvetljenja (FLIP \qRtGiFlip{} prema \qSsgiFlip{}), a mala kod ref
 uz znatno duže vreme. Drugi zrak vreme slike sa samo globalnim
 osvetljenjem produžava sa \rcGpuLow{} na 3{,}85~ms. Isplativa su dva, koliko Snowstorm i prati
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} Temporalna akumulacija i filter SVGF zajedno dobro uklanjaju šum: na signalu
+\item \textbf{Uklanjanje šuma.} Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum: na signalu
 globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} (Slike~\ref{fig:gi-denoise-ab}
 i~\ref{fig:denoise-compare}). Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
 menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
