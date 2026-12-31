@@ -3,15 +3,16 @@
 
 Two artifacts, deliberately different in authority:
 
-  Scripts/rga-baseline/occupancy-gfx1200.json   offline RGA over every cooked shader and permutation.
+  Scripts/rga-baseline/occupancy-gfx1201.json   offline RGA over every cooked shader and permutation.
       Authoritative for AMD: deterministic, complete, and it labels permutations, which the runtime
       capture cannot (both DefaultLit variants appear under one pipeline name there).
   Scripts/shader-stats-baseline/*.json          driver-reported via VK_KHR_pipeline_executable_properties.
       The only source for NVIDIA, since register allocation happens in the driver JIT and no offline
       analyser exists. Covers only what the app actually compiled.
 
-The AMD register counts agree between the two, which is what justifies carrying the RGA permutation
-labels over to the runtime numbers.
+For the table's rows the AMD register counts of the two differ by at most three (the committed driver
+capture is older than the RGA one) and the wave counts agree, which is what justifies carrying the RGA
+permutation labels over to the runtime numbers.
 
     py gen_shader_tables.py [--check]
 """
