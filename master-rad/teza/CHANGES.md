@@ -4,6 +4,11 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## Jasniji odlomci u glavama 2 i 4 i prilozima
+
+- `latex-sr/`: uvod tabele u 2.5 više ne tvrdi da su svi postupci samo približni; stohastičke senke (4.4) u tri pasusa; redosled prolaza (4.2) kraće; Control i mape neprozirnosti jasnije; imena iz koda izbačena iz 4.3; „glavni prolaz“ je svuda „prolaz unapred“; Prilog B bez opisa alata.
+- Oba izdanja: legenda slike hijerarhije i opis filtra na dijagramu usklađeni sa tekstom; bez razloga o 1,46 ms za asinhroni red; poreklo broja 0,088 ms upisano u zapis merenja.
+
 ## Legende grafika, kraj glave 4 i jedna rečenica u Ograničenjima (EN)
 
 - `latex/`: legende Slika 4.2 i 4.5 imaju crne uzorke linija (kao i krive) i poravnate su levo; poslednji pasus i preporuke na kraju glave 4 počinju na novoj strani; u 5.2 rečenica o zaklanjanju odsjaja i svetla neba napisana razumljivije, isto značenje.
@@ -746,4 +751,4 @@ Obe verzije.
 ## Mere kretanja: skup `m6` (isti endzin `815d6ea9`, RX 9060 XT, 2026-12-31)
 
 - Tabele i makroi kretanja u oba izdanja uzeti su iz `m6`, novog pokretanja celog merenja posle izmene alata; JOD je izračunat iz sačuvanih slika (ColorVideoVDP 0.5.8).
-- `m4 → m6`: tFLIP se kod pet postupaka i u dve ćelije po tačkama rute menja za jedan na četvrtoj decimali; prag tFLIP 0,0001 → 0,0002 (po tački rute 0,0004 → 0,0008). FLIP, zaostajanje slike i JOD ispisuju se isto. Nijedan zaključak se ne menja.
+- `m4 → m6`: tFLIP se kod šest postupaka i u dve ćelije po tačkama rute menja za jedan na četvrtoj decimali; prag tFLIP 0,0001 → 0,0002 (po tački rute 0,0004 → 0,0008). FLIP, zaostajanje slike i JOD ispisuju se isto. Nijedan zaključak se ne menja.

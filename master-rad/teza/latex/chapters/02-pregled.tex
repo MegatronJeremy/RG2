@@ -177,7 +177,7 @@ triangle count (Figure~\ref{fig:bvh}).
     \draw (b) -- (t1); \draw[black!45] (b) -- (t2);
     \draw[black!45] (c) -- (t3); \draw[black!45] (c) -- (t4);
     \node[font=\scriptsize, align=left] at (1.6,0.25)
-      {shaded = box entered, tested\\dashed = never opened};
+      {shaded: node visited or triangle tested\\dashed: skipped};
   \end{scope}
 \end{tikzpicture}
 \caption[How a bounding-volume hierarchy saves work]{A bounding-volume hierarchy on four triangles.

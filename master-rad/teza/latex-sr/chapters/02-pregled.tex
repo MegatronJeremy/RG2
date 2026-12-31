@@ -194,7 +194,7 @@ kutije koje zrak seče (Slika~\ref{fig:bvh}).
     \draw (b) -- (t1); \draw[black!45] (b) -- (t2);
     \draw[black!45] (c) -- (t3); \draw[black!45] (c) -- (t4);
     \node[font=\scriptsize, align=left] at (1.6,0.25)
-      {osen\v{c}eno = kutija u koju se ulazi, testirana\\isprekidano = nikad otvoreno};
+      {osen\v{c}eno: obi\dj{}en \v{c}vor ili testiran trougao\\isprekidano: presko\v{c}eno};
   \end{scope}
 \end{tikzpicture}
 \caption[Kako hijerarhija graničnih zapremina štedi rad]{Hijerarhija graničnih zapremina nad četiri trougla.
@@ -292,18 +292,18 @@ Jedino nađeno javno poređenje na kartici koja se koristi i ovde potiče sa blo
 sa upravljačkim programom verzije 25.9.1, posebna protočna obrada bila je znatno brža od upita zraka, a autori navode da uzrok nisu pouzdano utvrdili. Brojevi su u objavi dati samo na grafiku, pa se ovde ne prenose. Blog nije recenziran, ali ukazuje na to da AMD vremena iz ovog rada, merena upitom zraka, ne moraju
 da važe za posebnu protočnu obradu.
 
-Ovaj rad koristi upit zraka. Njegov engine za iscrtavanje zasnovan je na
+Ovaj rad koristi upit zraka. Engine Snowstorm, korišćen u radu, zasnovan je na
 rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki objekat senči čim se iscrta.
 Upit zraka može da se pozove iz postojećeg prolaza, kao kod senki, ili iz posebnog programa za računanje,
 kao kod ostala tri efekta. Na ovaj način engine se ne preuređuje i tabela vezivanja nije potrebna, pa se
-efekti mogu dodavati jedan po jedan, a Odeljak~\ref{sec:rendergraph} pokazuje gde se nalaze. Cena tog izbora
+efekti mogu dodavati jedan po jedan (Odeljak~\ref{sec:rendergraph}). Cena tog izbora
 je da se poslovi senčenja ne mogu pregrupisati radi boljeg iskorišćenja grafičkog procesora. Efekti ovde prate samo
 jedno odbijanje, pa im rekurzija nije ni potrebna.
 
 \section{Hibridni efekti i globalno osvetljenje u realnom vremenu}
 \label{sec:postojeca}
 
-Četiri efekta iz ovog rada dugo su računata samo približno (Tabela~\ref{tab:postojeca}).  Senke se pri rasterizaciji najčešće računaju mapom senki (eng. shadow map) \cite{williams1978shadows}.
+Za ista četiri efekta postoji više porodica rešenja (Tabela~\ref{tab:postojeca}). Većina ih računa približno. Senke se pri rasterizaciji najčešće računaju mapom senki (eng. shadow map) \cite{williams1978shadows}.
 Scena se prvo iscrta iz ugla svetla, pri čemu se za svaku tačku te slike pamti samo dubina (Slika~\ref{fig:shadowmap}). Pri senčenju se
 tačka površine preslika u tu sliku. Ako je od svetla dalja od zapamćene dubine, ona je u senci. Mapa ima
 ograničenu rezoluciju, pa ivice senki postaju nazubljene. Filtriranje po udelu bližih tačaka (eng. percentage
@@ -429,7 +429,7 @@ rasterizaciju sa praćenjem senki, refleksija, ambijentalne okluzije i globalnog
 $1920 \times 1080$, senke sa jednim uzorkom po pikselu traju 1{,}48~ms, a refleksije 2{,}97~ms.
 
 Igra Control koristi praćenje zraka za više efekata \cite{sjoholm2021control}. Na kartici RTX 3090 u
-rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms od ukupno 19~ms u jednoj, a 7{,}1~ms od ukupno 16~ms u drugoj slici iz igre, bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
+rezoluciji $2560 \times 1440$ svi ti efekti zajedno traju 8{,}9~ms u jednoj slici iz igre (ukupno 19~ms) i 7{,}1~ms u drugoj (ukupno 16~ms), bez izgradnje struktura ubrzanja. Autori navode da drugi zrak po pikselu često udvostručuje vreme praćenja, uz skroman
 doprinos kvalitetu. Ta vremena potiču sa drugih scena, kartica i rezolucija, pa se sa vremenima ovog rada ne porede. Skroman, ali merljiv dobitak od drugog zraka pokazuju i merenja iz Odeljka~\ref{sec:raycount}.
 
 \section{Uklanjanje šuma}

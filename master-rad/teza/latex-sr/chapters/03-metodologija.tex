@@ -73,7 +73,7 @@ Mape senki, klasičan način dobijanja senki pri rasterizaciji, u ovom engine-u 
 
 Konfiguracija je skup vrednosti konzolnih promenljivih (CVar) koje uključuju ili isključuju efekte. Ne menja se kod programa. Sve konfiguracije koriste vremensko uklanjanje nazubljenih ivica (eng. temporal anti-aliasing, TAA), jer efekti sa praćenjem zraka od njega zavise.
 
-Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar glavnog prolaza za senčenje, pa nemaju sopstveno izmereno vreme. Broj zraka po pikselu za svaki efekat navodi Tabela~\ref{tab:effect-params}.
+Za cenu se koristi niz konfiguracija u kome svaka naredna dodaje jedan efekat (Tabela~\ref{tab:konfiguracije}). Cena efekta je razlika ukupnog vremena dve susedne konfiguracije. Tako se zajednički posao, kao izgradnja strukture ubrzanja i međubafera sa geometrijom vidljivih površina (G-bafer), ne uračunava više puta. Senke se prate unutar prolaza unapred, pa nemaju sopstveno izmereno vreme. Broj zraka po pikselu za svaki efekat navodi Tabela~\ref{tab:effect-params}.
 
 \begin{table}[!htbp]
 \caption[Konfiguracije za merenje cene]{Konfiguracije za merenje cene. Imena su ista kao u tabelama Glave~\ref{ch:analiza}. Prvih pet čine niz u kome se efekti sabiraju. Ostale menjaju način na koji se jedan efekat računa i porede se sa istom osnovom kao njegova osnovna varijanta.}
@@ -100,7 +100,7 @@ Konfiguracija & Šta je uključeno & Poredi se sa \\
 
 Poslednji red je drugi postupak za senke (Odeljak~\ref{sec:senke}), podrazumevano isključen. Umesto ka svakom svetlu, on za svaki piksel šalje četiri zraka ka nasumično izabranim svetlima, a zatim uklanja šum. U svim merenjima senke su meke.
 
-Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko rasterizacije, kako bi se videlo šta ona donosi. Jedino konfiguracija sve RT uključuje sva četiri efekta praćenjem zraka, sa prvim postupkom za senke. U tabelama ocena konfiguracije se zovu: raster (bez efekata), SSAO, RT AO, SSR, RT refleksije, RT senke (inline), RT senke (stohastičke), SSGI, RT GI i sve RT. Oznaka \emph{inline} znači da se zraci senke prate unutar glavnog prolaza.
+Za kvalitet se efekti ne sabiraju. Svaka tehnika uključuje se sama preko rasterizacije, kako bi se videlo šta ona donosi. Jedino konfiguracija sve RT uključuje sva četiri efekta praćenjem zraka, sa prvim postupkom za senke. U tabelama ocena konfiguracije se zovu: raster (bez efekata), SSAO, RT AO, SSR, RT refleksije, RT senke (inline), RT senke (stohastičke), SSGI, RT GI i sve RT. Oznaka \emph{inline} znači da se zraci senke prate unutar prolaza unapred.
 
 \section{Mere i postupak merenja}
 \label{sec:mere}

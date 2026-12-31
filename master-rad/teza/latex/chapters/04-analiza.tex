@@ -1047,13 +1047,10 @@ something other than time and image quality, and it may explain part of the cost
 measures.
 
 Two artifacts feed it, with deliberately different authority. For AMD the offline analyser compiles
-every shader and permutation, so its coverage is complete and deterministic, and it is what the
-project gates on. For NVIDIA no offline analyser exists, since register allocation happens inside the
+every shader and permutation, so its coverage is complete and deterministic. For NVIDIA no offline analyser exists, since register allocation happens inside the
 driver's just-in-time compiler, so those figures are read back from the driver through
 \texttt{VK\_KHR\_pipeline\_executable\_properties} after the pipelines are built. The two agree on
-every AMD register count they share, which is what licenses carrying the offline permutation labels
-over to the runtime numbers: the runtime capture reports both \texttt{DefaultLit} variants under one
-pipeline name and cannot tell them apart on its own.
+every AMD register count they share.
 
 \begin{table}[tbp]
 \caption[Shader registers and theoretical occupancy]{Registers and theoretical occupancy of the key shaders on both GPUs. For AMD: VGPR count and
@@ -1077,7 +1074,7 @@ Tracing shadow rays inside the forward shader is therefore what pushes it over a
 With inline shadows the \texttt{Forward} pass takes \perfFwdGrowAMD{} ms more on the RX 9070 XT than in
 \texttt{rt-off}, a figure that includes both the tracing and any effect of the lower occupancy, whose shares
 were not measured.
-On the RTX 5070, by contrast, every shader in the table is below the 48-warp maximum.
+On the RTX 5070, by contrast, no shader in the table reaches the 48-warp maximum.
 Nothing in the table spills registers on the RX 9070 XT, and across all \rgaShaderCount{} cooked shaders exactly one uses scratch
 memory at all (\texttt{NeuralConv.comp}, \rgaScratchBytes{} bytes), off the render path.
 
@@ -1087,9 +1084,7 @@ blocks of 24 on this architecture and the wave count is the register file divide
 allocation. Between 24 and 96 VGPRs every shader gets all 16 waves, so the five shaders in the flat
 region differ in register use by a factor of 1.5 (58 to 87) at no cost in parallelism. Past 96 the
 count falls in steps: the inline-shadow permutation at 130 VGPRs allocates 144 and gets 10 waves. Had
-it stayed at or below 96, as its non-tracing sibling does at 87, it would have cost nothing. Hence gating
-on occupancy rather than on the register count directly, and acting on a register increase only when
-it crosses a step.
+it stayed at or below 96, as its non-tracing sibling does at 87, it would have cost nothing.
 
 \begin{figure}[tbp]
 \centering

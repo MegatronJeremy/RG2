@@ -40,7 +40,7 @@ osvetljenje deli samo \perfUnresolvedGapNV{}~ms, a globalno osvetljenje je pouzd
 Svaka zamena u prostoru ekrana jeftinija je od efekta sa praćenjem zraka, od \perfSsFactorGiNV{} puta
 (globalno osvetljenje, RTX 5070) do \perfSsFactorReflAMD{} puta (refleksije, RX 9070 XT).
 
-Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u glavnom prolazu
+Cena senki je razlika vremena cele slike sa njima i bez njih, jer se njihovi zraci prate u prolazu unapred
 (\texttt{Forward}) i nemaju sopstveno vreme. Ta razlika je neto, pošto praćene senke ukidaju prolaze koji crtaju
 mape senki (na RX 9070 XT \perfShadowMapsAMD{}~ms). Merenje \texttt{rt-off} na RX 9070 XT ima rasipanje od
 \perfSpreadBaseAMD{}\% između pokretanja (\perfSpreadBaseNV{}\% na RTX 5070). Ako je kartica tada bila
@@ -78,7 +78,7 @@ prolaza; vremena najskupljih daje Tabela~\ref{tab:pass-cost}. Razlika cele slike
 \label{sec:analiza-shadow-strategy}
 
 Senke se mogu dobiti pomoću dva postupka iz Odeljka~\ref{sec:senke}. Osnovni (\emph{inline}) prati po dva zraka ka
-svakom svetlu (deset po pikselu), u glavnom prolazu. \emph{Stohastički} prati četiri zraka po pikselu, svaki ka
+svakom svetlu (deset po pikselu), u prolazu unapred. \emph{Stohastički} prati četiri zraka po pikselu, svaki ka
 jednom nasumično izabranom svetlu, i zatim uklanja šum. Oba rade u punoj rezoluciji.
 
 Napravljena su oba, jer je stohastički moderan pristup za ogroman broj svetala, kakav koristi MegaLights u Unreal
@@ -427,7 +427,7 @@ kod SSGI, RT globalnog osvetljenja, svih RT efekata i stohastičkih senki.
 \caption[Stabilnost pod kretanjem po postupku]{Stabilnost pod kretanjem, prosek četiri tačke rute
 (RX 9060 XT), poređano po FLIP. tFLIP, zaostajanje slike i JOD objašnjava Tabela~\ref{tab:metrics}. ,,sve RT'' je
 konfiguracija \texttt{+gi} iz Odeljka~\ref{sec:cena}. ,,Stohastičke senke (bez spek.)'' su stohastički
-postupak bez zasebnog spekularnog lanca (Odeljak~\ref{sec:senke}).}
+postupak bez zasebnog signala za odsjaj (Odeljak~\ref{sec:senke}).}
 \label{tab:motion}
 \centering
 \input{data/motion.tex}
