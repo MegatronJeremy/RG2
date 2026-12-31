@@ -474,11 +474,15 @@ Cene senki, refleksija, globalnog osvetljenja i ambijentalne okluzije su redom
 Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna okluzija.
 \item \textbf{Poboljšanje slike.} Ovo je glavni rezultat rada: sva četiri efekta zajedno smanjuju FLIP prema
 referenci sa \qRasterFlip{} na \qAllRtFlip{}. Prednost praćenja zraka nad zamenama u prostoru ekrana velika je
-kod globalnog osvetljenja, a mala kod refleksija i okluzije (Odeljak~\ref{sec:poredjenje}).
+kod globalnog osvetljenja (FLIP \qRtGiFlip{} prema \qSsgiFlip{}), a mala kod refleksija (0{,}423 prema
+0{,}430) i okluzije (0{,}415 prema 0{,}417) (Tabela~\ref{tab:quality}).
 \item \textbf{Broj zraka.} Drugi zrak globalnog osvetljenja još merljivo popravlja sliku, a preko dva zraka dobitak je jedva merljiv,
-uz znatno duže vreme. Isplativa su dva, koliko Snowstorm i prati
+uz znatno duže vreme. Drugi zrak vreme slike sa samo globalnim
+osvetljenjem produžava sa \rcGpuLow{} na 3{,}85~ms. Isplativa su dva, koliko Snowstorm i prati
 (Odeljak~\ref{sec:raycount}).
-\item \textbf{Uklanjanje šuma.} Prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
+\item \textbf{Uklanjanje šuma.} Temporalna akumulacija i filter SVGF zajedno dobro uklanjaju šum: na signalu
+globalnog osvetljenja mera šuma pada sa \hfGiRaw{} na \hfGiDenoised{} (Slike~\ref{fig:gi-denoise-ab}
+i~\ref{fig:denoise-compare}). Sam prostorni filter je u jednom merenju malo smanjio treperenje, a mirnu sliku ne
 menja merljivo. Za globalno osvetljenje traje \perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na
 RTX 5070. Na
 refleksijama, pri kretanju kamere, ne popravlja sliku, i tamo je isključen (Odeljak~\ref{sec:denoise-eval}).

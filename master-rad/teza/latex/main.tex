@@ -166,6 +166,7 @@ the two cards, for whole frames of \perfTotalAMD{} ms and \perfTotalNV{} ms insi
 mean of three viewpoints).
 Against the screen-space alternatives, which use only what is already in the image, the advantage of ray
 tracing is large for global illumination and small for reflections and ambient occlusion.
+Under camera motion, measured on an RX 9060 XT, the first three places by FLIP are the same as on the still image.
 On both cards \perfTopEffectAMD{} cost most, on the RTX 5070 only in a tie with global
 illumination. Where the two vendors disagree is the engineering
 decision: of the two shadow strategies implemented, the stochastic one, which is experimental and off by
@@ -200,7 +201,8 @@ proizvo\dj a\v{c}a (AMD RDNA4 i NVIDIA Blackwell), sa glavnim vremenima merenim 
 podi\v{z}u kvalitet rekonstrukcije sa FLIP \qRasterFlip{} na \qAllRtFlip{} i PSNR \qRasterPsnr{} na
 \qAllRtPsnr{} dB u odnosu na referencu (RX 9070 XT, prosek tri pogleda). Prema zamenama u prostoru ekrana, koje koriste samo ono
 \v{s}to je ve\'c na slici, prednost pra\'cenja zraka velika je kod globalnog osvetljenja, a mala kod
-refleksija i ambijentalne okluzije. Na obe kartice najskuplje su senke, na
+refleksija i ambijentalne okluzije. Pri kretanju kamere, mereno na kartici RX 9060 XT, prva tri mesta po meri FLIP
+ista su kao na mirnoj slici. Na obe kartice najskuplje su senke, na
 RTX 5070 izjedna\v{c}ene sa globalnim osvetljenjem. Dva proizvo\dj a\v{c}a se razilaze u
 in\v{z}enjerskoj odluci: od dve implementirane strategije za senke, stohasti\v{c}ka, koja je eksperimentalna i podrazumevano
 isklju\v{c}ena jer razmazuje senke pri kretanju kamere, jeftinija je na
