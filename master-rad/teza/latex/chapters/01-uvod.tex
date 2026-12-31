@@ -16,7 +16,8 @@ lightmaps or probes and cannot follow dynamic geometry \cite{majercik2019ddgi}. 
 are scene-wide but coarse and prone to light leaking \cite{crassin2011vxgi}.
 
 Hardware ray tracing changes what is affordable. GPUs since NVIDIA RTX and AMD RDNA2
-have fixed-function units for bounding-volume-hierarchy traversal and ray-triangle intersection, so
+have fixed-function units for testing a ray against boxes and triangles (who walks the
+bounding-volume hierarchy between those tests differs, Section~\ref{sec:accel-pregled}), so
 a ray against the whole scene is cheap enough to cast per pixel at interactive rates. The effects
 above become physically grounded passes that sample the true scene instead of a screen-space proxy.
 The catch is cost. Solving the rendering
