@@ -53,7 +53,8 @@ posvetljene (gama 0{,}5) i prikazane su leve tri četvrtine slike.}
 Cilj rada je da se četiri navedena efekta implementiraju u sopstvenom engine-u za iscrtavanje (eng.
 rendering engine), napisanom nad interfejsom Vulkan, i da se za svaki izmere cena i kvalitet. Zraci se
 prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
-odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}).
+odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}). Senčenje (eng. shading) je računanje boje vidljive
+tačke površine; naziv nije vezan samo za senke.
 
 Taj engine, nazvan Snowstorm, napravljen je od nule prvo radi učenja, da bi autor imao kontrolu nad što većim delom
 postupka iscrtavanja. Ideja je bila da se važnije metode računarske grafike implementiraju redom kojim su
@@ -97,8 +98,9 @@ konfiguracije koje se razlikuju samo po tom efektu. Dva pokretanja istog program
 brojeve, pa se razlika manja od tog rasipanja (prag ponovljivosti, Glava~\ref{ch:metodologija}) ne
 tumači.
 \item \textbf{Poređenje dva proizvođača.} Izbor jeftinijeg postupka za senke zavisi od kartice.
-Na sceni sa pet uključenih svetala senke inline (Glava~\ref{ch:analiza}), kod kojih se zraci
-prate unutar prolaza koji senči, koriste po dva zraka ka svakom svetlu, dakle deset po pikselu. Stohastički postupak prati samo četiri, svaki ka jednom nasumično
+Na sceni sa pet uključenih svetala porede se dva postupka za
+senke (Glava~\ref{ch:analiza}), i oba prate zrake. Kod senki inline zrake prati isti program koji računa boju
+površine, i to po dva ka svakom uključenom svetlu, dakle deset po pikselu. Stohastički postupak prati samo četiri, svaki ka jednom nasumično
 izabranom svetlu, a zatim uklanja šum. On je eksperimentalan i podrazumevano isključen. Na RX 9070 XT je jeftiniji od senki inline
 (\perfShadowStochAMD{} prema \perfShadowInlineAMD{}~ms), a na RTX 5070 skuplji (\perfShadowStochNV{}
 prema \perfShadowInlineNV{}~ms; Odeljak~\ref{sec:analiza-shadow-strategy},

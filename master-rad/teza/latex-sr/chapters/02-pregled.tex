@@ -217,7 +217,9 @@ brzinu testova preseka i koristi čvorove sa osam kutija, ali obilaskom i dalje 
 \cite{clamchowder2025rdna4}.
 
 Zbog toga se očekuje da isti program ne košta jednako na dva proizvođača. To je očekivanje, a ne objašnjenje
-izmerenih razlika. Odeljak~\ref{sec:cena} meri svaki prolaz iscrtavanja, to jest jedan korak pri crtanju slike, kada su uključena sva četiri efekta. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i među prolazima dužim od 0{,}05~ms kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
+izmerenih razlika. Odeljak~\ref{sec:cena} daje ukupne odnose dve
+kartice. Vreme najskupljih prolaza iscrtavanja, to jest koraka pri crtanju slike, kada su uključena sva četiri
+efekta, daje Tabela~\ref{tab:pass-cost}. Odnos vremena AMD i NVIDIA kartice zavisi od prolaza i među prolazima dužim od 0{,}05~ms kreće se od \perfRatioMin{} do \perfRatioMax{}, pri čemu vrednost manja od 1 znači da je AMD kartica brža. Razlika zato nije jedan stalan faktor. Ovo vrednovanje
 ne razdvaja uticaj obilaska od uticaja takta, keš memorije i upravljačkog programa.
 
 \begin{figure}[!htbp]
@@ -276,8 +278,8 @@ prolazi kroz preseke i odmah čita rezultat. Ne postoje ni tabela vezivanja ni r
 odbijanje nova iteracija petlje.
 
 Najveća razlika je u tome kako se senče pogođene tačke. Kod posebne protočne obrade o redosledu i
-grupisanju tog senčenja odlučuje hardver. NVIDIA od arhitekture Ada to dodatno nudi kroz promenu redosleda izvršavanja (eng.
-shader execution reordering), kojom se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
+grupisanju tog senčenja odlučuje hardver. Od arhitekture Ada NVIDIA hardver može i da promeni
+redosled izvršavanja (eng. shader execution reordering), tako da se pogoci istog materijala grupišu pre senčenja \cite{nvidia_ada}. Kod
 upita zraka program odmah senči pogođenu tačku. Grafički procesor izvršava niti (eng. threads) u grupama koje rade zajedno (eng.
 wave), pa cela grupa čeka na zrak čije praćenje traje najduže.
 
@@ -296,7 +298,7 @@ Ovaj rad koristi upit zraka. Engine Snowstorm, korišćen u radu, zasnovan je na
 rasterizaciji sa prolazom unapred (eng. forward rendering), u kome se svaki objekat senči čim se iscrta.
 Upit zraka može da se pozove iz postojećeg prolaza, kao kod senki, ili iz posebnog programa za računanje,
 kao kod ostala tri efekta. Na ovaj način engine se ne preuređuje i tabela vezivanja nije potrebna, pa se
-efekti mogu dodavati jedan po jedan (Odeljak~\ref{sec:rendergraph}). Cena tog izbora
+efekti mogu dodavati jedan po jedan. Cena tog izbora
 je da se poslovi senčenja ne mogu pregrupisati radi boljeg iskorišćenja grafičkog procesora. Efekti ovde prate samo
 jedno odbijanje, pa im rekurzija nije ni potrebna.
 
@@ -465,7 +467,7 @@ Druga porodica postupaka koristi neuronske mreže, kao biblioteka Intel Open Ima
 Denoise \cite{intel_oidn}, a novije mreže istovremeno uklanjaju šum i povećavaju rezoluciju
 \cite{thomas2022joint}. Voorhuis je u master radu proširio SVGF da filtrira i geometriju
 koja se vidi u odrazu, kako bi refleksije bile stabilnije \cite{voorhuis2018beyond}.
-Posle uklanjanja šuma primenjuje se vremensko ublažavanje nazubljenih ivica (eng. temporal anti-aliasing,
+Posle uklanjanja šuma primenjuje se vremensko ujednačavanje ivica (eng. temporal anti-aliasing,
 TAA) \cite{karis2014taa}, koje u svakoj slici neznatno pomera tačke uzorkovanja i usrednjava uzastopne
 slike, čime ublažava i preostali šum (Odeljak~\ref{sec:taa}).
 
