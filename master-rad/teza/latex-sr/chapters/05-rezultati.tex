@@ -30,8 +30,8 @@ poverenja.}
 \end{table}
 
 Sva četiri efekta zajedno traju \perfFourEffectsAMD{}~ms na RX 9070 XT i \perfFourEffectsNV{}~ms na
-RTX 5070 (Slika~\ref{fig:cost}). Cela slika sa njima staje u 16{,}7~ms, koliko je na raspolaganju za jednu
-sliku pri 60 slika u sekundi. Cene senki, refleksija i AO važe za merene verzije (Odeljak~\ref{sec:verzije}).
+RTX 5070 (Slika~\ref{fig:cost}). Grafički procesor celu sliku sa njima iscrtava za manje od 16{,}7~ms, koliko je
+na raspolaganju za jednu sliku pri 60 slika u sekundi. Cene senki, refleksija i AO važe za merene verzije (Odeljak~\ref{sec:verzije}).
 
 Najskuplje su senke, na RTX 5070 izjednačene sa globalnim osvetljenjem, a najjeftinija je ambijentalna
 okluzija. Ostale efekte merenje ne ređa potpuno, jer svaka cena nosi rasipanje dve konfiguracije. Na RX 9070 XT
@@ -133,128 +133,6 @@ merenju \texttt{rt-off} bili sporiji i prolazi koje postupak ne menja.
 
 Pošto je na jednoj kartici jeftiniji jedan postupak, a na drugoj drugi, engine koji ima samo jedan od njih na
 jednoj od ove dve kartice plaća više nego što mora. Merenje na samo jednoj kartici to ne bi pokazalo.
-
-\section{Broj zraka i kvalitet}
-\label{sec:raycount}
-
-Da li se isplati pratiti više zraka po pikselu? Meri se globalno osvetljenje sa 1, 2, 4 i 8 zraka po pikselu
-njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i temporalnom akumulacijom
-(spajanjem sa prethodnim slikama).
-
-\begin{table}[!htbp]
-\centering
-\caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
-po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
-isključena, pa je vreme slike manje nego za \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri iz pogleda
-atrijuma prema slici dobijenoj praćenjem putanja, pa se FLIP razlikuje od onog za RT GI u
-Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
-\label{tab:raycount}
-\input{data/raycount.tex}
-\end{table}
-
-Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms (\rcGpuPct\%), a PSNR raste za oko
-0{,}2~dB i FLIP blago opada (Tabela~\ref{tab:raycount}). Obe promene kvaliteta veće su od pragova iz Tabele~\ref{tab:metrics},
-pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno, pa se dva i četiri zraka ne mogu pouzdano poredati.
-Svako podešavanje mereno je jednim pokretanjem.
-
-Isplativa su dva zraka po pikselu. To je bila podrazumevana vrednost i pre ovog merenja, a merenje je
-potvrđuje. Drugi zrak još malo popravlja sliku: PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme malo produžava,
-sa 3{,}51 na 3{,}85~ms. Posle toga je dobitak jedva merljiv: prelaz sa dva na četiri zraka menja obe mere manje
-od praga, a vreme raste na 4{,}28~ms. Verovatan razlog je to što TAA i SVGF već iz malog broja zraka izvuku
-najveći deo kvaliteta \cite{schied2017svgf}. Uz to se indirektno svetlo množi bojom površine i dodaje
-direktnom osvetljenju.
-
-\section{Polovina i puna rezolucija}
-\label{sec:halfres}
-
-Globalno osvetljenje i AO podrazumevano se prate u polovini širine i visine slike, to jest na četvrtini
-piksela, a rezultat se zatim uvećava. Ovde se ispituje šta se time gubi.
-
-\begin{table}[!htbp]
-\caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
-(RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri iz pogleda niz atrijum prema slici
-dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji engine-a, pa se
-vreme i ocene razlikuju od ostalih tabela.}
-\label{tab:halfres}
-\centering
-\input{data/halfres.tex}
-\end{table}
-
-Puna rezolucija produžava vreme slike za \hrDeltaPct\%, a dve slike merenje ne razlikuje: PSNR, SSIM i FLIP
-menjaju se manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Ne gubi se, dakle, mnogo bitnih
-informacija, i slika iz polovine rezolucije izgleda veoma dobro, što je približno bilo i očekivano. Po utisku autora tome dosta pomažu TAA i
-filter za uklanjanje šuma, ali njihov udeo nije posebno meren.
-
-Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
-šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
-razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini rezolucije je 44\%
-veća (41{,}68 prema 28{,}91). Zaključak važi za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
-uvećavanjem verovatno izgubile oštre detalje.
-
-\section{Šta donosi uklanjanje šuma}
-\label{sec:denoise-eval}
-
-Meri se prostorni deo filtra SVGF \mbox{(eng. denoiser)}, to jest tri iteracije à-trous
-\cite{schied2017svgf}. Temporalna akumulacija uključena je i sa njim i bez njega. Na globalnom osvetljenju mereno je sa dva zraka po
-pikselu, na RX 9070 XT.
-
-Na mirnoj slici prostorni filter menja PSNR, SSIM i FLIP manje nego što iznosi
-ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i \deFlipOff{}, a sa filtrom \dePsnrOn{}~dB,
-\deSsimOn{} i \deFlipOn{}. Podešavanje je isto kao u redu sa dva zraka Tabele~\ref{tab:raycount}, ali su to dva
-zasebna snimanja, pa se SSIM razlikuje na četvrtoj decimali. Razlika se vidi kroz vreme. Na istom mirnom pogledu
-200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
-\flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
-\flickerPct\% manje treperenja. Mereno je po jednim parom slika za svako podešavanje, a prag
-ponovljivosti za ovu meru nije određen. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
-Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
-blizu 40\%.
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
-\includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
-\caption[Globalno osvetljenje pre i posle filtriranja]{Indirektno osvetljenje u polovini rezolucije posle
-praćenja zraka (levo) i posle temporalne akumulacije i filtra à-trous (desno), pre uvećanja i spajanja sa
-ostatkom slike. Levo je zrnast signal od dva zraka, a desno isti
-sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
-\label{fig:gi-denoise-ab}
-\end{figure}
-
-Sirov rezultat praćenja zraka ima veoma mnogo šuma. Temporalna akumulacija i filter
-SVGF zajedno ga dobro uklanjaju, ali se SVGF mora podešavati za svaki efekat posebno. Filtri sa neuronskim
-mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni (Odeljak~\ref{sec:pravci}). Koliko rekonstrukcija
-menja gotovu sliku, pokazuje Slika~\ref{fig:denoise-compare}.
-
-\begin{figure}[!htbp]
-\centering
-\begin{minipage}[t]{0.27\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/print_denoise_compare_noisy.png}\\{\small sirovo}
-\end{minipage}\hspace{0.015\textwidth}
-\begin{minipage}[t]{0.27\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/print_denoise_compare_denoised.png}\\{\small rekonstruisano}
-\end{minipage}\hspace{0.015\textwidth}
-\begin{minipage}[t]{0.27\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/print_denoise_compare_reference.png}\\{\small referenca}
-\end{minipage}
-\caption[Isti isečak bez rekonstrukcije, sa njom i u referenci]{Isti deo senovitog poda, uvećan dva puta. Levo su filter i temporalna akumulacija globalnog osvetljenja i TAA isključeni, u sredini uključeni (na obe globalno osvetljenje prati dva zraka po pikselu), a desno je referenca dobijena praćenjem putanja. Razlika leve i srednje slike je doprinos cele rekonstrukcije, ne samo filtra à-trous. Posvetljeno za štampu (gama 0{,}5).}
-\label{fig:denoise-compare}
-\end{figure}
-
-Na samom signalu temporalna akumulacija i filter zajedno rade mnogo
-(Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na \hfGiDenoised{}, oko 96\%. Koliki je udeo
-samog filtra, ova mera ne pokazuje. Na krajnjoj slici se njegov doprinos ne vidi, verovatno zato što temporalna
-akumulacija smanjuje šum i bez njega, a signal se zatim množi bojom površine i dodaje direktnom
-osvetljenju. Filter
-se zadržava zbog manjeg treperenja; šta doprinosi globalnom osvetljenju pri kretanju nije mereno. Njegove tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
-\perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
-
-\paragraph{Filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
-\texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
-kartici RX 9060 XT. Bez filtra je FLIP 0{,}1336, a sa njim 0{,}1340, PSNR 27{,}74 prema 27{,}68 i SSIM 0{,}846
-prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Filter, dakle, ne popravlja sliku: razlika
-u FLIP je ispod praga za mirnu sliku, a SSIM je sa filtrom niži. Filter susedne piksele bira po normali i dubini
-površine. Na ravnoj sjajnoj površini one su iste i tamo gde odraz ima detalje, pa ih može razmazati. Zato je za
-refleksije isključen.
 
 \section{Praćenje zraka naspram postupaka u prostoru ekrana}
 \label{sec:poredjenje}
@@ -362,7 +240,7 @@ SSGI je sa FLIP \qSsgiFlip{} između: daleko bolji od postupaka za okluziju i re
 0{,}430), a daleko od globalnog osvetljenja sa praćenjem zraka (\qRtGiFlip{}), jer odbijenu svetlost uzima samo
 od geometrije na slici.
 
-\paragraph{Gde je dobit najveća.} Po svemu sudeći, najveću dobit donosi praćenje zraka za globalno
+\paragraph{Gde je dobit najveća.} Najveću dobit donosi praćenje zraka za globalno
 osvetljenje, dok su dobici ostalih efekata mali. Od refleksija se očekuje više u scenama sa mnogo ogledala i
 sličnih površina, ali Sponza takvih nema, pa to nije provereno. Ambijentalna okluzija je od četiri efekta
 najjeftinija na obe kartice (\perfEffAoAMD{} i \perfEffAoNV{}~ms), ali u proseku ne donosi mnogo. Po utisku autora, vidi se na
@@ -393,6 +271,128 @@ Tamo gde svetlost stiže direktno, rasterizacija malo zaostaje za praćenjem zra
 \cite{nvidia_rtxgi} i ReSTIR \cite{bitterli2020restir,ouyang2021restirgi} rade na drugim scenama, hardveru i
 ciljevima, pa se sa njima ne poredi po brojevima. Doprinos ovog rada je objedinjena i izmerena implementacija
 sa upitom zraka, dostupna pod otvorenom licencom, a ne sistem koji nadmašuje ta rešenja.
+
+\section{Broj zraka i kvalitet}
+\label{sec:raycount}
+
+Da li se isplati pratiti više zraka po pikselu? Meri se globalno osvetljenje sa 1, 2, 4 i 8 zraka po pikselu
+njegove rezolucije (polovina), na RX 9070 XT, sa filtrom za uklanjanje šuma i temporalnom akumulacijom
+(spajanjem sa prethodnim slikama).
+
+\begin{table}[!htbp]
+\centering
+\caption[Kvalitet i vreme po broju zraka]{Kvalitet slike i vreme grafičkog procesora za globalno osvetljenje
+po broju zraka po pikselu (RX 9070 XT). Vreme je za konfiguraciju u kojoj su ostala tri efekta
+isključena, pa je vreme slike manje nego za \texttt{+gi} u Tabeli~\ref{tab:cena}. Kvalitet se meri iz pogleda
+atrijuma prema slici dobijenoj praćenjem putanja, pa se FLIP razlikuje od onog za RT GI u
+Tabeli~\ref{tab:quality}, koja je iz drugog merenja i prosek je tri pogleda.}
+\label{tab:raycount}
+\input{data/raycount.tex}
+\end{table}
+
+Osam zraka umesto jednog produžava vreme sa \rcGpuLow{} na \rcGpuHigh{}~ms (\rcGpuPct\%), a PSNR raste za oko
+0{,}2~dB i FLIP blago opada (Tabela~\ref{tab:raycount}). Obe promene kvaliteta veće su od pragova iz Tabele~\ref{tab:metrics},
+pa dobitak postoji, ali je mali. FLIP ne opada ravnomerno, pa se dva i četiri zraka ne mogu pouzdano poredati.
+Svako podešavanje mereno je jednim pokretanjem.
+
+Isplativa su dva zraka po pikselu. To je bila podrazumevana vrednost i pre ovog merenja, a merenje je
+potvrđuje. Drugi zrak još malo popravlja sliku: PSNR za 0{,}13~dB i FLIP za 0{,}0037, što je iznad pragova, a vreme malo produžava,
+sa 3{,}51 na 3{,}85~ms. Posle toga je dobitak jedva merljiv: prelaz sa dva na četiri zraka menja obe mere manje
+od praga, a vreme raste na 4{,}28~ms. Verovatan razlog je to što TAA i SVGF već iz malog broja zraka izvuku
+najveći deo kvaliteta \cite{schied2017svgf}. Uz to se indirektno svetlo množi bojom površine i dodaje
+direktnom osvetljenju.
+
+\section{Šta donosi uklanjanje šuma}
+\label{sec:denoise-eval}
+
+Filter SVGF \mbox{(eng. denoiser)} \cite{schied2017svgf} čine temporalna akumulacija i prostorni deo od tri iteracije
+à-trous. Sirov rezultat praćenja zraka ima veoma mnogo šuma, a ta dva dela ga zajedno dobro uklanjaju
+(Slika~\ref{fig:gi-denoise-ab}): razlika sivih vrednosti susednih piksela, kao mera šuma, pada sa \hfGiRaw{} na
+\hfGiDenoised{}, oko 96\%. Koliki je udeo samog prostornog filtra, ova mera ne pokazuje. SVGF se mora podešavati za
+svaki efekat posebno. Filtri sa neuronskim mrežama bi verovatno dali bolju sliku, ali ovde nisu poređeni
+(Odeljak~\ref{sec:pravci}). Koliko rekonstrukcija menja gotovu sliku, pokazuje Slika~\ref{fig:denoise-compare}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.48\textwidth]{figures/dbg_gi_raw.png}\hfill%
+\includegraphics[width=0.48\textwidth]{figures/dbg_gi_denoised.png}
+\caption[Globalno osvetljenje pre i posle filtriranja]{Indirektno osvetljenje u polovini rezolucije posle
+praćenja zraka (levo) i posle temporalne akumulacije i filtra à-trous (desno), pre uvećanja i spajanja sa
+ostatkom slike. Levo je zrnast signal od dva zraka, a desno isti
+sadržaj posle filtriranja. Obe slike su posvetljene radi štampe (gama 0{,}4).}
+\label{fig:gi-denoise-ab}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_noisy.png}\\{\small sirovo}
+\end{minipage}\hspace{0.015\textwidth}
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_denoised.png}\\{\small rekonstruisano}
+\end{minipage}\hspace{0.015\textwidth}
+\begin{minipage}[t]{0.27\textwidth}\centering
+\includegraphics[width=\linewidth]{figures/print_denoise_compare_reference.png}\\{\small referenca}
+\end{minipage}
+\caption[Isti isečak bez rekonstrukcije, sa njom i u referenci]{Isti deo senovitog poda, uvećan dva puta. Levo su filter i temporalna akumulacija globalnog osvetljenja i TAA isključeni, u sredini uključeni (na obe globalno osvetljenje prati dva zraka po pikselu), a desno je referenca dobijena praćenjem putanja. Razlika leve i srednje slike je doprinos cele rekonstrukcije, ne samo filtra à-trous. Posvetljeno za štampu (gama 0{,}5).}
+\label{fig:denoise-compare}
+\end{figure}
+
+\paragraph{Prostorni filter.} Temporalna akumulacija je ovde uključena i sa prostornim filtrom i bez njega. Na globalnom
+osvetljenju mereno je sa dva zraka po pikselu, na RX 9070 XT. Na mirnoj slici prostorni filter menja PSNR, SSIM i
+FLIP manje nego što iznosi ponovljivost merenja. Bez filtra te mere iznose \dePsnrOff{}~dB, \deSsimOff{} i
+\deFlipOff{}, a sa filtrom \dePsnrOn{}~dB, \deSsimOn{} i \deFlipOn{}. Podešavanje je isto kao u redu sa dva zraka
+Tabele~\ref{tab:raycount}, ali su to dva zasebna snimanja, pa se SSIM razlikuje na četvrtoj decimali. Na krajnjoj
+slici se doprinos filtra ne vidi, verovatno zato što temporalna akumulacija smanjuje šum i bez njega, a signal se
+zatim množi bojom površine i dodaje direktnom osvetljenju.
+
+Filter ipak menja sliku kroz vreme. Na istom mirnom pogledu
+200. i 201. slika, snimljene u dva odvojena pokretanja, bez filtra se razlikuju za \flickerOff{}, a sa filtrom za
+\flickerOn{} (koren srednje kvadratne razlike, u nivoima od 255; postupak je u Odeljku~\ref{sec:mere}). To je
+\flickerPct\% manje treperenja. Mereno je po jednim parom slika za svako podešavanje, a prag
+ponovljivosti za ovu meru nije određen. Broj važi samo ako se temporalna istorija obriše čim se scena učita.
+Inače slika bez filtra zadržava i šum nastao dok se scena još učitavala, pa prividno smanjenje raste na
+blizu 40\%.
+
+Filter se zadržava zbog manjeg treperenja; šta doprinosi globalnom osvetljenju pri kretanju nije mereno. Njegove
+tri iteracije za globalno osvetljenje (\texttt{GIDenoise}) traju
+\perfDenoiseAMD{}~ms na RX 9070 XT i \perfDenoiseNV{}~ms na RTX 5070.
+
+\paragraph{Filter na refleksijama.} Ovde je mereno pri kretanju kamere (scena
+\texttt{Sponza-Motion.world}, sva četiri efekta, prosek četiri tačke rute, kao u Odeljku~\ref{sec:motion}), na
+kartici RX 9060 XT. Bez filtra je FLIP 0{,}1336, a sa njim 0{,}1340, PSNR 27{,}74 prema 27{,}68 i SSIM 0{,}846
+prema 0{,}841. Dva pokretanja daju iste vrednosti na ovoliko decimala. Filter, dakle, ne popravlja sliku: razlika
+u FLIP je ispod praga za mirnu sliku, a SSIM je sa filtrom niži. Filter susedne piksele bira po normali, dubini i
+svetlini. Na ravnoj sjajnoj površini normala i dubina su iste i tamo gde odraz ima detalje, pa ih može
+razmazati. Zato je za
+refleksije isključen.
+
+\section{Polovina i puna rezolucija}
+\label{sec:halfres}
+
+Globalno osvetljenje i AO podrazumevano se prate u polovini širine i visine slike, to jest na četvrtini
+piksela, a rezultat se zatim uvećava. Ovde se ispituje šta se time gubi.
+
+\begin{table}[!htbp]
+\caption[Praćenje u polovini i punoj rezoluciji]{Globalno osvetljenje i AO u polovini i punoj rezoluciji
+(RX 9070 XT). Vreme je za konfiguraciju \texttt{+gi}, a kvalitet se meri iz pogleda niz atrijum prema slici
+dobijenoj praćenjem putanja. Merenje je iz zasebnog, ranijeg pokretanja na starijoj verziji engine-a, pa se
+vreme i ocene razlikuju od ostalih tabela.}
+\label{tab:halfres}
+\centering
+\input{data/halfres.tex}
+\end{table}
+
+Puna rezolucija produžava vreme slike za \hrDeltaPct\%, a dve slike merenje ne razlikuje: PSNR, SSIM i FLIP
+menjaju se manje od rasipanja između pokretanja (Tabela~\ref{tab:halfres}). Ne gubi se, dakle, mnogo bitnih
+informacija, i slika iz polovine rezolucije izgleda veoma dobro, što je približno bilo i očekivano. Po utisku autora tome dosta pomažu TAA i
+filter za uklanjanje šuma, ali njihov udeo nije posebno meren.
+
+Dodatni uzorci se verovatno izgube u kasnijoj obradi (Odeljak~\ref{sec:raycount}), a filter za uklanjanje
+šuma uz to uprosečava okolinu veću od razmaka uzoraka u polovini rezolucije. Na sirovom rezultatu, pre filtra,
+razlika postoji: srednja razlika sivih vrednosti vertikalno susednih piksela u polovini rezolucije je 44\%
+veća (41{,}68 prema 28{,}91). Zaključak važi za difuzne efekte, koji se sporo menjaju preko površine. Senke i refleksije bi
+uvećavanjem verovatno izgubile oštre detalje.
 
 \section{Stabilnost pod kretanjem}
 \label{sec:motion}
@@ -466,8 +466,8 @@ Na pitanja iz uvoda odgovori su sledeći.
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
 \setlength{\parsep}{0pt}
-\item \textbf{Vreme po efektu.} Cela slika sa sva četiri efekta iscrtava se dovoljno brzo za 60 slika u
-sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070.
+\item \textbf{Vreme po efektu.} Grafički procesor celu sliku sa sva četiri efekta iscrtava dovoljno brzo za
+60 slika u sekundi: \perfTotalAMD{}~ms na RX 9070 XT i \perfTotalNV{}~ms na RTX 5070.
 Cene senki, refleksija, globalnog osvetljenja i ambijentalne okluzije su redom
 \perfEffShadowsAMD{}, \perfEffReflAMD{}, \perfEffGiAMD{} i \perfEffAoAMD{}~ms na RX 9070 XT, a
 \perfEffShadowsNV{}, \perfEffReflNV{}, \perfEffGiNV{} i \perfEffAoNV{}~ms na RTX 5070.

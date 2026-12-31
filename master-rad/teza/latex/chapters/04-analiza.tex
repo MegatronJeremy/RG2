@@ -289,12 +289,12 @@ configurations' run-to-run spread. On the 9070 XT shadows clear that spread, whi
 illumination are \perfUnresolvedGapNV{} ms apart, so the top of that card's ranking is a tie between the two,
 with reflections below both. Shadow, reflection and AO costs hold for the measured version (Section~\ref{sec:versions}).
 
-All four together cost \perfFourEffectsAMD{} and \perfFourEffectsNV{} ms, and the whole frame stays inside the
-16.7 ms of a 60 Hz frame on both cards, which is what makes the real-time claim a measurement rather than a
+All four together cost \perfFourEffectsAMD{} and \perfFourEffectsNV{} ms, and the GPU time of the whole frame stays
+inside the 16.7 ms of a 60 Hz frame on both cards, which is what makes the real-time claim a measurement rather than a
 label. Figure~\ref{fig:ladder} plots the ladder and Figure~\ref{fig:effect-gallery} shows what each effect
 contributes to the image.
 
-Three of the four rankings follow from where the rays go. Shadows trace the most rays, up to ten per
+Three of the four costs follow from where the rays go. Shadows trace the most rays, up to ten per
 pixel (two per light for five enabled lights), at full resolution. AO is cheapest because it traces only
 half a ray per image pixel (two rays at half resolution), its rays are bounded by
 \texttt{render.ao.radius}, and in the measured version they stopped at the first hit. GI also traces half a ray per image pixel but
