@@ -22,13 +22,15 @@ Praćenje zraka (eng. ray tracing) umesto toga ispituje samu scenu. Zrak je polu
 tačke ide u izabranom smeru. Upit zraka (eng. ray query) vraća prvu površinu na koju zrak naiđe i rastojanje do nje, ili
 podatak da na tom putu nema ničega. Noviji grafički procesori (NVIDIA od serije RTX, AMD od arhitekture
 RDNA2) imaju posebne jedinice za taj posao, pa je u realnom vremenu moguće pratiti bar jedan zrak za
-svaki piksel. Potpun proračun osvetljenja prema jednačini renderovanja (Odeljak~\ref{sec:rastervsrt})
+svaki piksel.
+
+Potpun proračun osvetljenja prema jednačini renderovanja (Odeljak~\ref{sec:rastervsrt})
 \cite{kajiya1986rendering} radi se praćenjem putanja (eng. path tracing). Tada se za svaki piksel prati
 mnogo nasumičnih putanja svetlosti, koje se više puta odbijaju po sceni, i uzima se njihov prosek. To je za
 realno vreme i dalje preskupo. Osvetljenje jedne
 tačke zavisi od svetlosti iz mnogo smerova, a sa jednim ili nekoliko zraka po pikselu ispita se samo
 nekoliko njih. Dobijena vrednost je zato samo procena osvetljenja: u proseku je tačna, ali od piksela do
-piksela odstupa, što se na slici vidi kao šum. Zato ovaj rad koristi hibridni pristup. Ono što kamera neposredno vidi dobija se rasterizacijom, efekti se
+piksela odstupa, što se na slici vidi kao šum. Ovaj rad zato koristi hibridni pristup. Ono što kamera neposredno vidi dobija se rasterizacijom, efekti se
 dodaju praćenjem malog broja zraka, a šum se uklanja filtriranjem \cite{schied2017svgf}
 (Slika~\ref{fig:teaser}).
 
@@ -53,7 +55,7 @@ rendering engine), napisanom nad interfejsom Vulkan, i da se za svaki izmere cen
 prate upitom zraka, kojim program za senčenje (eng. shader) sam šalje zrak u scenu i
 odmah čita rezultat (Odeljak~\ref{sec:vulkanrt}).
 
-Snowstorm je napravljen od nule prvo radi učenja, da bi autor imao kontrolu nad što većim delom
+Taj engine, nazvan Snowstorm, napravljen je od nule prvo radi učenja, da bi autor imao kontrolu nad što većim delom
 postupka iscrtavanja. Ideja je bila da se važnije metode računarske grafike implementiraju redom kojim su
 nastajale, i da se vidi kako svaka nadograđuje prethodnu. To je važno i za novije postupke koji šum uklanjaju
 neuronskim mrežama, jer i oni mogu da polaze od slike dobijene sa malo nasumičnih zraka
@@ -95,9 +97,9 @@ konfiguracije koje se razlikuju samo po tom efektu. Dva pokretanja istog program
 brojeve, pa se razlika manja od tog rasipanja (prag ponovljivosti, Glava~\ref{ch:metodologija}) ne
 tumači.
 \item \textbf{Poređenje dva proizvođača.} Izbor jeftinijeg postupka za senke zavisi od kartice.
-Na sceni sa pet uključenih svetala osnovni postupak (u Glavi~\ref{ch:analiza}: inline) prati po dva zraka ka svakom
-svetlu, dakle deset po pikselu. Stohastički postupak prati samo četiri, svaki ka jednom nasumično
-izabranom svetlu, a zatim uklanja šum. On je eksperimentalan i podrazumevano isključen. Na RX 9070 XT je jeftiniji od osnovnog
+Na sceni sa pet uključenih svetala senke inline (Glava~\ref{ch:analiza}), kod kojih se zraci
+prate unutar prolaza koji senči, koriste po dva zraka ka svakom svetlu, dakle deset po pikselu. Stohastički postupak prati samo četiri, svaki ka jednom nasumično
+izabranom svetlu, a zatim uklanja šum. On je eksperimentalan i podrazumevano isključen. Na RX 9070 XT je jeftiniji od senki inline
 (\perfShadowStochAMD{} prema \perfShadowInlineAMD{}~ms), a na RTX 5070 skuplji (\perfShadowStochNV{}
 prema \perfShadowInlineNV{}~ms; Odeljak~\ref{sec:analiza-shadow-strategy},
 Slika~\ref{fig:cost}).

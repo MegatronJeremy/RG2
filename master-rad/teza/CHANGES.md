@@ -4,6 +4,10 @@ Poređenje: [`defended/`](defended/) prema [`latex/`](latex/). Brojevi odeljaka 
 
 `staro → novo`. Parovi oblika `a / b` su RX 9070 XT / RTX 5070.
 
+## SR: jezik i čitljivost (krug 18)
+
+- `latex-sr/` (apstrakt, 1. do 6. glava, prilozi A i B): kraće i jasnije rečenice; inline postupak senki se svuda zove „senke inline“; tvrdnje i brojevi su isti.
+
 ## Senke, cela rekonstrukcija, rezolucija merenja
 
 - `latex-sr/` (5.1): prosek odnosa AMD / NVIDIA računat je po prolazima od bar 0,05 ms.

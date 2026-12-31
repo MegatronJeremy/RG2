@@ -15,8 +15,9 @@ celu sliku sa sva četiri efekta iscrtava u vremenu potrebnom za 60 slika u seku
 Drugi zrak po pikselu za globalno osvetljenje još merljivo popravlja sliku, a preko dva zraka dobitak je jedva
 merljiv. Temporalna akumulacija i prostorni filter zajedno dobro uklanjaju šum, dok sam prostorni filter mirnu sliku ne
 menja merljivo. Puna umesto polovine rezolucije za globalno osvetljenje i ambijentalnu okluziju produžava vreme
-slike za \hrDeltaPct\% bez merljive razlike u slici (starija verzija engine-a). Pri kretanju kamere, mereno na RX
-9060 XT, prva tri mesta po meri FLIP ista su kao na mirnoj slici: sva četiri efekta, globalno osvetljenje praćenjem
+slike za \hrDeltaPct\% bez merljive razlike u slici (starija verzija engine-a). Pri kretanju kamere (RX
+9060 XT) redosled tri najbolja postupka po meri FLIP isti je kao na mirnoj slici: sva četiri efekta,
+globalno osvetljenje praćenjem
 zraka, pa SSGI. Koji je postupak za senke jeftiniji zavisi od kartice, pa ga treba izmeriti na ciljnoj. Potpuni odgovori na
 istraživačka pitanja i preporuke dati su u Odeljku~\ref{sec:odgovori}.
 
@@ -49,7 +50,7 @@ uklanjanje šuma, pa pri brzom kretanju mogu da nastanu zaostajanje slike i trag
 posebno izložene, jer koriste temporalni deo filtra napravljen za difuznu svetlost, a odraz se pomera drugačije
 od površine na kojoj leži.
 
-U merenoj verziji odsjaj iz slike okruženja od geometrije je zaklanjala samo ambijentalna okluzija, dakle samo
+U merenoj verziji odsjaj iz slike okruženja zaklanjala je samo ambijentalna okluzija, dakle samo
 bliska geometrija, a svetlo neba u tački koju pogodi zrak globalnog osvetljenja ništa nije zaklanjalo. Zato
 zatvoreni delovi mogu biti presvetli. Trenutna verzija engine-a odsjaj smanjuje i prema tome koliko svetlosti do
 tačke stiže, pa bi za nju ocene sa globalnim osvetljenjem trebalo ponovo izmeriti.
@@ -69,17 +70,17 @@ Drugi pravac je rekonstrukcija slike. Naučeni (neuronski) filter za uklanjanje 
 zameni SVGF. Povećanje rezolucije neuronskom mrežom (eng. upscaling) ugrađeno je, ali je
 eksperimentalno i nije mereno, a uz engine ne dolazi istreniran model.
 
-Treći pravac je šira provera, pa merenja treba ponoviti na više scena i na više
-kartica. Snowstorm zasad radi samo preko interfejsa Vulkan. Merenje preko interfejsa DirectX 12 traži da se taj deo
-prvo napiše.
+Treći pravac je šira provera: merenja treba ponoviti na više scena i na više
+kartica. Snowstorm zasad radi samo preko interfejsa Vulkan. Za DirectX 12 taj deo tek treba napisati.
 
 % Keeps the last lines of the chapter off an otherwise empty page.
 \enlargethispage{2\baselineskip}
 Četvrti pravac je brzina na AMD karticama. Obilazak strukture na njima bi možda mogao da se ubrza
-kompajlerskim optimizacijama i posebnom bibliotekom za praćenje zraka, umesto obilaska koji daje drajver kroz
-Vulkan. Takva je AMD-ova biblioteka otvorenog koda HIPRT, pisana u jeziku HIP \cite{meister2024hiprt}. Njeni
+kompajlerskim optimizacijama i posebnom bibliotekom za praćenje zraka, umesto obilaska koji daje
+upravljački program. Takva je AMD-ova biblioteka otvorenog koda HIPRT, pisana u jeziku HIP \cite{meister2024hiprt}.
+Njeni
 autori su na kartici Radeon PRO W7900, u programu za praćenje putanja, dobili performanse uporedive sa
-Vulkanom. Do 1,8 puta brže bilo je praćenje zraka senki u jednoj sceni podeljenoj na dva nivoa, dok su uz
+Vulkanom. U jednoj sceni sa strukturom ubrzanja u dva nivoa HIPRT je zrake senki pratio do 1,8 puta brže, dok su za
 scenu spojenu u jednu geometriju HIPRT i Vulkan bili izjednačeni. Taj rad ne poredi sa NVIDIA karticama.
 Koliko bi se ovako AMD kartica približila NVIDIA kartici, nije mereno.
 

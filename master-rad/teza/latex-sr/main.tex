@@ -177,16 +177,17 @@ vremena su ispod 16{,}7 ms, potrebnih za 60 slika u sekundi. Na kartici RX 9070 
 razlika od reference, merena perceptivnom merom FLIP (manje je bolje) kao prosek tri pogleda, iznosi \qRasterFlip{} sa samom
 rasterizacijom i \qAllRtFlip{} sa sva četiri efekta. Vršni odnos signala i šuma (PSNR, više je bolje) raste sa \qRasterPsnr{} na
 \qAllRtPsnr{} dB. U odnosu na zamene u prostoru ekrana, koje vide samo ono što je na slici, prednost praćenja
-zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne okluzije. Prva tri mesta po meri FLIP ista su i pri kretanju kamere (RX 9060 XT). Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
+zraka velika je kod globalnog osvetljenja, a mala kod refleksija i ambijentalne okluzije. Redosled tri najbolja postupka po meri FLIP isti je i pri kretanju kamere (RX 9060 XT). Na obe kartice najskuplje su senke, na RTX 5070 izjednačene sa globalnim
 osvetljenjem.
 
 Prostorni deo filtra SVGF za globalno osvetljenje traje \perfDenoiseAMD{} ms na RX 9070 XT i \perfDenoiseNV{} ms na RTX 5070.
 Usrednjava susedne piksele i tako smanjuje treperenje za \flickerPct\% (jedno merenje), a mirnu
 sliku ne menja merljivo. Za globalno osvetljenje isplativa su dva zraka po pikselu; više od toga donosi jedva
-merljiv dobitak uz znatno duže vreme. Puna umesto polovine rezolucije za globalno osvetljenje i AO na
-RX 9070 XT produžava vreme slike za \hrDeltaPct\% bez merljive razlike (starija verzija).
+merljiv dobitak uz znatno duže vreme. Praćenje globalnog osvetljenja i
+ambijentalne okluzije u punoj umesto u polovini rezolucije produžava na RX 9070 XT vreme slike za
+\hrDeltaPct\%, bez merljive razlike u slici (starija verzija engine-a).
 
-Kartice se ne slažu oko toga koji je od dva implementirana postupka za senke jeftiniji. Prvi
+Koji je od dva postupka za senke jeftiniji, zavisi od kartice. Prvi
 prati deset zraka po pikselu (po dva ka svakom od pet svetala) i ne traži filtriranje. Drugi prati četiri,
 svaki ka nasumično izabranom svetlu, pa uklanja šum. Drugi postupak je eksperimentalan: podrazumevano je isključen, jer se senke
 razmazuju dok se kamera kreće. Na AMD kartici je jeftiniji od prvog, dok je na NVIDIA kartici
